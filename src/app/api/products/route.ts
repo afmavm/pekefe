@@ -460,8 +460,11 @@ export async function POST(request: NextRequest) {
   let bodyPayload: any = null;
   try {
     bodyPayload = await request.json().catch(() => ({}));
+    const body = bodyPayload || {};
+    const bodyAttrs: Record<string, any> =
+      body.attributes && typeof body.attributes === 'object' ? body.attributes : {};
     
-    const result = ProductSchema.safeParse(bodyPayload);
+    const result = ProductSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json({ error: result.error.issues[0].message }, { status: 400 });
     }
@@ -476,10 +479,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Sync old and new fields (Web Perakende -> price/sale_price, B2B -> b2b_base_price)
-    const webPriceAttr = Number(body?.attributes?.webPrice ?? body?.webPrice ?? 0);
+    const webPriceAttr = Number(bodyAttrs.webPrice ?? body.webPrice ?? 0);
     const sale_price = webPriceAttr > 0 ? webPriceAttr : (data.sale_price !== undefined ? data.sale_price : (data.price ?? 0));
     const list_price = data.list_price !== undefined ? data.list_price : (data.oldPrice !== undefined && data.oldPrice !== null ? data.oldPrice : sale_price);
-    const b2b_base_price_raw = Number(body?.b2b_base_price ?? body?.attributes?.b2bPrice ?? 0);
+    const b2b_base_price_raw = Number(body.b2b_base_price ?? bodyAttrs.b2bPrice ?? 0);
     const b2b_base_price = b2b_base_price_raw > 0 ? b2b_base_price_raw : sale_price;
     const stock_quantity = data.stock_quantity !== undefined ? data.stock_quantity : (data.stock ?? 0);
 
@@ -510,64 +513,65 @@ export async function POST(request: NextRequest) {
         seoKeywords: data.seoKeywords,
         attributes: {
           ...(data.attributes || {}),
-          ...(body.attributes || {}),
-          shortDesc: data.shortDesc || body.shortDesc,
-          barcode: data.barcode || body.barcode,
-          unit: data.unit || body.unit,
-          manufacturerCode: data.manufacturerCode || body.manufacturerCode,
-          brand: data.brand || body.brand,
-          model: data.model || body.model,
-          stockType: data.stockType || body.stockType,
-          warehouse: data.warehouse || body.warehouse,
-          recipeDetails: data.recipeDetails || body.recipeDetails,
-          altitude: data.altitude || body.altitude,
-          harvestSeason: data.harvestSeason || body.harvestSeason,
-          harvestStory: data.harvestStory || body.harvestStory,
-          ingredients: data.ingredients || body.ingredients,
-          ritual: data.ritual || body.ritual,
-          nutrients: data.nutrients || body.nutrients || (data.attributes?.nutrients) || (body.attributes?.nutrients),
-          hmfLevel: data.hmfLevel || body.hmfLevel,
-          specsMaterial: data.specsMaterial || body.specsMaterial,
-          specsWeight: data.specsWeight || body.specsWeight,
-          specsDimensions: data.specsDimensions || body.specsDimensions,
-          specsBellows: data.specsBellows || body.specsBellows,
-          usageGuide: data.usageGuide || body.usageGuide,
-          warrantyInfo: data.warrantyInfo || body.warrantyInfo,
-          warrantyBadgeLabel: data.warrantyBadgeLabel || body.warrantyBadgeLabel,
-          warrantyYears: data.warrantyYears || body.warrantyYears,
-          warrantyBadgeDesc: data.warrantyBadgeDesc || body.warrantyBadgeDesc,
-          quickOverview1_title: data.quickOverview1_title || body.quickOverview1_title,
-          quickOverview1_desc: data.quickOverview1_desc || body.quickOverview1_desc,
-          quickOverview2_title: data.quickOverview2_title || body.quickOverview2_title,
-          quickOverview2_desc: data.quickOverview2_desc || body.quickOverview2_desc,
-          quickOverview3_title: data.quickOverview3_title || body.quickOverview3_title,
-          quickOverview3_desc: data.quickOverview3_desc || body.quickOverview3_desc,
-          longDescExtra: data.longDescExtra || body.longDescExtra,
-          badgeText1: data.badgeText1 || body.badgeText1,
-          badgeText2: data.badgeText2 || body.badgeText2,
-          unitCoefficients: data.unitCoefficients || body.unitCoefficients,
-          branchPrices: data.branchPrices || body.branchPrices,
-          marketplaces: data.marketplaces || body.marketplaces,
-          b2bActive: data.b2bActive ?? body.b2bActive ?? true,
-          b2bPreOrderable: data.b2bPreOrderable ?? body.b2bPreOrderable ?? false,
-          purchaseCurrency: data.purchaseCurrency || body.purchaseCurrency || "TRY",
-          purchaseVat: data.purchaseVat || body.purchaseVat || "20",
-          purchaseVatIncluded: data.purchaseVatIncluded ?? body.purchaseVatIncluded ?? false,
-          saleCurrency: data.saleCurrency || body.saleCurrency || "TRY",
-          saleVat: data.saleVat || body.saleVat || "20",
-          saleVatIncluded: data.saleVatIncluded ?? body.saleVatIncluded ?? true,
-          retailPrice: data.retailPrice ?? body.retailPrice ?? 0,
-          retailCurrency: data.retailCurrency || body.retailCurrency || "TRY",
-          retailVat: data.retailVat || body.retailVat || "20",
-          retailVatIncluded: data.retailVatIncluded ?? body.retailVatIncluded ?? true,
-          webPrice: data.webPrice ?? body.webPrice ?? 0,
-          webCurrency: data.webCurrency || body.webCurrency || "TRY",
-          webVat: data.webVat || body.webVat || "20",
-          webVatIncluded: data.webVatIncluded ?? body.webVatIncluded ?? true,
-          marketPrice: data.marketPrice ?? body.marketPrice ?? 0,
-          marketCurrency: data.marketCurrency || body.marketCurrency || "TRY",
-          marketVat: data.marketVat || body.marketVat || "20",
-          marketVatIncluded: data.marketVatIncluded ?? body.marketVatIncluded ?? true,
+          ...bodyAttrs,
+          shortDesc: data.shortDesc ?? body.shortDesc ?? bodyAttrs.shortDesc ?? "",
+          barcode: data.barcode ?? body.barcode ?? bodyAttrs.barcode ?? "",
+          unit: data.unit ?? body.unit ?? bodyAttrs.unit ?? "Adet",
+          manufacturerCode: data.manufacturerCode ?? body.manufacturerCode ?? bodyAttrs.manufacturerCode ?? "",
+          brand: data.brand ?? body.brand ?? bodyAttrs.brand ?? "PEKEFE",
+          model: data.model ?? body.model ?? bodyAttrs.model ?? "",
+          stockType: data.stockType ?? body.stockType ?? bodyAttrs.stockType ?? "Ticari Mal",
+          warehouse: data.warehouse ?? body.warehouse ?? bodyAttrs.warehouse ?? "Merkez Depo",
+          recipeDetails: data.recipeDetails ?? body.recipeDetails ?? bodyAttrs.recipeDetails ?? "",
+          altitude: data.altitude ?? body.altitude ?? bodyAttrs.altitude ?? "",
+          harvestSeason: data.harvestSeason ?? body.harvestSeason ?? bodyAttrs.harvestSeason ?? "",
+          harvestStory: data.harvestStory ?? body.harvestStory ?? bodyAttrs.harvestStory ?? "",
+          ingredients: data.ingredients ?? body.ingredients ?? bodyAttrs.ingredients ?? "",
+          ritual: data.ritual ?? body.ritual ?? bodyAttrs.ritual ?? "",
+          nutrients: data.nutrients ?? body.nutrients ?? data.attributes?.nutrients ?? bodyAttrs.nutrients,
+          hmfLevel: data.hmfLevel ?? body.hmfLevel ?? bodyAttrs.hmfLevel ?? "",
+          specsMaterial: data.specsMaterial ?? body.specsMaterial ?? bodyAttrs.specsMaterial ?? "",
+          specsWeight: data.specsWeight ?? body.specsWeight ?? bodyAttrs.specsWeight ?? "",
+          specsDimensions: data.specsDimensions ?? body.specsDimensions ?? bodyAttrs.specsDimensions ?? "",
+          specsBellows: data.specsBellows ?? body.specsBellows ?? bodyAttrs.specsBellows ?? "",
+          usageGuide: data.usageGuide ?? body.usageGuide ?? bodyAttrs.usageGuide ?? "",
+          warrantyInfo: data.warrantyInfo ?? body.warrantyInfo ?? bodyAttrs.warrantyInfo ?? "",
+          warrantyBadgeLabel: data.warrantyBadgeLabel ?? body.warrantyBadgeLabel ?? bodyAttrs.warrantyBadgeLabel ?? "",
+          warrantyYears: data.warrantyYears ?? body.warrantyYears ?? bodyAttrs.warrantyYears ?? "",
+          warrantyBadgeDesc: data.warrantyBadgeDesc ?? body.warrantyBadgeDesc ?? bodyAttrs.warrantyBadgeDesc ?? "",
+          quickOverview1_title: data.quickOverview1_title ?? body.quickOverview1_title ?? bodyAttrs.quickOverview1_title ?? "",
+          quickOverview1_desc: data.quickOverview1_desc ?? body.quickOverview1_desc ?? bodyAttrs.quickOverview1_desc ?? "",
+          quickOverview2_title: data.quickOverview2_title ?? body.quickOverview2_title ?? bodyAttrs.quickOverview2_title ?? "",
+          quickOverview2_desc: data.quickOverview2_desc ?? body.quickOverview2_desc ?? bodyAttrs.quickOverview2_desc ?? "",
+          quickOverview3_title: data.quickOverview3_title ?? body.quickOverview3_title ?? bodyAttrs.quickOverview3_title ?? "",
+          quickOverview3_desc: data.quickOverview3_desc ?? body.quickOverview3_desc ?? bodyAttrs.quickOverview3_desc ?? "",
+          longDescExtra: data.longDescExtra ?? body.longDescExtra ?? bodyAttrs.longDescExtra ?? "",
+          badgeText1: data.badgeText1 ?? body.badgeText1 ?? bodyAttrs.badgeText1 ?? "",
+          badgeText2: data.badgeText2 ?? body.badgeText2 ?? bodyAttrs.badgeText2 ?? "",
+          unitCoefficients: data.unitCoefficients ?? body.unitCoefficients ?? bodyAttrs.unitCoefficients ?? [],
+          branchPrices: data.branchPrices ?? body.branchPrices ?? bodyAttrs.branchPrices ?? {},
+          marketplaces: data.marketplaces ?? body.marketplaces ?? bodyAttrs.marketplaces ?? [],
+          b2bActive: data.b2bActive ?? body.b2bActive ?? bodyAttrs.b2bActive ?? true,
+          b2bPreOrderable: data.b2bPreOrderable ?? body.b2bPreOrderable ?? bodyAttrs.b2bPreOrderable ?? false,
+          b2bPrice: b2b_base_price,
+          purchaseCurrency: data.purchaseCurrency ?? body.purchaseCurrency ?? bodyAttrs.purchaseCurrency ?? "TRY",
+          purchaseVat: data.purchaseVat ?? body.purchaseVat ?? bodyAttrs.purchaseVat ?? "20",
+          purchaseVatIncluded: data.purchaseVatIncluded ?? body.purchaseVatIncluded ?? bodyAttrs.purchaseVatIncluded ?? false,
+          saleCurrency: data.saleCurrency ?? body.saleCurrency ?? bodyAttrs.saleCurrency ?? "TRY",
+          saleVat: data.saleVat ?? body.saleVat ?? bodyAttrs.saleVat ?? "20",
+          saleVatIncluded: data.saleVatIncluded ?? body.saleVatIncluded ?? bodyAttrs.saleVatIncluded ?? true,
+          retailPrice: data.retailPrice ?? body.retailPrice ?? bodyAttrs.retailPrice ?? sale_price,
+          retailCurrency: data.retailCurrency ?? body.retailCurrency ?? bodyAttrs.retailCurrency ?? "TRY",
+          retailVat: data.retailVat ?? body.retailVat ?? bodyAttrs.retailVat ?? "20",
+          retailVatIncluded: data.retailVatIncluded ?? body.retailVatIncluded ?? bodyAttrs.retailVatIncluded ?? true,
+          webPrice: webPriceAttr > 0 ? webPriceAttr : sale_price,
+          webCurrency: data.webCurrency ?? body.webCurrency ?? bodyAttrs.webCurrency ?? "TRY",
+          webVat: data.webVat ?? body.webVat ?? bodyAttrs.webVat ?? "20",
+          webVatIncluded: data.webVatIncluded ?? body.webVatIncluded ?? bodyAttrs.webVatIncluded ?? true,
+          marketPrice: data.marketPrice ?? body.marketPrice ?? bodyAttrs.marketPrice ?? list_price,
+          marketCurrency: data.marketCurrency ?? body.marketCurrency ?? bodyAttrs.marketCurrency ?? "TRY",
+          marketVat: data.marketVat ?? body.marketVat ?? bodyAttrs.marketVat ?? "20",
+          marketVatIncluded: data.marketVatIncluded ?? body.marketVatIncluded ?? bodyAttrs.marketVatIncluded ?? true,
         },
         isRawMaterial: data.isRawMaterial
       }

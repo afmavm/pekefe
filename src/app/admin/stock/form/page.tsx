@@ -951,9 +951,15 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         } catch (e) {}
       }
 
+      setForm((prev) => ({
+        ...prev,
+        name: newName,
+        sku: newSku,
+        barcode: newBarcode,
+      }));
+      setVariants(clonedVariants);
       setIsDirty(false);
       toast.success(`Yeni kopya stok kartı oluşturuldu ve kaydedildi (${newSku}).`);
-      router.refresh();
       router.push(`/admin/stock/form?id=${encodeURIComponent(createdId)}&sku=${encodeURIComponent(newSku)}`);
     } catch (err) {
       console.error("Card copy error:", err);
@@ -1525,17 +1531,35 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
           return false;
         };
 
-        // 1. Direct API lookup to always fetch latest DB product
-        try {
-          const apiRes = await fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" });
-          if (apiRes.ok) {
-            const apiList = await apiRes.json();
-            if (Array.isArray(apiList)) {
-              product = apiList.find(isMatch);
+        // 1. Direct single-product API lookup first (fast & always fresh from DB)
+        const directLookupKey = targetIdVal || targetSkuVal || targetSlugVal;
+        if (directLookupKey) {
+          try {
+            const singleRes = await fetch(`/api/products/${encodeURIComponent(directLookupKey)}?t=${Date.now()}`, { cache: "no-store" });
+            if (singleRes.ok) {
+              const singleProd = await singleRes.json();
+              if (singleProd && singleProd.sku !== "PKF-TEST-999" && isMatch(singleProd)) {
+                product = singleProd;
+              }
             }
+          } catch (e) {
+            console.warn("Single product API lookup fallback:", e);
           }
-        } catch (e) {
-          console.error("API products fetch failed in form:", e);
+        }
+
+        // 2. Fallback to full products API list
+        if (!product) {
+          try {
+            const apiRes = await fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" });
+            if (apiRes.ok) {
+              const apiList = await apiRes.json();
+              if (Array.isArray(apiList)) {
+                product = apiList.find(isMatch);
+              }
+            }
+          } catch (e) {
+            console.error("API products fetch failed in form:", e);
+          }
         }
 
         // 2. Fallback to local storage if API didn't return

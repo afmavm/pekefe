@@ -545,18 +545,31 @@ export default function Home() {
                   p.oldPrice ?? 
                   0
                 );
-                const varLabel = selectedVar?.attributes?.size || selectedVar?.attributes?.name || selectedVar?.name || selectedVar?.size || "";
+                let vAttrs = selectedVar?.attributes || {};
+                if (typeof vAttrs === "string") {
+                  try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+                }
+                const varLabel = String(vAttrs?.size || selectedVar?.size || vAttrs?.name || selectedVar?.name || "").trim();
+                const variantId = selectedVar?.id && String(selectedVar.id) !== String(p.id) ? String(selectedVar.id) : undefined;
+                const uniqueId = variantId
+                  ? `${p.id}__${variantId}`
+                  : varLabel
+                    ? `${p.id}__${varLabel.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, "-")}`
+                    : String(p.id);
                 const itemToAdd = {
-                  id: selectedVar?.id ? `${p.id}_${selectedVar.id}` : p.id,
-                  productId: p.id,
-                  name: (varLabel && varLabel !== p.name) ? `${p.name} (${varLabel})` : p.name,
+                  id: uniqueId,
+                  productId: String(p.id),
+                  variantId,
+                  variantLabel: varLabel,
+                  name: p.name,
                   price: effectivePrice,
-                  sku: selectedVar?.sku || p.sku || p.id,
+                  stock: selectedVar?.stock ?? p.stock,
+                  sku: selectedVar?.sku || p.sku || uniqueId,
                   image: p.image,
                   quantity: 1
                 };
                 addToCart(itemToAdd);
-                setToastMsg(`${itemToAdd.name} sepete eklendi!`);
+                setToastMsg(`${p.name}${varLabel ? ` (${varLabel})` : ""} sepete eklendi!`);
                 setToastOpen(true);
               }}
             />

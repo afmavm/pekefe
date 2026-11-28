@@ -119,13 +119,46 @@ export default function AllProductsClient({
     return result;
   }, [safeProducts, selectedCategoryObj, allCategories, onlyInStock, searchQuery, maxPrice, sortBy]);
 
-  const handleAddToCart = (product: any) => {
-    const chosenVariant = product?.selectedVariant || null;
+  const handleAddToCart = (product: any, selectedVar?: any) => {
+    const chosenVariant =
+      selectedVar && String(selectedVar.id || "") !== String(product.id)
+        ? selectedVar
+        : (selectedVar?.size || selectedVar?.name || selectedVar?.attributes ? selectedVar : product?.selectedVariant || null);
+
+    let vAttrs = chosenVariant?.attributes || {};
+    if (typeof vAttrs === "string") {
+      try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+    }
+    const size = String(vAttrs?.size || chosenVariant?.size || "").trim();
+    const color = String(vAttrs?.color || chosenVariant?.color || "").trim();
+    const variantLabel =
+      size && color && size !== color
+        ? `${size} · ${color}`
+        : size || color || String(vAttrs?.name || chosenVariant?.name || "").trim();
+
+    const effectivePrice = Number(
+      chosenVariant?.price ?? selectedVar?.price ?? product.activePrice ?? product.price ?? 0
+    );
+    const variantId =
+      chosenVariant?.id && String(chosenVariant.id) !== String(product.id)
+        ? String(chosenVariant.id)
+        : undefined;
+    const uniqueId = variantId
+      ? `${product.id}__${variantId}`
+      : variantLabel
+        ? `${product.id}__${variantLabel.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, "-")}`
+        : String(product.id);
+
     addToCart(
       {
-        id: product.id,
+        id: uniqueId,
+        productId: String(product.id),
+        variantId,
+        variantLabel,
+        sku: chosenVariant?.sku || product.sku || uniqueId,
         name: product.name,
-        price: Number(product.activePrice ?? product.price ?? 0),
+        price: effectivePrice,
+        stock: chosenVariant?.stock ?? product.stock,
         image: product.image,
         category: product.category || "Geleneksel Ürünler",
         variant: chosenVariant,
@@ -133,7 +166,7 @@ export default function AllProductsClient({
       },
       1
     );
-    setToastMsg(`${product.name} sepete eklendi.`);
+    setToastMsg(`${product.name}${variantLabel ? ` (${variantLabel})` : ""} sepete eklendi.`);
     setToastOpen(true);
   };
 
@@ -512,7 +545,7 @@ export default function AllProductsClient({
                   <ProductCard
                     key={product.id}
                     product={product}
-                    onAddToCart={() => handleAddToCart(product)}
+                    onAddToCart={(selectedVar: any) => handleAddToCart(product, selectedVar)}
                   />
                 ))}
               </div>

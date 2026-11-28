@@ -320,12 +320,27 @@ export function useProductDetailState(params) {
       return;
     }
     const variantLabel = getVariantLabel(selectedVariant);
-    const uniqueCartId = selectedVariant?.id
-      ? `${product.id}_${selectedVariant.id}`
-      : variantLabel ? `${product.id}_${variantLabel.replace(/\s+/g, "_")}` : product.id;
+    const variantId = selectedVariant?.id && String(selectedVariant.id) !== String(product.id)
+      ? String(selectedVariant.id)
+      : undefined;
+    const uniqueCartId = variantId
+      ? `${product.id}__${variantId}`
+      : variantLabel
+        ? `${product.id}__${variantLabel.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, "-")}`
+        : String(product.id);
 
     const success = addToCart(
-      { ...product, id: uniqueCartId, productId: product.id, variantLabel, price: finalPrice, sku: selectedVariant?.sku || product.sku || product.id },
+      {
+        ...product,
+        id: uniqueCartId,
+        productId: String(product.id),
+        variantId,
+        variantLabel,
+        selectedVariant,
+        price: finalPrice,
+        stock: selectedVariant?.stock ?? product.stock,
+        sku: selectedVariant?.sku || product.sku || uniqueCartId,
+      },
       quantity
     );
     if (success !== false) {

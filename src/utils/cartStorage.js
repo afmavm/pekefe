@@ -114,11 +114,38 @@ export function addToCart(product, quantity = 1) {
       return false;
     }
 
+    // Build variant label & variantId FIRST so different variants (e.g. 500g vs 1kg) NEVER merge into one cart row
+    const chosenVariant = product.selectedVariant || product.variant || null;
+    let variantLabel = product.variantLabel || "";
+    if (!variantLabel && chosenVariant) {
+      let attrs = chosenVariant.attributes;
+      if (typeof attrs === "string") { try { attrs = JSON.parse(attrs); } catch {} }
+      const size  = (attrs?.size || chosenVariant.size || "").trim();
+      const color = (attrs?.color || chosenVariant.color || "").trim();
+      if (size && color && size !== color) variantLabel = `${size} · ${color}`;
+      else variantLabel = size || color || (attrs?.name || chosenVariant.name || "").trim();
+    }
+    variantLabel = stripHtml(variantLabel);
+
+    const baseProductId = String(product.productId || product.id || "");
+    const variantId = product.variantId
+      ? String(product.variantId)
+      : (chosenVariant?.id && String(chosenVariant.id) !== baseProductId ? String(chosenVariant.id) : "");
+
+    let targetId = String(product.id);
+    if (variantId && !targetId.includes(variantId)) {
+      targetId = `${baseProductId}__${variantId}`;
+    } else if (variantLabel && targetId === baseProductId) {
+      const safeVarKey = variantLabel.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, "-").replace(/^-|-$/g, "");
+      if (safeVarKey) targetId = `${baseProductId}__${safeVarKey}`;
+    }
+
     const store = useCartStore.getState();
-    const targetId = String(product.id);
     const existingItem = (store.items || []).find(item => String(item.id) === targetId);
     const currentQty = existingItem ? Number(existingItem.quantity || 1) : 0;
-    const maxStock = product.stock != null ? Number(product.stock) : product.stock_quantity != null ? Number(product.stock_quantity) : (existingItem?.stock ?? 999);
+    const maxStock = chosenVariant?.stock != null
+      ? Number(chosenVariant.stock)
+      : (product.stock != null ? Number(product.stock) : product.stock_quantity != null ? Number(product.stock_quantity) : (existingItem?.stock ?? 999));
 
     if (currentQty + quantity > maxStock) {
       if (typeof window !== "undefined") {
@@ -135,25 +162,17 @@ export function addToCart(product, quantity = 1) {
       ? product.images[0]
       : (product.image || product.img || "/premium-pekefe-kavanoz.png");
 
-    // Build variant label: prefer explicit variantLabel, then size·color from selected variant attrs
-    let variantLabel = product.variantLabel || "";
-    if (!variantLabel && product.selectedVariant) {
-      const v = product.selectedVariant;
-      let attrs = v.attributes;
-      if (typeof attrs === "string") { try { attrs = JSON.parse(attrs); } catch(e) {} }
-      const size  = (attrs?.size  || "").trim();
-      const color = (attrs?.color || "").trim();
-      if (size && color && size !== color) variantLabel = `${size} · ${color}`;
-      else variantLabel = size || color || "";
-    }
-
     const cleanName = stripHtml(product.name || "");
     const rawDesc = product.shortDesc || product.meta || product.desc || "";
     const cleanDesc = stripHtml(rawDesc);
     const shortText = cleanDesc.length > 80 ? cleanDesc.substring(0, 80) + "..." : cleanDesc;
+    const resolvedSku = chosenVariant?.sku || product.sku || targetId;
 
     store.addItem({
       id: targetId,
+      productId: baseProductId,
+      variantId: variantId || undefined,
+      sku: resolvedSku,
       name: cleanName,
       price: price,
       quantity,
@@ -161,7 +180,7 @@ export function addToCart(product, quantity = 1) {
       stock_quantity: maxStock,
       image,
       img: image,
-      variantLabel: stripHtml(variantLabel),
+      variantLabel,
       desc: shortText || "Premium Mahsul",
       badge: product.tag || product.badge || "Doğal"
     });

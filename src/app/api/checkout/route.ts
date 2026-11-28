@@ -72,8 +72,13 @@ async function findProductForCartItem(dbClient: any, item: any) {
     const rawId = item.id.trim();
     candidateIds.push(rawId);
 
-    // 3. Prefix before underscore if item.id is formatted like "productId_variantId"
-    if (rawId.includes("_")) {
+    // 3. Prefix before __ or _ if item.id is formatted like "productId__variantId" or "productId_variantId"
+    if (rawId.includes("__")) {
+      const prefix = rawId.split("__")[0];
+      if (prefix && prefix.trim()) {
+        candidateIds.push(prefix.trim());
+      }
+    } else if (rawId.includes("_")) {
       const prefix = rawId.split("_")[0];
       if (prefix && prefix.trim()) {
         candidateIds.push(prefix.trim());
@@ -86,7 +91,7 @@ async function findProductForCartItem(dbClient: any, item: any) {
     candidateSkus.push(item.sku.trim());
   }
 
-  // Try Prisma first if available
+  // Try Prisma first if available (include variants for exact variant price/stock resolution)
   try {
     if (dbClient?.product) {
       if (candidateIds.length > 0 || candidateSkus.length > 0) {
@@ -97,6 +102,7 @@ async function findProductForCartItem(dbClient: any, item: any) {
               ...candidateSkus.map((sku) => ({ sku })),
             ],
           },
+          include: { variants: true },
         });
         if (product) return product;
       }
@@ -114,6 +120,7 @@ async function findProductForCartItem(dbClient: any, item: any) {
                 { name: { contains: cleanName } },
               ],
             },
+            include: { variants: true },
           });
           if (product) return product;
         }
@@ -150,6 +157,7 @@ async function findProductForCartItem(dbClient: any, item: any) {
         cartDiscountRate: 0,
         b2b_base_price: found.b2b_base_price ?? found.attributes?.b2bPrice ?? Number(found.price || 0),
         attributes: found.attributes || {},
+        variants: Array.isArray(found.variants) ? found.variants : [],
       };
     }
   }
@@ -291,12 +299,50 @@ export async function POST(request: NextRequest) {
         }, { status: 400 });
       }
 
-      const webRetailVal = resolveWebRetailPrice(product) || Number(item.price || 0);
+      // Match exact selected variant (500g vs 1kg etc.) so server price & operator summary are 100% accurate
+      const variantsList = Array.isArray(product.variants) ? product.variants : [];
+      const rawItemId = String(item.id || "");
+      const idSuffix = rawItemId.includes("__")
+        ? rawItemId.split("__").slice(1).join("__")
+        : rawItemId.includes("_")
+          ? rawItemId.split("_").slice(1).join("_")
+          : "";
+      const targetVarId = String(item.variantId || idSuffix || "").trim();
+      const targetVarLabel = String(item.variantLabel || "").trim().toLowerCase();
+      const targetSku = String(item.sku || "").trim().toLowerCase();
+
+      const matchedVariant = variantsList.find((v: any) => {
+        if (!v) return false;
+        if (targetVarId && String(v.id || "") === targetVarId) return true;
+        if (targetSku && v.sku && String(v.sku).trim().toLowerCase() === targetSku) return true;
+        let vAttrs: any = v.attributes || {};
+        if (typeof vAttrs === "string") {
+          try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+        }
+        const vLabel = String(vAttrs?.size || v.size || vAttrs?.name || v.name || "").trim().toLowerCase();
+        if (targetVarLabel && vLabel && (vLabel === targetVarLabel || targetVarLabel.includes(vLabel))) return true;
+        return false;
+      }) || null;
+
+      let variantWebPrice = 0;
+      let variantB2bPrice = 0;
+      if (matchedVariant) {
+        let vAttrs: any = matchedVariant.attributes || {};
+        if (typeof vAttrs === "string") {
+          try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+        }
+        variantWebPrice = Number(matchedVariant.price || 0);
+        variantB2bPrice = Number(matchedVariant.b2bPrice ?? vAttrs?.b2bPrice ?? 0);
+      }
+
+      const webRetailVal = variantWebPrice > 0 ? variantWebPrice : (resolveWebRetailPrice(product) || Number(item.price || 0));
       const groupOverride = isB2BUser ? b2bPrices.find((bp: any) => bp.productId === product.id) : null;
       const basePriceVal = isB2BUser
-        ? (groupOverride && Number(groupOverride.price) > 0
-            ? Number(groupOverride.price)
-            : (resolveB2BBasePrice(product) || webRetailVal))
+        ? (variantB2bPrice > 0
+            ? variantB2bPrice
+            : groupOverride && Number(groupOverride.price) > 0
+              ? Number(groupOverride.price)
+              : (resolveB2BBasePrice(product) || webRetailVal))
         : webRetailVal;
 
       const costVal = (typeof product.cost?.toNumber === 'function')
@@ -428,6 +474,14 @@ export async function POST(request: NextRequest) {
           });
         }
 
+        const formatOrderSummaryItem = (item: any) => {
+          const baseName = String(item.name || "").trim();
+          const vLabel = String(item.variantLabel || "").trim();
+          const hasLabelInName = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
+          const displayName = vLabel && !hasLabelInName ? `${baseName} [${vLabel}]` : baseName;
+          return `${displayName} (${item.quantity})`;
+        };
+
         const order = await tx.order.create({
           data: {
             id: customOrderId,
@@ -435,7 +489,7 @@ export async function POST(request: NextRequest) {
             total: verifiedTotal,
             shippingFee: shippingFee,
             status: paymentMethod === "bankTransfer" ? "Ödeme Bekliyor" : "Yeni",
-            summary: `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` + cart.map((item: any) => `${item.name} (${item.quantity})`).join(", "),
+            summary: `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` + cart.map(formatOrderSummaryItem).join(", "),
             type: orderType,
             method: paymentMethod === "creditCard" ? "Kredi Kartı" : paymentMethod === "bankTransfer" ? "Banka Havalesi" : paymentMethod === "cashOnDelivery" ? "Kapıda Ödeme" : "Açık Hesap"
           }
@@ -498,7 +552,13 @@ export async function POST(request: NextRequest) {
         shippingFee: Number(shippingFee || 0),
         type: orderType,
         method: paymentMethod === "creditCard" ? "Kredi Kartı" : paymentMethod === "bankTransfer" ? "Banka Havalesi" : paymentMethod === "cashOnDelivery" ? "Kapıda Ödeme" : "Açık Hesap",
-        summary: `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` + cart.map((item: any) => `${item.name} (${item.quantity})`).join(", "),
+        summary: `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` + cart.map((item: any) => {
+          const baseName = String(item.name || "").trim();
+          const vLabel = String(item.variantLabel || "").trim();
+          const hasLabelInName = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
+          const displayName = vLabel && !hasLabelInName ? `${baseName} [${vLabel}]` : baseName;
+          return `${displayName} (${item.quantity})`;
+        }).join(", "),
         cargoCompany: selectedCarrierName,
         items: cart
       });
@@ -516,7 +576,8 @@ export async function POST(request: NextRequest) {
         // Prisma üzerinde ana stok, depo lokasyon stoğu ve çıkış hareketini senkronize işle
         try {
           if (item.productId || item.id) {
-            const prodId = String(item.productId || item.id).split('_')[0];
+            const rawStr = String(item.productId || item.id);
+            const prodId = rawStr.includes("__") ? rawStr.split("__")[0] : rawStr.split("_")[0];
             const dbProd = await prisma.product.findFirst({
               where: { OR: [{ id: prodId }, { sku: prodId }] },
               select: { id: true },
@@ -526,6 +587,28 @@ export async function POST(request: NextRequest) {
                 where: { id: dbProd.id },
                 data: { stock: { decrement: qty } },
               });
+
+              // Varyant stoğunu da düşür (500g / 1kg bazlı doğru stok takibi)
+              const targetVarId = item.variantId || (rawStr.includes("__") ? rawStr.split("__")[1] : undefined);
+              if (targetVarId || item.sku) {
+                try {
+                  const dbVariant = await prisma.productVariant.findFirst({
+                    where: {
+                      productId: dbProd.id,
+                      OR: [
+                        ...(targetVarId ? [{ id: String(targetVarId) }] : []),
+                        ...(item.sku ? [{ sku: String(item.sku) }] : []),
+                      ],
+                    },
+                  });
+                  if (dbVariant) {
+                    await prisma.productVariant.update({
+                      where: { id: dbVariant.id },
+                      data: { stock: Math.max(0, Number(dbVariant.stock || 0) - qty) },
+                    });
+                  }
+                } catch {}
+              }
 
               let deductedWarehouseId: string | undefined;
               try {

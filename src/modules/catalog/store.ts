@@ -3,12 +3,16 @@ import { persist } from "zustand/middleware";
 
 export interface CartItem {
   id: string;
+  productId?: string;
+  variantId?: string;
   name: string;
   price: number;
   originalPrice?: number;
   cartDiscountRate?: number;
   quantity: number; // Normalized field
   qty: number;      // Landing page fallback
+  stock?: number;
+  stock_quantity?: number;
   image: string;
   img?: string;     // B2C fallback
   desc?: string;    // B2C item description

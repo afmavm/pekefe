@@ -158,12 +158,123 @@ function getWebPrice(p: Product): number {
   return Number(p.price || attrs.salePrice || 0) || 0;
 }
 
-function getPrimaryImage(p: Product): string {
-  if (p.image && typeof p.image === "string" && p.image.trim() !== "") return p.image.trim();
-  if (Array.isArray(p.images) && p.images.length > 0 && typeof p.images[0] === "string") {
-    return p.images[0].trim();
+function getB2BPrice(p: Product): number {
+  const attrs = parseAttributes(p.attributes);
+  if (p.b2b_base_price !== null && p.b2b_base_price !== undefined && Number(p.b2b_base_price) > 0) {
+    return Number(p.b2b_base_price);
   }
-  return "";
+  if (attrs.b2bPrice !== undefined && attrs.b2bPrice !== null && Number(attrs.b2bPrice) > 0) {
+    return Number(attrs.b2bPrice);
+  }
+  return 0;
+}
+
+function getPrimaryImage(p: Product): string {
+  const isImg = (u: string) =>
+    Boolean(u && typeof u === "string" && u.trim() !== "" && !/\.(mp4|mov|webm|avi)(\?|$)/i.test(u.trim()));
+
+  if (p.image && isImg(p.image)) return p.image.trim();
+
+  let imgs: any[] = [];
+  if (Array.isArray(p.images)) {
+    imgs = p.images;
+  } else if (typeof p.images === "string") {
+    try {
+      const parsed = JSON.parse(p.images);
+      if (Array.isArray(parsed)) imgs = parsed;
+    } catch {}
+  }
+  const firstImg = imgs.find((u) => isImg(String(u || "")));
+  return firstImg ? String(firstImg).trim() : "";
+}
+
+// Helvetica supports Latin-1 (ö, ü, ç, Ö, Ü, Ç) natively; only map ğ/Ğ/ş/Ş/ı/İ to avoid garbled glyphs
+function pdfSafeTr(text: string): string {
+  if (!text) return "";
+  return String(text)
+    .replace(/ğ/g, "g")
+    .replace(/Ğ/g, "G")
+    .replace(/ş/g, "s")
+    .replace(/Ş/g, "S")
+    .replace(/ı/g, "i")
+    .replace(/İ/g, "I")
+    .replace(/[–—]/g, "-")
+    .replace(/[₺]/g, "TL");
+}
+
+function formatPdfCurrency(amount: number): string {
+  return `${(Number(amount) || 0).toLocaleString("tr-TR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} TL`;
+}
+
+async function loadImageAsJpegDataUrl(
+  rawUrl: string,
+  sizePx = 180,
+  fit: "cover" | "contain" = "cover",
+  bgColor = "#ffffff"
+): Promise<string | null> {
+  if (!rawUrl || typeof window === "undefined") return null;
+  const resolvedUrl =
+    rawUrl.startsWith("http://") || rawUrl.startsWith("https://") || rawUrl.startsWith("data:")
+      ? rawUrl
+      : rawUrl.startsWith("/")
+      ? `${window.location.origin}${rawUrl}`
+      : `${window.location.origin}/${rawUrl}`;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = setTimeout(() => resolve(null), 5000);
+
+    img.onload = () => {
+      clearTimeout(timer);
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = sizePx;
+        canvas.height = sizePx;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(null);
+          return;
+        }
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, sizePx, sizePx);
+
+        const iw = img.naturalWidth || img.width || sizePx;
+        const ih = img.naturalHeight || img.height || sizePx;
+
+        if (fit === "contain") {
+          const pad = Math.round(sizePx * 0.08);
+          const maxW = sizePx - pad * 2;
+          const maxH = sizePx - pad * 2;
+          const scale = Math.min(maxW / iw, maxH / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(img, (sizePx - dw) / 2, (sizePx - dh) / 2, dw, dh);
+        } else {
+          const scale = Math.max(sizePx / iw, sizePx / ih);
+          const sw = sizePx / scale;
+          const sh = sizePx / scale;
+          const sx = (iw - sw) / 2;
+          const sy = (ih - sh) / 2;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sizePx, sizePx);
+        }
+
+        resolve(canvas.toDataURL("image/jpeg", 0.88));
+      } catch {
+        resolve(null);
+      }
+    };
+
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(null);
+    };
+
+    img.src = resolvedUrl;
+  });
 }
 
 export default function StockProductionPage() {
@@ -603,59 +714,435 @@ export default function StockProductionPage() {
     }
   };
 
-  // Export products list to PDF file
-  const handleExportPdf = (mode: "selected" | "all") => {
+  // Export products list to executive branded PDF catalog with product images
+  const handleExportPdf = async (mode: "selected" | "all") => {
+    const targetProducts =
+      mode === "selected"
+        ? filteredAllProducts.filter((p) => selectedRows.has(p.id))
+        : filteredAllProducts;
+
+    if (targetProducts.length === 0) {
+      toast.error("Aktarılacak ürün bulunamadı. Lütfen önce ürün seçtiğinizden emin olun.");
+      return;
+    }
+
+    setIsPdfDropdownOpen(false);
+    const loadingToastId = toast.loading(
+      `PDF ürün kataloğu ve ${targetProducts.length} ürün görseli hazırlanıyor...`
+    );
+
     try {
-      const targetProducts =
-        mode === "selected"
-          ? filteredAllProducts.filter((p) => selectedRows.has(p.id))
-          : filteredAllProducts;
-
-      if (targetProducts.length === 0) {
-        toast.error("Aktarılacak ürün bulunamadı. Lütfen önce ürün seçtiğinizden emin olun.");
-        return;
-      }
-
-      const doc = new jsPDF();
-
-      doc.setFont("Helvetica", "bold");
-      doc.setFontSize(15);
-      doc.text("PEKEFE Ispir Yoresel Urunler - URUN KATALOGU", 14, 15);
-
-      doc.setFont("Helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text(`Rapor Tarihi: ${new Date().toLocaleString("tr-TR")}`, 14, 22);
-      doc.text(`Toplam Urun Sayisi: ${targetProducts.length}`, 14, 27);
-
-      const headers = [["Urun Adi", "SKU", "Kategori", "Maliyet", "Fiyat", "Stok", "Tip"]];
-      const rows = targetProducts.map((p) => [
-        trToEng(p.name || ""),
-        trToEng(p.sku || ""),
-        trToEng(p.category || "Genel"),
-        `TL ${(Number(p.cost) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 })}`,
-        p.isRawMaterial
-          ? "-"
-          : `TL ${getWebPrice(p).toLocaleString("tr-TR", { minimumFractionDigits: 2 })}`,
-        getEffectiveStock(p).toLocaleString("tr-TR"),
-        p.isRawMaterial ? "Hammadde" : "Mamul",
+      // 1. Pre-load PEKEFE logo & all product thumbnails in parallel
+      const [logoDataUrl, ...thumbResults] = await Promise.all([
+        loadImageAsJpegDataUrl("/logo.png", 160, "contain", "#ffffff"),
+        ...targetProducts.map((p) => {
+          const imgUrl = getPrimaryImage(p);
+          return imgUrl ? loadImageAsJpegDataUrl(imgUrl, 160, "cover", "#ffffff") : Promise.resolve(null);
+        }),
       ]);
 
-      autoTable(doc, {
-        startY: 32,
-        head: headers,
-        body: rows,
-        theme: "striped",
-        headStyles: { fillColor: [107, 29, 47] }, // PEKEFE Burgundy (#6b1d2f)
-        styles: { font: "Helvetica", fontSize: 9 },
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth(); // 297mm
+      const pageHeight = doc.internal.pageSize.getHeight(); // 210mm
+      const marginX = 12;
+
+      // Brand palette
+      const BURGUNDY: [number, number, number] = [107, 29, 47];
+      const BURGUNDY_DARK: [number, number, number] = [74, 18, 32];
+      const GOLD: [number, number, number] = [201, 162, 77];
+      const CREAM: [number, number, number] = [250, 248, 245];
+      const STONE_BORDER: [number, number, number] = [228, 222, 214];
+      const TEXT_DARK: [number, number, number] = [34, 30, 28];
+      const TEXT_MUTED: [number, number, number] = [115, 108, 102];
+
+      // 2. Executive Branded Header Banner (Page 1)
+      doc.setFillColor(...BURGUNDY);
+      doc.rect(0, 0, pageWidth, 27, "F");
+      // Subtle darker accent bar on right
+      doc.setFillColor(...BURGUNDY_DARK);
+      doc.rect(pageWidth - 78, 0, 78, 27, "F");
+      // Gold accent line under banner
+      doc.setFillColor(...GOLD);
+      doc.rect(0, 27, pageWidth, 1.2, "F");
+
+      // Brand Logo box
+      let titleX = marginX;
+      if (logoDataUrl) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(marginX, 4.5, 18, 18, 2.5, 2.5, "F");
+        doc.addImage(logoDataUrl, "JPEG", marginX + 1, 5.5, 16, 16);
+        titleX = marginX + 22;
+      }
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text(pdfSafeTr("PEKEFE İSPİR YÖRESEL ÜRÜNLER"), titleX, 12.5);
+
+      doc.setTextColor(238, 222, 185);
+      doc.setFont("Helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.text(pdfSafeTr("RESMİ ÜRÜN KATALOĞU & STOK / FİYAT LİSTESİ"), titleX, 18.5);
+
+      doc.setTextColor(220, 208, 210);
+      doc.setFontSize(7.5);
+      doc.text(pdfSafeTr("Erzurum / İspir  ·  Katkısız & İlave Şekersiz Doğal Mahsuller"), titleX, 23.2);
+
+      // Right metadata block
+      const nowStr = new Date().toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const scopeLabel = mode === "selected" ? "Seçili Ürünler" : "Tüm Katalog";
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(8);
+      doc.text(pdfSafeTr(`Kapsam: ${scopeLabel}`), pageWidth - marginX, 10, { align: "right" });
+      doc.setFont("Helvetica", "normal");
+      doc.setTextColor(235, 225, 228);
+      doc.setFontSize(7.5);
+      doc.text(pdfSafeTr(`Tarih: ${nowStr}`), pageWidth - marginX, 15.5, { align: "right" });
+      doc.text("www.pekefe.com", pageWidth - marginX, 21, { align: "right" });
+
+      // 3. Executive KPI Summary Strip (4 Cards)
+      let totalStockUnits = 0;
+      let totalCostValue = 0;
+      let liveCount = 0;
+      let criticalCount = 0;
+      let marginSum = 0;
+      let marginCount = 0;
+
+      targetProducts.forEach((p) => {
+        const st = getEffectiveStock(p);
+        const costVal = Number(p.cost) || 0;
+        const webVal = p.isRawMaterial ? 0 : getWebPrice(p);
+        const crit = Number(p.criticalLimit ?? 5);
+        const isLive = p.active !== false && p.isDeleted !== true;
+
+        totalStockUnits += st;
+        totalCostValue += st * costVal;
+        if (isLive) liveCount++;
+        if (st <= crit) criticalCount++;
+        if (!p.isRawMaterial && webVal > 0 && costVal > 0) {
+          marginSum += ((webVal - costVal) / webVal) * 100;
+          marginCount++;
+        }
       });
 
+      const avgMargin = marginCount > 0 ? Math.round(marginSum / marginCount) : 0;
+      const kpiY = 31.5;
+      const kpiH = 14.5;
+      const kpiGap = 4;
+      const kpiW = (pageWidth - marginX * 2 - kpiGap * 3) / 4;
+
+      const kpiCards = [
+        {
+          label: "TOPLAM ÜRÜN",
+          value: `${targetProducts.length} Kart`,
+          sub: `${liveCount} Yayında · ${targetProducts.length - liveCount} Pasif`,
+          accent: BURGUNDY,
+        },
+        {
+          label: "TOPLAM STOK",
+          value: `${totalStockUnits.toLocaleString("tr-TR")} Adet`,
+          sub: criticalCount > 0 ? `${criticalCount} Kritik / Tükenen` : "Tüm stoklar sağlıklı",
+          accent: criticalCount > 0 ? ([190, 45, 55] as [number, number, number]) : ([22, 130, 80] as [number, number, number]),
+        },
+        {
+          label: "STOK MALİYET DEĞERİ",
+          value: formatPdfCurrency(totalCostValue),
+          sub: "Birim maliyet × mevcut stok",
+          accent: GOLD,
+        },
+        {
+          label: "ORTALAMA KÂR MARJI",
+          value: marginCount > 0 ? `%${avgMargin}` : "-",
+          sub: "Web satış fiyatına göre",
+          accent: [22, 130, 80] as [number, number, number],
+        },
+      ];
+
+      kpiCards.forEach((card, idx) => {
+        const cx = marginX + idx * (kpiW + kpiGap);
+        doc.setFillColor(...CREAM);
+        doc.setDrawColor(...STONE_BORDER);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(cx, kpiY, kpiW, kpiH, 2, 2, "FD");
+        // Left accent stripe
+        doc.setFillColor(...card.accent);
+        doc.rect(cx, kpiY, 1.5, kpiH, "F");
+
+        doc.setTextColor(...TEXT_MUTED);
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(6.5);
+        doc.text(pdfSafeTr(card.label), cx + 4.5, kpiY + 4.5);
+
+        doc.setTextColor(...TEXT_DARK);
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.text(pdfSafeTr(card.value), cx + 4.5, kpiY + 9.8);
+
+        doc.setTextColor(...TEXT_MUTED);
+        doc.setFont("Helvetica", "normal");
+        doc.setFontSize(6.5);
+        doc.text(pdfSafeTr(card.sub), cx + 4.5, kpiY + 13);
+      });
+
+      // 4. Build Table Rows (with variant summary, B2B price, margin, status)
+      const rowMeta = targetProducts.map((p, idx) => {
+        const costVal = Number(p.cost) || 0;
+        const webVal = p.isRawMaterial ? 0 : getWebPrice(p);
+        const b2bVal = p.isRawMaterial ? 0 : getB2BPrice(p);
+        const stockVal = getEffectiveStock(p);
+        const crit = Number(p.criticalLimit ?? 5);
+        const isLive = p.active !== false && p.isDeleted !== true;
+        const marginPct =
+          !p.isRawMaterial && webVal > 0 && costVal > 0
+            ? Math.round(((webVal - costVal) / webVal) * 100)
+            : null;
+
+        // Compact variant/gramaj line if product has variants
+        let variantLine = "";
+        if (Array.isArray(p.variants) && p.variants.length > 0) {
+          const labels = p.variants
+            .slice(0, 4)
+            .map((v: any) => {
+              const va = parseAttributes(v.attributes);
+              const sizeStr = va.size || v.size || v.name || "";
+              const vPrice = Number(v.price || 0);
+              return sizeStr
+                ? vPrice > 0
+                  ? `${sizeStr} (${vPrice.toLocaleString("tr-TR")} TL)`
+                  : sizeStr
+                : "";
+            })
+            .filter(Boolean);
+          if (labels.length > 0) {
+            const extra = p.variants.length > 4 ? ` +${p.variants.length - 4}` : "";
+            variantLine = `\nVaryant: ${labels.join(" · ")}${extra}`;
+          }
+        }
+
+        const displayName = pdfSafeTr(`${p.name || ""}${variantLine}`);
+        const typeTag = p.isRawMaterial ? "Hammadde" : "Mamul";
+
+        return {
+          thumb: thumbResults[idx] || null,
+          marginPct,
+          isCritical: stockVal <= crit,
+          isLive,
+          cells: [
+            "", // Görsel (drawn in didDrawCell)
+            displayName,
+            pdfSafeTr(p.sku || "-"),
+            pdfSafeTr(`${p.category || "Genel"}\n(${typeTag})`),
+            formatPdfCurrency(costVal),
+            p.isRawMaterial || b2bVal <= 0 ? "-" : formatPdfCurrency(b2bVal),
+            p.isRawMaterial ? "-" : formatPdfCurrency(webVal),
+            marginPct !== null ? `%${marginPct}` : "-",
+            stockVal.toLocaleString("tr-TR"),
+            isLive ? "Yayinda" : "Pasif",
+          ],
+        };
+      });
+
+      const headers = [
+        [
+          pdfSafeTr("Görsel"),
+          pdfSafeTr("Ürün Adı & Varyantlar"),
+          "SKU",
+          "Kategori",
+          "Maliyet",
+          pdfSafeTr("B2B Fiyat"),
+          pdfSafeTr("Web Fiyat"),
+          "Marj",
+          "Stok",
+          "Durum",
+        ],
+      ];
+
+      autoTable(doc, {
+        startY: 50,
+        margin: { left: marginX, right: marginX, top: 18, bottom: 16 },
+        head: headers,
+        body: rowMeta.map((r) => r.cells),
+        foot: [
+          [
+            "",
+            pdfSafeTr(`GENEL TOPLAM (${targetProducts.length} Ürün)`),
+            "",
+            "",
+            formatPdfCurrency(totalCostValue),
+            "",
+            "",
+            marginCount > 0 ? `%${avgMargin}` : "-",
+            totalStockUnits.toLocaleString("tr-TR"),
+            `${liveCount}/${targetProducts.length}`,
+          ],
+        ],
+        showFoot: "lastPage",
+        theme: "grid",
+        styles: {
+          font: "Helvetica",
+          fontSize: 8,
+          cellPadding: { top: 2.8, right: 2.5, bottom: 2.8, left: 2.5 },
+          valign: "middle",
+          textColor: TEXT_DARK,
+          lineColor: STONE_BORDER,
+          lineWidth: 0.2,
+          overflow: "linebreak",
+        },
+        headStyles: {
+          fillColor: BURGUNDY,
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 7.8,
+          halign: "left",
+          cellPadding: { top: 3.5, right: 2.5, bottom: 3.5, left: 2.5 },
+        },
+        footStyles: {
+          fillColor: [243, 237, 230],
+          textColor: BURGUNDY,
+          fontStyle: "bold",
+          fontSize: 8,
+        },
+        alternateRowStyles: {
+          fillColor: [252, 250, 247],
+        },
+        columnStyles: {
+          0: { cellWidth: 20, halign: "center", minCellHeight: 19 },
+          1: { cellWidth: 78, halign: "left" },
+          2: { cellWidth: 27, halign: "left", fontSize: 7.5 },
+          3: { cellWidth: 28, halign: "left", fontSize: 7.5 },
+          4: { cellWidth: 24, halign: "right" },
+          5: { cellWidth: 24, halign: "right" },
+          6: { cellWidth: 24, halign: "right", fontStyle: "bold", textColor: BURGUNDY },
+          7: { cellWidth: 15, halign: "center", fontStyle: "bold" },
+          8: { cellWidth: 17, halign: "right", fontStyle: "bold" },
+          9: { cellWidth: 16, halign: "center", fontStyle: "bold", fontSize: 7.5 },
+        },
+        didParseCell: (data) => {
+          // Right-align numeric column headers
+          if (data.section === "head" && [4, 5, 6, 8].includes(data.column.index)) {
+            data.cell.styles.halign = "right";
+          }
+          if (data.section === "head" && [0, 7, 9].includes(data.column.index)) {
+            data.cell.styles.halign = "center";
+          }
+          if (data.section === "foot" && [4, 8].includes(data.column.index)) {
+            data.cell.styles.halign = "right";
+          }
+          if (data.section === "foot" && [7, 9].includes(data.column.index)) {
+            data.cell.styles.halign = "center";
+          }
+
+          if (data.section === "body") {
+            const meta = rowMeta[data.row.index];
+            if (!meta) return;
+
+            // Color-coded profit margin
+            if (data.column.index === 7 && meta.marginPct !== null) {
+              if (meta.marginPct >= 30) {
+                data.cell.styles.textColor = [22, 130, 80];
+              } else if (meta.marginPct >= 15) {
+                data.cell.styles.textColor = [180, 110, 15];
+              } else {
+                data.cell.styles.textColor = [190, 45, 55];
+              }
+            }
+            // Critical stock highlight
+            if (data.column.index === 8 && meta.isCritical) {
+              data.cell.styles.textColor = [190, 45, 55];
+            }
+            // Status color
+            if (data.column.index === 9) {
+              data.cell.styles.textColor = meta.isLive ? [22, 130, 80] : [130, 125, 120];
+            }
+          }
+        },
+        didDrawCell: (data) => {
+          if (data.section === "body" && data.column.index === 0) {
+            const meta = rowMeta[data.row.index];
+            const imgSize = 15;
+            const imgX = data.cell.x + (data.cell.width - imgSize) / 2;
+            const imgY = data.cell.y + (data.cell.height - imgSize) / 2;
+
+            if (meta?.thumb) {
+              doc.addImage(meta.thumb, "JPEG", imgX, imgY, imgSize, imgSize);
+              doc.setDrawColor(...STONE_BORDER);
+              doc.setLineWidth(0.25);
+              doc.rect(imgX, imgY, imgSize, imgSize, "S");
+            } else {
+              doc.setFillColor(244, 240, 235);
+              doc.setDrawColor(...STONE_BORDER);
+              doc.setLineWidth(0.25);
+              doc.roundedRect(imgX, imgY, imgSize, imgSize, 1.5, 1.5, "FD");
+              doc.setTextColor(165, 158, 150);
+              doc.setFont("Helvetica", "bold");
+              doc.setFontSize(5.5);
+              doc.text("GÖRSEL", imgX + imgSize / 2, imgY + imgSize / 2 - 0.5, { align: "center" });
+              doc.text("YOK", imgX + imgSize / 2, imgY + imgSize / 2 + 2.5, { align: "center" });
+            }
+          }
+        },
+      });
+
+      // 5. Continuation Page Mini-Headers & Page Footers across ALL pages
+      const totalPages = doc.getNumberOfPages();
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        doc.setPage(pageNum);
+
+        // Mini branded header on page 2+
+        if (pageNum > 1) {
+          doc.setFillColor(...BURGUNDY);
+          doc.rect(0, 0, pageWidth, 11, "F");
+          doc.setFillColor(...GOLD);
+          doc.rect(0, 11, pageWidth, 0.7, "F");
+          doc.setTextColor(255, 255, 255);
+          doc.setFont("Helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.text(pdfSafeTr("PEKEFE İSPİR YÖRESEL ÜRÜNLER  ·  ÜRÜN KATALOĞU"), marginX, 7.2);
+          doc.setFont("Helvetica", "normal");
+          doc.setFontSize(7.5);
+          doc.text(pdfSafeTr(`Tarih: ${nowStr}`), pageWidth - marginX, 7.2, { align: "right" });
+        }
+
+        // Corporate Footer on every page
+        const footerY = pageHeight - 9;
+        doc.setDrawColor(...GOLD);
+        doc.setLineWidth(0.4);
+        doc.line(marginX, footerY - 3.5, pageWidth - marginX, footerY - 3.5);
+
+        doc.setTextColor(...TEXT_MUTED);
+        doc.setFont("Helvetica", "normal");
+        doc.setFontSize(7);
+        doc.text(
+          pdfSafeTr("PEKEFE İspir Yöresel Ürünler  |  Erzurum / İspir  |  www.pekefe.com"),
+          marginX,
+          footerY
+        );
+        doc.text(
+          pdfSafeTr("Ticari Katalog — Fiyatlar ve stoklar rapor tarihindeki güncel verileri yansıtır."),
+          pageWidth / 2,
+          footerY,
+          { align: "center" }
+        );
+        doc.setFont("Helvetica", "bold");
+        doc.setTextColor(...BURGUNDY);
+        doc.text(`Sayfa ${pageNum} / ${totalPages}`, pageWidth - marginX, footerY, { align: "right" });
+      }
+
       const fileSuffix = mode === "selected" ? "Secilenler" : "Tumunu";
-      doc.save(`PEKEFE_Urun_Listesi_${fileSuffix}_${new Date().toISOString().split("T")[0]}.pdf`);
-      toast.success("PDF listesi başarıyla indirildi.");
-      setIsPdfDropdownOpen(false);
+      doc.save(`PEKEFE_Urun_Katalogu_${fileSuffix}_${new Date().toISOString().split("T")[0]}.pdf`);
+      toast.success("Görselli profesyonel PDF ürün kataloğu başarıyla indirildi.", {
+        id: loadingToastId,
+      });
     } catch (error) {
       console.error("PDF export error:", error);
-      toast.error("PDF dışa aktarma sırasında hata oluştu.");
+      toast.error("PDF dışa aktarma sırasında hata oluştu.", { id: loadingToastId });
     }
   };
 

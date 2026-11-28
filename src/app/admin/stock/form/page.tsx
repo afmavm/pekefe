@@ -1667,6 +1667,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
   // Media link inputs
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [generatingField, setGeneratingField] = useState<string | null>(null);
+  const [lastAiModel, setLastAiModel] = useState<string | null>(null);
 
   const handleGenerateAiSeo = async (targetField: string = "all") => {
     if (!form.name || !form.name.trim()) {
@@ -1684,7 +1685,12 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         body: JSON.stringify({
           productName: form.name,
           category: form.category,
-          description: form.shortDesc || form.description,
+          description: form.shortDesc || form.desc || "",
+          harvestStory: form.harvestStory || "",
+          ingredients: form.ingredients || "",
+          price: Number(form.webPrice || form.retailPrice || 0),
+          unit: form.unit || "",
+          variants: variants.map((v: any) => v.size || v.name).filter(Boolean),
           targetField,
         })
       });
@@ -1693,6 +1699,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
       if (res.ok && json.success && json.data) {
         const d = json.data;
+        const engineLabel = json.source === "gemini-ai" ? `Google ${json.model || "gemini-2.5-flash"}` : "Yerel Kural Motoru";
+        setLastAiModel(engineLabel);
+
         setForm(prev => {
           const next = { ...prev };
           if (targetField === "all" || targetField === "seoTitle") next.seoTitle = d.seoTitle;
@@ -1707,9 +1716,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         });
 
         if (targetField === "all") {
-          toast.success("✨ Yapay Zeka SEO ve tüm detay içeriklerini başarıyla oluşturdu!");
+          toast.success(`✨ ${engineLabel} tüm SEO ve ürün içeriklerini PEKEFE standartlarına göre oluşturdu!`);
         } else {
-          toast.success("✨ İlgili alan Yapay Zeka ile yeniden oluşturuldu!");
+          toast.success(`✨ İlgili alan ${engineLabel} ile yeniden oluşturuldu!`);
         }
       } else {
         toast.error(json.error || "Yapay zeka içeriği oluşturulurken bir hata meydana geldi.");
@@ -4557,11 +4566,14 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <Sparkles className="w-5 h-5 text-white animate-pulse" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                          PEKEFE AI • Yapay Zeka SEO & İçerik Motoru
+                        <h4 className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-2 flex-wrap">
+                          <span>PEKEFE AI • Google Gemini 2.5 Flash SEO &amp; İçerik Motoru</span>
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 normal-case">
+                            {lastAiModel ? `Son üretim: ${lastAiModel}` : "Structured Output • Google SERP Uyumlu"}
+                          </span>
                         </h4>
                         <p className="text-[11px] text-slate-300 font-medium mt-0.5 max-w-xl">
-                          Ürün adından ve açıklamasından semantik olarak SEO başlığı, açıklama, rozetler, imalat reçetesi ve tüketim rehberini otomatik üretir.
+                          Ürün adı, kategori, fiyat, varyant ve mahsul hikayesinden Google SERP limitlerine (60/158 karakter) ve PEKEFE Marka Anayasasına tam uyumlu SEO, rozet, reçete ve tüketim rehberi üretir.
                         </p>
                       </div>
                     </div>
@@ -4665,8 +4677,19 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         
                         <div className="space-y-1.5 md:col-span-1">
-                          <div className="flex justify-between items-center">
-                            <label className="block text-xs font-bold text-slate-700">SEO Başlığı</label>
+                          <div className="flex justify-between items-center gap-2">
+                            <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                              <span>SEO Başlığı</span>
+                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                                (form.seoTitle?.length || 0) === 0
+                                  ? "bg-slate-100 text-slate-400"
+                                  : (form.seoTitle?.length || 0) <= 60
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-rose-50 text-rose-600"
+                              }`}>
+                                {form.seoTitle?.length || 0}/60
+                              </span>
+                            </label>
                             <button
                               type="button"
                               onClick={() => handleGenerateAiSeo("seoTitle")}
@@ -4681,14 +4704,25 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                             type="text"
                             value={form.seoTitle}
                             onChange={e => setForm({ ...form, seoTitle: e.target.value })}
-                            placeholder="Geleneksel İspir Dut Pekmezi (800g) - Pekefe"
+                            placeholder="İspir Dut Gün Pekmezi 400g | PEKEFE İspir"
                             className="w-full px-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm font-semibold focus:border-orange-500 focus:bg-white outline-none transition"
                           />
                         </div>
 
                         <div className="space-y-1.5 md:col-span-2">
-                          <div className="flex justify-between items-center">
-                            <label className="block text-xs font-bold text-slate-700">SEO Açıklaması</label>
+                          <div className="flex justify-between items-center gap-2">
+                            <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                              <span>SEO Açıklaması</span>
+                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                                (form.seoDesc?.length || 0) === 0
+                                  ? "bg-slate-100 text-slate-400"
+                                  : (form.seoDesc?.length || 0) <= 158
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-rose-50 text-rose-600"
+                              }`}>
+                                {form.seoDesc?.length || 0}/158
+                              </span>
+                            </label>
                             <button
                               type="button"
                               onClick={() => handleGenerateAiSeo("seoDesc")}
@@ -4703,7 +4737,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                             type="text"
                             value={form.seoDesc}
                             onChange={e => setForm({ ...form, seoDesc: e.target.value })}
-                            placeholder="Pekefe İspir Erzurum yöresi doğal lezzetlerini en uygun fiyatlarla satın alın."
+                            placeholder="Güneşin doğal sıcaklığıyla hazırlanan katkısız İspir lezzetleri PEKEFE güvencesiyle kapınızda."
                             className="w-full px-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm font-semibold focus:border-orange-500 focus:bg-white outline-none transition"
                           />
                         </div>
@@ -4795,8 +4829,8 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <FileText className="w-4 h-4 text-orange-400" />
                       </div>
                       <div>
-                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">3. İmalat Reçetesi & Üretim Notları</h3>
-                        <p className="text-[10px] text-slate-500 font-semibold">Ürünün imalat reçetesi, hammadde oranları ve geleneksel kaynatma detayları</p>
+                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">3. İmalat Reçetesi &amp; Üretim Notları</h3>
+                        <p className="text-[10px] text-slate-500 font-semibold">Ürünün imalat reçetesi, hammadde saflığı ve doğal güneş yoğunlaştırma / kurutma detayları</p>
                       </div>
                     </div>
 
@@ -4817,7 +4851,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         rows={3}
                         value={form.recipeDetails}
                         onChange={e => setForm({ ...form, recipeDetails: e.target.value })}
-                        placeholder="İmalatta kullanılacak hammaddeler, meyve oranı ve geleneksel kaynatma notları..."
+                        placeholder="İmalatta kullanılan %100 doğal hammaddeler, meyve oranı ve güneş kurutma/yoğunlaştırma notları..."
                         className="w-full px-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm font-semibold focus:border-orange-500 focus:bg-white outline-none resize-none transition"
                       />
                     </div>

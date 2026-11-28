@@ -694,13 +694,34 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
   const [status, setStatus] = useState<"Yayında" | "Arşivlendi">("Yayında");
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  
+  const [isCopyingCard, setIsCopyingCard] = useState(false);
+  const [isTogglingArchive, setIsTogglingArchive] = useState(false);
+  const actionsDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isActionsOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (actionsDropdownRef.current && !actionsDropdownRef.current.contains(event.target as Node)) {
+        setIsActionsOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsActionsOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isActionsOpen]);
+
   // Dynamic Print Barcode Form states
   const [printForm, setPrintForm] = useState({
     labelSize: "50mm x 30mm",
     qty: 10,
     showPrice: true,
-    priceType: "salePrice"
+    priceType: "webPrice"
   });
   const [isPrinting, setIsPrinting] = useState(false);
   const [printProgress, setPrintProgress] = useState(0);
@@ -716,42 +737,390 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
     user: "Sistem Yöneticisi"
   });
 
-  // Action methods
-  const handlePrintBarcode = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsPrinting(true);
-    setPrintProgress(0);
-    const interval = setInterval(() => {
-      setPrintProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            setIsPrinting(false);
-            setIsPrintModalOpen(false);
-            toast.success(`${printForm.qty} Adet ${printForm.labelSize} Barkod Etiketi başarıyla termal yazıcıya gönderildi!`);
-          }, 300);
-          return 100;
-        }
-        return prev + 20;
-      });
-    }, 150);
+  // Helper: deterministic visual barcode bars SVG from barcode/SKU string
+  const buildBarcodeSvgHtml = (code: string) => {
+    const clean = (code || "8680000000000").toString().trim();
+    const bars: string[] = [];
+    let x = 0;
+    // Start guard
+    bars.push(`<rect x="${x}" y="0" width="2" height="36" fill="#111"/>`); x += 3;
+    bars.push(`<rect x="${x}" y="0" width="1" height="36" fill="#111"/>`); x += 3;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean.charCodeAt(i);
+      const w1 = (ch % 3) + 1;
+      const g1 = ((ch >> 2) % 2) + 1;
+      const w2 = ((ch >> 3) % 2) + 1;
+      const g2 = ((ch >> 4) % 2) + 1;
+      bars.push(`<rect x="${x}" y="0" width="${w1}" height="32" fill="#111"/>`); x += w1 + g1;
+      bars.push(`<rect x="${x}" y="0" width="${w2}" height="32" fill="#111"/>`); x += w2 + g2;
+    }
+    // End guard
+    bars.push(`<rect x="${x}" y="0" width="1" height="36" fill="#111"/>`); x += 2;
+    bars.push(`<rect x="${x}" y="0" width="2" height="36" fill="#111"/>`); x += 2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.max(x, 60)} 36" preserveAspectRatio="none" style="width:100%;height:10mm;display:block;">${bars.join("")}</svg>`;
   };
 
-  const handleCopyCard = () => {
+  const escapePrintHtml = (val: string) =>
+    String(val || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  // Action 1: Real Thermal Label Print Window
+  const handlePrintBarcode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const qty = Math.min(500, Math.max(1, Number(printForm.qty) || 1));
+    const sizeMatch = printForm.labelSize.match(/(\d+)\s*mm\s*x\s*(\d+)\s*mm/i);
+    const widthMm = sizeMatch ? Number(sizeMatch[1]) : 50;
+    const heightMm = sizeMatch ? Number(sizeMatch[2]) : 30;
+
+    const selectedPriceVal =
+      printForm.priceType === "salePrice"
+        ? form.salePrice
+        : printForm.priceType === "retailPrice"
+        ? form.retailPrice
+        : printForm.priceType === "webPrice"
+        ? form.webPrice
+        : null;
+
+    const priceLabel =
+      printForm.priceType === "salePrice"
+        ? "B2B"
+        : printForm.priceType === "retailPrice"
+        ? "PERAKENDE"
+        : "WEB";
+
+    const barcodeCode = form.barcode?.trim() || form.sku?.trim() || "PEKEFE";
+    const barcodeSvg = buildBarcodeSvgHtml(barcodeCode);
+
+    const priceHtml =
+      printForm.priceType !== "none" && selectedPriceVal != null
+        ? `<div class="price-box"><div class="price-tag">${priceLabel}</div><div class="price-val">₺${Number(selectedPriceVal).toLocaleString("tr-TR")}</div></div>`
+        : "";
+
+    const singleLabelHtml = `
+      <div class="label">
+        <div class="top">
+          <div class="brand">PEKEFE GASTRONOMİ</div>
+          <div class="name">${escapePrintHtml(form.name || "Yeni Stok Kartı")}</div>
+          <div class="sku">SKU: ${escapePrintHtml(form.sku || "-")}</div>
+        </div>
+        <div class="bottom">
+          <div class="barcode-wrap">
+            ${barcodeSvg}
+            <div class="barcode-text">${escapePrintHtml(barcodeCode)}</div>
+          </div>
+          ${priceHtml}
+        </div>
+      </div>
+    `;
+
+    const printWindow = window.open("", "_blank", "width=760,height=620");
+    if (!printWindow) {
+      toast.error("Yazdırma penceresi tarayıcı tarafından engellendi. Lütfen açılır pencerelere izin verin.");
+      return;
+    }
+
+    setIsPrinting(true);
+    setPrintProgress(60);
+
+    const labelsHtml = Array.from({ length: qty }, () => singleLabelHtml).join("");
+    printWindow.document.open();
+    printWindow.document.write(`<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Barkod Etiketi - ${escapePrintHtml(form.sku || form.name || "PEKEFE")}</title>
+  <style>
+    @page { size: ${widthMm}mm ${heightMm}mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #111; }
+    .label {
+      width: ${widthMm}mm;
+      height: ${heightMm}mm;
+      padding: 2mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+    .label:last-child { page-break-after: auto; break-after: auto; }
+    .brand { font-size: 6pt; font-weight: 700; letter-spacing: 0.6px; color: #555; text-transform: uppercase; }
+    .name { font-size: ${widthMm >= 80 ? "9.5pt" : "7.5pt"}; font-weight: 700; line-height: 1.15; margin-top: 0.6mm; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sku { font-size: 6.5pt; font-family: monospace; color: #444; margin-top: 0.5mm; }
+    .bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 2mm; }
+    .barcode-wrap { flex: 1; min-width: 0; }
+    .barcode-text { font-size: 6.5pt; font-family: monospace; font-weight: 700; text-align: center; letter-spacing: 1px; margin-top: 0.5mm; }
+    .price-box { text-align: right; white-space: nowrap; }
+    .price-tag { font-size: 5.5pt; font-weight: 700; color: #666; letter-spacing: 0.4px; }
+    .price-val { font-size: ${widthMm >= 80 ? "11pt" : "9pt"}; font-weight: 800; color: #000; }
+    @media screen {
+      body { background: #f3f4f6; padding: 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .label { background: #fff; border: 1px dashed #9ca3af; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    }
+  </style>
+</head>
+<body>
+  ${labelsHtml}
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.focus(); window.print(); }, 180);
+    };
+  </script>
+</body>
+</html>`);
+    printWindow.document.close();
+
+    setTimeout(() => {
+      setPrintProgress(100);
+      setIsPrinting(false);
+      setIsPrintModalOpen(false);
+      toast.success(`${qty} adet (${printForm.labelSize}) barkod etiketi yazdırma penceresinde açıldı.`);
+    }, 250);
+  };
+
+  // Action 2: Real Persistent Card Copy (creates a new DB product via POST /api/products)
+  const handleCopyCard = async () => {
     setIsActionsOpen(false);
-    const suffix = "-KOPYA";
-    const newSku = form.sku.endsWith(suffix) ? form.sku + "-2" : form.sku + suffix;
-    const newBarcode = "868" + Math.floor(1000000000 + Math.random() * 9000000000);
-    const newName = form.name.includes(" (Kopyası)") ? form.name : form.name + " (Kopyası)";
-    
-    setForm(prev => ({
-      ...prev,
-      sku: newSku,
-      barcode: newBarcode,
-      name: newName
-    }));
-    setStatus("Yayında");
-    toast.success("Stok kartı başarıyla kopyalandı ve çoğaltıldı!");
+    if (isCopyingCard) return;
+
+    if (!form.name?.trim() || !form.sku?.trim()) {
+      toast.error("Kopyalamadan önce en az Ürün Adı ve SKU alanları dolu olmalıdır.");
+      return;
+    }
+
+    setIsCopyingCard(true);
+    try {
+      const baseSku = form.sku.trim().replace(/-KOPYA(?:-[A-Z0-9]+)?$/i, "");
+      const uniqueTag = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const newSku = `${baseSku}-KOPYA-${uniqueTag}`;
+      const newBarcode = "868" + Math.floor(1000000000 + Math.random() * 9000000000);
+      const cleanBaseName = form.name.trim().replace(/\s*\(Kopyası(?:\s*\d+)?\)$/i, "");
+      const newName = `${cleanBaseName} (Kopyası)`;
+
+      const clonedVariants = variants.map((v, idx) => ({
+        ...v,
+        id: `copy-${Date.now()}-${idx}-${Math.random().toString(36).substring(2, 6)}`,
+        sku: v.sku
+          ? `${v.sku.replace(/-KOPYA(?:-[A-Z0-9]+)?$/i, "")}-KOPYA-${uniqueTag}`
+          : `${newSku}-V${idx + 1}`,
+        barcode: "868" + Math.floor(1000000000 + Math.random() * 9000000000),
+      }));
+
+      const payload = buildProductPayload({
+        name: newName,
+        sku: newSku,
+        barcode: newBarcode,
+        variants: clonedVariants,
+        active: true,
+        isPublished: true,
+        isDeleted: false,
+      });
+
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const created = await res.json().catch(() => null);
+      if (!res.ok || !created) {
+        toast.error(created?.error || "Stok kartı kopyalanırken sunucu hatası oluştu.");
+        return;
+      }
+
+      const createdId = created.id || newSku;
+      try {
+        updateProductInStorage({
+          ...payload,
+          id: createdId,
+          price: payload.sale_price,
+          oldPrice: payload.list_price,
+        });
+        await fetchProductsFromApi().catch(() => {});
+        await refreshProducts().catch(() => {});
+      } catch (e) {}
+
+      if (typeof window !== "undefined") {
+        try {
+          window.dispatchEvent(new Event("pekefe_products_changed"));
+          window.dispatchEvent(new CustomEvent("pekefe_products_updated"));
+        } catch (e) {}
+      }
+
+      setIsDirty(false);
+      toast.success(`Yeni kopya stok kartı oluşturuldu ve kaydedildi (${newSku}).`);
+      router.refresh();
+      router.push(`/admin/stock/form?id=${encodeURIComponent(createdId)}&sku=${encodeURIComponent(newSku)}`);
+    } catch (err) {
+      console.error("Card copy error:", err);
+      toast.error("Stok kartı kopyalanırken bağlantı hatası oluştu.");
+    } finally {
+      setIsCopyingCard(false);
+    }
+  };
+
+  // Action 4: Real Persistent Archive / Restore Toggle
+  const handleToggleArchive = async () => {
+    setIsActionsOpen(false);
+    if (isTogglingArchive) return;
+
+    const nextArchived = status === "Yayında";
+    const nextStatus: "Yayında" | "Arşivlendi" = nextArchived ? "Arşivlendi" : "Yayında";
+
+    if (!isEditMode || !productId) {
+      setStatus(nextStatus);
+      setIsDirty(true);
+      toast.info(
+        nextArchived
+          ? "Kart 'Arşivlendi' olarak işaretlendi. Kalıcı olması için Kaydet butonuna basın."
+          : "Kart 'Yayında' olarak işaretlendi. Kalıcı olması için Kaydet butonuna basın."
+      );
+      return;
+    }
+
+    setIsTogglingArchive(true);
+    try {
+      const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          active: !nextArchived,
+          isPublished: !nextArchived,
+          isDeleted: false,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        toast.error(errData?.error || "Durum veritabanına kaydedilemedi.");
+        return;
+      }
+
+      setStatus(nextStatus);
+      await fetchProductsFromApi().catch(() => {});
+      await refreshProducts().catch(() => {});
+      if (typeof window !== "undefined") {
+        try {
+          window.dispatchEvent(new Event("pekefe_products_changed"));
+          window.dispatchEvent(new CustomEvent("pekefe_products_updated"));
+        } catch (e) {}
+      }
+      router.refresh();
+
+      if (nextArchived) {
+        toast.success("Stok kartı arşivlendi ve vitrin yayınından kaldırıldı.");
+      } else {
+        toast.success("Stok kartı arşivden çıkarıldı ve yeniden yayına alındı.");
+      }
+    } catch (err) {
+      console.error("Archive toggle error:", err);
+      toast.error("Durum güncellenirken sunucu hatası oluştu.");
+    } finally {
+      setIsTogglingArchive(false);
+    }
+  };
+
+  // Action 3 Helpers: Real Excel & PDF Export for Stock Movements
+  const handleExportMovementsExcel = async () => {
+    if (!movements || movements.length === 0) {
+      toast.info("Dışa aktarılacak stok hareketi bulunmuyor.");
+      return;
+    }
+    try {
+      const XLSX = await import("xlsx");
+      const rows = movements.map((m) => ({
+        "Tarih / Zaman": m.date || "",
+        "İşlem Detayı": m.type || "",
+        "Konum / Depo": m.warehouse || "",
+        "Değişim": Number(m.qty || 0),
+        "Birim": form.unit || "Adet",
+        "Sorumlu": m.user || "",
+        "Durum": m.status || "",
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Stok Hareketleri");
+      const safeSku = (form.sku || "urun").replace(/[^a-zA-Z0-9_-]/g, "_");
+      XLSX.writeFile(wb, `PEKEFE_Stok_Hareketleri_${safeSku}.xlsx`);
+      toast.success("Excel stok hareket raporu indirildi.");
+    } catch (err) {
+      console.error("Excel export error:", err);
+      toast.error("Excel dosyası oluşturulurken bir hata oluştu.");
+    }
+  };
+
+  const handleExportMovementsPdf = async () => {
+    if (!movements || movements.length === 0) {
+      toast.info("Dışa aktarılacak stok hareketi bulunmuyor.");
+      return;
+    }
+    try {
+      const { default: jsPDF } = await import("jspdf");
+      const { default: autoTable } = await import("jspdf-autotable");
+
+      const trToAscii = (str: string) =>
+        String(str || "")
+          .replace(/ğ/g, "g").replace(/Ğ/g, "G")
+          .replace(/ü/g, "u").replace(/Ü/g, "U")
+          .replace(/ş/g, "s").replace(/Ş/g, "S")
+          .replace(/ı/g, "i").replace(/İ/g, "I")
+          .replace(/ö/g, "o").replace(/Ö/g, "O")
+          .replace(/ç/g, "c").replace(/Ç/g, "C");
+
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+      // Header band
+      doc.setFillColor(107, 29, 47);
+      doc.rect(0, 0, 210, 26, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.text("PEKEFE - STOK HAREKET RAPORU", 14, 12);
+      doc.setFontSize(9);
+      doc.text(
+        trToAscii(`Urun: ${form.name || "-"}  |  SKU: ${form.sku || "-"}  |  Tarih: ${new Date().toLocaleDateString("tr-TR")}`),
+        14,
+        20
+      );
+
+      const totalIn = movements.filter((m) => Number(m.qty) > 0).reduce((s, m) => s + Number(m.qty), 0);
+      const totalOut = movements.filter((m) => Number(m.qty) < 0).reduce((s, m) => s + Math.abs(Number(m.qty)), 0);
+      const netQty = totalIn - totalOut;
+
+      doc.setTextColor(40, 40, 40);
+      doc.setFontSize(9.5);
+      doc.text(
+        trToAscii(`Toplam Giris: +${totalIn} ${form.unit}    |    Toplam Cikis: -${totalOut} ${form.unit}    |    Net Degisim: ${netQty >= 0 ? "+" : ""}${netQty} ${form.unit}`),
+        14,
+        34
+      );
+
+      autoTable(doc, {
+        startY: 40,
+        head: [["Tarih / Zaman", "Islem Detayi", "Depo", "Degisim", "Sorumlu", "Durum"]],
+        body: movements.map((m) => [
+          trToAscii(m.date || "-"),
+          trToAscii(m.type || "-"),
+          trToAscii(m.warehouse || "-"),
+          `${Number(m.qty) > 0 ? "+" : ""}${m.qty} ${trToAscii(form.unit || "Adet")}`,
+          trToAscii(m.user || "-"),
+          trToAscii(m.status || "-"),
+        ]),
+        headStyles: { fillColor: [107, 29, 47], textColor: 255, fontSize: 8.5 },
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        alternateRowStyles: { fillColor: [250, 248, 245] },
+      });
+
+      const safeSku = (form.sku || "urun").replace(/[^a-zA-Z0-9_-]/g, "_");
+      doc.save(`PEKEFE_Stok_Hareketleri_${safeSku}.pdf`);
+      toast.success("PDF stok hareket raporu indirildi.");
+    } catch (err) {
+      console.error("PDF export error:", err);
+      toast.error("PDF dosyası oluşturulurken bir hata oluştu.");
+    }
   };
 
   const [isLoadingMovements, setIsLoadingMovements] = useState(false);
@@ -805,6 +1174,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         if (response.ok) {
           toast.success("Stok hareket kaydı başarıyla oluşturuldu ve depo stokları güncellendi!");
           fetchMovements();
+          refreshProducts().catch(() => {});
           
           // Depo stoklarını arayüzde de hemen güncelle
           setWarehouses(prev => prev.map(w => {
@@ -1994,144 +2364,163 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
     toast.error("Medya dosyası silindi.");
   };
 
+  function buildProductPayload(overrides?: {
+    name?: string;
+    sku?: string;
+    barcode?: string;
+    variants?: Variant[];
+    active?: boolean;
+    isPublished?: boolean;
+    isDeleted?: boolean;
+  }) {
+    const finalWebPrice = Number(form.webPrice || form.retailPrice || form.salePrice || 0);
+    const finalB2bPrice = Number(form.salePrice || 0);
+    const rawMarketPrice = Number(form.marketPrice || 0);
+    const finalMarketPrice = rawMarketPrice > 0 ? (rawMarketPrice < finalWebPrice ? finalWebPrice : rawMarketPrice) : finalWebPrice;
+    const resolvedCategory = form.category?.trim() || "Genel";
+    const warehouseStockSum = warehouses.reduce((sum, w) => sum + (Number(w.stockCount) || 0), 0);
+    const totalStock = warehouseStockSum > 0 ? warehouseStockSum : (Number(form.stock) || Number(form.stockCount) || Number(form.stock_quantity) || 0);
+
+    const resolvedActive = overrides?.active !== undefined ? overrides.active : status === "Yayında";
+    const resolvedPublished = overrides?.isPublished !== undefined ? overrides.isPublished : status === "Yayında";
+    const resolvedBarcode = overrides?.barcode !== undefined ? overrides.barcode : form.barcode;
+
+    return {
+      name: (overrides?.name ?? form.name).trim(),
+      sku: (overrides?.sku ?? form.sku).trim(),
+      brand: form.brand || "PEKEFE",
+      model: form.model || "",
+      category: resolvedCategory,
+      stock: totalStock,
+      active: resolvedActive,
+      isPublished: resolvedPublished,
+      isDeleted: overrides?.isDeleted !== undefined ? overrides.isDeleted : false,
+      warehouses: warehouses,
+      variants: overrides?.variants ?? variants,
+      criticalLimit: 5,
+      price: finalWebPrice,
+      oldPrice: finalMarketPrice,
+      cost: Number(form.purchasePrice || 0),
+      b2b_base_price: finalB2bPrice > 0 ? finalB2bPrice : null,
+      image: mediaList[0]?.url || "",
+      images: mediaList.map(m => m.url),
+      desc: form.desc || form.shortDesc,
+      shortDesc: form.shortDesc,
+      isCampaignActive: form.isCampaignActive,
+      discount_start_date: parseSafeIsoDate(form.discount_start_date),
+      discount_end_date: parseSafeIsoDate(form.discount_end_date),
+      list_price: finalMarketPrice,
+      sale_price: finalWebPrice,
+      stock_quantity: totalStock,
+      isRawMaterial: form.stockType === "Hammadde",
+      barcode: resolvedBarcode,
+      unit: form.unit,
+      manufacturerCode: form.manufacturerCode,
+      videoUrl: form.videoUrl,
+      seoTitle: form.seoTitle,
+      seoDesc: form.seoDesc,
+      seoKeywords: form.seoKeywords,
+      attributes: {
+        isActive: resolvedActive,
+        isPublished: resolvedPublished,
+        shortDesc: form.shortDesc,
+        sizes: sizes,
+        colors: colors,
+        barcode: resolvedBarcode,
+        unit: form.unit,
+        manufacturerCode: form.manufacturerCode,
+        stockType: form.stockType,
+        warehouse: form.warehouse,
+
+        purchaseCurrency: form.purchaseCurrency,
+        purchaseVat: form.purchaseVat,
+        purchaseVatIncluded: form.purchaseVatIncluded,
+
+        b2bPrice: finalB2bPrice,
+        saleCurrency: form.saleCurrency,
+        saleVat: form.saleVat,
+        saleVatIncluded: form.saleVatIncluded,
+
+        retailPrice: form.retailPrice,
+        retailCurrency: form.retailCurrency,
+        retailVat: form.retailVat,
+        retailVatIncluded: form.retailVatIncluded,
+
+        webPrice: form.webPrice,
+        webCurrency: form.webCurrency,
+        webVat: form.webVat,
+        webVatIncluded: form.webVatIncluded,
+
+        marketCurrency: form.marketCurrency,
+        marketVat: form.marketVat,
+        marketVatIncluded: form.marketVatIncluded,
+
+        b2bActive: form.b2bActive,
+        b2bPreOrderable: form.b2bPreOrderable,
+        marketplaces: marketplaces,
+        warehouses: warehouses,
+        recipeDetails: form.recipeDetails,
+        altitude: form.altitude,
+        harvestSeason: form.harvestSeason,
+        harvestStory: form.harvestStory,
+        ingredients: form.ingredients,
+        ritual: form.ritual,
+        nutrients: {
+          energy: form.nutrients_energy,
+          carb: form.nutrients_carb,
+          protein: form.nutrients_protein,
+          calcium: form.nutrients_calcium,
+          iron: form.nutrients_iron,
+        },
+        hmfLevel: form.hmfLevel,
+        unitCoefficients: form.unitCoefficients,
+        branchPrices: branchPrices,
+        specsMaterial: form.specsMaterial,
+        specsWeight: form.specsWeight,
+        specsDimensions: form.specsDimensions,
+        specsBellows: form.specsBellows,
+        usageGuide: form.usageGuide,
+        warrantyInfo: form.warrantyInfo,
+        warrantyBadgeLabel: form.warrantyBadgeLabel,
+        warrantyYears: form.warrantyYears,
+        warrantyBadgeDesc: form.warrantyBadgeDesc,
+        quickOverview1_title: form.quickOverview1_title,
+        quickOverview1_desc: form.quickOverview1_desc,
+        quickOverview2_title: form.quickOverview2_title,
+        quickOverview2_desc: form.quickOverview2_desc,
+        quickOverview3_title: form.quickOverview3_title,
+        quickOverview3_desc: form.quickOverview3_desc,
+        quickOverview1: form.quickOverview1_title ? `<strong>${form.quickOverview1_title}:</strong> ${form.quickOverview1_desc}` : "",
+        quickOverview2: form.quickOverview2_title ? `<strong>${form.quickOverview2_title}:</strong> ${form.quickOverview2_desc}` : "",
+        quickOverview3: form.quickOverview3_title ? `<strong>${form.quickOverview3_title}:</strong> ${form.quickOverview3_desc}` : "",
+        longDescExtra: form.longDescExtra,
+        badgeText1: form.badgeText1,
+        badgeText2: form.badgeText2,
+        warehousePrices: warehouses.reduce((acc, wh) => {
+          if (wh.price !== undefined && wh.price !== null) {
+            acc[wh.id] = wh.price;
+          }
+          return acc;
+        }, {} as { [key: string]: number }),
+      }
+    };
+  }
+
   const handleSave = async () => {
     if (!form.name?.trim() || !form.sku?.trim()) {
       toast.error("Lütfen Ürün Adı ve SKU alanlarını doldurun.");
       return;
     }
 
-    const finalWebPrice = Number(form.webPrice || form.retailPrice || form.salePrice || 0);
-    const finalB2bPrice = Number(form.salePrice || 0);
-    const rawMarketPrice = Number(form.marketPrice || 0);
-    const finalMarketPrice = rawMarketPrice > 0 ? (rawMarketPrice < finalWebPrice ? finalWebPrice : rawMarketPrice) : finalWebPrice;
-    const resolvedCategory = form.category?.trim() || "Genel";
+    const payload = buildProductPayload();
+    const totalStock = payload.stock;
+    const finalSalePrice = payload.sale_price;
+    const finalMarketPrice = payload.list_price;
 
     setIsSaving(true);
     try {
       const url = isEditMode ? `/api/products/${productId}` : "/api/products";
       const method = isEditMode ? "PUT" : "POST";
-      const warehouseStockSum = warehouses.reduce((sum, w) => sum + (Number(w.stockCount) || 0), 0);
-      const totalStock = warehouseStockSum > 0 ? warehouseStockSum : (Number(form.stock) || Number(form.stockCount) || Number(form.stock_quantity) || 0);
-
-      const payload = {
-        name: form.name.trim(),
-        sku: form.sku.trim(),
-        brand: form.brand || "PEKEFE",
-        model: form.model || "",
-        category: resolvedCategory,
-        stock: totalStock,
-        active: status === "Yayında",
-        isPublished: status === "Yayında",
-        isDeleted: status === "Arşivlendi",
-        warehouses: warehouses,
-        variants: variants,
-        criticalLimit: 5,
-        price: finalWebPrice,
-        oldPrice: finalMarketPrice,
-        cost: Number(form.purchasePrice || 0),
-        b2b_base_price: finalB2bPrice > 0 ? finalB2bPrice : null,
-        image: mediaList[0]?.url || "",
-        images: mediaList.map(m => m.url),
-        desc: form.desc || form.shortDesc,
-        shortDesc: form.shortDesc,
-        isCampaignActive: form.isCampaignActive,
-        discount_start_date: parseSafeIsoDate(form.discount_start_date),
-        discount_end_date: parseSafeIsoDate(form.discount_end_date),
-        list_price: finalMarketPrice,
-        sale_price: finalWebPrice,
-        stock_quantity: totalStock,
-        isRawMaterial: form.stockType === "Hammadde",
-        barcode: form.barcode,
-        unit: form.unit,
-        manufacturerCode: form.manufacturerCode,
-        videoUrl: form.videoUrl,
-        seoTitle: form.seoTitle,
-        seoDesc: form.seoDesc,
-        seoKeywords: form.seoKeywords,
-        attributes: {
-          isActive: status === "Yayında",
-          isPublished: status === "Yayında",
-          shortDesc: form.shortDesc,
-          sizes: sizes,
-          colors: colors,
-          barcode: form.barcode,
-          unit: form.unit,
-          manufacturerCode: form.manufacturerCode,
-          stockType: form.stockType,
-          warehouse: form.warehouse,
-
-          purchaseCurrency: form.purchaseCurrency,
-          purchaseVat: form.purchaseVat,
-          purchaseVatIncluded: form.purchaseVatIncluded,
-
-          b2bPrice: finalB2bPrice,
-          saleCurrency: form.saleCurrency,
-          saleVat: form.saleVat,
-          saleVatIncluded: form.saleVatIncluded,
-
-          retailPrice: form.retailPrice,
-          retailCurrency: form.retailCurrency,
-          retailVat: form.retailVat,
-          retailVatIncluded: form.retailVatIncluded,
-
-          webPrice: form.webPrice,
-          webCurrency: form.webCurrency,
-          webVat: form.webVat,
-          webVatIncluded: form.webVatIncluded,
-
-          marketCurrency: form.marketCurrency,
-          marketVat: form.marketVat,
-          marketVatIncluded: form.marketVatIncluded,
-
-          b2bActive: form.b2bActive,
-          b2bPreOrderable: form.b2bPreOrderable,
-          marketplaces: marketplaces,
-          warehouses: warehouses,
-          recipeDetails: form.recipeDetails,
-          altitude: form.altitude,
-          harvestSeason: form.harvestSeason,
-          harvestStory: form.harvestStory,
-          ingredients: form.ingredients,
-          ritual: form.ritual,
-          nutrients: {
-            energy: form.nutrients_energy,
-            carb: form.nutrients_carb,
-            protein: form.nutrients_protein,
-            calcium: form.nutrients_calcium,
-            iron: form.nutrients_iron,
-          },
-          hmfLevel: form.hmfLevel,
-          unitCoefficients: form.unitCoefficients,
-          branchPrices: branchPrices,
-          specsMaterial: form.specsMaterial,
-          specsWeight: form.specsWeight,
-          specsDimensions: form.specsDimensions,
-          specsBellows: form.specsBellows,
-          usageGuide: form.usageGuide,
-          warrantyInfo: form.warrantyInfo,
-          warrantyBadgeLabel: form.warrantyBadgeLabel,
-          warrantyYears: form.warrantyYears,
-          warrantyBadgeDesc: form.warrantyBadgeDesc,
-          quickOverview1_title: form.quickOverview1_title,
-          quickOverview1_desc: form.quickOverview1_desc,
-          quickOverview2_title: form.quickOverview2_title,
-          quickOverview2_desc: form.quickOverview2_desc,
-          quickOverview3_title: form.quickOverview3_title,
-          quickOverview3_desc: form.quickOverview3_desc,
-          quickOverview1: form.quickOverview1_title ? `<strong>${form.quickOverview1_title}:</strong> ${form.quickOverview1_desc}` : "",
-          quickOverview2: form.quickOverview2_title ? `<strong>${form.quickOverview2_title}:</strong> ${form.quickOverview2_desc}` : "",
-          quickOverview3: form.quickOverview3_title ? `<strong>${form.quickOverview3_title}:</strong> ${form.quickOverview3_desc}` : "",
-          longDescExtra: form.longDescExtra,
-          badgeText1: form.badgeText1,
-          badgeText2: form.badgeText2,
-          warehousePrices: warehouses.reduce((acc, wh) => {
-            if (wh.price !== undefined && wh.price !== null) {
-              acc[wh.id] = wh.price;
-            }
-            return acc;
-          }, {} as { [key: string]: number }),
-        }
-      };
 
       const res = await fetch(url, {
         method,
@@ -3138,34 +3527,50 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
         {/* Action buttons */}
         <div className="flex items-center gap-3 w-full sm:w-auto relative">
-          <div className="relative">
+          <div className="relative" ref={actionsDropdownRef}>
             <button
+              type="button"
               onClick={() => setIsActionsOpen(!isActionsOpen)}
-              className="px-4.5 py-2.5 border border-slate-200 hover:border-slate-350 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-white cursor-pointer shadow-sm active:scale-98"
+              disabled={isCopyingCard || isTogglingArchive}
+              className="px-4.5 py-2.5 border border-slate-200 hover:border-slate-350 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-white cursor-pointer shadow-sm active:scale-98 disabled:opacity-60"
             >
-              <span>İşlemler</span>
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              {isCopyingCard ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+                  <span>Kopyalanıyor...</span>
+                </>
+              ) : isTogglingArchive ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+                  <span>Güncelleniyor...</span>
+                </>
+              ) : (
+                <>
+                  <span>İşlemler</span>
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                </>
+              )}
             </button>
             
             {/* Actions dropdown */}
             {isActionsOpen && (
               <div className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-40 animate-in fade-in slide-in-from-top-3 duration-200">
-                <button className="w-full text-left px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={() => { setIsActionsOpen(false); setIsPrintModalOpen(true); }}>
+                <button type="button" className="w-full text-left px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={() => { setIsActionsOpen(false); setIsPrintModalOpen(true); }}>
                   <Printer className="w-4 h-4 text-slate-400" /> Etiket Barkodu Yazdır
                 </button>
-                <button className="w-full text-left px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={handleCopyCard}>
+                <button type="button" disabled={isCopyingCard} className="w-full text-left px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer disabled:opacity-50" onClick={handleCopyCard}>
                   <Copy className="w-4 h-4 text-slate-400" /> Kartı Kopyala
                 </button>
-                <button className="w-full text-left px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={() => { setIsActionsOpen(false); setIsReportModalOpen(true); }}>
+                <button type="button" className="w-full text-left px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={() => { setIsActionsOpen(false); setIsReportModalOpen(true); }}>
                   <BarChart3 className="w-4 h-4 text-slate-400" /> Stok Hareket Raporu
                 </button>
                 <div className="border-t border-slate-100 my-1"></div>
                 {status === "Yayında" ? (
-                  <button className="w-full text-left px-3 py-2.5 text-xs font-bold text-red-500 hover:bg-red-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={() => { setIsActionsOpen(false); setStatus("Arşivlendi"); toast.error("Stok kartı arşivlendi."); }}>
+                  <button type="button" disabled={isTogglingArchive} className="w-full text-left px-3 py-2.5 text-xs font-bold text-red-500 hover:bg-red-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer disabled:opacity-50" onClick={handleToggleArchive}>
                     <ArchiveBoxIcon className="w-4 h-4 text-red-400" /> Stok Kartını Arşivle
                   </button>
                 ) : (
-                  <button className="w-full text-left px-3 py-2.5 text-xs font-bold text-emerald-600 hover:bg-emerald-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer" onClick={() => { setIsActionsOpen(false); setStatus("Yayında"); toast.success("Stok kartı yeniden yayına alındı."); }}>
+                  <button type="button" disabled={isTogglingArchive} className="w-full text-left px-3 py-2.5 text-xs font-bold text-emerald-600 hover:bg-emerald-50 rounded-lg flex items-center gap-2.5 transition border-none cursor-pointer disabled:opacity-50" onClick={handleToggleArchive}>
                     <Check className="w-4 h-4 text-emerald-500" /> Arşivden Çıkar
                   </button>
                 )}
@@ -7448,18 +7853,14 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    toast.success("Excel Stok Hareket Raporu başarıyla indirildi.");
-                  }}
+                  onClick={handleExportMovementsExcel}
                   className="px-3.5 py-2 border border-stone-200/90 hover:bg-stone-100 text-stone-700 rounded-xl text-xs font-semibold transition bg-white cursor-pointer shadow-2xs"
                 >
                   Excel'e Aktar
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    toast.success("PDF Raporu hazırlanıp yeni sekmede açıldı.");
-                  }}
+                  onClick={handleExportMovementsPdf}
                   className="px-3.5 py-2 border border-stone-200/90 hover:bg-stone-100 text-stone-700 rounded-xl text-xs font-semibold transition bg-white cursor-pointer shadow-2xs"
                 >
                   PDF Olarak İndir

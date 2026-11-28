@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PriceCalculator, SafeFormulaEvaluator } from "@/modules/catalog/server/price-calculator";
+import { CurrencyInput } from "@/components/ui/CurrencyInput";
 
 interface Campaign {
   id: string;
@@ -922,20 +923,18 @@ export default function CampaignsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Maliyet (₺)</label>
-                <input
-                  type="number"
+                <CurrencyInput
                   value={simCost}
-                  onChange={e => setSimCost(Number(e.target.value))}
+                  onValueChange={(val) => setSimCost(val)}
                   className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-[#b45309]"
                 />
               </div>
 
               <div>
                 <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Liste Fiyatı (₺)</label>
-                <input
-                  type="number"
+                <CurrencyInput
                   value={simBasePrice}
-                  onChange={e => setSimBasePrice(Number(e.target.value))}
+                  onValueChange={(val) => setSimBasePrice(val)}
                   className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-[#b45309]"
                 />
               </div>
@@ -1287,10 +1286,9 @@ export default function CampaignsPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Min. Sepet Tutarı (₺)</label>
-                  <input
-                    type="number"
+                  <CurrencyInput
                     value={form.minOrder}
-                    onChange={e => setForm(prev => ({ ...prev, minOrder: Number(e.target.value) }))}
+                    onValueChange={(val) => setForm(prev => ({ ...prev, minOrder: val }))}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:border-[#b45309] outline-none"
                   />
                 </div>

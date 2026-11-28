@@ -8,6 +8,7 @@ import {
   MoreHorizontal, Printer, Download, SlidersHorizontal, UserCheck, ChevronDown, ChevronRight, Upload
 } from "lucide-react";
 import { toast } from "sonner";
+import { CurrencyInput } from "@/components/ui/CurrencyInput";
 
 interface CargoOrder {
   id: string;
@@ -1762,14 +1763,12 @@ export default function CargoPage() {
                     {carrierForm.pricingType === "tiered" && <span className="text-[10px] text-amber-600 ml-1 font-semibold">(Pasif)</span>}
                     {carrierForm.pricingType === "receiver_pay" && <span className="text-[10px] text-emerald-600 ml-1 font-semibold">(Alıcı Ödemeli - 0 ₺)</span>}
                   </label>
-                  <input
+                  <CurrencyInput
                     required={carrierForm.pricingType === "flat"}
                     disabled={carrierForm.pricingType !== "flat"}
-                    type="number"
-                    min={0}
-                    placeholder={carrierForm.pricingType === "receiver_pay" ? "0 ₺ (Alıcı Ödemeli)" : carrierForm.pricingType === "tiered" ? "Kademeli Fiyat Aktif" : "150"}
+                    placeholder={carrierForm.pricingType === "receiver_pay" ? "0,00" : carrierForm.pricingType === "tiered" ? "Kademeli Fiyat Aktif" : "150,00"}
                     value={carrierForm.pricingType === "receiver_pay" ? 0 : carrierForm.fallbackFee}
-                    onChange={(e) => setCarrierForm({ ...carrierForm, fallbackFee: Number(e.target.value) })}
+                    onValueChange={(val) => setCarrierForm({ ...carrierForm, fallbackFee: val })}
                     className={`w-full px-4 py-3 border rounded-xl text-sm font-semibold transition-colors ${
                       carrierForm.pricingType !== "flat"
                         ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
@@ -1780,12 +1779,10 @@ export default function CargoPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase mb-2">Kargo Ücretsiz Limiti (₺)</label>
-                  <input
+                  <CurrencyInput
                     required
-                    type="number"
-                    min={0}
                     value={carrierForm.freeThreshold}
-                    onChange={(e) => setCarrierForm({ ...carrierForm, freeThreshold: Number(e.target.value) })}
+                    onValueChange={(val) => setCarrierForm({ ...carrierForm, freeThreshold: val })}
                     className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:border-orange-500 transition-colors"
                   />
                 </div>
@@ -1971,11 +1968,9 @@ export default function CargoPage() {
                           </div>
                           <div>
                             <span className="block text-[9px] text-gray-400 font-semibold mb-1">ÜCRET (₺)</span>
-                            <input
-                              type="number"
-                              min={0}
+                            <CurrencyInput
                               value={tier.price}
-                              onChange={(e) => handleUpdateTierField(idx, "price", Number(e.target.value))}
+                              onValueChange={(val) => handleUpdateTierField(idx, "price", val)}
                               className="w-full px-3 py-1.5 border border-slate-300 bg-white rounded-lg text-gray-900"
                             />
                           </div>

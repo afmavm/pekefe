@@ -18,6 +18,7 @@ import { useProduct } from "@/context/ProductContext";
 import { fetchProductsFromApi } from "@/utils/productsStorage";
 import { isVideoUrl } from "@/lib/utils";
 import ProductSeoPreviewCard from "@/components/admin/ProductSeoPreviewCard";
+import { CurrencyInput } from "@/components/ui/CurrencyInput";
 
 function generateSlug(text: string): string {
   if (!text) return "";
@@ -4002,12 +4003,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <div className="space-y-2">
                           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-500">Birim Alış Fiyatı</span>
                           <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:border-orange-400 focus-within:bg-white transition-all overflow-hidden shadow-inner">
-                            <input
-                              type="number"
-                              value={focusFields.purchasePrice && form.purchasePrice === 0 ? "" : form.purchasePrice}
-                              onFocus={() => setFocusFields(prev => ({ ...prev, purchasePrice: true }))}
-                              onBlur={() => setFocusFields(prev => ({ ...prev, purchasePrice: false }))}
-                              onChange={e => setForm({ ...form, purchasePrice: parseFloat(e.target.value) || 0 })}
+                            <CurrencyInput
+                              value={form.purchasePrice}
+                              onValueChange={(val) => setForm({ ...form, purchasePrice: val })}
                               className="flex-1 bg-transparent pl-2.5 pr-0.5 py-2.5 text-sm font-bold text-slate-800 outline-none border-none text-left min-w-0"
                             />
                             <select
@@ -4057,12 +4055,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <div className="space-y-2">
                           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-500">B2B Satış Fiyatı</span>
                           <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:border-orange-400 focus-within:bg-white transition-all overflow-hidden shadow-inner">
-                            <input
-                              type="number"
-                              value={focusFields.salePrice && form.salePrice === 0 ? "" : form.salePrice}
-                              onFocus={() => setFocusFields(prev => ({ ...prev, salePrice: true }))}
-                              onBlur={() => setFocusFields(prev => ({ ...prev, salePrice: false }))}
-                              onChange={e => setForm({ ...form, salePrice: parseFloat(e.target.value) || 0 })}
+                            <CurrencyInput
+                              value={form.salePrice}
+                              onValueChange={(val) => setForm({ ...form, salePrice: val })}
                               className="flex-1 bg-transparent pl-2.5 pr-0.5 py-2.5 text-sm font-bold text-slate-800 outline-none border-none text-left min-w-0"
                             />
                             <select
@@ -4119,12 +4114,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <div className="space-y-2">
                           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-500">Perakende Fiyatı</span>
                           <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:border-orange-400 focus-within:bg-white transition-all overflow-hidden shadow-inner">
-                            <input
-                              type="number"
-                              value={focusFields.retailPrice && form.retailPrice === 0 ? "" : form.retailPrice}
-                              onFocus={() => setFocusFields(prev => ({ ...prev, retailPrice: true }))}
-                              onBlur={() => setFocusFields(prev => ({ ...prev, retailPrice: false }))}
-                              onChange={e => setForm({ ...form, retailPrice: parseFloat(e.target.value) || 0 })}
+                            <CurrencyInput
+                              value={form.retailPrice}
+                              onValueChange={(val) => setForm({ ...form, retailPrice: val })}
                               className="flex-1 bg-transparent pl-2.5 pr-0.5 py-2.5 text-sm font-bold text-slate-800 outline-none border-none text-left min-w-0"
                             />
                             <select
@@ -4181,12 +4173,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <div className="space-y-2">
                           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-500">Web Perakende</span>
                           <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:border-orange-400 focus-within:bg-white transition-all overflow-hidden shadow-inner">
-                            <input
-                              type="number"
-                              value={focusFields.webPrice && form.webPrice === 0 ? "" : form.webPrice}
-                              onFocus={() => setFocusFields(prev => ({ ...prev, webPrice: true }))}
-                              onBlur={() => setFocusFields(prev => ({ ...prev, webPrice: false }))}
-                              onChange={e => setForm({ ...form, webPrice: parseFloat(e.target.value) || 0 })}
+                            <CurrencyInput
+                              value={form.webPrice}
+                              onValueChange={(val) => setForm({ ...form, webPrice: val })}
                               className="flex-1 bg-transparent pl-2.5 pr-0.5 py-2.5 text-sm font-bold text-slate-800 outline-none border-none text-left min-w-0"
                             />
                             <select
@@ -4243,12 +4232,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <div className="space-y-2">
                           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-500">Piyasa Fiyatı (Çizgili)</span>
                           <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:border-orange-400 focus-within:bg-white transition-all overflow-hidden shadow-inner">
-                            <input
-                              type="number"
-                              value={focusFields.marketPrice && form.marketPrice === 0 ? "" : form.marketPrice}
-                              onFocus={() => setFocusFields(prev => ({ ...prev, marketPrice: true }))}
-                              onBlur={() => setFocusFields(prev => ({ ...prev, marketPrice: false }))}
-                              onChange={e => setForm({ ...form, marketPrice: parseFloat(e.target.value) || 0 })}
+                            <CurrencyInput
+                              value={form.marketPrice}
+                              onValueChange={(val) => setForm({ ...form, marketPrice: val })}
                               className="flex-1 bg-transparent pl-2.5 pr-0.5 py-2.5 text-sm font-bold text-slate-800 outline-none border-none text-left min-w-0"
                             />
                             <select
@@ -6391,21 +6377,19 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                             </button>
                           )}
                         </div>
-                        <input
-                          type="number"
+                        <CurrencyInput
                           value={variantForm.price}
-                          onChange={e => setVariantForm({ ...variantForm, price: parseFloat(e.target.value) || 0 })}
+                          onValueChange={(val) => setVariantForm({ ...variantForm, price: val })}
                           className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-extrabold focus:bg-white focus:border-orange-500 outline-none text-center text-orange-600"
                         />
                       </div>
 
                       <div className="space-y-1.5">
                         <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">B2B Bayi Fiyatı (₺)</label>
-                        <input
-                          type="number"
-                          placeholder="₺0.00"
-                          value={variantForm.b2bPrice || ""}
-                          onChange={e => setVariantForm({ ...variantForm, b2bPrice: parseFloat(e.target.value) || 0 })}
+                        <CurrencyInput
+                          placeholder="0,00"
+                          value={variantForm.b2bPrice}
+                          onValueChange={(val) => setVariantForm({ ...variantForm, b2bPrice: val })}
                           className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-extrabold focus:bg-white focus:border-orange-500 outline-none text-center text-indigo-600"
                         />
                       </div>

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCMS } from "@/context/CMSContext";
+import { CurrencyInput } from "@/components/ui/CurrencyInput";
 
 /* ─── Types ─────────────────────────────────────── */
 interface PriceGroup {
@@ -611,7 +612,7 @@ export default function AdminPricingPage() {
               <div className="space-y-1">
                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-wide">Liste Fiyatı (₺)</label>
                 <div className="relative">
-                  <input type="number" value={simBasePrice} onChange={(e) => setSimBasePrice(parseInt(e.target.value) || 0)}
+                  <CurrencyInput value={simBasePrice} onValueChange={(val) => setSimBasePrice(val)}
                     className="w-full pl-8 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:bg-white focus:border-orange-400 transition" />
                   <DollarSign className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 </div>
@@ -619,7 +620,7 @@ export default function AdminPricingPage() {
               <div className="space-y-1">
                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-wide">Maliyet (₺)</label>
                 <div className="relative">
-                  <input type="number" value={simCost} onChange={(e) => setSimCost(parseInt(e.target.value) || 0)}
+                  <CurrencyInput value={simCost} onValueChange={(val) => setSimCost(val)}
                     className="w-full pl-8 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:bg-white focus:border-orange-400 transition" />
                   <DollarSign className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 </div>
@@ -709,11 +710,11 @@ export default function AdminPricingPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">Özel Fiyat (₺) *</label>
-                  <input
-                    type="number" min={0} step="0.01" required
-                    placeholder="0.00"
+                  <CurrencyInput
+                    required
+                    placeholder="0,00"
                     value={newCp.customPrice}
-                    onChange={e => setNewCp(p => ({ ...p, customPrice: e.target.value }))}
+                    onValueChange={(val) => setNewCp(p => ({ ...p, customPrice: String(val) }))}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:bg-white focus:border-orange-400 transition text-right"
                   />
                 </div>

@@ -35,6 +35,7 @@ import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import BulkProductImportModal from "./components/BulkProductImportModal";
+import { CurrencyInput } from "@/components/ui/CurrencyInput";
 
 function generateSlug(text: string): string {
   if (!text) return "";
@@ -2584,12 +2585,9 @@ export default function StockProductionPage() {
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-stone-700">Birim Maliyet (₺)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
+                  <CurrencyInput
                     value={quickCost}
-                    onChange={(e) => setQuickCost(e.target.value === "" ? "" : Math.max(0, parseFloat(e.target.value) || 0))}
+                    onValueChange={(val) => setQuickCost(val)}
                     className="w-full px-3.5 py-2 bg-stone-50/60 border border-stone-200 rounded-xl text-sm font-bold text-stone-800 focus:bg-white focus:border-[#6b1d2f] outline-none"
                   />
                 </div>
@@ -2597,12 +2595,9 @@ export default function StockProductionPage() {
                 {!quickStockProduct.isRawMaterial && (
                   <div className="space-y-1.5 col-span-2">
                     <label className="block text-xs font-medium text-stone-700">Web Satış Fiyatı (₺)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
+                    <CurrencyInput
                       value={quickPrice}
-                      onChange={(e) => setQuickPrice(e.target.value === "" ? "" : Math.max(0, parseFloat(e.target.value) || 0))}
+                      onValueChange={(val) => setQuickPrice(val)}
                       className="w-full px-3.5 py-2 bg-stone-50/60 border border-stone-200 rounded-xl text-sm font-bold text-emerald-700 focus:bg-white focus:border-[#6b1d2f] outline-none"
                     />
                   </div>

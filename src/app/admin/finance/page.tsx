@@ -12,6 +12,7 @@ import {
   PieChart, Pie, Cell, LineChart, Line
 } from "recharts";
 import { toast } from "sonner";
+import { CurrencyInput } from "@/components/ui/CurrencyInput";
 
 // Categories & Options
 const EXPENSE_CATEGORIES = ["Tedarik", "Lojistik", "Personel", "Ofis & Kira", "Yazılım & IT", "Pazarlama", "Diğer"];
@@ -1067,12 +1068,10 @@ export default function AdvancedAnalyticsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Toplam Tutar (₺)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
+                  <CurrencyInput
+                    placeholder="0,00"
                     value={newExpense.amount}
-                    onChange={(e) => handleExpenseAmountChange(e.target.value)}
+                    onValueChange={(val) => handleExpenseAmountChange(String(val))}
                     className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#f97316]/20 font-semibold text-slate-700"
                   />
                 </div>
@@ -1092,12 +1091,10 @@ export default function AdvancedAnalyticsPage() {
                 </div>
                 <div>
                   <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">KDV Tutarı (₺)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
+                  <CurrencyInput
+                    placeholder="0,00"
                     value={newExpense.taxAmount}
-                    onChange={(e) => setNewExpense({ ...newExpense, taxAmount: e.target.value })}
+                    onValueChange={(val) => setNewExpense({ ...newExpense, taxAmount: String(val) })}
                     disabled={newExpense.vatRate !== "custom"}
                     className={`w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#f97316]/20 font-semibold text-slate-700 ${
                       newExpense.vatRate !== "custom" ? "bg-slate-50 text-slate-500 cursor-not-allowed border-slate-100" : ""

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
 import { isAdminRole } from "@/lib/auth-helpers";
 import AdminProviders from "./AdminProviders";
+import AdminNumericInputEnhancer from "@/components/admin/AdminNumericInputEnhancer";
 import { prisma, withTimeout } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +70,7 @@ export default async function RootAdminLayout({
 
   return (
     <AdminProviders initialCMSData={initialCMSData} initialPages={initialPages}>
+      <AdminNumericInputEnhancer />
       {children}
     </AdminProviders>
   );

@@ -1704,21 +1704,52 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
         setForm(prev => {
           const next = { ...prev };
-          if (targetField === "all" || targetField === "seoTitle") next.seoTitle = d.seoTitle;
-          if (targetField === "all" || targetField === "seoDesc") next.seoDesc = d.seoDesc;
-          if (targetField === "all" || targetField === "seoKeywords") next.seoKeywords = d.seoKeywords;
-          if (targetField === "all" || targetField === "badgeText1") next.badgeText1 = d.badgeText1;
-          if (targetField === "all" || targetField === "badgeText2") next.badgeText2 = d.badgeText2;
-          if (targetField === "all" || targetField === "recipeDetails") next.recipeDetails = d.recipeDetails;
-          if (targetField === "all" || targetField === "longDescExtra") next.longDescExtra = d.longDescExtra;
-          if (targetField === "all" || targetField === "usageGuide") next.usageGuide = d.usageGuide;
+          // SEO & Teknik alanları
+          if (targetField === "all" || targetField === "seoTitle") next.seoTitle = d.seoTitle ?? prev.seoTitle;
+          if (targetField === "all" || targetField === "seoDesc") next.seoDesc = d.seoDesc ?? prev.seoDesc;
+          if (targetField === "all" || targetField === "seoKeywords") next.seoKeywords = d.seoKeywords ?? prev.seoKeywords;
+          if (targetField === "all" || targetField === "badgeText1") next.badgeText1 = d.badgeText1 ?? prev.badgeText1;
+          if (targetField === "all" || targetField === "badgeText2") next.badgeText2 = d.badgeText2 ?? prev.badgeText2;
+          if (targetField === "all" || targetField === "recipeDetails") next.recipeDetails = d.recipeDetails ?? prev.recipeDetails;
+          if (targetField === "all" || targetField === "longDescExtra") next.longDescExtra = d.longDescExtra ?? prev.longDescExtra;
+          if (targetField === "all" || targetField === "usageGuide") next.usageGuide = d.usageGuide ?? prev.usageGuide;
+
+          // Mahsul Hikayesi & Detaylar alanları
+          if (targetField === "story_analysis" || targetField === "story") {
+            if (d.harvestStory) next.harvestStory = d.harvestStory;
+            if (d.altitude) next.altitude = d.altitude;
+            if (d.harvestSeason) next.harvestSeason = d.harvestSeason;
+            if (d.ingredients) next.ingredients = d.ingredients;
+          }
+
+          // Analiz & Besin Değerleri (100g) alanları
+          if (targetField === "story_analysis" || targetField === "nutrition") {
+            if (d.nutrients_energy) next.nutrients_energy = d.nutrients_energy;
+            if (d.nutrients_carb) next.nutrients_carb = d.nutrients_carb;
+            if (d.nutrients_protein) next.nutrients_protein = d.nutrients_protein;
+            if (d.nutrients_calcium) next.nutrients_calcium = d.nutrients_calcium;
+            if (d.nutrients_iron) next.nutrients_iron = d.nutrients_iron;
+            if (d.hmfLevel) next.hmfLevel = d.hmfLevel;
+            if (d.ritual) next.ritual = d.ritual;
+          }
+
+          // Teknik Spesifikasyon Tablosu alanları
+          if (targetField === "story_analysis" || targetField === "specs") {
+            if (d.specsMaterial) next.specsMaterial = d.specsMaterial;
+            if (d.specsBellows) next.specsBellows = d.specsBellows;
+            if (d.specsWeight) next.specsWeight = d.specsWeight;
+            if (d.specsDimensions) next.specsDimensions = d.specsDimensions;
+          }
+
           return next;
         });
 
-        if (targetField === "all") {
+        if (targetField === "story_analysis") {
+          toast.success(`✨ ${engineLabel} tüm Mahsul Hikayesi, 100g Besin Analizi ve Teknik Spesifikasyonları oluşturdu!`);
+        } else if (targetField === "all") {
           toast.success(`✨ ${engineLabel} tüm SEO ve ürün içeriklerini PEKEFE standartlarına göre oluşturdu!`);
         } else {
-          toast.success(`✨ İlgili alan ${engineLabel} ile yeniden oluşturuldu!`);
+          toast.success(`✨ İlgili bölüm ${engineLabel} ile yeniden oluşturuldu!`);
         }
       } else {
         toast.error(json.error || "Yapay zeka içeriği oluşturulurken bir hata meydana geldi.");
@@ -4158,27 +4189,38 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => handleGenerateAiSeo("all")}
-                        disabled={isGeneratingAi}
+                        onClick={() => handleGenerateAiSeo("story_analysis")}
+                        disabled={generatingField === "story_analysis" || isGeneratingAi}
                         className="px-4 py-2 bg-gradient-to-r from-[#6b1d2f] to-[#8c253d] hover:opacity-95 disabled:opacity-50 text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer shadow-sm transition"
                       >
-                        {isGeneratingAi ? (
+                        {generatingField === "story_analysis" ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
                         ) : (
                           <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                         )}
-                        {isGeneratingAi ? "Gemini Yazıyor..." : "Gemini AI ile Hikaye & Analiz Üret"}
+                        {generatingField === "story_analysis" ? "Gemini Analiz Ediyor..." : "Gemini AI ile Tümünü Otomatik Doldur"}
                       </button>
                     </div>
                   </div>
 
                   {/* 1. MAHSUL HİKAYESİ & DETAYLAR (ASIRLIK ZANAATKARLIK SEKMESİ) */}
                   <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
-                    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                      <Sparkles className="w-4 h-4 text-orange-500" />
-                      <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                        1. MAHSUL HİKAYESİ &amp; DETAYLAR (ASIRLIK ZANAATKARLIK SEKMESİ)
-                      </h3>
+                    <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                      <div className="flex items-center gap-2.5">
+                        <Sparkles className="w-4 h-4 text-orange-500" />
+                        <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                          1. MAHSUL HİKAYESİ &amp; DETAYLAR (ASIRLIK ZANAATKARLIK SEKMESİ)
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateAiSeo("story")}
+                        disabled={generatingField === "story" || generatingField === "story_analysis"}
+                        className="text-[10px] text-purple-700 hover:text-purple-800 font-extrabold flex items-center gap-1 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg border border-purple-200/70 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {generatingField === "story" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-purple-500" />}
+                        AI ile Hikaye Üret
+                      </button>
                     </div>
 
                     <div className="space-y-1.5">
@@ -4235,11 +4277,22 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
                   {/* 2. ANALİZ & BESİN DEĞERLERİ SEKMESİ (100G DEĞERLERİ) */}
                   <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
-                    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                      <FileText className="w-4 h-4 text-amber-500" />
-                      <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                        2. ANALİZ &amp; BESİN DEĞERLERİ SEKMESİ (100G DEĞERLERİ)
-                      </h3>
+                    <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                      <div className="flex items-center gap-2.5">
+                        <FileText className="w-4 h-4 text-amber-500" />
+                        <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                          2. ANALİZ &amp; BESİN DEĞERLERİ SEKMESİ (100G DEĞERLERİ)
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateAiSeo("nutrition")}
+                        disabled={generatingField === "nutrition" || generatingField === "story_analysis"}
+                        className="text-[10px] text-purple-700 hover:text-purple-800 font-extrabold flex items-center gap-1 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg border border-purple-200/70 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {generatingField === "nutrition" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-purple-500" />}
+                        AI ile Besin Analizi Üret
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
@@ -4326,11 +4379,22 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
                   {/* 3. TEKNİK SPESİFİKASYON TABLOSU (ÜRÜN DETAYI SAĞ SÜTUN) */}
                   <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
-                    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                      <SlidersHorizontal className="w-4 h-4 text-orange-500" />
-                      <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                        3. TEKNİK SPESİFİKASYON TABLOSU (ÜRÜN DETAYI SAĞ SÜTUN)
-                      </h3>
+                    <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                      <div className="flex items-center gap-2.5">
+                        <SlidersHorizontal className="w-4 h-4 text-orange-500" />
+                        <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                          3. TEKNİK SPESİFİKASYON TABLOSU (ÜRÜN DETAYI SAĞ SÜTUN)
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateAiSeo("specs")}
+                        disabled={generatingField === "specs" || generatingField === "story_analysis"}
+                        className="text-[10px] text-purple-700 hover:text-purple-800 font-extrabold flex items-center gap-1 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg border border-purple-200/70 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {generatingField === "specs" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-purple-500" />}
+                        AI ile Spesifikasyon Üret
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

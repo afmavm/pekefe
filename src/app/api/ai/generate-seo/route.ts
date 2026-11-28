@@ -42,6 +42,7 @@ function extractJsonObject(raw: string): Record<string, any> | null {
 
 function sanitizePekefeText(text: string): string {
   return String(text || "")
+    .replace(/meşe\s+odunu\s+ateşinde/gi, "İspir güneşinin doğal sıcaklığında")
     .replace(/odun\s+ateşinde\s+bakır\s+kazanlarda/gi, "İspir güneşinin doğal sıcaklığında")
     .replace(/bakır\s+kazanlarda\s+odun\s+ateşinde/gi, "İspir güneşinin doğal sıcaklığında")
     .replace(/geleneksel\s+bakır\s+kazanlarda/gi, "güneşin doğal sıcaklığında")
@@ -50,7 +51,7 @@ function sanitizePekefeText(text: string): string {
     .trim();
 }
 
-const RESPONSE_SCHEMA = {
+const SEO_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
     seoTitle: { type: "STRING" },
@@ -74,9 +75,48 @@ const RESPONSE_SCHEMA = {
   ],
 };
 
+const STORY_ANALYSIS_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    harvestStory: { type: "STRING" },
+    altitude: { type: "STRING" },
+    harvestSeason: { type: "STRING" },
+    ingredients: { type: "STRING" },
+    nutrients_energy: { type: "STRING" },
+    nutrients_carb: { type: "STRING" },
+    nutrients_protein: { type: "STRING" },
+    nutrients_calcium: { type: "STRING" },
+    nutrients_iron: { type: "STRING" },
+    hmfLevel: { type: "STRING" },
+    ritual: { type: "STRING" },
+    specsMaterial: { type: "STRING" },
+    specsBellows: { type: "STRING" },
+    specsWeight: { type: "STRING" },
+    specsDimensions: { type: "STRING" },
+  },
+  required: [
+    "harvestStory",
+    "altitude",
+    "harvestSeason",
+    "ingredients",
+    "nutrients_energy",
+    "nutrients_carb",
+    "nutrients_protein",
+    "nutrients_calcium",
+    "nutrients_iron",
+    "hmfLevel",
+    "ritual",
+    "specsMaterial",
+    "specsBellows",
+    "specsWeight",
+    "specsDimensions",
+  ],
+};
+
 async function callGeminiStructured(
   apiKey: string,
-  prompt: string
+  prompt: string,
+  responseSchema: Record<string, any>
 ): Promise<{ data: Record<string, any>; model: string } | null> {
   for (const modelName of GEMINI_MODELS) {
     try {
@@ -84,10 +124,10 @@ async function callGeminiStructured(
       const isThinkingModel = modelName.startsWith("gemini-2.5");
 
       const generationConfig: Record<string, any> = {
-        temperature: 0.45,
+        temperature: 0.4,
         maxOutputTokens: 2048,
         responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
+        responseSchema,
       };
       if (isThinkingModel) {
         generationConfig.thinkingConfig = { thinkingBudget: 0 };
@@ -116,7 +156,7 @@ async function callGeminiStructured(
           .join("") || "";
 
       const parsed = extractJsonObject(text);
-      if (parsed && parsed.seoTitle && parsed.seoDesc) {
+      if (parsed && Object.keys(parsed).length > 0) {
         return { data: parsed, model: modelName };
       }
     } catch (err) {
@@ -124,6 +164,136 @@ async function callGeminiStructured(
     }
   }
   return null;
+}
+
+const STORY_TARGETS = new Set(["story_analysis", "story", "nutrition", "specs"]);
+
+function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
+  const lower = `${cleanName} ${cleanCategory}`.toLowerCase();
+  const isPekmez = lower.includes("pekmez");
+  const isKome = lower.includes("köme") || lower.includes("kome") || lower.includes("sucuk");
+  const isPestil = lower.includes("pestil");
+  const isSirke = lower.includes("sirke");
+  const isFasulye = lower.includes("fasulye") || lower.includes("bakliyat");
+
+  if (isPekmez) {
+    return {
+      harvestStory: `Erzurum İspir'in 2000 metre rakımlı serin vadilerinde asırlık beyaz dut ağaçlarından özenle hasat edilen dutlar, hiçbir katkı eklenmeden sıkılır. Elde edilen saf dut şırası yüksek ateşte kaynatılmadan, İspir güneşinin doğal sıcaklığıyla günler süren sabırlı bir süreçte yoğunlaştırılarak gerçek Gün Pekmezi kıvamına ulaşır.\n\nDoğal meyve şekerinden başka hiçbir tatlandırıcı içermeyen bu zanaatkar mahsul, düşük HMF değeri ve yüksek mineral zenginliğiyle sofralarınıza şifa taşır.`,
+      altitude: "2000 - 2200 Metre",
+      harvestSeason: "Temmuz - Ağustos",
+      ingredients: "%100 İspir Beyaz Dut Şırası (İlave Şeker ve Koruyucu İçermez)",
+      nutrients_energy: "293 kcal",
+      nutrients_carb: "71.5 g",
+      nutrients_protein: "1.4 g",
+      nutrients_calcium: "380 mg",
+      nutrients_iron: "9.8 mg",
+      hmfLevel: "< 10 mg/kg (Güneşte Yoğunlaştırma - Düşük HMF)",
+      ritual: "Oda sıcaklığında (18°C - 22°C), sabah kahvaltılarında sade veya taş değirmen tahin ile karıştırılarak 1-2 tatlı kaşığı tüketilmesi önerilir.",
+      specsMaterial: "Erzurum / İspir",
+      specsBellows: "Güneşin Doğal Sıcaklığıyla Yoğunlaştırma (Yüksek Ateşte Kaynatılmadan)",
+      specsWeight: "%0.0 İlave Şeker (Sadece Doğal Meyve Şekeri)",
+      specsDimensions: "Gıdaya Uygun Cam Kavanoz & Vakumlu Emniyet Kapağı",
+    };
+  }
+
+  if (isKome) {
+    const isDouble = lower.includes("çift") || lower.includes("cift");
+    return {
+      harvestStory: `Erzurum İspir'in yüksek rakımlı bahçelerinden toplanan yerli kelebek İspir cevizleri pamuk iplerine özenle dizilir. Saf İspir beyaz dut şırası ile hazırlanan ilave şekersiz doğal herle harcına ${isDouble ? "çift çekim (iki kat)" : "tek çekim"} olarak batırılan kömeler, İspir'in nemsiz dağ güneşi ve yayla rüzgarında askılarda kurutulur.\n\nDışı ipeksi ve esnek, içi bol yerli cevizli bu geleneksel lezzet; glikoz şurubu, rafine şeker veya koruyucu içermeyen %100 doğal bir enerji kaynağıdır.`,
+      altitude: "2000 Metre",
+      harvestSeason: "Ağustos - Eylül",
+      ingredients: "Yerli İspir Cevizi, %100 İspir Beyaz Dut Şırası, Süt, Doğal Buğday Unu",
+      nutrients_energy: isDouble ? "435 kcal" : "420 kcal",
+      nutrients_carb: "64.5 g",
+      nutrients_protein: "7.8 g",
+      nutrients_calcium: "155 mg",
+      nutrients_iron: "4.6 mg",
+      hmfLevel: "< 10 mg/kg (Gıda Güvenliği Analiz Raporlu)",
+      ritual: "Oda sıcaklığında dilimlenerek çay ve Türk kahvesi yanında veya ara öğünlerde doğal enerji atıştırmalığı olarak ikram edilir.",
+      specsMaterial: "Erzurum / İspir",
+      specsBellows: "İspir Dağ Güneşi ve Yayla Rüzgarında Doğal Kurutma",
+      specsWeight: "%0.0 İlave Şeker & Glikoz (Sadece Doğal Dut Şırası)",
+      specsDimensions: "Gıdaya Uygun Vakumlu Koruyucu Ambalaj",
+    };
+  }
+
+  if (isPestil) {
+    return {
+      harvestStory: `İspir'in berrak yayla güneşi altında yetişen beyaz dutların taze şırası, ilave şeker veya glikoz kullanılmadan doğal herle kıvamına getirilir ve geleneksel keten bezlere incecik serilir. İspir'in temiz ve nemsiz dağ havasında güneşte kurutulan yaprak pestiller, özenle rulo yapılarak tazeliğini koruyacak şekilde paketlenir.\n\nİnce dokusu, yoğun dut aroması ve yüksek demir-lif oranıyla çocuklardan sporculara kadar herkes için sağlıklı ve doğal bir geleneksel atıştırmalıktır.`,
+      altitude: "2000 Metre",
+      harvestSeason: "Ağustos - Eylül",
+      ingredients: "%100 İspir Beyaz Dut Şırası, Süt, Doğal Buğday Unu (İlave Şekersiz)",
+      nutrients_energy: "332 kcal",
+      nutrients_carb: "74.0 g",
+      nutrients_protein: "4.2 g",
+      nutrients_calcium: "185 mg",
+      nutrients_iron: "5.4 mg",
+      hmfLevel: "< 10 mg/kg (Katkısız & Analiz Raporlu)",
+      ritual: "Çay ve kahve eşliğinde sade olarak ya da içine yerli İspir cevizi sararak ara öğünlerde tüketilmesi önerilir.",
+      specsMaterial: "Erzurum / İspir",
+      specsBellows: "Keten Bez Sergide İspir Güneşiyle Doğal Kurutma",
+      specsWeight: "%0.0 İlave Şeker & Glikoz (Sadece Doğal Meyve Şekeri)",
+      specsDimensions: "Gıdaya Uygun Vakumlu Paketleme",
+    };
+  }
+
+  if (isSirke) {
+    return {
+      harvestStory: `Erzurum İspir'in yüksek rakımlı bahçelerinden toplanan olgun beyaz dutlar, hiçbir kimyasal hızlandırıcı veya pastörizasyon işlemi uygulanmadan doğal sirke anası ile uzun süreli geleneksel fermantasyona bırakılır.\n\nAylar süren doğal olgunlaşmanın ardından filtresiz ve canlı enzimlerini koruyarak cam şişelere doldurulan PEKEFE İspir Dut Sirkesi, yumuşak içimi ve probiyotik zenginliğiyle sofralarınıza doğal denge getirir.`,
+      altitude: "2000 Metre",
+      harvestSeason: "Temmuz - Ağustos",
+      ingredients: "%100 İspir Beyaz Dutu, Doğal Kaynak Suyu, Canlı Sirke Anası",
+      nutrients_energy: "22 kcal",
+      nutrients_carb: "1.1 g",
+      nutrients_protein: "0.1 g",
+      nutrients_calcium: "18 mg",
+      nutrients_iron: "0.4 mg",
+      hmfLevel: "Filtresiz & Pastörize Edilmemiş (Doğal Fermantasyon)",
+      ritual: "Salata ve soslarda doğrudan kullanılabilir; sabahları bir bardak ılık suya 1 yemek kaşığı eklenerek içilmesi önerilir.",
+      specsMaterial: "Erzurum / İspir",
+      specsBellows: "Doğal Sirke Anası ile Uzun Süreli Geleneksel Fermantasyon",
+      specsWeight: "%0.0 İlave Şeker, Asit veya Koruyucu",
+      specsDimensions: "Gıdaya Uygun Koyu Cam Şişe & Emniyetli Kapak",
+    };
+  }
+
+  if (isFasulye) {
+    return {
+      harvestStory: `Erzurum İspir'in Çoruh Vadisi çevresindeki mineral zengini topraklarında ve yüksek rakımlı serin ikliminde yetişen coğrafi işaretli İspir Kuru Fasulyesi, ince kabuklu ve çabuk pişen eşsiz dokusuyla Türkiye'nin en seçkin bakliyatıdır.\n\nMevsiminde el ile seçilip güneşte doğal olarak kurutulan taneler, pişerken kabuk atmaz ve kremsi kıvamıyla geleneksel Anadolu mutfağının en özel lezzetini sunar.`,
+      altitude: "1400 - 2000 Metre",
+      harvestSeason: "Eylül - Ekim",
+      ingredients: "%100 Coğrafi İşaretli Erzurum İspir Kuru Fasulyesi",
+      nutrients_energy: "333 kcal",
+      nutrients_carb: "60.3 g",
+      nutrients_protein: "22.5 g",
+      nutrients_calcium: "143 mg",
+      nutrients_iron: "6.7 mg",
+      hmfLevel: "Coğrafi İşaretli • Katkısız & İlaç Kalıntısız",
+      ritual: "Pişirmeden bir gece önce soğuk suda bekletilip kısık ateşte yavaşça pişirilmesi önerilir.",
+      specsMaterial: "Erzurum / İspir (Coğrafi İşaretli)",
+      specsBellows: "Doğal Güneş Kurutması & Eleme Seçimi",
+      specsWeight: "%0.0 Katkı ve Koruyucu",
+      specsDimensions: "Gıdaya Uygun Kilitli / Vakumlu Paket",
+    };
+  }
+
+  return {
+    harvestStory: `${cleanName}, Erzurum İspir'in yüksek rakımlı temiz yaylalarında yetişen %100 doğal hammaddelerden geleneksel yöntemlerle ve güneşin doğal sıcaklığından yararlanılarak özenle üretilir.\n\nİlave şeker, glikoz şurubu veya yapay koruyucu içermeyen bu yöresel lezzet, PEKEFE güvencesiyle doğrudan İspir'den sofranıza ulaştırılır.`,
+    altitude: "2000 Metre",
+    harvestSeason: "Temmuz - Eylül",
+    ingredients: "%100 Doğal İspir Yöresel Hammaddeleri (Katkısız & İlave Şekersiz)",
+    nutrients_energy: "310 kcal",
+    nutrients_carb: "65.0 g",
+    nutrients_protein: "4.5 g",
+    nutrients_calcium: "160 mg",
+    nutrients_iron: "4.8 mg",
+    hmfLevel: "< 10 mg/kg (Katkısız & Analiz Raporlu)",
+    ritual: "Oda sıcaklığında taze olarak kahvaltılarda veya ara öğünlerde doğrudan tüketilmesi önerilir.",
+    specsMaterial: "Erzurum / İspir",
+    specsBellows: "Güneşin Doğal Sıcaklığıyla Geleneksel Kurutma / Yoğunlaştırma",
+    specsWeight: "%0.0 İlave Şeker & Glikoz",
+    specsDimensions: "Gıdaya Uygun Koruyucu Ambalaj",
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -158,7 +328,81 @@ export async function POST(req: NextRequest) {
       ""
     ).trim();
 
-    // ── 1. Google Gemini 2.5 Flash Structured Output Entegrasyonu ──
+    // ── MOD A: MAHSUL HİKAYESİ, BESİN ANALİZİ & TEKNİK SPESİFİKASYON ÜRETİMİ ──
+    if (STORY_TARGETS.has(String(targetField))) {
+      if (apiKey.length > 10) {
+        const storyPrompt = `Sen "PEKEFE İspir Yöresel Ürünler" (pekefe.com) markasının Gıda Mühendisi, Gastronomi Hikayecisi ve Ürün Analiz Uzmanısın.
+
+PEKEFE MARKA ANAYASASI (KESİN KURALLAR - ASLA İHLAL ETME):
+- PEKEFE ürünleri Erzurum İspir'in yüksek rakımlı (2000m+) temiz vadilerinde ve yaylalarında üretilir.
+- Pekmezler yüksek ateşte kaynatılmadan, GÜNEŞİN DOĞAL SICAKLIĞIYLA yoğunlaştırılan %100 doğal İspir dut gün pekmezidir (bu sayede HMF değeri çok düşüktür: < 10 mg/kg).
+- Pestil ve kömeler İspir'in temiz dağ havasında ve güneşte kurutulur; ilave şeker, glikoz şurubu veya koruyucu kesinlikle içermez.
+- YASAKLI İFADELER: Asla "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "yüksek ateşte kaynatılan" ifadelerini KULLANMA!
+
+ÜRÜN BİLGİLERİ:
+- Ürün Adı: ${cleanName}
+- Kategori: ${cleanCategory}
+- Ürün Açıklaması: ${cleanDesc}
+${ingredients ? `- Mevcut İçindekiler Notu: ${String(ingredients).slice(0, 200)}` : ""}
+${unit ? `- Birim: ${unit}` : ""}
+${variantList ? `- Gramaj / Varyantlar: ${variantList}` : ""}
+
+GÖREV: Bu ürüne özel, TürKomp / gıda bilimi standartlarına uygun GERÇEKÇİ 100g besin değerleri, ikna edici mahsul hikayesi ve teknik spesifikasyon tablosu üret:
+- "harvestStory": 2 paragraflık (\\n\\n ile ayrılmış) etkileyici, İspir coğrafyasını ve PEKEFE'nin güneş kurutması/yoğunlaştırması zanaatkarlığını anlatan özgün hikaye.
+- "altitude": Gerçekçi İspir rakımı (örn: "2000 - 2200 Metre").
+- "harvestSeason": Ürünün gerçek hasat dönemi (örn: "Temmuz - Ağustos" veya "Ağustos - Eylül").
+- "ingredients": Ürünün gerçek, sade ve katkısız içindekiler listesi (tek satır).
+- "nutrients_energy": 100g için bilimsel gerçekçi enerji (örn: "293 kcal" pekmez, "425 kcal" cevizli köme, "330 kcal" pestil, "22 kcal" sirke).
+- "nutrients_carb": 100g için gerçekçi karbonhidrat (örn: "68.0 g").
+- "nutrients_protein": 100g için gerçekçi protein (örn: "6.8 g").
+- "nutrients_calcium": 100g için gerçekçi kalsiyum (örn: "155 mg").
+- "nutrients_iron": 100g için gerçekçi demir (örn: "5.2 mg").
+- "hmfLevel": Ürüne uygun analiz/saflık bilgisi (örn: "< 10 mg/kg (Güneşte Yoğunlaştırma - Analiz Raporlu)" veya "Filtresiz & Canlı Sirke Anası ile").
+- "ritual": 1-2 cümlelik ürüne özel tüketim ve servis ritüeli önerisi.
+- "specsMaterial": Menşei (örn: "Erzurum / İspir").
+- "specsBellows": Üretim & Yoğunlaştırma Yöntemi (PEKEFE anayasasına uygun: güneşin doğal sıcaklığıyla yoğunlaştırma / dağ güneşi kurutması / doğal fermantasyon).
+- "specsWeight": Şeker & Glikoz Oranı (örn: "%0.0 İlave Şeker (Sadece Doğal Meyve Şekeri)").
+- "specsDimensions": Ürüne uygun Ambalaj & Saklama Özelliği (pekmez/sirke için cam kavanoz/şişe, köme/pestil için gıdaya uygun vakumlu ambalaj).
+
+Sadece geçerli JSON döndür.`;
+
+        const geminiResult = await callGeminiStructured(apiKey, storyPrompt, STORY_ANALYSIS_RESPONSE_SCHEMA);
+        if (geminiResult) {
+          const p = geminiResult.data;
+          return NextResponse.json({
+            success: true,
+            source: "gemini-ai",
+            model: geminiResult.model,
+            data: {
+              harvestStory: sanitizePekefeText(p.harvestStory || ""),
+              altitude: sanitizePekefeText(p.altitude || "2000 Metre"),
+              harvestSeason: sanitizePekefeText(p.harvestSeason || "Temmuz - Eylül"),
+              ingredients: sanitizePekefeText(p.ingredients || ""),
+              nutrients_energy: String(p.nutrients_energy || "").trim(),
+              nutrients_carb: String(p.nutrients_carb || "").trim(),
+              nutrients_protein: String(p.nutrients_protein || "").trim(),
+              nutrients_calcium: String(p.nutrients_calcium || "").trim(),
+              nutrients_iron: String(p.nutrients_iron || "").trim(),
+              hmfLevel: sanitizePekefeText(p.hmfLevel || ""),
+              ritual: sanitizePekefeText(p.ritual || ""),
+              specsMaterial: sanitizePekefeText(p.specsMaterial || "Erzurum / İspir"),
+              specsBellows: sanitizePekefeText(p.specsBellows || ""),
+              specsWeight: sanitizePekefeText(p.specsWeight || "%0.0 İlave Şeker (Sadece Doğal Meyve Şekeri)"),
+              specsDimensions: sanitizePekefeText(p.specsDimensions || ""),
+            },
+          });
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        source: "semantic-rules",
+        model: "pekefe-local-rules",
+        data: buildStoryAnalysisFallback(cleanName, cleanCategory),
+      });
+    }
+
+    // ── MOD B: GOOGLE SEO, ROZETLER, REÇETE & TÜKETİM REHBERİ ÜRETİMİ ──
     if (apiKey.length > 10) {
       const prompt = `Sen "PEKEFE İspir Yöresel Ürünler" (pekefe.com) markasının kıdemli Google SEO, Google Merchant Center ve Gastronomi İçerik Uzmanısın.
 
@@ -166,7 +410,7 @@ PEKEFE MARKA ANAYASASI (KESİN KURALLAR - ASLA İHLAL ETME):
 - PEKEFE ürünleri Erzurum İspir'in yüksek rakımlı yaylalarında doğal yollarla üretilir.
 - Pekmezler yüksek ateşte kaynatılmadan, GÜNEŞİN DOĞAL SICAKLIĞIYLA yoğunlaştırılan %100 doğal İspir dut gün pekmezidir.
 - Pestil ve kömeler İspir'in temiz dağ havasında ve güneşte kurutulur; ilave şeker, glikoz şurubu veya koruyucu kesinlikle içermez.
-- YASAKLI İFADELER: Asla "odun ateşi", "bakır kazan", "arı körüğü", "yüksek ateşte kaynatılan" ifadelerini KULLANMA!
+- YASAKLI İFADELER: Asla "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "yüksek ateşte kaynatılan" ifadelerini KULLANMA!
 
 ÜRÜN BİLGİLERİ:
 - Ürün Adı: ${cleanName}
@@ -187,11 +431,11 @@ GOOGLE SEO & MERCHANT STANDARTLARI:
 5. "badgeText2": Maksimum 22 karakter, ikinci vurgu rozeti (örn: "Güneşte Kurutma", "İspir Yayla Hasadı", "Gün Pekmezi").
 6. "recipeDetails": Ürünün hammadde saflığını, ilave şeker/glikoz/koruyucu içermediğini ve güneşte doğal yoğunlaştırma/kurutma tekniğini anlatan 2-3 cümlelik özgün imalat reçetesi notu.
 7. "longDescExtra": Erzurum İspir yayla coğrafyası, besin değeri ve PEKEFE güvencesini anlatan 2-3 cümlelik akıcı ürün detay paragrafı.
-8. "usageGuide": Temiz HTML formatında <div> bloğu: <div class="space-y-2 text-sm text-slate-700"><p><strong>Saklama Koşulları:</strong> ...</p><p><strong>Tüketim Önerisi:</strong> ...</p><p><strong>Tazelik Uyarısı:</strong> ...</p></div> (ürüne özel gerçekçi saklama ve servis önerisi yaz; örneğin köme/pestil için "kapağını kapatın" değil "vakumlu/hava almayan ambalajında saklayın" yaz!).
+8. "usageGuide": Temiz HTML formatında <div> bloğu: <div class="space-y-2 text-sm text-slate-700"><p><strong>Saklama Koşulları:</strong> ...</p><p><strong>Tüketim Önerisi:</strong> ...</p><p><strong>Tazelik Uyarısı:</strong> ...</p></div> (ürüne özel gerçekçi saklama ve servis önerisi yaz!).
 
 Sadece geçerli JSON döndür.`;
 
-      const geminiResult = await callGeminiStructured(apiKey, prompt);
+      const geminiResult = await callGeminiStructured(apiKey, prompt, SEO_RESPONSE_SCHEMA);
       if (geminiResult) {
         const p = geminiResult.data;
         const safeTitle = smartTrim(sanitizePekefeText(p.seoTitle), 60);
@@ -214,7 +458,7 @@ Sadece geçerli JSON döndür.`;
       }
     }
 
-    // ── 2. PEKEFE Marka Anayasası Uyumlu Akıllı Fallback Motoru ──
+    // ── PEKEFE Marka Anayasası Uyumlu Akıllı SEO Fallback Motoru ──
     const lowerName = cleanName.toLowerCase();
     const lowerCat = cleanCategory.toLowerCase();
     const isPekmez = lowerName.includes("pekmez") || lowerCat.includes("pekmez");

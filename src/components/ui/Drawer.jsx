@@ -43,7 +43,7 @@ export function Drawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end">
+    <div className="fixed inset-0 z-[120] flex items-center justify-end">
       {/* Backdrop with blur */}
       <div
         className="absolute inset-0 bg-[#111C2D]/40 backdrop-blur-[3px] transition-opacity duration-300 animate-fade-in"

@@ -2702,6 +2702,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
       const initialSize = sizes[0] || "400g Cam Kavanoz";
       const initialColor = colors[0] || "Sade";
       const detail = getVariantCalculationDetail(initialSize, form.webPrice, form.unit, 0);
+      const b2bDetail = getVariantCalculationDetail(initialSize, form.salePrice, form.unit, 0);
       const codes = generateSkuAndBarcode(initialSize, initialColor);
       setVariantForm({
         id: "",
@@ -2709,7 +2710,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         color: initialColor,
         stock: 1000,
         price: detail.finalPrice > 0 ? detail.finalPrice : (form.webPrice || 0),
-        b2bPrice: form.salePrice || 0,
+        b2bPrice: b2bDetail.finalPrice > 0 ? b2bDetail.finalPrice : (form.salePrice || 0),
         vatRate: currentFormVat,
         vatIncluded: currentFormVatIncluded,
         sku: codes.sku,
@@ -2726,11 +2727,13 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
   const handleVariantSizeChange = (newSize: string, markup: number = variantForm.packagingMarkupPercent) => {
     const detail = getVariantCalculationDetail(newSize, form.webPrice, form.unit, markup);
+    const b2bDetail = getVariantCalculationDetail(newSize, form.salePrice, form.unit, markup);
     const codes = generateSkuAndBarcode(newSize, variantForm.color);
     setVariantForm(prev => ({
       ...prev,
       size: newSize,
       price: detail.finalPrice > 0 ? detail.finalPrice : (form.webPrice || prev.price),
+      b2bPrice: b2bDetail.finalPrice > 0 ? b2bDetail.finalPrice : (form.salePrice || prev.b2bPrice),
       packagingMarkupPercent: markup,
       // Only regenerate SKU for new variants (not editing existing ones)
       sku: prev.isEditing ? prev.sku : codes.sku,
@@ -2751,6 +2754,8 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
       variantForm.selectedBulkSizes.forEach(s => {
         variantForm.selectedBulkColors.forEach(c => {
           const detail = getVariantCalculationDetail(s, form.webPrice, form.unit, variantForm.packagingMarkupPercent);
+          const b2bDetail = getVariantCalculationDetail(s, form.salePrice, form.unit, variantForm.packagingMarkupPercent);
+          const costDetail = getVariantCalculationDetail(s, form.purchasePrice, form.unit, 0);
           const codes = generateSkuAndBarcode(s, c);
           newCreated.push({
             id: Math.random().toString(),
@@ -2761,10 +2766,11 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
             color: c,
             stock: variantForm.stock,
             price: detail.finalPrice > 0 ? detail.finalPrice : form.webPrice,
-            b2bPrice: variantForm.b2bPrice || form.salePrice || 0,
+            b2bPrice: b2bDetail.finalPrice > 0 ? b2bDetail.finalPrice : (variantForm.b2bPrice || form.salePrice || 0),
+            ...(costDetail.finalPrice > 0 ? { cost: costDetail.finalPrice } : {}),
             vatRate: variantForm.vatRate != null ? Number(variantForm.vatRate) : currentFormVat,
             vatIncluded: variantForm.vatIncluded !== undefined ? Boolean(variantForm.vatIncluded) : currentFormVatIncluded,
-          });
+          } as any);
         });
       });
       const existingNames = new Set(variants.map(v => v.name));
@@ -2896,18 +2902,35 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
       toast.error("Güncellenecek varyant bulunmuyor.");
       return;
     }
-    if (!form.webPrice || form.webPrice <= 0) {
-      toast.error("Lütfen önce ana formdaki Web Perakende fiyatını girin.");
+    if ((!form.webPrice || form.webPrice <= 0) && (!form.salePrice || form.salePrice <= 0)) {
+      toast.error("Lütfen önce ana formdaki Web Perakende veya B2B Satış fiyatını girin.");
       return;
     }
-    setVariants(prev => prev.map(v => {
-      const detail = getVariantCalculationDetail(v.size, form.webPrice, form.unit, 0);
+    const recalculated = variants.map(v => {
+      const webDetail = form.webPrice > 0 ? getVariantCalculationDetail(v.size, form.webPrice, form.unit, 0) : null;
+      const b2bDetail = form.salePrice > 0 ? getVariantCalculationDetail(v.size, form.salePrice, form.unit, 0) : null;
+      const costDetail = form.purchasePrice > 0 ? getVariantCalculationDetail(v.size, form.purchasePrice, form.unit, 0) : null;
       return {
         ...v,
-        price: detail.finalPrice > 0 ? detail.finalPrice : v.price
+        price: webDetail && webDetail.finalPrice > 0 ? webDetail.finalPrice : v.price,
+        b2bPrice: b2bDetail && b2bDetail.finalPrice > 0 ? b2bDetail.finalPrice : v.b2bPrice,
+        ...(costDetail && costDetail.finalPrice > 0 ? { cost: costDetail.finalPrice } : {}),
       };
-    }));
-    toast.success(`Tüm varyant fiyatları Web Perakende fiyatına (₺${form.webPrice}) göre yeniden hesaplandı.`);
+    });
+    setVariants(recalculated);
+    toast.success(
+      `Tüm varyantlar gramaja göre güncellendi (Web: ₺${form.webPrice || 0}, B2B: ₺${form.salePrice || 0}).`
+    );
+
+    if (isEditMode && productId) {
+      fetch(`/api/products/${productId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variants: recalculated })
+      }).then(res => {
+        if (res.ok) refreshProducts();
+      }).catch(() => {});
+    }
   };
 
   const deleteVariant = (id: string) => {
@@ -5033,9 +5056,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                           type="button"
                           onClick={autoCalculateAllVariantPrices}
                           className="px-3 py-2 bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-                          title="Tüm varyant fiyatlarını Web Perakende fiyatına göre yeniden hesaplar"
+                          title="Tüm varyantların Web, B2B ve Maliyet fiyatlarını gramajlarına göre yeniden hesaplar"
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-orange-500" /> Web Fiyatından Güncelle
+                          <Sparkles className="w-3.5 h-3.5 text-orange-500" /> Web &amp; B2B Fiyatlarını Güncelle
                         </button>
                       )}
                       <button

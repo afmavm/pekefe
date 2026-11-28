@@ -219,8 +219,14 @@ export default function Header() {
     setOpenDropdownSlug(null);
   }, [pathname]);
 
-  const updateQty = (id, delta) => updateCartQty(id, delta);
-  const removeItem = (id) => removeFromCart(id);
+  const updateQty = (id, delta) => {
+    updateCartQty(id, delta);
+    setCartItems(getCart());
+  };
+  const removeItem = (id) => {
+    removeFromCart(id);
+    setCartItems(getCart());
+  };
 
   const safeItems = Array.isArray(cartItems) ? cartItems : [];
   const subtotal = safeItems.reduce((acc, item) => acc + item.price * (item.quantity || 1), 0);

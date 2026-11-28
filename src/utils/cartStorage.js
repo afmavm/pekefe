@@ -236,8 +236,7 @@ export function updateCartQty(id, delta) {
         );
       }
 
-      saveCart(updatedList);
-
+      // Update Zustand store FIRST so getCart() immediately reflects the new state when saveCart dispatches pekefe_cart_changed
       try {
         const store = useCartStore.getState();
         if (store) {
@@ -245,6 +244,8 @@ export function updateCartQty(id, delta) {
           else store.updateQuantity(targetId, nextQty);
         }
       } catch {}
+
+      saveCart(updatedList);
       return true;
     }
   } catch (e) {
@@ -259,15 +260,17 @@ export function removeFromCart(id) {
     const currentItems = getCart();
     const removedItem = currentItems.find(item => String(item.id) === targetId);
     const updatedList = currentItems.filter(item => String(item.id) !== targetId);
-    saveCart(updatedList);
-    if (removedItem) trackRemoveFromCart(removedItem);
 
+    // Update Zustand store FIRST before dispatching pekefe_cart_changed
     try {
       const store = useCartStore.getState();
       if (store?.removeItem) {
         store.removeItem(targetId);
       }
     } catch {}
+
+    saveCart(updatedList);
+    if (removedItem) trackRemoveFromCart(removedItem);
   } catch (e) {
     console.error("Error removing from cart", e);
   }

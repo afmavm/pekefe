@@ -52,10 +52,11 @@ export const useCartStore = create<CartStore>()(
           return;
         }
 
+        let finalItems: CartItem[] = [];
         set((state) => {
           const itemId = String(newItem.id);
           const existingIndex = state.items.findIndex((item) => String(item.id) === itemId);
-          let updatedItems = [...state.items];
+          const updatedItems = [...state.items];
 
           if (existingIndex > -1) {
             const currentItem = updatedItems[existingIndex];
@@ -74,7 +75,7 @@ export const useCartStore = create<CartStore>()(
             });
           }
 
-          // Recalculate totals
+          finalItems = updatedItems;
           const cartTotal = updatedItems.reduce((total, item) => total + item.price * item.quantity, 0);
           const totalItemDiscount = updatedItems.reduce((total, item) => {
             const rate = item.cartDiscountRate ?? 0;
@@ -85,13 +86,6 @@ export const useCartStore = create<CartStore>()(
           }, 0);
           const discountedTotal = Math.max(0, cartTotal - totalItemDiscount);
 
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem("pekefe_cart", JSON.stringify(updatedItems));
-              window.dispatchEvent(new Event("pekefe_cart_changed"));
-            } catch (e) {}
-          }
-
           return {
             items: updatedItems,
             cartTotal,
@@ -99,14 +93,23 @@ export const useCartStore = create<CartStore>()(
             discountedTotal,
           };
         });
+
+        // Dispatch AFTER Zustand state is committed so listeners reading getCart() see the updated state immediately
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("pekefe_cart", JSON.stringify(finalItems));
+            window.dispatchEvent(new Event("pekefe_cart_changed"));
+          } catch {}
+        }
       },
 
       removeItem: (id) => {
+        let finalItems: CartItem[] = [];
         set((state) => {
           const targetId = String(id);
           const updatedItems = state.items.filter((item) => String(item.id) !== targetId);
+          finalItems = updatedItems;
 
-          // Recalculate totals
           const cartTotal = updatedItems.reduce((total, item) => total + item.price * item.quantity, 0);
           const totalItemDiscount = updatedItems.reduce((total, item) => {
             const rate = item.cartDiscountRate ?? 0;
@@ -117,13 +120,6 @@ export const useCartStore = create<CartStore>()(
           }, 0);
           const discountedTotal = Math.max(0, cartTotal - totalItemDiscount);
 
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem("pekefe_cart", JSON.stringify(updatedItems));
-              window.dispatchEvent(new Event("pekefe_cart_changed"));
-            } catch (e) {}
-          }
-
           return {
             items: updatedItems,
             cartTotal,
@@ -131,6 +127,13 @@ export const useCartStore = create<CartStore>()(
             discountedTotal,
           };
         });
+
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("pekefe_cart", JSON.stringify(finalItems));
+            window.dispatchEvent(new Event("pekefe_cart_changed"));
+          } catch {}
+        }
       },
 
       updateQuantity: (id, quantity) => {
@@ -140,12 +143,13 @@ export const useCartStore = create<CartStore>()(
           return;
         }
 
+        let finalItems: CartItem[] = [];
         set((state) => {
           const updatedItems = state.items.map((item) =>
             String(item.id) === targetId ? { ...item, quantity, qty: quantity } : item
           );
+          finalItems = updatedItems;
 
-          // Recalculate totals
           const cartTotal = updatedItems.reduce((total, item) => total + item.price * item.quantity, 0);
           const totalItemDiscount = updatedItems.reduce((total, item) => {
             const rate = item.cartDiscountRate ?? 0;
@@ -156,13 +160,6 @@ export const useCartStore = create<CartStore>()(
           }, 0);
           const discountedTotal = Math.max(0, cartTotal - totalItemDiscount);
 
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem("pekefe_cart", JSON.stringify(updatedItems));
-              window.dispatchEvent(new Event("pekefe_cart_changed"));
-            } catch (e) {}
-          }
-
           return {
             items: updatedItems,
             cartTotal,
@@ -170,6 +167,13 @@ export const useCartStore = create<CartStore>()(
             discountedTotal,
           };
         });
+
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("pekefe_cart", JSON.stringify(finalItems));
+            window.dispatchEvent(new Event("pekefe_cart_changed"));
+          } catch {}
+        }
       },
 
       clearCart: () => {

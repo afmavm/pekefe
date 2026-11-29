@@ -13,24 +13,26 @@ import AdminLayoutContent from "./AdminLayoutContent";
 
 interface AdminProvidersProps {
   children: React.ReactNode;
+  initialSession?: any;
   initialCMSData: any;
   initialPages: any[];
 }
 
 export default function AdminProviders({
   children,
+  initialSession,
   initialCMSData,
   initialPages,
 }: AdminProvidersProps) {
   return (
-    <SessionProvider>
+    <SessionProvider session={initialSession} refetchOnWindowFocus={false}>
       <NextIntlClientProvider locale="tr" messages={{}}>
         <CMSProvider initialCMSData={initialCMSData} initialPages={initialPages}>
           <ProductProvider>
             <OrderProvider>
               <FinanceProvider>
                 <IntegrationProvider>
-                  <AdminLayoutContent>{children}</AdminLayoutContent>
+                  <AdminLayoutContent initialSession={initialSession}>{children}</AdminLayoutContent>
                   <Toaster richColors position="top-right" closeButton />
                 </IntegrationProvider>
               </FinanceProvider>

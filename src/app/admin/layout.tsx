@@ -68,8 +68,14 @@ export default async function RootAdminLayout({
     console.error("Error fetching initial CMS data in admin layout:", error);
   }
 
+  const initialSession = JSON.parse(JSON.stringify(session));
+
   return (
-    <AdminProviders initialCMSData={initialCMSData} initialPages={initialPages}>
+    <AdminProviders
+      initialSession={initialSession}
+      initialCMSData={initialCMSData}
+      initialPages={initialPages}
+    >
       <AdminNumericInputEnhancer />
       {children}
     </AdminProviders>

@@ -355,19 +355,33 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/super-admin": "Süper Yönetici (SaaS)",
 };
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { data: session, status } = useSession();
+export default function AdminLayout({
+  children,
+  initialSession,
+}: {
+  children: React.ReactNode;
+  initialSession?: any;
+}) {
+  const { data: liveSession, status } = useSession();
+  const session = liveSession || initialSession;
   const { cmsData } = useCMS();
   const pathname = usePathname();
   const router = useRouter();
 
   const userPermissions = (session?.user as any)?.permissions || [];
-  const userRole = session?.user?.role || "";
+  const userRole = String(session?.user?.role || "").toUpperCase().trim();
   const companyFeatures = (session?.user as any)?.companyFeatures || ['b2b', 'b2c', 'production', 'inventory', 'accounting'];
   const isPro = companyFeatures.includes("production");
   
   const can = (permissionName: string): boolean => {
-    return userRole === 'ADMIN' || userRole === 'SUPER_ADMIN' || userPermissions.includes(permissionName);
+    return (
+      userRole === 'ADMIN' ||
+      userRole === 'SUPER_ADMIN' ||
+      userRole === 'SUPERADMIN' ||
+      userRole === 'YÖNETİCİ' ||
+      userRole === 'YONETICI' ||
+      userPermissions.includes(permissionName)
+    );
   };
 
   const hasFeature = (feature: string | undefined): boolean => {
@@ -378,7 +392,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const filteredNavGroups = navGroups.map((group) => {
     const filteredItems = group.items.map((item) => {
       // Role constraint
-      if (item.role && userRole !== item.role) {
+      if (item.role && userRole !== String(item.role).toUpperCase()) {
         return null;
       }
 
@@ -393,7 +407,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       if (item.subItems) {
         const filteredSubItems = item.subItems.filter((sub) => {
-          if (sub.role && userRole !== sub.role) {
+          if (sub.role && userRole !== String(sub.role).toUpperCase()) {
             return false;
           }
           if (sub.feature && !hasFeature(sub.feature)) {

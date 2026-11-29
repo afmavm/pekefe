@@ -429,9 +429,9 @@ GOOGLE SEO & MERCHANT STANDARTLARI:
 3. "seoKeywords": 6 ila 8 adet virgülle ayrılmış, Türkiye'de Google'da gerçekten aranan uzun kuyruklu (long-tail) semantik anahtar kelimeler (küçük harf).
 4. "badgeText1": Maksimum 22 karakter, kısa ve güçlü vitrin rozeti (örn: "%100 Katkısız & Doğal" veya "İlave Şekersiz").
 5. "badgeText2": Maksimum 22 karakter, ikinci vurgu rozeti (örn: "Güneşte Kurutma", "İspir Yayla Hasadı", "Gün Pekmezi").
-6. "recipeDetails": Ürünün hammadde saflığını, ilave şeker/glikoz/koruyucu içermediğini ve güneşte doğal yoğunlaştırma/kurutma tekniğini anlatan 2-3 cümlelik özgün imalat reçetesi notu.
-7. "longDescExtra": Erzurum İspir yayla coğrafyası, besin değeri ve PEKEFE güvencesini anlatan 2-3 cümlelik akıcı ürün detay paragrafı.
-8. "usageGuide": Temiz HTML formatında <div> bloğu: <div class="space-y-2 text-sm text-slate-700"><p><strong>Saklama Koşulları:</strong> ...</p><p><strong>Tüketim Önerisi:</strong> ...</p><p><strong>Tazelik Uyarısı:</strong> ...</p></div> (ürüne özel gerçekçi saklama ve servis önerisi yaz!).
+6. "recipeDetails": SADECE bu ürüne ve içindekilerine (örn. karadut, beyaz dut, ceviz, Giresun fındığı, bal, İspir fasulyesi, sirke, tereyağı vb.) ÖZGÜN 2-3 cümlelik imalat reçetesi notu yaz. Ürün pekmezse güneşte doğal yoğunlaştırmayı, pestil/kömeyse güneşte kurutma ve sarım/çekim tekniğini, sirkese doğal fermantasyonu, fasulyeyse hasat/eleme sürecini, balsa yüksek yayla hasadını anlat. Tüm ürünlere aynı kalıp cümleyi YAZMA!
+7. "longDescExtra": Erzurum İspir yayla coğrafyası, bu ürünün kendine özgü besin değeri, doku/aroma farkı ve PEKEFE güvencesini anlatan 2-3 cümlelik akıcı ürün detay paragrafı.
+8. "usageGuide": Temiz HTML formatında <div> bloğu: <div class="space-y-2 text-sm text-slate-700"><p><strong>Saklama Koşulları:</strong> ...</p><p><strong>Tüketim Önerisi:</strong> ...</p><p><strong>Doğallık & Tazelik Notu:</strong> ...</p></div> — KESİNLİKLE bu ürünün türüne uygun gerçekçi saklama ve tüketim/pişirme önerisi yaz (ör. pestil/köme/fasulye/bal için asla "salatalarda veya ılık su ile" yazma; tereyağı/peynir için +4°C buzdolabı saklama yaz; fasulye için suda bekletme ve kısık ateş pişirme önerisi yaz!).
 
 Sadece geçerli JSON döndür.`;
 
@@ -458,23 +458,68 @@ Sadece geçerli JSON döndür.`;
       }
     }
 
-    // ── PEKEFE Marka Anayasası Uyumlu Akıllı SEO Fallback Motoru ──
-    const lowerName = cleanName.toLowerCase();
-    const lowerCat = cleanCategory.toLowerCase();
-    const isPekmez = lowerName.includes("pekmez") || lowerCat.includes("pekmez");
-    const isKome = lowerName.includes("köme") || lowerName.includes("kome") || lowerCat.includes("köme");
-    const isPestil = lowerName.includes("pestil") || lowerCat.includes("pestil");
-    const isSirke = lowerName.includes("sirke") || lowerCat.includes("sirke");
+    // ── PEKEFE Marka Anayasası Uyumlu Ürüne Özel Akıllı SEO Fallback Motoru ──
+    const lowerAll = `${cleanName} ${cleanCategory} ${cleanDesc}`.toLowerCase();
+    const isKaradut = lowerAll.includes("karadut");
+    const isPekmez = lowerAll.includes("pekmez") || lowerAll.includes("özü") || lowerAll.includes("ozu");
+    const isKome = lowerAll.includes("köme") || lowerAll.includes("kome") || lowerAll.includes("sucuk");
+    const isPestilTatli =
+      lowerAll.includes("sarma") ||
+      lowerAll.includes("muska") ||
+      lowerAll.includes("karışık") ||
+      lowerAll.includes("karisik") ||
+      lowerAll.includes("fındıklı") ||
+      lowerAll.includes("findikli");
+    const isPestil = lowerAll.includes("pestil") || isPestilTatli;
+    const isSirke = lowerAll.includes("sirke");
+    const isFasulye = lowerAll.includes("fasulye") || lowerAll.includes("bakliyat");
+    const isBal =
+      (lowerAll.includes(" bal") || lowerAll.startsWith("bal") || lowerAll.includes("karakovan") || lowerAll.includes("petek")) &&
+      !isPestil &&
+      !isKome;
+    const isSutUrunu =
+      lowerAll.includes("tereyağ") ||
+      lowerAll.includes("tereyag") ||
+      lowerAll.includes("peynir") ||
+      lowerAll.includes("kaymak") ||
+      lowerAll.includes("kaşar") ||
+      lowerAll.includes("kasar");
+    const isDutKurusu =
+      lowerAll.includes("dut kurusu") ||
+      lowerAll.includes("kuru dut") ||
+      lowerAll.includes("kuruyemiş") ||
+      lowerAll.includes("ceviz içi") ||
+      lowerAll.includes("fındık içi");
+    const isTahinRecel =
+      lowerAll.includes("tahin") || lowerAll.includes("reçel") || lowerAll.includes("recel") || lowerAll.includes("marmelat");
+    const isHediyelik =
+      lowerAll.includes("hediye") || lowerAll.includes("set") || lowerAll.includes("paket") || lowerAll.includes("kutu");
 
     const keywordsSet = new Set<string>();
     if (isPekmez) {
-      ["ispir dut gün pekmezi", "güneşte yapılan dut pekmezi", "katkısız dut pekmezi", "şekersiz dut pekmezi", "erzurum dut pekmezi", "pekefe gün pekmezi"].forEach((k) => keywordsSet.add(k));
+      (isKaradut
+        ? ["ispir karadut pekmezi", "güneşte karadut gün pekmezi", "katkısız karadut pekmezi", "şekersiz karadut pekmezi", "erzurum karadut pekmezi", "pekefe karadut"]
+        : ["ispir dut gün pekmezi", "güneşte yapılan dut pekmezi", "katkısız dut pekmezi", "şekersiz dut pekmezi", "erzurum dut pekmezi", "pekefe gün pekmezi"]
+      ).forEach((k) => keywordsSet.add(k));
     } else if (isKome) {
       ["ispir dut kömesi", "cevizli dut kömesi", "ilave şekersiz köme", "doğal cevizli sucuk", "erzurum ispir köme", "pekefe cevizli köme"].forEach((k) => keywordsSet.add(k));
     } else if (isPestil) {
-      ["ispir yaprak dut pestili", "doğal dut pestili", "şekersiz dut pestili", "güneşte kurutulmuş pestil", "erzurum dut pestili", "pekefe pestil"].forEach((k) => keywordsSet.add(k));
+      (isPestilTatli
+        ? ["ispir dut pestil sarma", "fındıklı ballı pestil tatlısı", "muska pestil tatlısı", "şekersiz pestil tatlısı", "erzurum pestil çeşitleri", "pekefe pestil"]
+        : ["ispir yaprak dut pestili", "doğal dut pestili", "şekersiz dut pestili", "güneşte kurutulmuş pestil", "erzurum dut pestili", "pekefe pestil"]
+      ).forEach((k) => keywordsSet.add(k));
     } else if (isSirke) {
       ["doğal dut sirkesi", "fermente ispir dut sirkesi", "sirke analı dut sirkesi", "katkısız ev yapımı sirke", "pekefe dut sirkesi"].forEach((k) => keywordsSet.add(k));
+    } else if (isFasulye) {
+      ["coğrafi işaretli ispir fasulyesi", "erzurum ispir kuru fasulye", "şeker fasulyesi", "ince kabuklu ispir fasulyesi", "pekefe ispir fasulyesi"].forEach((k) => keywordsSet.add(k));
+    } else if (isBal) {
+      ["ispir yayla çiçek balı", "ham süzme yayla balı", "katkısız karakovan balı", "erzurum yüksek rakım balı", "pekefe bal"].forEach((k) => keywordsSet.add(k));
+    } else if (isSutUrunu) {
+      ["erzurum köy tereyağı", "ispir yayla tereyağı", "doğal yöresel peynir", "katkısız yayla süt ürünleri", "pekefe yöresel"].forEach((k) => keywordsSet.add(k));
+    } else if (isDutKurusu) {
+      ["ispir güneş kurusu beyaz dut", "doğal dut kurusu", "şekersiz kuru meyve", "erzurum dut kurusu", "pekefe dut kurusu"].forEach((k) => keywordsSet.add(k));
+    } else if (isHediyelik) {
+      ["ispir yöresel hediye paketi", "gurme yöresel lezzet seti", "doğal kurumsal hediye kutusu", "pekefe hediyelik lezzetler", "erzurum yöresel set"].forEach((k) => keywordsSet.add(k));
     } else {
       ["ispir yöresel ürünler", "erzurum doğal lezzetler", "katkısız doğal gıda", "ilave şekersiz yöresel", "pekefe ispir"].forEach((k) => keywordsSet.add(k));
     }
@@ -482,7 +527,7 @@ Sadece geçerli JSON döndür.`;
     const baseTitleName = cleanName.replace(/^PEKEFE\s+/i, "").trim();
     const seoTitle = smartTrim(`${baseTitleName} | PEKEFE İspir`, 60);
     const seoDesc = smartTrim(
-      `${cleanName}: İlave şekersiz, katkısız ve güneşin doğal sıcaklığıyla hazırlanan gerçek İspir lezzeti. PEKEFE güvencesiyle taze teslimat.`,
+      `${cleanName}: İlave şekersiz, katkısız ve doğal yöntemlerle hazırlanan gerçek Erzurum İspir lezzeti. PEKEFE güvencesiyle taze teslimat.`,
       158
     );
     const badgeText1 = "%100 Katkısız & Doğal";
@@ -492,30 +537,91 @@ Sadece geçerli JSON döndür.`;
         ? "Güneşte Kurutma"
         : isSirke
           ? "Doğal Fermantasyon"
-          : "İspir Yayla Hasadı";
+          : isFasulye
+            ? "Coğrafi İşaretli"
+            : isBal
+              ? "Yüksek Rakım Ham Bal"
+              : isSutUrunu
+                ? "Soğuk Zincir Tazelik"
+                : "İspir Yayla Hasadı";
 
-    const recipeDetails = isPekmez
-      ? `${cleanName}, Erzurum İspir'in yüksek rakımlı vadilerinden toplanan %100 saf beyaz dutların şırasının yüksek ateşte kaynatılmadan, güneşin doğal sıcaklığıyla sabırla yoğunlaştırılmasıyla üretilir. Hiçbir ilave şeker, glikoz şurubu veya koruyucu içermez.`
-      : isKome || isPestil
-        ? `${cleanName}, %100 saf İspir dut şırası ve yerli ürünlerle hazırlanarak İspir'in temiz yayla güneşi altında doğal yollarla kurutulur. İlave rafine şeker, glikoz şurubu, yapay aroma ve koruyucu kesinlikle içermez.`
-        : `${cleanName}, Erzurum İspir'de seçilmiş %100 doğal hammaddelerle, katkısız ve geleneksel doğal yöntemlerle hijyenik koşullarda üretilmiştir. Koruyucu, renklendirici veya ilave şeker içermez.`;
+    let recipeDetails = "";
+    let storageTip = "";
+    let serveTip = "";
+    let freshnessNote = "";
+
+    if (isPekmez) {
+      recipeDetails = isKaradut
+        ? `${cleanName}, Erzurum İspir'in yüksek rakımlı bahçelerinden olgun döneminde toplanan %100 saf karadutların şırasının yüksek ateşte kaynatılmadan, güneşin doğal sıcaklığıyla sabırla yoğunlaştırılmasıyla hazırlanır. İlave şeker, glikoz şurubu veya koruyucu kesinlikle içermez.`
+        : `${cleanName}, Erzurum İspir'in yüksek rakımlı vadilerinden toplanan %100 saf beyaz dutların şırasının yüksek ateşte kaynatılmadan, güneşin doğal sıcaklığıyla yoğunlaştırılmasıyla üretilir. Düşük HMF değerini koruyan saf ve katkısız bir gün pekmezidir.`;
+      storageTip = "Doğrudan güneş ışığından uzak, serin ve kuru ortamda (+10°C ile +22°C arasında) cam kavanoz kapağı sıkıca kapalı olarak muhafaza ediniz. Kavanozdan alırken temiz ve kuru kaşık kullanınız.";
+      serveTip = isKaradut
+        ? "Sabah kahvaltılarında sade olarak 1-2 tatlı kaşığı tüketebilir, yoğurt/yulaf kaselerinize ekleyebilir veya çocukların günlük beslenme rutinine doğal destek olarak dahil edebilirsiniz."
+        : "Sabah kahvaltılarında sade, taş değirmen tahin ile karıştırarak veya ılık süt/yoğurt eşliğinde günde 1-2 tatlı kaşığı tüketilmesi önerilir.";
+      freshnessNote = "%100 katkısız ve ilave şekersiz olduğundan soğuk havalarda doğal kıvam artışı görülebilir; oda sıcaklığında bekletildiğinde akışkanlığını geri kazanır.";
+    } else if (isKome) {
+      const isDouble = lowerAll.includes("çift") || lowerAll.includes("cift");
+      recipeDetails = `${cleanName}, yerli İspir kelebek cevizlerinin pamuk iplere dizilip %100 saf İspir dut şırası ile hazırlanan ilave şekersiz doğal herleye ${isDouble ? "çift çekim (iki kat)" : "tek çekim"} batırılması ve İspir dağ güneşinde doğal kurutulmasıyla üretilir.`;
+      storageTip = "Serin, kuru ve güneş görmeyen ortamda, hava almayan ambalajında saklayınız. Yaz aylarında aşırı sıcakta yumuşamaması için serin bir dolapta (+12°C - +18°C) muhafaza edilebilir.";
+      serveTip = "Oda sıcaklığında verev dilimleyerek Türk kahvesi ve demli çay yanında ikram edebilir; spor öncesi, yolculukta veya ara öğünlerde doğal enerji atıştırmalığı olarak tüketebilirsiniz.";
+      freshnessNote = "Glikoz şurubu ve koruyucu içermez; açıldıktan sonra kurumasını önlemek için paketi sıkıca kapatarak 2-3 hafta içinde tüketilmesi tavsiye edilir.";
+    } else if (isPestil) {
+      recipeDetails = isPestilTatli
+        ? `${cleanName}, güneşte kurutulmuş incecik %100 İspir dut pestilinin içine seçilmiş Giresun fındığı/yerli ceviz ve doğal çiçek balı eklenerek el emeğiyle sarılmasıyla hazırlanır. Rafine şeker, glikoz ve yapay aroma içermez.`
+        : `${cleanName}, %100 saf İspir beyaz dut şırasından hazırlanan ilave şekersiz herlenin keten bezlere incecik serilip İspir'in temiz yayla güneşi altında doğal yollarla kurutulmasıyla üretilir.`;
+      storageTip = "Nem ve doğrudan güneş ışığından uzak, serin ve kuru ortamda hava almayan paketinde muhafaza ediniz. Açıldıktan sonra ambalaj ağzını kapalı tutarak esnek dokusunu koruyabilirsiniz.";
+      serveTip = isPestilTatli
+        ? "Oda sıcaklığında Türk kahvesi, çay veya süt yanında sağlıklı tatlı alternatifi olarak ikram edilebilir; misafir sunumları ve gün içi enerji molaları için idealdir."
+        : "Sade olarak atıştırmalık tüketebilir ya da içine yerli İspir cevizi, fındık veya kaymak sararak geleneksel yöresel tatlı sunumu hazırlayabilirsiniz.";
+      freshnessNote = "Hiçbir koruyucu ve nem tutucu kimyasal içermez; tamamen doğal dut meyvesi yapısından dolayı oda sıcaklığında en ideal yumuşaklıkta servis edilir.";
+    } else if (isSirke) {
+      recipeDetails = `${cleanName}, olgun İspir dutlarının hiçbir kimyasal hızlandırıcı veya pastörizasyon uygulanmadan, canlı sirke anası ile uzun süreli geleneksel doğal fermantasyon sürecinden geçirilmesiyle üretilir.`;
+      storageTip = "Serin, karanlık ve doğrudan güneş ışığı almayan bir yerde cam şişe kapağı sıkıca kapalı olarak saklayınız. Buzdolabında saklanması zorunlu değildir.";
+      serveTip = "Salata, meze ve soslarda doğal lezzet verici olarak kullanabilir; isteğe bağlı olarak sabahları bir bardak ılık suya 1 yemek kaşığı ekleyerek tüketebilirsiniz.";
+      freshnessNote = "Filtresiz ve pastörize edilmemiş canlı bir üründür; şişe dibinde zamanla tortu veya yeni sirke anası oluşması tamamen doğal fermantasyon göstergesidir.";
+    } else if (isFasulye) {
+      recipeDetails = `${cleanName}, Erzurum İspir'in mineral zengini Çoruh Vadisi topraklarında yetişen coğrafi işaretli fasulyelerin mevsiminde hasat edilip el ile seçilmesi ve güneşte doğal kurutulmasıyla hazırlanır.`;
+      storageTip = "Rutubetsiz, serin, güneş görmeyen bir kilerde bez torba veya hava almayan cam kavanozda muhafaza ediniz. Sıcak ortamlarda uzun süre bekletmeyiniz.";
+      serveTip = "Pişirmeden bir gece önce (8-10 saat) oda sıcaklığındaki bol suda ıslatınız. Suyunu süzüp kısık ateşte pişirdiğinizde kabuk atmadan kremsi ve lokum kıvamında pişer.";
+      freshnessNote = "Yeni mahsul, ilaçsız ve doğal kurutma bakliyattır; ince kabuklu yapısı sayesinde klasik fasulyelere göre çok daha kısa sürede pişer.";
+    } else if (isBal) {
+      recipeDetails = `${cleanName}, Erzurum İspir'in 2000 metre üzerindeki zengin endemik flora ve yayla çiçeklerinden arıların doğal olarak topladığı nektarın ısıl işlem görmeden, ham haliyle süzülüp kavanozlanmasıyla elde edilir.`;
+      storageTip = "Oda sıcaklığında (+18°C - +24°C), doğrudan güneş ışığından uzak ve kuru bir dolapta kapağı sıkıca kapalı olarak muhafaza ediniz. Buzdolabında saklamayınız.";
+      serveTip = "Sabah kahvaltılarında tereyağı veya kaymak eşliğinde tahta kaşıkla tüketilmesi önerilir. Besin enzimlerini korumak için 45°C üzerindeki kaynar içeceklere karıştırmayınız.";
+      freshnessNote = "Ham ve pastörize edilmemiş gerçek yayla balı zamanla doğal olarak kristalize (şekerlenme) olabilir; bu durum balın saflığının göstergesidir ve ılık benmari yöntemiyle çözülebilir.";
+    } else if (isSutUrunu) {
+      recipeDetails = `${cleanName}, İspir'in yüksek yaylalarında doğal otlarla beslenen hayvanların taze sütünden, hiçbir bitkisel yağ, koruyucu veya renklendirici eklenmeden geleneksel yayık/mandıra yöntemleriyle üretilir.`;
+      storageTip = "Buzdolabında (+2°C ile +4°C arasında) hava almayan saklama kabında muhafaza ediniz. Uzun süreli saklama için porsiyonlayarak derin dondurucuda (-18°C) saklayabilirsiniz.";
+      serveTip = "Kahvaltı sofralarında oda sıcaklığında 10-15 dakika bekleterek aromasını ortaya çıkarabilir; yöresel yemeklerde ve hamur işlerinde eşsiz lezzet için kullanabilirsiniz.";
+      freshnessNote = "Katkı maddesi ve koruyucu içermez; üretim tarihinden itibaren soğuk zincir koşullarında taze olarak tüketilmesi önerilir.";
+    } else if (isDutKurusu) {
+      recipeDetails = `${cleanName}, Erzurum İspir bahçelerinden tam olgunlukta silkelenerek toplanan meyvelerin kükürtleme veya kimyasal işlem görmeden, yayla güneşinde doğal olarak kurutulmasıyla elde edilir.`;
+      storageTip = "Serin, kuru ve güneş almayan bir ortamda ağzı kilitli paketinde veya cam kavanozda saklayınız. Nemli ortamlardan uzak tutunuz.";
+      serveTip = "Çay ve kahve yanında sağlıklı atıştırmalık olarak sade tüketebilir; yoğurt, yulaf, granola, kek ve kurabiye tariflerinize doğal tatlandırıcı olarak ekleyebilirsiniz.";
+      freshnessNote = "Koruyucu ve ilave şeker içermez; mevsiminde doğal kurutulduğu için çıtır dokusunu koruması adına paketi kapalı muhafaza ediniz.";
+    } else if (isTahinRecel) {
+      recipeDetails = `${cleanName}, özenle seçilmiş doğal hammaddelerin katkısız, glikoz şurupsuz ve koruyucusuz geleneksel yöntemlerle işlenerek cam kavanozlara doldurulmasıyla hazırlanır.`;
+      storageTip = "Serin, kuru ve güneş ışığından uzak bir yerde kapağı sıkıca kapalı olarak muhafaza ediniz. Açıldıktan sonra serin ortamda veya buzdolabında saklayınız.";
+      serveTip = "Kahvaltı sofralarında sade, İspir gün pekmezi ile karıştırarak veya hamur işi/tatlı tariflerinizde doğal lezzet katmanı olarak tüketebilirsiniz.";
+      freshnessNote = "Emülgatör ve koruyucu içermez; doğal yağ ayrışması oluşursa tüketmeden önce temiz bir kaşıkla karıştırmanız yeterlidir.";
+    } else if (isHediyelik) {
+      recipeDetails = `${cleanName}, Erzurum İspir'in en seçkin katkısız ve ilave şekersiz yöresel lezzetlerinin PEKEFE ustaları tarafından özenle seçilip şık koruyucu ambalajlarda bir araya getirilmesiyle hazırlanır.`;
+      storageTip = "Paket içerisindeki ürünleri doğrudan güneş ışığından uzak, serin ve kuru bir ortamda (+12°C - +22°C) kendi koruyucu ambalajlarında muhafaza ediniz.";
+      serveTip = "Bayram, özel gün ve kurumsal hediye sunumlarının yanı sıra çay/kahve saatlerinde ve kahvaltı sofralarında tüm aileyle birlikte keyifle paylaşabilirsiniz.";
+      freshnessNote = "Set içindeki tüm ürünler %100 doğal, katkısız ve yeni hasat taze üretimdir; açılan paketlerin hava almayacak şekilde kapatılması önerilir.";
+    } else {
+      recipeDetails = `${cleanName}, Erzurum İspir'de seçilmiş %100 doğal hammaddelerle, katkısız ve geleneksel yöntemlerle hijyenik koşullarda üretilmiştir. İlave rafine şeker, renklendirici veya koruyucu içermez.`;
+      storageTip = "Doğrudan güneş ışığı ve nemden uzak, serin ve kuru ortamda ambalajı sıkıca kapalı olarak muhafaza ediniz.";
+      serveTip = "Kahvaltı sofralarında, çay/kahve eşliğinde veya gün içi sağlıklı ara öğünlerinizde güvenle ve keyifle tüketebilirsiniz.";
+      freshnessNote = "%100 katkısız ve doğal içerikli olduğundan paketi açıldıktan sonra tazeliğini korumak için hava almayan kapta saklanması tavsiye edilir.";
+    }
 
     const longDescExtra = `${cleanName}, Erzurum İspir'in el değmemiş yüksek yaylalarından elde edilen saf hammaddelerle hazırlanır. PEKEFE güvencesiyle doğrudan İspir'deki üretim tesisimizden sofranıza ulaşan bu lezzet, her yaştan aile bireyi için güvenilir ve besleyici bir doğal tercihtir.`;
-
-    const storageTip = isPekmez || isSirke
-      ? "Doğrudan güneş ışığından uzak, serin ve kuru ortamda (+10°C ile +22°C arasında) cam kavanoz/şişe kapağı sıkıca kapalı olarak muhafaza ediniz."
-      : "Doğrudan güneş ışığı ve nemden uzak, serin ve kuru ortamda hava almayan paketinde muhafaza ediniz.";
-
-    const serveTip = isPekmez
-      ? "Sabah kahvaltılarında sade, tahin ile karıştırarak veya ılık su/süt eşliğinde günde 1-2 tatlı kaşığı tüketilmesi önerilir."
-      : isKome || isPestil
-        ? "Çay/kahve yanında sağlıklı atıştırmalık olarak, ara öğünlerde veya spor öncesi doğal enerji kaynağı olarak doğrudan tüketebilirsiniz."
-        : "Günlük beslenme rutininizde salatalarda, ılık su ile veya tariflerinizde doğal destek olarak güvenle kullanabilirsiniz.";
 
     const usageGuide = `<div class="space-y-2 text-sm text-slate-700">
   <p><strong>Saklama Koşulları:</strong> ${storageTip}</p>
   <p><strong>Tüketim Önerisi:</strong> ${serveTip}</p>
-  <p><strong>Doğallık Notu:</strong> %100 katkısız ve ilave şekersiz olduğundan mevsimsel sıcaklık farklarına göre kıvam değişimi doğaldır.</p>
+  <p><strong>Doğallık & Tazelik Notu:</strong> ${freshnessNote}</p>
 </div>`;
 
     return NextResponse.json({

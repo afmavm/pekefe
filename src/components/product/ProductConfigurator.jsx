@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
+import { getProductDetailProfile } from "@/lib/product-detail-pillars";
 
 function CampaignCountdownTimer({ endDate }) {
   const [timeLeft, setTimeLeft] = useState(null);
@@ -123,6 +124,7 @@ export function ProductConfigurator({
       : null;
   const currentStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
   const isOutOfStock = currentStock <= 0;
+  const detailProfile = getProductDetailProfile(product);
 
   return (
     <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
@@ -262,20 +264,16 @@ export function ProductConfigurator({
         </p>
       )}
 
-      {/* Micro Pillars */}
+      {/* Micro Pillars (Ürüne göre dinamik) */}
       <div className="grid grid-cols-2 gap-3.5 border-y border-slate-200 dark:border-slate-800 py-4">
-        <div className="flex items-center gap-3 p-3 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-lg">eco</span>
+        {detailProfile.microPillars.map((mp) => (
+          <div key={mp.label} className="flex items-center gap-3 p-3 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800">
+            <div className={`w-8 h-8 rounded-lg ${mp.iconWrapClass} flex items-center justify-center shrink-0`}>
+              <span className="material-symbols-outlined text-lg">{mp.icon}</span>
+            </div>
+            <span className="text-[11px] sm:text-xs text-slate-800 dark:text-slate-100 font-bold uppercase tracking-wider">{mp.label}</span>
           </div>
-          <span className="text-[11px] sm:text-xs text-slate-800 dark:text-slate-100 font-bold uppercase tracking-wider">%100 Doğal &amp; Katkısız</span>
-        </div>
-        <div className="flex items-center gap-3 p-3 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-lg">wb_sunny</span>
-          </div>
-          <span className="text-[11px] sm:text-xs text-slate-800 dark:text-slate-100 font-bold uppercase tracking-wider">Güneşte Yoğunlaştırma</span>
-        </div>
+        ))}
       </div>
 
       {/* Action Pane */}

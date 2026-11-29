@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { getProductDetailProfile } from "@/lib/product-detail-pillars";
 
 /**
  * ProductTabs
@@ -55,6 +56,7 @@ export function ProductTabs({
     }`;
 
   const guideContent = usageGuideText || ritualText;
+  const detailProfile = getProductDetailProfile(product);
 
   return (
     <div className="border-t border-outline-variant/15 pt-12">
@@ -86,7 +88,7 @@ export function ProductTabs({
               icon="description"
               label="PEKEFE ÖZEL REÇETE VE AÇIKLAMA"
               subtitle={`${product?.name} Hakkında Detaylı Açıklama`}
-              badge={<><span className="material-symbols-outlined text-base text-secondary">verified</span><span>%100 Doğal İspir Hasadı</span></>}
+              badge={<><span className="material-symbols-outlined text-base text-secondary">{detailProfile.descBadge.icon}</span><span>{detailProfile.descBadge.label}</span></>}
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               {/* Left: Rich Description */}
@@ -102,13 +104,9 @@ export function ProductTabs({
                   </div>
                 )}
 
-                {/* Pillar Badges */}
+                {/* Pillar Badges (Ürüne ve kategoriye göre dinamik) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-outline-variant/15">
-                  {[
-                    { icon: "verified", title: "%100 Doğal İçerik", desc: "Katkı maddesi, koruyucu veya ilave şeker içermez." },
-                    { icon: "terrain", title: "İspir Yöresi Hasadı", desc: "İspirin bereketli yaylalarında yetişen asırlık mahsuller.", color: "text-secondary" },
-                    { icon: "wb_sunny", title: "Güneşte Doğal Yoğunlaştırma", desc: "Dut şırası yakılmadan güneşin doğal sıcaklığında yoğunlaştırılır.", color: "text-amber-500" },
-                  ].map(({ icon, title, desc, color }) => (
+                  {detailProfile.pillars.map(({ icon, title, desc, color }) => (
                     <div key={title} className="p-5 bg-surface-container-low border border-outline-variant/15 rounded-2xl flex items-start gap-3 shadow-xs hover:border-primary/30 transition-colors">
                       <span className={`material-symbols-outlined ${color || "text-primary"} text-2xl shrink-0`}>{icon}</span>
                       <div>
@@ -164,7 +162,7 @@ export function ProductTabs({
               icon="auto_stories"
               label="PEKEFE ZANAATKARLIK VE YAVAŞ ÜRETİM"
               subtitle="Asırlık Zanaatkarlık ve Yavaş Üretim"
-              badge={<><span className="material-symbols-outlined text-base text-amber-500">wb_sunny</span><span>Güneşte Doğal Yoğunlaştırma</span></>}
+              badge={<><span className={`material-symbols-outlined text-base ${detailProfile.storyBadge.colorClass}`}>{detailProfile.storyBadge.icon}</span><span>{detailProfile.storyBadge.label}</span></>}
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-7 space-y-6">
@@ -237,7 +235,7 @@ export function ProductTabs({
                       ["Protein (Protein)", nutrientsData.protein, "text-primary"],
                       ["Kalsiyum (Calcium)", nutrientsData.calcium, "text-primary"],
                       ["Demir (Iron)", nutrientsData.iron, "text-primary"],
-                      ["HMF Değeri (Laboratuvar Analizi)", hmfLevelText, "text-secondary font-black"],
+                      [detailProfile.analysisRowLabel, hmfLevelText, "text-secondary font-black"],
                     ].map(([label, value, cls]) => (
                       <tr key={label} className="hover:bg-primary/5 transition-colors">
                         <td className="py-3.5 font-bold text-slate-700 dark:text-slate-200">{label}</td>

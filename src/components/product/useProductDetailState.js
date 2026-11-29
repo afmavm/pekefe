@@ -12,6 +12,7 @@ import {
 import { addToCart } from "@/utils/cartStorage";
 import { resolveProductMediaItems } from "@/lib/utils";
 import { slugifyTr } from "@/lib/category-utils";
+import { getProductDetailProfile } from "@/lib/product-detail-pillars";
 
 // Helper image translation
 export const translateImage = (url) => {
@@ -498,29 +499,31 @@ export function useProductDetailState(params) {
     setToastOpen(true);
   };
 
+  const detailProfile = useMemo(() => getProductDetailProfile(product), [product]);
+
   const fullDescriptionText = useMemo(() => {
     if (!product) return "";
     const attrs = product.attributes || {};
     const c = product.desc || attrs.desc || product.description || attrs.description || product.recipeDetails || attrs.recipeDetails || attrs.harvestStory || product.details;
-    return c?.trim() || `${product.name}, İspir'in 2000 rakımlı yüksek yaylalarındaki dut ağaçlarından toplanıp geleneksel yöntemlerle kısık meşe odunu ateşinde ve el yapımı bakır kazanlarda kaynatılarak üretilmiştir.`;
-  }, [product]);
+    return c?.trim() || detailProfile.defaultDescFallback;
+  }, [product, detailProfile]);
 
   const summaryDescription = useMemo(() => {
     if (!product) return "";
     const attrs = product.attributes || {};
     const c = product.shortDesc || attrs.shortDesc || product.desc || attrs.desc || product.description || attrs.harvestStory || attrs.details || product.details;
-    return c?.trim().replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ") || "İspir'in 2000 rakımlı yüksek yaylalarında doğal yöntemlerle hazırlanan katkısız ve saf geleneksel lezzet.";
-  }, [product]);
+    return c?.trim().replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ") || detailProfile.defaultDescFallback;
+  }, [product, detailProfile]);
 
   const harvestStoryText = useMemo(() => {
     if (!product) return "";
     const attrs = product.attributes || {};
     const c = attrs.harvestStory || product.harvestStory || attrs.details || product.details || product.desc || attrs.desc || product.description;
-    return c?.trim() || "İspir'in 2000 rakımlı yaylalarındaki asırlık dut ağaçlarından toplanıp odun ateşinde ve bakır kazanlarda kaynatılan, hiçbir katkı maddesi içermeyen %100 saf geleneksel lezzet...";
-  }, [product]);
+    return c?.trim() || detailProfile.defaultStoryFallback;
+  }, [product, detailProfile]);
 
-  const ingredientsText = product?.attributes?.ingredients || product?.ingredients || "Doğal Dut Şırası, Erzurum Ceviz";
-  const ritualText      = product?.attributes?.ritual || product?.ritual || "Oda sıcaklığında (18°C - 22°C) muhafaza edilmesi ve seramik veya ahşap kaşık ile tüketilmesi tavsiye edilir.";
+  const ingredientsText = product?.attributes?.ingredients || product?.ingredients || detailProfile.defaultIngredients;
+  const ritualText      = product?.attributes?.ritual || product?.ritual || "Serin ve kuru ortamda muhafaza edilmesi, doğal tazeliğiyle tüketilmesi tavsiye edilir.";
   const usageGuideText  = product?.attributes?.usageGuide || product?.usageGuide || ritualText;
   
   const nutrientsData = useMemo(() => {
@@ -534,20 +537,20 @@ export function useProductDetailState(params) {
     };
   }, [product]);
 
-  const hmfLevelText = product?.attributes?.hmfLevel || product?.hmfLevel || "< 10 mg/kg (Analiz Raporlu)";
+  const hmfLevelText = product?.attributes?.hmfLevel || product?.hmfLevel || (detailProfile.isHmfApplicable ? "< 10 mg/kg (Analiz Raporlu)" : "Akredite Laboratuvar Onaylı (Katkısız)");
 
   const specificationsList = useMemo(() => {
     const attrs = product?.attributes || {};
     if (attrs.specifications?.length > 0)  return attrs.specifications;
     if (product?.specifications?.length > 0) return product.specifications;
     return [
-      { key: "Menşei",                      value: attrs.specsMaterial   || product?.specsMaterial   || "Erzurum / İspir" },
-      { key: "Yoğunlaştırma Yöntemi",       value: attrs.specsBellows    || product?.specsBellows    || "Güneşte Doğal Yoğunlaştırma (Geleneksel Gün Pekmezi)" },
-      { key: "Şeker & Glikoz Oranı",        value: attrs.specsWeight     || product?.specsWeight     || "0.0% (Sadece Doğal Meyve Şekeri)" },
-      { key: "Ambalaj Özelliği / Kalınlık", value: attrs.specsDimensions || product?.specsDimensions || "Gıdaya Uygun Cam Kavanoz & Vakumlu Kapak" },
-      { key: "HMF Seviyesi",                value: hmfLevelText },
+      { key: "Menşei",                        value: attrs.specsMaterial   || product?.specsMaterial   || "Erzurum / İspir" },
+      { key: detailProfile.specMethodLabel,   value: attrs.specsBellows    || product?.specsBellows    || detailProfile.defaultSpecMethod },
+      { key: "Şeker & Katkı Durumu",          value: attrs.specsWeight     || product?.specsWeight     || detailProfile.defaultSpecSugar },
+      { key: "Ambalaj Özelliği",              value: attrs.specsDimensions || product?.specsDimensions || detailProfile.defaultSpecPackaging },
+      { key: detailProfile.isHmfApplicable ? "HMF Seviyesi" : "Kalite Analizi", value: hmfLevelText },
     ];
-  }, [product, hmfLevelText]);
+  }, [product, hmfLevelText, detailProfile]);
 
   const recommendations = useMemo(() => {
     const allProds = getProducts();

@@ -349,11 +349,15 @@ export class AIAssistantService {
       const is429 = err?.status === 429 || err?.message?.includes('429') || err?.message?.includes('quota');
       const nextAttempt = attempt + 1;
 
-      if (is429 && nextAttempt < this.models.length + 2) {
-        // 429 ise: kısa bekle ve farklı model dene
-        const delayMs = Math.min(3000 * nextAttempt, 12000); // max 12s
-        console.warn(`[AI_ASSISTANT] Quota aşımı (${modelName}). ${delayMs}ms bekleniyor, sonraki deneme: ${this.models[Math.min(nextAttempt, this.models.length - 1)]}`);
-        await new Promise(resolve => setTimeout(resolve, delayMs));
+      if (nextAttempt < this.models.length) {
+        const nextModel = this.models[nextAttempt];
+        if (is429) {
+          const delayMs = Math.min(2500 * nextAttempt, 8000);
+          console.warn(`[AI_ASSISTANT] Quota aşımı (${modelName}). ${delayMs}ms bekleniyor, sonraki model: ${nextModel}`);
+          await new Promise(resolve => setTimeout(resolve, delayMs));
+        } else {
+          console.warn(`[AI_ASSISTANT] Model "${modelName}" başarısız (${err?.status || err?.message || 'hata'}), sonraki model deneniyor: ${nextModel}`);
+        }
         return this.generateWithRetry(prompt, config, nextAttempt);
       }
       throw err;
@@ -444,7 +448,6 @@ export class AIAssistantService {
       return 'Belirtilen kriterlere uygun herhangi bir kayıt bulunamadı. Lütfen tarih aralığını veya arama kriterlerini genişletin.';
     }
 
-    const model = this.genAI.getGenerativeModel({ model: this.models[0] });
     const prompt = buildSummaryPrompt(question, rows, sql);
 
     const text = await this.generateWithRetry(prompt, {

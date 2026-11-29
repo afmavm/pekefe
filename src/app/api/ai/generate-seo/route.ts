@@ -404,11 +404,11 @@ GÖREV: Bu ürüne özel, TürKomp / gıda bilimi standartlarına uygun GERÇEK�
 - "nutrients_calcium": 100g için gerçekçi kalsiyum (örn: "155 mg").
 - "nutrients_iron": 100g için gerçekçi demir (örn: "5.2 mg").
 - "hmfLevel": Ürüne uygun analiz/saflık bilgisi (örn: "< 10 mg/kg (Güneşte Yoğunlaştırma - Analiz Raporlu)" veya "Filtresiz & Canlı Sirke Anası ile").
-- "ritual": 1-2 cümlelik ürüne özel tüketim ve servis ritüeli önerisi.
+- "ritual": 1-2 cümlelik SADECE bu ürüne özgü gerçekçi tüketim/pişirme/demleme ritüeli önerisi (kuru meyve/aşma için komposto/atıştırmalık, reyhan için şerbet/baharat, fasulye için ıslatma/pişirme, tereyağı için soğuk servis, pekmez için tahin/kahvaltı vb.).
 - "specsMaterial": Menşei (örn: "Erzurum / İspir").
-- "specsBellows": Üretim & Yoğunlaştırma Yöntemi (PEKEFE anayasasına uygun: güneşin doğal sıcaklığıyla yoğunlaştırma / dağ güneşi kurutması / doğal fermantasyon).
-- "specsWeight": Şeker & Glikoz Oranı (örn: "%0.0 İlave Şeker (Sadece Doğal Meyve Şekeri)").
-- "specsDimensions": Ürüne uygun Ambalaj & Saklama Özelliği (pekmez/sirke için cam kavanoz/şişe, köme/pestil için gıdaya uygun vakumlu ambalaj).
+- "specsBellows": Ürünün kendi gıda grubuna uygun gerçek üretim/kurutma/işleme yöntemi (PEKEFE anayasasına uygun; pekmezse güneşte doğal yoğunlaştırma, pestil/aşma/kuru meyveyse doğal güneş kurutması, reyhan/bitkiyse gölgede doğal kurutma, sirkese doğal fermantasyon, balsa ham süzme vb.).
+- "specsWeight": Ürüne uygun Şeker & Katkı Oranı (örn: "%0.0 İlave Şeker & Koruyucu").
+- "specsDimensions": Ürüne uygun Ambalaj & Saklama Özelliği (pekmez/bal/sirke için cam kavanoz/şişe, kuru meyve/pestil/reyhan için ışık ve nem geçirmeyen kilitli/vakumlu ambalaj, tereyağı/peynir için +4°C soğuk zincir ambalaj).
 
 Sadece geçerli JSON döndür.`;
 

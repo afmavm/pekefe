@@ -292,8 +292,13 @@ Görevi: Yukarıdaki ham veriyi yöneticiye şık, anlaşılır ve profesyonel b
 
 export class AIAssistantService {
   private genAI: GoogleGenerativeAI | null = null;
-  // Model öncelik sırası: en iyi → fallback
-  private models = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  // Model öncelik sırası: hızlı ve aktif Google Gemini modelleri → fallback
+  private models = [
+    'gemini-flash-lite-latest',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-latest',
+  ];
 
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;

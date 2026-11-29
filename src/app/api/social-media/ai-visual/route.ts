@@ -91,33 +91,37 @@ async function buildEnrichedPrompt(params: {
 
   const apiKey = process.env.GEMINI_API_KEY || '';
   if (apiKey) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  {
-                    text: `Convert this Turkish creative direction into a concise, vivid English commercial food photography prompt (max 55 words). Merge it naturally with this style: "${styleDesc}". Product: "${params.productName}". Mode: ${params.mode === 'branded' ? 'clean background backdrop with center negative space' : 'full editorial hero food shot'}. Turkish user request: "${userNote}". Output ONLY the English prompt, no quotes, and end with "strictly no text, no letters, no watermark".`,
-                  },
-                ],
-              },
-            ],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 160 },
-          }),
+    const promptModels = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+    for (const modelName of promptModels) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    {
+                      text: `Convert this Turkish creative direction into a concise, vivid English commercial food photography prompt (max 55 words). Merge it naturally with this style: "${styleDesc}". Product: "${params.productName}". Mode: ${params.mode === 'branded' ? 'clean background backdrop with center negative space' : 'full editorial hero food shot'}. Turkish user request: "${userNote}". Output ONLY the English prompt, no quotes, and end with "strictly no text, no letters, no watermark".`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: { temperature: 0.7, maxOutputTokens: 160 },
+            }),
+            signal: AbortSignal.timeout(12000),
+          }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (text && text.length > 20) return text;
         }
-      );
-      if (res.ok) {
-        const json = await res.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text && text.length > 20) return text;
+      } catch {
+        // try next model
       }
-    } catch {
-      // fallback to base prompt with user note appended
     }
   }
 
@@ -130,11 +134,11 @@ async function generateWithGoogleGemini(
   const apiKey = process.env.GEMINI_API_KEY || '';
   if (!apiKey) return null;
 
-  // Live Google Gemini native image generation models (verified against v1beta/models)
+  // Live Google Gemini 3.x native image generation models (verified against v1beta/models)
   const imageModels = [
     'gemini-3.1-flash-image',
-    'gemini-2.5-flash-image',
     'gemini-3.1-flash-lite-image',
+    'gemini-3-pro-image',
   ];
 
   for (const modelName of imageModels) {

@@ -535,7 +535,12 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
   "googleBusiness": { "summary": "...", "ctaType": "ORDER", "ctaUrl": "${fallback.productUrl}", "localKeywords": ["..."] }
 }`;
 
-    const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    const candidateModels = [
+      'gemini-flash-lite-latest',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-flash-latest',
+    ];
     for (const modelName of candidateModels) {
       try {
         const res = await fetch(

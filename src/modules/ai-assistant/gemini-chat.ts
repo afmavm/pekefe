@@ -88,28 +88,44 @@ export async function queryGeminiSupport(
 
   try {
     const userContext = await buildUserContext(userEmail);
+    const chatModels = [
+      "gemini-flash-lite-latest",
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-flash-latest",
+    ];
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: buildSystemPrompt(userContext),
-      generationConfig: {
-        maxOutputTokens: 512,
-        temperature: 0.3,
-        topP: 0.85,
-        topK: 40,
-      },
-      safetySettings: [
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
-        },
-      ],
-    });
+    let lastErr: any = null;
+    for (const modelName of chatModels) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: buildSystemPrompt(userContext),
+          generationConfig: {
+            maxOutputTokens: 512,
+            temperature: 0.3,
+            topP: 0.85,
+            topK: 40,
+          },
+          safetySettings: [
+            {
+              category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+              threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+            },
+          ],
+        });
 
-    const result = await model.generateContent(message);
-    const text = result.response.text();
+        const result = await model.generateContent(message);
+        const text = result.response.text();
+        if (text?.trim()) return text.trim();
+      } catch (modelErr: any) {
+        lastErr = modelErr;
+        console.warn(`[Pekefe Destek - ${modelName} fallback]:`, modelErr?.message || modelErr);
+      }
+    }
 
-    return text?.trim() || fallbackResponse();
+    if (lastErr) throw lastErr;
+    return fallbackResponse();
   } catch (err: any) {
     console.error("[Pekefe Destek - Gemini Error]:", err?.message || err);
     const { queryAiAssistant } = await import("./knowledgeBase");

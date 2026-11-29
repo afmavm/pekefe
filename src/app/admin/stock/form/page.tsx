@@ -2094,7 +2094,10 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
       if (res.ok && json.success && json.data) {
         const d = json.data;
-        const engineLabel = json.source === "gemini-ai" ? `Google ${json.model || "gemini-2.5-flash"}` : "Yerel Kural Motoru";
+        const engineLabel =
+          json.source === "gemini-ai"
+            ? `Google ${json.model || "gemini-2.5-flash"}`
+            : `Yerel Kural Motoru${json.fallbackReason ? ` (${json.fallbackReason})` : ""}`;
         setLastAiModel(engineLabel);
 
         setForm(prev => {

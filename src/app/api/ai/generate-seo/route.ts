@@ -117,7 +117,8 @@ async function callGeminiStructured(
   apiKey: string,
   prompt: string,
   responseSchema: Record<string, any>
-): Promise<{ data: Record<string, any>; model: string } | null> {
+): Promise<{ data: Record<string, any>; model: string; error?: string } | { data: null; model: null; error: string }> {
+  let lastError = "Gemini yanıt vermedi";
   for (const modelName of GEMINI_MODELS) {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -145,6 +146,7 @@ async function callGeminiStructured(
 
       if (!res.ok) {
         const errTxt = await res.text().catch(() => "");
+        lastError = `${modelName} HTTP ${res.status}`;
         console.warn(`[AI SEO] ${modelName} HTTP ${res.status}:`, errTxt.slice(0, 200));
         continue;
       }
@@ -159,11 +161,13 @@ async function callGeminiStructured(
       if (parsed && Object.keys(parsed).length > 0) {
         return { data: parsed, model: modelName };
       }
-    } catch (err) {
+      lastError = `${modelName} boş JSON döndü`;
+    } catch (err: any) {
+      lastError = `${modelName}: ${err?.name === "TimeoutError" ? "zaman aşımı" : err?.message || "bağlantı hatası"}`;
       console.warn(`[AI SEO] ${modelName} çağrısı başarısız:`, err);
     }
   }
-  return null;
+  return { data: null, model: null, error: lastError };
 }
 
 const STORY_TARGETS = new Set(["story_analysis", "story", "nutrition", "specs"]);
@@ -277,6 +281,45 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
     };
   }
 
+  const isReyhanBaharat =
+    lower.includes("reyhan") ||
+    lower.includes("kekik") ||
+    lower.includes("nane") ||
+    lower.includes("baharat") ||
+    lower.includes("ıhlamur") ||
+    lower.includes("ihlamur") ||
+    lower.includes("adaçay") ||
+    lower.includes("kuşburnu") ||
+    lower.includes("kusburnu") ||
+    lower.includes("bitki çay");
+
+  if (isReyhanBaharat) {
+    const isReyhan = lower.includes("reyhan");
+    return {
+      harvestStory: isReyhan
+        ? `Erzurum İspir'in serin ve temiz dağ yaylalarında, kimyasal gübre veya ilaç kullanılmadan yetişen mor dağ reyhanları en yoğun aroma döneminde el ile hasat edilir. Yaprakların doğal mor rengini ve uçucu yağlarını kaybetmemesi için doğrudan yakıcı güneşe maruz bırakılmadan, havadar gölgede doğal yöntemle kurutulur.\n\nYüksek antioksidan zenginliği ve keskin ferahlatıcı kokusuyla hem Anadolu mutfağının vazgeçilmez baharatı hem de geleneksel reyhan şerbetinin baş tacıdır.`
+        : `Erzurum İspir'in yüksek rakımlı temiz yaylalarında doğal olarak yetişen aromatik dağ bitkileri, en yüksek uçucu yağ döneminde toplanarak renk ve kokusunu koruyacak şekilde havadar gölgede kurutulur.`,
+      altitude: "1800 - 2200 Metre",
+      harvestSeason: "Temmuz - Ağustos",
+      ingredients: isReyhan
+        ? "%100 Doğal Kurutulmuş İspir Dağ Reyhanı (Mor Reyhan Yaprağı)"
+        : `%100 Doğal Kurutulmuş ${cleanName}`,
+      nutrients_energy: "233 kcal",
+      nutrients_carb: "47.8 g",
+      nutrients_protein: "22.9 g",
+      nutrients_calcium: "2240 mg",
+      nutrients_iron: "89.8 mg",
+      hmfLevel: "Gölgede Doğal Kurutma • %100 Katkısız & İlaç Kalıntısız",
+      ritual: isReyhan
+        ? "Yemek, çorba ve salatalara el ile ovalanarak serpilebilir; 1 litre kaynar suya 1 yemek kaşığı reyhan ve birkaç damla limonla demlenerek doğal Reyhan Şerbeti hazırlanabilir."
+        : "Yemek ve çorbalarda baharat olarak veya kaynar suda 8-10 dakika demlenerek doğal bitki çayı şeklinde tüketilebilir.",
+      specsMaterial: "Erzurum / İspir Yaylaları",
+      specsBellows: "Renk ve Aromayı Koruyan Havadar Gölgede Doğal Kurutma",
+      specsWeight: "%0.0 Katkı, Boya ve Koruyucu",
+      specsDimensions: "Işık ve Nem Geçirmeyen Kilitli / Cam Ambalaj",
+    };
+  }
+
   return {
     harvestStory: `${cleanName}, Erzurum İspir'in yüksek rakımlı temiz yaylalarında yetişen %100 doğal hammaddelerden geleneksel yöntemlerle ve güneşin doğal sıcaklığından yararlanılarak özenle üretilir.\n\nİlave şeker, glikoz şurubu veya yapay koruyucu içermeyen bu yöresel lezzet, PEKEFE güvencesiyle doğrudan İspir'den sofranıza ulaştırılır.`,
     altitude: "2000 Metre",
@@ -330,6 +373,7 @@ export async function POST(req: NextRequest) {
 
     // ── MOD A: MAHSUL HİKAYESİ, BESİN ANALİZİ & TEKNİK SPESİFİKASYON ÜRETİMİ ──
     if (STORY_TARGETS.has(String(targetField))) {
+      let storyGeminiError = apiKey.length <= 10 ? "GEMINI_API_KEY tanımlı değil" : "";
       if (apiKey.length > 10) {
         const storyPrompt = `Sen "PEKEFE İspir Yöresel Ürünler" (pekefe.com) markasının Gıda Mühendisi, Gastronomi Hikayecisi ve Ürün Analiz Uzmanısın.
 
@@ -367,7 +411,7 @@ GÖREV: Bu ürüne özel, TürKomp / gıda bilimi standartlarına uygun GERÇEK�
 Sadece geçerli JSON döndür.`;
 
         const geminiResult = await callGeminiStructured(apiKey, storyPrompt, STORY_ANALYSIS_RESPONSE_SCHEMA);
-        if (geminiResult) {
+        if (geminiResult.data) {
           const p = geminiResult.data;
           return NextResponse.json({
             success: true,
@@ -392,17 +436,20 @@ Sadece geçerli JSON döndür.`;
             },
           });
         }
+        storyGeminiError = geminiResult.error || "Gemini yanıt vermedi";
       }
 
       return NextResponse.json({
         success: true,
         source: "semantic-rules",
         model: "pekefe-local-rules",
+        fallbackReason: storyGeminiError,
         data: buildStoryAnalysisFallback(cleanName, cleanCategory),
       });
     }
 
     // ── MOD B: GOOGLE SEO, ROZETLER, REÇETE & TÜKETİM REHBERİ ÜRETİMİ ──
+    let seoGeminiError = apiKey.length <= 10 ? "GEMINI_API_KEY tanımlı değil" : "";
     if (apiKey.length > 10) {
       const prompt = `Sen "PEKEFE İspir Yöresel Ürünler" (pekefe.com) markasının kıdemli Google SEO, Google Merchant Center ve Gastronomi İçerik Uzmanısın.
 
@@ -436,7 +483,7 @@ GOOGLE SEO & MERCHANT STANDARTLARI:
 Sadece geçerli JSON döndür.`;
 
       const geminiResult = await callGeminiStructured(apiKey, prompt, SEO_RESPONSE_SCHEMA);
-      if (geminiResult) {
+      if (geminiResult.data) {
         const p = geminiResult.data;
         const safeTitle = smartTrim(sanitizePekefeText(p.seoTitle), 60);
         const safeDesc = smartTrim(sanitizePekefeText(p.seoDesc), 158);
@@ -456,6 +503,7 @@ Sadece geçerli JSON döndür.`;
           },
         });
       }
+      seoGeminiError = geminiResult.error || "Gemini yanıt vermedi";
     }
 
     // ── PEKEFE Marka Anayasası Uyumlu Ürüne Özel Akıllı SEO Fallback Motoru ──
@@ -492,6 +540,17 @@ Sadece geçerli JSON döndür.`;
       lowerAll.includes("fındık içi");
     const isTahinRecel =
       lowerAll.includes("tahin") || lowerAll.includes("reçel") || lowerAll.includes("recel") || lowerAll.includes("marmelat");
+    const isReyhanBaharat =
+      lowerAll.includes("reyhan") ||
+      lowerAll.includes("kekik") ||
+      lowerAll.includes("nane") ||
+      lowerAll.includes("baharat") ||
+      lowerAll.includes("ıhlamur") ||
+      lowerAll.includes("ihlamur") ||
+      lowerAll.includes("adaçay") ||
+      lowerAll.includes("kuşburnu") ||
+      lowerAll.includes("kusburnu") ||
+      lowerAll.includes("bitki çay");
     const isHediyelik =
       lowerAll.includes("hediye") || lowerAll.includes("set") || lowerAll.includes("paket") || lowerAll.includes("kutu");
 
@@ -518,6 +577,11 @@ Sadece geçerli JSON döndür.`;
       ["erzurum köy tereyağı", "ispir yayla tereyağı", "doğal yöresel peynir", "katkısız yayla süt ürünleri", "pekefe yöresel"].forEach((k) => keywordsSet.add(k));
     } else if (isDutKurusu) {
       ["ispir güneş kurusu beyaz dut", "doğal dut kurusu", "şekersiz kuru meyve", "erzurum dut kurusu", "pekefe dut kurusu"].forEach((k) => keywordsSet.add(k));
+    } else if (isReyhanBaharat) {
+      (lowerAll.includes("reyhan")
+        ? ["ispir dağ reyhanı", "kuru mor reyhan", "doğal reyhan şerbeti", "erzurum dağ reyhanı", "gölgede kurutulmuş reyhan", "pekefe reyhan"]
+        : ["ispir yayla baharatları", "doğal kuru dağ bitkileri", "katkısız yöresel baharat", "erzurum bitki çayı", "pekefe yöresel"]
+      ).forEach((k) => keywordsSet.add(k));
     } else if (isHediyelik) {
       ["ispir yöresel hediye paketi", "gurme yöresel lezzet seti", "doğal kurumsal hediye kutusu", "pekefe hediyelik lezzetler", "erzurum yöresel set"].forEach((k) => keywordsSet.add(k));
     } else {
@@ -604,6 +668,16 @@ Sadece geçerli JSON döndür.`;
       storageTip = "Serin, kuru ve güneş ışığından uzak bir yerde kapağı sıkıca kapalı olarak muhafaza ediniz. Açıldıktan sonra serin ortamda veya buzdolabında saklayınız.";
       serveTip = "Kahvaltı sofralarında sade, İspir gün pekmezi ile karıştırarak veya hamur işi/tatlı tariflerinizde doğal lezzet katmanı olarak tüketebilirsiniz.";
       freshnessNote = "Emülgatör ve koruyucu içermez; doğal yağ ayrışması oluşursa tüketmeden önce temiz bir kaşıkla karıştırmanız yeterlidir.";
+    } else if (isReyhanBaharat) {
+      const isReyhan = lowerAll.includes("reyhan");
+      recipeDetails = isReyhan
+        ? `${cleanName}, Erzurum İspir'in temiz dağ yaylalarından en yoğun aroma döneminde toplanan mor reyhan yapraklarının doğal rengini ve uçucu yağlarını kaybetmemesi için havadar gölgede kurutulmasıyla hazırlanır. Boya, aroma veya koruyucu içermez.`
+        : `${cleanName}, Erzurum İspir'in yüksek rakımlı yaylalarında doğal olarak yetişen aromatik bitkilerin havadar gölgede kurutulup elenmesiyle katkısız olarak hazırlanır.`;
+      storageTip = "Aromasını ve doğal rengini koruması için doğrudan güneş ışığından ve nemden uzak, serin ve kuru ortamda ağzı sıkıca kapalı cam kavanozda veya kilitli ambalajında saklayınız.";
+      serveTip = isReyhan
+        ? "Çorbalarda, salatalarda, et/tavuk ve yöresel yemeklerde el ile ovalayarak doğal baharat olarak kullanabilir; ayrıca 1 litre kaynar suya 1 yemek kaşığı kuru mor reyhan ve birkaç damla limon ekleyip 10-15 dakika demleyerek ferahlatıcı geleneksel Reyhan Şerbeti veya bitki çayı hazırlayabilirsiniz."
+        : "Çorba, salata ve sıcak yemeklerde doğal baharat olarak kullanabilir veya kaynar suda 8-10 dakika demleyerek aromatik bitki çayı şeklinde tüketebilirsiniz.";
+      freshnessNote = "%100 doğal ve gölgede kurutulmuş olduğundan yaprakları kullanmadan hemen önce el ile hafifçe ovaladığınızda taze yayla aroması anında açığa çıkar.";
     } else if (isHediyelik) {
       recipeDetails = `${cleanName}, Erzurum İspir'in en seçkin katkısız ve ilave şekersiz yöresel lezzetlerinin PEKEFE ustaları tarafından özenle seçilip şık koruyucu ambalajlarda bir araya getirilmesiyle hazırlanır.`;
       storageTip = "Paket içerisindeki ürünleri doğrudan güneş ışığından uzak, serin ve kuru bir ortamda (+12°C - +22°C) kendi koruyucu ambalajlarında muhafaza ediniz.";
@@ -628,6 +702,7 @@ Sadece geçerli JSON döndür.`;
       success: true,
       source: "semantic-rules",
       model: "pekefe-local-rules",
+      fallbackReason: seoGeminiError,
       data: {
         seoTitle,
         seoDesc,

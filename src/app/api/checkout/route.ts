@@ -145,14 +145,23 @@ async function findProductForCartItem(dbClient: any, item: any) {
     });
 
     if (found) {
+      const resolvedLocalStock =
+        found.stock !== undefined && found.stock !== null
+          ? Number(found.stock)
+          : found.stock_quantity !== undefined && found.stock_quantity !== null
+          ? Number(found.stock_quantity)
+          : 0;
       return {
         id: found.id,
         name: found.name,
         sku: found.sku,
+        active: found.active,
+        isDeleted: found.isDeleted,
         price: { toNumber: () => Number(found.price || 0) },
         sale_price: found.sale_price,
         cost: { toNumber: () => Number(found.cost || 0) },
-        stock: Number(found.stock || 999),
+        stock: resolvedLocalStock,
+        stock_quantity: resolvedLocalStock,
         version: 1,
         cartDiscountRate: 0,
         b2b_base_price: found.b2b_base_price ?? found.attributes?.b2bPrice ?? Number(found.price || 0),
@@ -162,18 +171,7 @@ async function findProductForCartItem(dbClient: any, item: any) {
     }
   }
 
-  // Generic fallback if item exists in cart
-  return {
-    id: item.id || `PKF-${Date.now()}`,
-    name: item.name || "Pekefe Doğal Ürün",
-    sku: item.sku || item.id || "PKF-SKU",
-    price: { toNumber: () => Number(item.price || 0) },
-    cost: { toNumber: () => Number(item.price || 0) * 0.7 },
-    stock: 999,
-    version: 1,
-    cartDiscountRate: 0,
-    b2b_base_price: Number(item.price || 0)
-  };
+  return null;
 }
 
 export async function POST(request: NextRequest) {
@@ -281,7 +279,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Ürün fiyatlarını güvenle hesapla
+    // Ürün fiyatlarını ve canlı stok uygunluğunu sunucu tarafında kesin doğrula
     const serverCartItems: Array<{
       id: string | number;
       name: string;
@@ -289,13 +287,20 @@ export async function POST(request: NextRequest) {
       quantity: number;
       cartDiscountRate: number;
     }> = [];
+    const requestedByStockKey = new Map<string, number>();
 
     for (const item of cart) {
       const product = await findProductForCartItem(prisma, item);
 
       if (!product) {
         return NextResponse.json({ 
-          error: `Ürün bulunamadı: ${item.name || item.id}` 
+          error: `Ürün bulunamadı veya satıştan kaldırıldı: ${item.name || item.id}` 
+        }, { status: 400 });
+      }
+
+      if ((product as any).isDeleted === true || (product as any).active === false) {
+        return NextResponse.json({
+          error: `Satışta Değil: "${product.name}" ürünü şu an yayında değildir. Lütfen sepetinizden çıkarın.`
         }, { status: 400 });
       }
 
@@ -323,6 +328,31 @@ export async function POST(request: NextRequest) {
         if (targetVarLabel && vLabel && (vLabel === targetVarLabel || targetVarLabel.includes(vLabel))) return true;
         return false;
       }) || null;
+
+      // 🛡️ HARD SERVER-SIDE STOCK CHECK (Product + Variant)
+      const mainStock = Number((product as any).stock ?? (product as any).stock_quantity ?? 0);
+      const variantStock =
+        matchedVariant && matchedVariant.stock !== undefined && matchedVariant.stock !== null
+          ? Number(matchedVariant.stock)
+          : null;
+      const availableStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
+      const requestedQty = Math.max(1, Number(item.quantity || 1));
+
+      const stockKey = matchedVariant ? `${product.id}__${matchedVariant.id}` : String(product.id);
+      const cumulativeQty = (requestedByStockKey.get(stockKey) || 0) + requestedQty;
+      requestedByStockKey.set(stockKey, cumulativeQty);
+
+      const displayLabel = item.variantLabel ? `${product.name} (${item.variantLabel})` : product.name;
+      if (availableStock <= 0) {
+        return NextResponse.json({
+          error: `Stokta Tükendi: "${displayLabel}" ürünü şu an stokta bulunmamaktadır. Lütfen sepetinizden çıkarın.`
+        }, { status: 400 });
+      }
+      if (cumulativeQty > availableStock) {
+        return NextResponse.json({
+          error: `Stok Yetersiz: "${displayLabel}" ürünü için stokta sadece ${availableStock} adet bulunmaktadır. Lütfen sepetinizdeki adedi güncelleyin.`
+        }, { status: 400 });
+      }
 
       let variantWebPrice = 0;
       let variantB2bPrice = 0;

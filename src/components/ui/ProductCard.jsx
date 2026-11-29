@@ -211,7 +211,14 @@ export function ProductCard(props) {
   }
 
   const fmt = (n) => `₺${Number(n).toLocaleString("tr-TR")}`;
-  const isOutOfStock = stock === 0;
+  const mainStock = Number(stock ?? p.stock_quantity ?? 0);
+  const selectedVariantStock =
+    selectedVariant && selectedVariant.stock !== undefined && selectedVariant.stock !== null
+      ? Number(selectedVariant.stock)
+      : null;
+  const effectiveStock =
+    selectedVariantStock !== null ? Math.min(mainStock, selectedVariantStock) : mainStock;
+  const isOutOfStock = effectiveStock <= 0;
 
   const discountPercent = (activeOldPrice && activePrice && activeOldPrice > activePrice)
     ? Math.round(((activeOldPrice - activePrice) / activeOldPrice) * 100)
@@ -353,18 +360,34 @@ export function ProductCard(props) {
         </div>
 
         <div className="flex items-center gap-2 w-full">
-          {onAddToCart && !isOutOfStock && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onAddToCart(selectedVariant ? { ...selectedVariant, price: activePrice } : { price: activePrice, id: id });
-              }}
-              className="flex-1 bg-[#6b1d2f] hover:bg-[#521321] text-white px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm text-xs font-bold uppercase tracking-wider active:scale-95 shrink-0"
-              aria-label={`${name} sepete ekle`}
-            >
-              <span className="material-symbols-outlined text-base">shopping_cart</span>
-              <span>Sepete Ekle</span>
-            </button>
+          {onAddToCart && (
+            isOutOfStock ? (
+              <button
+                type="button"
+                disabled
+                className="flex-1 bg-slate-200 text-slate-500 px-3.5 py-2.5 rounded-xl cursor-not-allowed flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider shrink-0"
+                aria-label={`${name} stokta tükendi`}
+              >
+                <span className="material-symbols-outlined text-base">block</span>
+                <span>Tükendi</span>
+              </button>
+            ) : (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddToCart(
+                    selectedVariant
+                      ? { ...selectedVariant, price: activePrice, stock: effectiveStock }
+                      : { price: activePrice, id: id, stock: effectiveStock }
+                  );
+                }}
+                className="flex-1 bg-[#6b1d2f] hover:bg-[#521321] text-white px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm text-xs font-bold uppercase tracking-wider active:scale-95 shrink-0"
+                aria-label={`${name} sepete ekle`}
+              >
+                <span className="material-symbols-outlined text-base">shopping_cart</span>
+                <span>Sepete Ekle</span>
+              </button>
+            )
           )}
           <Link
             href={`/urun/${id}`}

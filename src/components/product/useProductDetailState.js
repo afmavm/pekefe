@@ -307,12 +307,41 @@ export function useProductDetailState(params) {
     setIsFavorite(favs.some((item) => String(item.id) === targetId || String(item.sku) === targetId));
   }, [product, slugOrId, session]);
 
+  const getEffectiveAvailableStock = () => {
+    const mainStock = Number(product?.stock ?? product?.stock_quantity ?? 0);
+    const varStock =
+      selectedVariant && selectedVariant.stock !== undefined && selectedVariant.stock !== null
+        ? Number(selectedVariant.stock)
+        : null;
+    return varStock !== null ? Math.min(mainStock, varStock) : mainStock;
+  };
+
   const handleQuantityChange = (val) => {
-    if (quantity + val >= 1) setQuantity(quantity + val);
+    const next = quantity + val;
+    const maxAvail = getEffectiveAvailableStock();
+    if (next < 1) return;
+    if (maxAvail > 0 && next > maxAvail) {
+      setToastMsg(`Stokta bu üründen en fazla ${maxAvail} adet bulunmaktadır.`);
+      setToastOpen(true);
+      setQuantity(maxAvail);
+      return;
+    }
+    setQuantity(next);
   };
 
   const handleAddToCart = () => {
     if (!product) return;
+    const effectiveStock = getEffectiveAvailableStock();
+    if (effectiveStock <= 0) {
+      setToastMsg("Üzgünüz, bu ürün şu an stokta tükenmiştir.");
+      setToastOpen(true);
+      return;
+    }
+    if (quantity > effectiveStock) {
+      setToastMsg(`Stokta bu üründen sadece ${effectiveStock} adet bulunmaktadır.`);
+      setToastOpen(true);
+      return;
+    }
     const finalPrice = selectedVariant?.price ? Number(selectedVariant.price) : Number(product.price);
     if (!finalPrice || finalPrice <= 0) {
       setToastMsg("Fiyatı 0 TL olan ürünler sepete eklenemez.");
@@ -338,7 +367,7 @@ export function useProductDetailState(params) {
         variantLabel,
         selectedVariant,
         price: finalPrice,
-        stock: selectedVariant?.stock ?? product.stock,
+        stock: effectiveStock,
         sku: selectedVariant?.sku || product.sku || uniqueCartId,
       },
       quantity

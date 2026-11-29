@@ -52,6 +52,13 @@ export const useCartStore = create<CartStore>()(
           return;
         }
 
+        const rawStock = newItem.stock ?? newItem.stock_quantity;
+        const maxStock = rawStock !== undefined && rawStock !== null ? Number(rawStock) : null;
+        if (maxStock !== null && maxStock <= 0) {
+          console.warn("Attempted to add out-of-stock product to cart:", newItem);
+          return;
+        }
+
         let finalItems: CartItem[] = [];
         set((state) => {
           const itemId = String(newItem.id);
@@ -60,18 +67,23 @@ export const useCartStore = create<CartStore>()(
 
           if (existingIndex > -1) {
             const currentItem = updatedItems[existingIndex];
-            const newQty = (currentItem.quantity || 1) + (newItem.quantity || 1);
+            const itemCap = maxStock ?? (currentItem.stock != null ? Number(currentItem.stock) : null);
+            const desiredQty = (currentItem.quantity || 1) + (newItem.quantity || 1);
+            const newQty = itemCap !== null ? Math.min(desiredQty, itemCap) : desiredQty;
             updatedItems[existingIndex] = {
               ...currentItem,
+              stock: itemCap ?? currentItem.stock,
               quantity: newQty,
               qty: newQty,
             };
           } else {
+            const desiredQty = newItem.quantity || 1;
+            const safeQty = maxStock !== null ? Math.min(desiredQty, maxStock) : desiredQty;
             updatedItems.push({
               ...newItem,
               id: itemId,
-              quantity: newItem.quantity || 1,
-              qty: newItem.quantity || 1,
+              quantity: safeQty,
+              qty: safeQty,
             });
           }
 
@@ -145,9 +157,13 @@ export const useCartStore = create<CartStore>()(
 
         let finalItems: CartItem[] = [];
         set((state) => {
-          const updatedItems = state.items.map((item) =>
-            String(item.id) === targetId ? { ...item, quantity, qty: quantity } : item
-          );
+          const updatedItems = state.items.map((item) => {
+            if (String(item.id) !== targetId) return item;
+            const rawStock = item.stock ?? item.stock_quantity;
+            const maxStock = rawStock !== undefined && rawStock !== null ? Number(rawStock) : null;
+            const safeQty = maxStock !== null && maxStock > 0 ? Math.min(quantity, maxStock) : quantity;
+            return { ...item, quantity: safeQty, qty: safeQty };
+          });
           finalItems = updatedItems;
 
           const cartTotal = updatedItems.reduce((total, item) => total + item.price * item.quantity, 0);

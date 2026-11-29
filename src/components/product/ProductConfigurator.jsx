@@ -116,7 +116,12 @@ export function ProductConfigurator({
   handleFavoriteToggle,
   handleShareClick,
 }) {
-  const currentStock = selectedVariant ? selectedVariant.stock : (product?.stock != null ? product.stock : 0);
+  const mainStock = Number(product?.stock ?? product?.stock_quantity ?? 0);
+  const variantStock =
+    selectedVariant && selectedVariant.stock !== undefined && selectedVariant.stock !== null
+      ? Number(selectedVariant.stock)
+      : null;
+  const currentStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
   const isOutOfStock = currentStock <= 0;
 
   return (

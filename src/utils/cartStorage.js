@@ -143,9 +143,37 @@ export function addToCart(product, quantity = 1) {
     const store = useCartStore.getState();
     const existingItem = (store.items || []).find(item => String(item.id) === targetId);
     const currentQty = existingItem ? Number(existingItem.quantity || 1) : 0;
-    const maxStock = chosenVariant?.stock != null
-      ? Number(chosenVariant.stock)
-      : (product.stock != null ? Number(product.stock) : product.stock_quantity != null ? Number(product.stock_quantity) : (existingItem?.stock ?? 999));
+
+    const mainStock =
+      product.stock != null
+        ? Number(product.stock)
+        : product.stock_quantity != null
+        ? Number(product.stock_quantity)
+        : existingItem?.stock != null
+        ? Number(existingItem.stock)
+        : null;
+    const variantStock =
+      chosenVariant?.stock != null ? Number(chosenVariant.stock) : null;
+
+    const maxStock =
+      mainStock !== null && variantStock !== null
+        ? Math.min(mainStock, variantStock)
+        : variantStock !== null
+        ? variantStock
+        : mainStock !== null
+        ? mainStock
+        : 0;
+
+    if (maxStock <= 0) {
+      if (typeof window !== "undefined") {
+        import("sonner").then(({ toast }) => {
+          toast.error("Stokta Tükendi!", {
+            description: "Üzgünüz, bu ürün şu an stokta bulunmamaktadır."
+          });
+        });
+      }
+      return false;
+    }
 
     if (currentQty + quantity > maxStock) {
       if (typeof window !== "undefined") {

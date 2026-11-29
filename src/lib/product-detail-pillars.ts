@@ -26,6 +26,7 @@ export interface ProductDetailProfile {
   defaultIngredients: string;
   defaultStoryFallback: string;
   defaultDescFallback: string;
+  trustPackagingLine?: string;
 }
 
 function norm(val: unknown): string {

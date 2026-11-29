@@ -250,10 +250,7 @@ export function useProductDetailState(params) {
   const [isReviewModalOpen, setIsReviewModalOpen]= useState(false);
   const [isShareModalOpen,  setIsShareModalOpen] = useState(false);
   const [newReview,         setNewReview]        = useState({ author: "", rating: 5, comment: "" });
-  const [reviewsList,       setReviewsList]      = useState([
-    { id: "1", author: "Ayşe Yıldız", rating: 5, date: "12.06.2026", comment: "Kıvamı ve tadı harika. Çocukluğumdaki o gerçek lezzeti sonunda buldum. Paketleme de çok özenliydi, sapasağlam ulaştı." },
-    { id: "2", author: "Mehmet Kaya", rating: 5, date: "05.07.2026", comment: "İspirli biri olarak söylüyorum, tam kıvamında ve çok lezzetli. Tahinle harika oluyor." },
-  ]);
+  const [reviewsList,       setReviewsList]      = useState([]);
 
   // Canlı onaylı müşteri yorumlarını veritabanından çek
   useEffect(() => {
@@ -263,7 +260,11 @@ export function useProductDetailState(params) {
     fetch(`/api/feedback?public=true&productSlug=${encodeURIComponent(slugParam)}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : []))
       .then((rows) => {
-        if (!active || !Array.isArray(rows) || rows.length === 0) return;
+        if (!active) return;
+        if (!Array.isArray(rows) || rows.length === 0) {
+          setReviewsList([]);
+          return;
+        }
         const mapped = rows.map((f) => ({
           id: String(f.id),
           author: f.name || "PEKEFE Müşterisi",
@@ -273,7 +274,9 @@ export function useProductDetailState(params) {
         }));
         setReviewsList(mapped);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setReviewsList([]);
+      });
     return () => { active = false; };
   }, [product?.slug, resolvedParams?.slug]);
 
@@ -554,9 +557,16 @@ export function useProductDetailState(params) {
 
   const recommendations = useMemo(() => {
     const allProds = getProducts();
-    return allProds
-      .filter((p) => p.id !== (product?.id || slugOrId) && p.slug !== slugOrId)
-      .slice(0, 3)
+    const candidates = allProds.filter(
+      (p) =>
+        p.id !== (product?.id || slugOrId) &&
+        p.slug !== slugOrId &&
+        Number(p.price || 0) > 0
+    );
+    const inStock = candidates.filter((p) => Number(p.stock ?? p.stock_quantity ?? 0) > 0);
+    const pool = inStock.length >= 4 ? inStock : candidates;
+    return pool
+      .slice(0, 4)
       .map((p) => ({
         ...p,
         image:  p.image  ? translateImage(p.image)  : p.image,

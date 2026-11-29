@@ -280,17 +280,23 @@ export function ProductTabs({
 
         {/* ── TAB 4: MÜŞTERİ YORUMLARI ── */}
         {activeTab === "yorumlar" && (() => {
-          const avgRating =
-            reviewsList.length > 0
-              ? (reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0) / reviewsList.length).toFixed(1)
-              : "5.0";
+          const hasReviews = reviewsList.length > 0;
+          const avgRating = hasReviews
+            ? (reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0) / reviewsList.length).toFixed(1)
+            : "—";
           return (
           <div className="bg-surface dark:bg-on-surface border-2 border-primary/20 rounded-3xl p-8 md:p-10 shadow-2xl space-y-8 animate-in fade-in duration-300">
             <TabHeader
               icon="rate_review"
               label="PEKEFE MÜŞTERİ DENEYİMİ VE DEĞERLENDİRMELERİ"
               subtitle={`Doğrulanmış Müşteri Yorumları (${reviewsList.length})`}
-              badge={<><span className="material-symbols-outlined text-base text-secondary">star</span><span>{avgRating} / 5 Ortalama Puan</span></>}
+              badge={
+                hasReviews ? (
+                  <><span className="material-symbols-outlined text-base text-secondary">star</span><span>{avgRating} / 5 Ortalama Puan</span></>
+                ) : (
+                  <><span className="material-symbols-outlined text-base text-secondary">rate_review</span><span>İlk Değerlendirmeyi Yapın</span></>
+                )
+              }
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               {/* Rating Summary */}
@@ -299,11 +305,17 @@ export function ProductTabs({
                   <div className="text-5xl font-display-lg text-primary font-bold">{avgRating}</div>
                   <div className="flex justify-center text-secondary gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <span key={i} className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                      <span
+                        key={i}
+                        className="material-symbols-outlined text-lg"
+                        style={{ fontVariationSettings: hasReviews ? "'FILL' 1" : "'FILL' 0" }}
+                      >
+                        star
+                      </span>
                     ))}
                   </div>
                   <div className="text-on-surface-variant text-xs font-bold uppercase tracking-wider">
-                    {reviewsList.length} Doğrulanmış Müşteri
+                    {hasReviews ? `${reviewsList.length} Doğrulanmış Müşteri` : "Henüz Değerlendirme Yok"}
                   </div>
                   <Button className="w-full py-3.5 cursor-pointer shadow-md" onClick={() => setIsReviewModalOpen(true)}>
                     Yorum Gönder
@@ -313,25 +325,37 @@ export function ProductTabs({
 
               {/* Review Cards */}
               <div className="lg:col-span-8 space-y-4">
-                {reviewsList.map((rev) => (
-                  <div key={rev.id} className="p-6 bg-surface-container-low/50 border border-outline-variant/15 rounded-2xl space-y-3 shadow-xs">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <div className="flex text-secondary gap-0.5 mb-1">
-                          {[...Array(5)].map((_, i) => (
-                            <span key={i} className="material-symbols-outlined text-sm" style={{ fontVariationSettings: i < rev.rating ? "'FILL' 1" : "'FILL' 0" }}>star</span>
-                          ))}
-                        </div>
-                        <div className="font-bold text-xs text-primary uppercase tracking-wide flex items-center gap-1.5">
-                          <span>{rev.author}</span>
-                          <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200 font-mono font-bold">Doğrulanmış Alıcı</span>
-                        </div>
-                      </div>
-                      <span className="text-on-surface-variant/80 text-[10px] font-mono">{rev.date}</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed font-light">{rev.comment}</p>
+                {!hasReviews ? (
+                  <div className="p-8 bg-surface-container-low/50 border border-dashed border-outline-variant/30 rounded-2xl text-center space-y-3">
+                    <span className="material-symbols-outlined text-4xl text-secondary/70">chat_bubble_outline</span>
+                    <h4 className="font-display-lg text-primary text-base font-bold">
+                      Bu ürün için henüz müşteri yorumu eklenmedi
+                    </h4>
+                    <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto leading-relaxed">
+                      <strong>{product?.name}</strong> deneyiminizi paylaşarak diğer misafirlerimize yol gösterebilirsiniz. Tüm yorumlar gerçek müşteri bildirimlerinden oluşur.
+                    </p>
                   </div>
-                ))}
+                ) : (
+                  reviewsList.map((rev) => (
+                    <div key={rev.id} className="p-6 bg-surface-container-low/50 border border-outline-variant/15 rounded-2xl space-y-3 shadow-xs">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <div className="flex text-secondary gap-0.5 mb-1">
+                            {[...Array(5)].map((_, i) => (
+                              <span key={i} className="material-symbols-outlined text-sm" style={{ fontVariationSettings: i < rev.rating ? "'FILL' 1" : "'FILL' 0" }}>star</span>
+                            ))}
+                          </div>
+                          <div className="font-bold text-xs text-primary uppercase tracking-wide flex items-center gap-1.5">
+                            <span>{rev.author}</span>
+                            <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200 font-mono font-bold">Doğrulanmış Alıcı</span>
+                          </div>
+                        </div>
+                        <span className="text-on-surface-variant/80 text-[10px] font-mono">{rev.date}</span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed font-light">{rev.comment}</p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

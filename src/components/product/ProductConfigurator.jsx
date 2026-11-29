@@ -359,7 +359,11 @@ export function ProductConfigurator({
         </div>
         <div className="flex items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
           <span className="material-symbols-outlined text-secondary text-[18px] shrink-0">verified_user</span>
-          <span>Analiz sertifikalı ve Coğrafi İşaret logolu orijinal kutu</span>
+          <span>
+            {detailProfile.family === "legume"
+              ? "Coğrafi İşaretli ve analiz raporlu orijinal PEKEFE ambalajı"
+              : "Analiz raporlu, gıdaya uygun korumalı orijinal PEKEFE ambalajı"}
+          </span>
         </div>
       </div>
     </div>

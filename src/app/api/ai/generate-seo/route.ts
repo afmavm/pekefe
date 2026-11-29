@@ -4,9 +4,11 @@ import { requireAdmin } from "@/lib/auth-helpers";
 export const dynamic = "force-dynamic";
 
 const GEMINI_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-2.0-flash",
+  "gemini-flash-lite-latest",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-latest",
+  "gemini-3.8-flash",
 ];
 
 function smartTrim(text: string, maxLen: number): string {
@@ -122,15 +124,15 @@ async function callGeminiStructured(
   for (const modelName of GEMINI_MODELS) {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const isThinkingModel = modelName.startsWith("gemini-2.5");
+      const isLiteModel = modelName.includes("lite");
 
       const generationConfig: Record<string, any> = {
-        temperature: 0.4,
+        temperature: 0.45,
         maxOutputTokens: 2048,
         responseMimeType: "application/json",
         responseSchema,
       };
-      if (isThinkingModel) {
+      if (!isLiteModel && (modelName.startsWith("gemini-2.5") || modelName.startsWith("gemini-3"))) {
         generationConfig.thinkingConfig = { thinkingBudget: 0 };
       }
 
@@ -141,7 +143,7 @@ async function callGeminiStructured(
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig,
         }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(18000),
       });
 
       if (!res.ok) {
@@ -537,7 +539,15 @@ Sadece geçerli JSON döndür.`;
       lowerAll.includes("kuru dut") ||
       lowerAll.includes("kuruyemiş") ||
       lowerAll.includes("ceviz içi") ||
-      lowerAll.includes("fındık içi");
+      lowerAll.includes("fındık içi") ||
+      lowerAll.includes("aşma") ||
+      lowerAll.includes("asma") ||
+      lowerAll.includes("kayısı") ||
+      lowerAll.includes("kayisi") ||
+      lowerAll.includes("erik kurusu") ||
+      lowerAll.includes("kuru meyve") ||
+      lowerAll.includes("kuru üzüm") ||
+      lowerAll.includes("incir kurusu");
     const isTahinRecel =
       lowerAll.includes("tahin") || lowerAll.includes("reçel") || lowerAll.includes("recel") || lowerAll.includes("marmelat");
     const isReyhanBaharat =

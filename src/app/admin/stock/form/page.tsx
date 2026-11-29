@@ -2074,29 +2074,47 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
     else setGeneratingField(targetField);
 
     try {
-      const res = await fetch("/api/ai/generate-seo", {
+      const commonBody = {
+        productName: form.name,
+        category: form.category,
+        description: form.shortDesc || form.desc || "",
+        harvestStory: form.harvestStory || "",
+        ingredients: form.ingredients || "",
+        price: Number(form.webPrice || form.retailPrice || 0),
+        unit: form.unit || "",
+        variants: variants.map((v: any) => v.size || v.name).filter(Boolean),
+      };
+
+      const seoPromise = fetch("/api/ai/generate-seo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productName: form.name,
-          category: form.category,
-          description: form.shortDesc || form.desc || "",
-          harvestStory: form.harvestStory || "",
-          ingredients: form.ingredients || "",
-          price: Number(form.webPrice || form.retailPrice || 0),
-          unit: form.unit || "",
-          variants: variants.map((v: any) => v.size || v.name).filter(Boolean),
-          targetField,
-        })
+        body: JSON.stringify({ ...commonBody, targetField }),
       });
 
+      const storyPromise =
+        targetField === "all"
+          ? fetch("/api/ai/generate-seo", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...commonBody, targetField: "story_analysis" }),
+            }).catch(() => null)
+          : Promise.resolve(null);
+
+      const [res, storyRes] = await Promise.all([seoPromise, storyPromise]);
       const json = await res.json();
+      let storyData: any = null;
+      if (storyRes && storyRes.ok) {
+        const storyJson = await storyRes.json().catch(() => null);
+        if (storyJson?.success && storyJson?.data) {
+          storyData = storyJson.data;
+        }
+      }
 
       if (res.ok && json.success && json.data) {
         const d = json.data;
         const engineLabel =
           json.source === "gemini-ai"
-            ? `Google ${json.model || "gemini-2.5-flash"}`
+            ? `Google ${json.model || "gemini-flash-lite-latest"}`
             : `Yerel Kural Motoru${json.fallbackReason ? ` (${json.fallbackReason})` : ""}`;
         setLastAiModel(engineLabel);
 
@@ -2112,40 +2130,42 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
           if (targetField === "all" || targetField === "longDescExtra") next.longDescExtra = d.longDescExtra ?? prev.longDescExtra;
           if (targetField === "all" || targetField === "usageGuide") next.usageGuide = d.usageGuide ?? prev.usageGuide;
 
-          // Mahsul Hikayesi & Detaylar alanları
-          if (targetField === "story_analysis" || targetField === "story") {
-            if (d.harvestStory) next.harvestStory = d.harvestStory;
-            if (d.altitude) next.altitude = d.altitude;
-            if (d.harvestSeason) next.harvestSeason = d.harvestSeason;
-            if (d.ingredients) next.ingredients = d.ingredients;
+          // Mahsul Hikayesi & Detaylar alanları (tümünü doldur butonunda da otomatik güncellenir)
+          const sd = storyData || d;
+          if (targetField === "all" || targetField === "story_analysis" || targetField === "story") {
+            if (sd.harvestStory) next.harvestStory = sd.harvestStory;
+            if (sd.altitude) next.altitude = sd.altitude;
+            if (sd.harvestSeason) next.harvestSeason = sd.harvestSeason;
+            if (sd.ingredients) next.ingredients = sd.ingredients;
           }
 
           // Analiz & Besin Değerleri (100g) alanları
-          if (targetField === "story_analysis" || targetField === "nutrition") {
-            if (d.nutrients_energy) next.nutrients_energy = d.nutrients_energy;
-            if (d.nutrients_carb) next.nutrients_carb = d.nutrients_carb;
-            if (d.nutrients_protein) next.nutrients_protein = d.nutrients_protein;
-            if (d.nutrients_calcium) next.nutrients_calcium = d.nutrients_calcium;
-            if (d.nutrients_iron) next.nutrients_iron = d.nutrients_iron;
-            if (d.hmfLevel) next.hmfLevel = d.hmfLevel;
-            if (d.ritual) next.ritual = d.ritual;
+          if (targetField === "all" || targetField === "story_analysis" || targetField === "nutrition") {
+            if (sd.nutrients_energy) next.nutrients_energy = sd.nutrients_energy;
+            if (sd.nutrients_carb) next.nutrients_carb = sd.nutrients_carb;
+            if (sd.nutrients_protein) next.nutrients_protein = sd.nutrients_protein;
+            if (sd.nutrients_calcium) next.nutrients_calcium = sd.nutrients_calcium;
+            if (sd.nutrients_iron) next.nutrients_iron = sd.nutrients_iron;
+            if (sd.hmfLevel) next.hmfLevel = sd.hmfLevel;
+            if (sd.ritual) next.ritual = sd.ritual;
           }
 
           // Teknik Spesifikasyon Tablosu alanları
-          if (targetField === "story_analysis" || targetField === "specs") {
-            if (d.specsMaterial) next.specsMaterial = d.specsMaterial;
-            if (d.specsBellows) next.specsBellows = d.specsBellows;
-            if (d.specsWeight) next.specsWeight = d.specsWeight;
-            if (d.specsDimensions) next.specsDimensions = d.specsDimensions;
+          if (targetField === "all" || targetField === "story_analysis" || targetField === "specs") {
+            if (sd.specsMaterial) next.specsMaterial = sd.specsMaterial;
+            if (sd.specsBellows) next.specsBellows = sd.specsBellows;
+            if (sd.specsWeight) next.specsWeight = sd.specsWeight;
+            if (sd.specsDimensions) next.specsDimensions = sd.specsDimensions;
           }
 
           return next;
         });
+        setIsDirty(true);
 
         if (targetField === "story_analysis") {
           toast.success(`✨ ${engineLabel} tüm Mahsul Hikayesi, 100g Besin Analizi ve Teknik Spesifikasyonları oluşturdu!`);
         } else if (targetField === "all") {
-          toast.success(`✨ ${engineLabel} tüm SEO ve ürün içeriklerini PEKEFE standartlarına göre oluşturdu!`);
+          toast.success(`✨ ${engineLabel} tüm SEO, Reçete, Kullanım Rehberi ve Mahsul & Analiz alanlarını otomatik güncelledi!`);
         } else {
           toast.success(`✨ İlgili bölüm ${engineLabel} ile yeniden oluşturuldu!`);
         }
@@ -5072,7 +5092,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                       </div>
                       <div>
                         <h4 className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-2 flex-wrap">
-                          <span>PEKEFE AI • Google Gemini 2.5 Flash SEO &amp; İçerik Motoru</span>
+                          <span>PEKEFE AI • Google Gemini Flash SEO &amp; İçerik Motoru</span>
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 normal-case">
                             {lastAiModel ? `Son üretim: ${lastAiModel}` : "Structured Output • Google SERP Uyumlu"}
                           </span>

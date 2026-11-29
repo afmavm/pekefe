@@ -2162,7 +2162,9 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         });
         setIsDirty(true);
 
-        if (targetField === "story_analysis") {
+        if (json.source !== "gemini-ai") {
+          toast.warning(`⚠️ Gemini yanıt veremedi (${json.fallbackReason || "bağlantı hatası"}). Yerel kural motoru ile dolduruldu.`);
+        } else if (targetField === "story_analysis") {
           toast.success(`✨ ${engineLabel} tüm Mahsul Hikayesi, 100g Besin Analizi ve Teknik Spesifikasyonları oluşturdu!`);
         } else if (targetField === "all") {
           toast.success(`✨ ${engineLabel} tüm SEO, Reçete, Kullanım Rehberi ve Mahsul & Analiz alanlarını otomatik güncelledi!`);
@@ -4645,6 +4647,11 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
                         <p className="text-xs text-slate-500 font-medium mt-0.5">
                           Müşteri ürün detay sayfasında yer alan "MAHSUL HİKAYESİ &amp; DETAYLAR" ve "ANALİZ &amp; BESİN DEĞERLERİ" başlıkları altındaki tüm metin ve değerleri buradan güncelleyebilirsiniz.
                         </p>
+                        {lastAiModel && (
+                          <span className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${lastAiModel.startsWith("Google") ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"}`}>
+                            Son üretim: {lastAiModel}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">

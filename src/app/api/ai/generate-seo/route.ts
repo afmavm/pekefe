@@ -148,7 +148,15 @@ async function callGeminiStructured(
 
       if (!res.ok) {
         const errTxt = await res.text().catch(() => "");
-        lastError = `${modelName} HTTP ${res.status}`;
+        let shortReason = `HTTP ${res.status}`;
+        try {
+          const ej = JSON.parse(errTxt);
+          const apiReason = ej?.error?.details?.[0]?.reason || ej?.error?.status || "";
+          const apiMsg = ej?.error?.message ? String(ej.error.message).slice(0, 70) : "";
+          if (apiReason) shortReason = `HTTP ${res.status} (${apiReason})`;
+          else if (apiMsg) shortReason = `HTTP ${res.status} (${apiMsg})`;
+        } catch {}
+        lastError = `${modelName} ${shortReason}`;
         console.warn(`[AI SEO] ${modelName} HTTP ${res.status}:`, errTxt.slice(0, 200));
         continue;
       }
@@ -322,6 +330,94 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
     };
   }
 
+  const isSutKaymak =
+    lower.includes("kaymak") ||
+    lower.includes("tereyağ") ||
+    lower.includes("tereyag") ||
+    lower.includes("peynir") ||
+    lower.includes("kaşar") ||
+    lower.includes("kasar");
+
+  if (isSutKaymak) {
+    const isKaymak = lower.includes("kaymak");
+    return {
+      harvestStory: isKaymak
+        ? `Erzurum İspir'in 2000 metre üzerindeki temiz ve zengin floralı yaylalarında serbest otlayan ineklerin taze sütlerinden geleneksel yöntemlerle elde edilen kuru kaymak, hiçbir katkı, bitkisel yağ veya koruyucu eklenmeden hazırlanır.\n\nYoğun kıvamı, doğal yayla sütü aroması ve besleyici yapısıyla geleneksel Erzurum kahvaltılarının ve yöresel sofraların en özel lezzetlerinden biridir.`
+        : `Erzurum İspir'in yüksek yaylalarında doğal otlarla beslenen hayvanların taze sütünden geleneksel mandıra/yayık yöntemleriyle, hiçbir katkı maddesi veya koruyucu eklenmeden üretilir.`,
+      altitude: "2000 - 2200 Metre",
+      harvestSeason: "Mayıs - Eylül (Yayla Sezonu)",
+      ingredients: isKaymak
+        ? "%100 Doğal İspir Yayla İnek Sütü Kaymağı (Katkısız & Koruyucusuz)"
+        : "%100 Doğal İspir Yayla Sütü (Katkısız & Koruyucusuz)",
+      nutrients_energy: isKaymak ? "620 kcal" : "715 kcal",
+      nutrients_carb: isKaymak ? "2.1 g" : "0.6 g",
+      nutrients_protein: isKaymak ? "4.5 g" : "1.2 g",
+      nutrients_calcium: isKaymak ? "95 mg" : "24 mg",
+      nutrients_iron: "0.2 mg",
+      hmfLevel: "Katkısız & Doğal Yayla Sütü (Soğuk Zincir Analizli)",
+      ritual: "Kahvaltı sofralarında bal, pekmez veya taze ekmek eşliğinde tüketilmesi; tüketim öncesinde oda sıcaklığında 10 dakika bekletilmesi önerilir.",
+      specsMaterial: "Erzurum / İspir Yaylaları",
+      specsBellows: isKaymak ? "Geleneksel Yayla Sütü Kaymak & Doğal Kurutma Yöntemi" : "Geleneksel Yayık / Mandıra Üretimi",
+      specsWeight: "%0.0 İlave Şeker, Bitkisel Yağ & Koruyucu",
+      specsDimensions: "Gıdaya Uygun Kapalı Kutu (+2°C / +4°C Buzdolabında Saklayınız)",
+    };
+  }
+
+  const isKuruMeyve =
+    lower.includes("aşma") ||
+    lower.includes("asma") ||
+    lower.includes("kayısı") ||
+    lower.includes("kayisi") ||
+    lower.includes("dut kurusu") ||
+    lower.includes("kuru dut") ||
+    lower.includes("erik") ||
+    lower.includes("kuru meyve");
+
+  if (isKuruMeyve) {
+    return {
+      harvestStory: `Erzurum İspir'in yüksek rakımlı bahçelerinden tam olgunluk döneminde toplanan meyveler, hiçbir kükürtleme veya kimyasal işlem uygulanmadan İspir'in berrak yayla güneşinde doğal olarak kurutulur.\n\nDoğal meyve asidi, yoğun aroması ve yüksek lif-potasyum içeriğiyle hem tek başına sağlıklı atıştırmalık hem de geleneksel komposto ve hoşaf tariflerinin vazgeçilmezidir.`,
+      altitude: "1800 - 2100 Metre",
+      harvestSeason: "Temmuz - Ağustos",
+      ingredients: `%100 Doğal Güneş Kurusu ${cleanName} (Kükürtsüz & İlave Şekersiz)`,
+      nutrients_energy: "241 kcal",
+      nutrients_carb: "62.6 g",
+      nutrients_protein: "3.4 g",
+      nutrients_calcium: "55 mg",
+      nutrients_iron: "2.7 mg",
+      hmfLevel: "Kükürtsüz • %100 Doğal Güneş Kurusu",
+      ritual: "Gün içi sağlıklı atıştırmalık olarak sade tüketilebilir veya şekersiz doğal komposto/hoşaf ve yöresel etli yemek tariflerinde kullanılabilir.",
+      specsMaterial: "Erzurum / İspir",
+      specsBellows: "Kükürtsüz Doğal Yayla Güneşi Kurutması",
+      specsWeight: "%0.0 İlave Şeker, Glikoz & Kükürt",
+      specsDimensions: "Işık ve Nem Geçirmeyen Kilitli Koruyucu Paket",
+    };
+  }
+
+  const isBal =
+    (lower.includes(" bal") || lower.startsWith("bal") || lower.includes("karakovan") || lower.includes("petek")) &&
+    !isPestil &&
+    !isKome;
+
+  if (isBal) {
+    return {
+      harvestStory: `Erzurum İspir ve Kaçkar yüksek yaylalarının 2000 metre üzerindeki zengin endemik çiçek florasından elde edilen ham bal, ısıl işlem görmeden ve polenleri süzülmeden doğal haliyle kavanozlanır.`,
+      altitude: "2000 - 2500 Metre",
+      harvestSeason: "Ağustos - Eylül",
+      ingredients: "%100 Ham Süzme İspir Yayla Çiçek Balı (Katkısız & Şekersiz)",
+      nutrients_energy: "304 kcal",
+      nutrients_carb: "82.4 g",
+      nutrients_protein: "0.3 g",
+      nutrients_calcium: "6 mg",
+      nutrients_iron: "0.4 mg",
+      hmfLevel: "< 10 mg/kg (Ham & Isıl İşlemsiz Analiz Raporlu)",
+      ritual: "Sabah kahvaltılarında kaymak veya tereyağı eşliğinde tahta kaşıkla tüketilmesi; 45°C üzerindeki kaynar içeceklere karıştırılmaması önerilir.",
+      specsMaterial: "Erzurum / İspir Yaylaları",
+      specsBellows: "Isıl İşlemsiz Ham Süzme & Doğal Kavanozlama",
+      specsWeight: "%0.0 İlave Şeker & Glikoz",
+      specsDimensions: "Gıdaya Uygun Cam Kavanoz & Emniyetli Kapak",
+    };
+  }
+
   return {
     harvestStory: `${cleanName}, Erzurum İspir'in yüksek rakımlı temiz yaylalarında yetişen %100 doğal hammaddelerden geleneksel yöntemlerle ve güneşin doğal sıcaklığından yararlanılarak özenle üretilir.\n\nİlave şeker, glikoz şurubu veya yapay koruyucu içermeyen bu yöresel lezzet, PEKEFE güvencesiyle doğrudan İspir'den sofranıza ulaştırılır.`,
     altitude: "2000 Metre",
@@ -371,7 +467,10 @@ export async function POST(req: NextRequest) {
       process.env.GOOGLE_AI_API_KEY ||
       process.env.GOOGLE_API_KEY ||
       ""
-    ).trim();
+    )
+      .trim()
+      .replace(/^["']|["']$/g, "")
+      .trim();
 
     // ── MOD A: MAHSUL HİKAYESİ, BESİN ANALİZİ & TEKNİK SPESİFİKASYON ÜRETİMİ ──
     if (STORY_TARGETS.has(String(targetField))) {

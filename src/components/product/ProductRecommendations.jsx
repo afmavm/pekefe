@@ -23,7 +23,7 @@ export function ProductRecommendations({
       <h2 className="font-display-lg text-primary text-2xl md:text-3xl font-bold mb-8 tracking-tight">
         Seçkin Mahsuller Koleksiyonu
       </h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-6">
         {recommendations.map((rec) => {
           const recStock = Number(rec.stock ?? rec.stock_quantity ?? 0);
           const isOutOfStock = recStock <= 0;

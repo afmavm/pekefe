@@ -265,13 +265,13 @@ export function ProductConfigurator({
       )}
 
       {/* Micro Pillars (Ürüne göre dinamik) */}
-      <div className="grid grid-cols-2 gap-3.5 border-y border-slate-200 dark:border-slate-800 py-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 border-y border-slate-200 dark:border-slate-800 py-4">
         {detailProfile.microPillars.map((mp) => (
-          <div key={mp.label} className="flex items-center gap-3 p-3 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800">
+          <div key={mp.label} className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800 min-w-0">
             <div className={`w-8 h-8 rounded-lg ${mp.iconWrapClass} flex items-center justify-center shrink-0`}>
               <span className="material-symbols-outlined text-lg">{mp.icon}</span>
             </div>
-            <span className="text-[11px] sm:text-xs text-slate-800 dark:text-slate-100 font-bold uppercase tracking-wider">{mp.label}</span>
+            <span className="text-[10px] sm:text-xs text-slate-800 dark:text-slate-100 font-bold uppercase tracking-wide leading-tight break-words min-w-0">{mp.label}</span>
           </div>
         ))}
       </div>

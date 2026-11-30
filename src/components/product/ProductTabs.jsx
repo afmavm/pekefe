@@ -138,9 +138,9 @@ export function ProductTabs({
                     ["Yayla Yüksekliği / Rakım", product?.attributes?.altitude || product?.altitude || "2200 Metre"],
                     ["Hasat Sezonu", product?.attributes?.harvestSeason || product?.harvestSeason || "Temmuz - Ağustos"],
                   ].map(([key, val]) => (
-                    <div key={key} className="flex justify-between items-center border-b border-outline-variant/10 pb-2.5">
-                      <span className="text-xs text-on-surface-variant font-bold">{key}</span>
-                      <span className="text-xs text-primary font-black font-mono">{val}</span>
+                    <div key={key} className="flex justify-between items-start gap-3 border-b border-outline-variant/10 pb-2.5">
+                      <span className="text-xs text-on-surface-variant font-bold shrink-0">{key}</span>
+                      <span className="text-xs text-primary font-black font-mono text-right break-words">{val}</span>
                     </div>
                   ))}
                   <div className="flex justify-between items-center border-b border-outline-variant/10 pb-2.5">
@@ -198,9 +198,9 @@ export function ProductTabs({
                 </div>
                 <div className="space-y-3.5">
                   {specificationsList.map((spec, i) => (
-                    <div key={i} className="flex justify-between items-center border-b border-outline-variant/10 pb-2.5">
-                      <span className="text-xs text-on-surface-variant font-bold">{spec.key}</span>
-                      <span className="text-xs text-primary font-black font-mono">{spec.value}</span>
+                    <div key={i} className="flex justify-between items-start gap-3 border-b border-outline-variant/10 pb-2.5">
+                      <span className="text-xs text-on-surface-variant font-bold shrink-0">{spec.key}</span>
+                      <span className="text-xs text-primary font-black font-mono text-right break-words">{spec.value}</span>
                     </div>
                   ))}
                 </div>

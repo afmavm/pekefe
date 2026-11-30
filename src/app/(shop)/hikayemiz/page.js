@@ -20,27 +20,37 @@ export default function Hikayemiz() {
   }, []);
 
   useEffect(() => {
-    const observerOptions = {
-      threshold: 0.1,
+    const revealNow = (el) => {
+      el.classList.add("opacity-100", "translate-y-0");
+      el.classList.remove("opacity-0", "translate-y-10");
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("opacity-100", "translate-y-0");
-          entry.target.classList.remove("opacity-0", "translate-y-10");
-        }
-      });
-    }, observerOptions);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            revealNow(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01 }
+    );
 
     const animatedElements = document.querySelectorAll("section > div, header > div.relative");
+    const viewportH = typeof window !== "undefined" ? window.innerHeight || 800 : 800;
     animatedElements.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.height > viewportH * 0.75 || rect.top < viewportH) {
+        revealNow(el);
+        return;
+      }
       el.classList.add("transition-all", "duration-700", "opacity-0", "translate-y-10");
       observer.observe(el);
     });
 
     return () => {
-      animatedElements.forEach((el) => observer.unobserve(el));
+      observer.disconnect();
     };
   }, []);
 

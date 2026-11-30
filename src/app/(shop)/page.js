@@ -53,27 +53,38 @@ export default function Home() {
   };
 
   useEffect(() => {
-    const observerOptions = {
-      threshold: 0.1,
+    const revealNow = (el) => {
+      el.classList.add("opacity-100", "translate-y-0");
+      el.classList.remove("opacity-0", "translate-y-8");
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("opacity-100", "translate-y-0");
-          entry.target.classList.remove("opacity-0", "translate-y-8");
-        }
-      });
-    }, observerOptions);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            revealNow(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01 }
+    );
 
     const animatedElements = document.querySelectorAll(".reveal-element");
+    const viewportH = typeof window !== "undefined" ? window.innerHeight || 800 : 800;
     animatedElements.forEach((el) => {
-      el.classList.add("transition-all", "duration-[1000ms]", "opacity-0", "translate-y-8");
+      // Mobilde ekrandan uzun bölümler IntersectionObserver threshold'una takılıp görünmez kalmasın
+      const rect = el.getBoundingClientRect();
+      if (rect.height > viewportH * 0.75 || rect.top < viewportH) {
+        revealNow(el);
+        return;
+      }
+      el.classList.add("transition-all", "duration-700", "opacity-0", "translate-y-8");
       observer.observe(el);
     });
 
     return () => {
-      animatedElements.forEach((el) => observer.unobserve(el));
+      observer.disconnect();
     };
   }, []);
 
@@ -496,18 +507,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── FEATURED PRODUCTS SECTION (Editorial Grid) ─── */}
-      <section id="koleksiyon" className="py-12 md:py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-10 md:space-y-16 reveal-element scroll-mt-20">
-        <div className="text-center space-y-2.5 md:space-y-3">
-          <span className="text-secondary font-label-md text-xs sm:text-sm uppercase tracking-[0.2em] font-semibold">
+      {/* ─── FEATURED PRODUCTS SECTION (Editorial Grid — Mobilde her zaman anında görünür) ─── */}
+      <section id="koleksiyon" className="py-12 md:py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-10 md:space-y-16 scroll-mt-20">
+        <div className="text-center space-y-2.5 md:space-y-3 px-2">
+          <span className="text-secondary font-label-md text-xs sm:text-sm uppercase tracking-[0.2em] font-semibold block">
             Özel Yöresel Seçki
           </span>
-          <h2 className="font-display-lg text-primary text-2xl sm:text-3xl md:text-headline-lg font-bold">
+          <h2 className="font-display-lg text-primary text-2xl sm:text-3xl md:text-headline-lg font-bold leading-tight break-words">
             Özel Reçeteli Mahsullerimiz
           </h2>
           <div className="w-12 h-[1px] bg-secondary mx-auto"></div>
-          <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto px-4">
-            Sınırlı miktarda üretilen, coğrafi tescilli ve analiz raporlu İspir lezzetleri.
+          <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto px-2 leading-relaxed">
+            Erzurum İspir&apos;den geleneksel, katkısız ve analiz raporlu yöresel lezzetler.
           </p>
         </div>
 

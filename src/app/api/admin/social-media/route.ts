@@ -6,6 +6,7 @@ import {
   getSocialMediaConfig,
   publishSocialPack,
   saveSocialMediaConfig,
+  updateSocialPackContent,
 } from '@/lib/social-media-engine';
 
 export const dynamic = 'force-dynamic';
@@ -27,10 +28,10 @@ export async function GET() {
     return NextResponse.json({
       aiCapabilities: {
         hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
-        textModel: 'Google Gemini 2.5 Flash',
+        textModel: 'Google Gemini Flash-Lite (Aktif)',
         imageEngines: Boolean(process.env.GEMINI_API_KEY)
-          ? ['Google Gemini/Imagen AI', 'FLUX.1 (Ücretsiz AI)', 'PEKEFE Sharp Stüdyo']
-          : ['FLUX.1 (Ücretsiz AI)', 'PEKEFE Sharp Stüdyo'],
+          ? ['Google Gemini 3.x / Imagen AI', 'FLUX.1 (Ücretsiz AI)', 'PEKEFE Editorial Stüdyo']
+          : ['FLUX.1 (Ücretsiz AI)', 'PEKEFE Editorial Stüdyo'],
       },
       settings: {
         enabled: config.enabled,
@@ -117,6 +118,17 @@ export async function POST(request: Request) {
       }
       const out = await publishSocialPack(String(body.packId), body.target || 'all');
       return NextResponse.json({ success: true, ...out });
+    }
+
+    if (action === 'update-pack') {
+      if (!body.packId || !body.patch) {
+        return NextResponse.json({ error: 'Paket ID ve güncelleme verisi zorunludur.' }, { status: 400 });
+      }
+      const updated = await updateSocialPackContent(String(body.packId), body.patch);
+      if (!updated) {
+        return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, pack: updated });
     }
 
     if (action === 'delete-pack') {

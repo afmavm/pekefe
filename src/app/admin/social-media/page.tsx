@@ -23,125 +23,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import AiVisualStudioPanel from "@/components/admin/AiVisualStudioPanel";
+import { SocialPlatformEditors, VisualPreviewCard } from "@/components/admin/SocialPlatformEditors";
 
 type MainView = "studio" | "settings";
 type PlatformTab = "visuals" | "instagram" | "facebook" | "whatsapp" | "youtube" | "googleBusiness";
-
-const VISUAL_THEME_LABELS = [
-  "Tasarım 1 · İmza",
-  "Tasarım 2 · Krem",
-  "Tasarım 3 · Gece Lüks",
-  "Tasarım 4 · Yayla Zümrüt",
-  "Tasarım 5 · Altın Hasat",
-];
-
-function VisualPreviewCard({
-  packId,
-  format,
-  title,
-  sizeLabel,
-  aspectClass = "aspect-[4/5]",
-  globalVariantOffset = 0,
-}: {
-  packId: string;
-  format: string;
-  title: string;
-  sizeLabel: string;
-  aspectClass?: string;
-  globalVariantOffset?: number;
-}) {
-  const [localOffset, setLocalOffset] = useState(0);
-  const [imgLoading, setImgLoading] = useState(true);
-  const [imgError, setImgError] = useState(false);
-
-  const variant = (localOffset + globalVariantOffset) % 5;
-  const previewUrl = `/api/social-media/visual?packId=${encodeURIComponent(packId)}&format=${encodeURIComponent(format)}&v=${variant}`;
-  const downloadUrl = `${previewUrl}&download=1`;
-
-  useEffect(() => {
-    setImgLoading(true);
-    setImgError(false);
-  }, [previewUrl]);
-
-  const handleRegenerate = () => {
-    setImgLoading(true);
-    setImgError(false);
-    setLocalOffset((prev) => (prev + 1) % 5);
-  };
-
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
-      <div className={`relative w-full ${aspectClass} bg-slate-100 overflow-hidden flex items-center justify-center`}>
-        {imgLoading && !imgError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100/90 z-10 gap-1.5">
-            <Loader2 className="w-5 h-5 animate-spin text-[#6b1d2f]" />
-            <span className="text-[10px] font-bold text-slate-500">Görsel hazırlanıyor...</span>
-          </div>
-        )}
-        {imgError ? (
-          <div className="p-4 text-center space-y-2">
-            <p className="text-[11px] font-bold text-red-600">Görsel yüklenemedi</p>
-            <button
-              type="button"
-              onClick={handleRegenerate}
-              className="px-2.5 py-1 bg-[#6b1d2f] text-white rounded-lg text-[10px] font-bold cursor-pointer"
-            >
-              Tekrar Dene
-            </button>
-          </div>
-        ) : (
-          <img
-            src={previewUrl}
-            alt={title}
-            onLoad={() => setImgLoading(false)}
-            onError={() => {
-              setImgLoading(false);
-              setImgError(true);
-            }}
-            className="w-full h-full object-contain bg-slate-900/5"
-          />
-        )}
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-xs text-[9px] font-bold text-amber-200 z-10">
-          {VISUAL_THEME_LABELS[variant]}
-        </span>
-      </div>
-      <div className="p-2.5 flex flex-col gap-2 border-t border-slate-100 bg-slate-50/70">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="text-[11px] font-extrabold text-slate-900 truncate">{title}</div>
-          <div className="text-[10px] font-mono text-slate-500 shrink-0">{sizeLabel}</div>
-        </div>
-        <div className="flex items-center gap-1.5 w-full">
-          <button
-            type="button"
-            onClick={handleRegenerate}
-            title="Beğenmedin mi? Farklı Tasarımla Tekrar Üret"
-            className="flex-1 px-2 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300/70 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer"
-          >
-            <RefreshCw className={`w-3 h-3 ${imgLoading ? "animate-spin" : ""}`} />
-            Tekrar Üret
-          </button>
-          <a
-            href={previewUrl}
-            target="_blank"
-            rel="noreferrer"
-            title="Tam Boyut Aç"
-            className="p-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg transition shrink-0"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-          <a
-            href={downloadUrl}
-            download
-            title="PNG İndir"
-            className="px-2.5 py-1.5 bg-[#6b1d2f] hover:bg-[#521423] text-white rounded-lg text-[10px] font-bold flex items-center gap-1 transition shrink-0"
-          >
-            <Download className="w-3 h-3" /> PNG
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function AdminSocialMediaPage() {
   const [data, setData] = useState<any>(null);
@@ -156,6 +41,7 @@ export default function AdminSocialMediaPage() {
   const [generating, setGenerating] = useState(false);
   const [publishingKey, setPublishingKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [packSearch, setPackSearch] = useState("");
 
   // Settings form state
   const [settings, setSettings] = useState({
@@ -327,6 +213,19 @@ export default function AdminSocialMediaPage() {
     loadData();
   };
 
+  const handleSavePackPatch = async (packId: string, patch: any) => {
+    const res = await fetch("/api/admin/social-media", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "update-pack", packId, patch }),
+    });
+    if (!res.ok) {
+      toast.error("Değişiklikler kaydedilemedi.");
+      throw new Error("save failed");
+    }
+    await loadData();
+  };
+
   const handleSaveSettings = async () => {
     setSaving(true);
     try {
@@ -405,7 +304,7 @@ export default function AdminSocialMediaPage() {
                   5 Platform İçin Kanca Yöntemli AI İçerik Üret
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-emerald-200">
-                  ⚡ {data?.aiCapabilities?.textModel || "Google Gemini 2.5 Flash"}
+                  ⚡ {data?.aiCapabilities?.textModel || "Google Gemini Flash-Lite (Aktif)"}
                 </span>
               </div>
               {/* Google Araçları Hızlı Kısayolları */}
@@ -520,8 +419,21 @@ export default function AdminSocialMediaPage() {
                   Henüz içerik paketi yok. Yukarıdan bir ürün seçip <strong>5 Platform İçin Üret</strong> butonuna basın veya yeni ürün ekleyin!
                 </div>
               ) : (
-                <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
-                  {packs.map((pack: any) => (
+                <>
+                  <input
+                    type="text"
+                    value={packSearch}
+                    onChange={(e) => setPackSearch(e.target.value)}
+                    placeholder="Paketlerde ürün ara..."
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#6b1d2f]"
+                  />
+                  <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
+                    {packs
+                      .filter((p: any) =>
+                        !packSearch.trim() ||
+                        String(p.productName || "").toLocaleLowerCase("tr-TR").includes(packSearch.trim().toLocaleLowerCase("tr-TR"))
+                      )
+                      .map((pack: any) => (
                     <div
                       key={pack.id}
                       onClick={() => setSelectedPackId(pack.id)}
@@ -559,8 +471,9 @@ export default function AdminSocialMediaPage() {
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  ))}
-                </div>
+                      ))}
+                  </div>
+                </>
               )}
             </div>
 
@@ -649,11 +562,11 @@ export default function AdminSocialMediaPage() {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                         <VisualPreviewCard packId={activePack.id} format="ig-post" title="Instagram Post" sizeLabel="1080×1350 (4:5)" aspectClass="aspect-[4/5]" globalVariantOffset={globalVisualVariant} />
-                        <VisualPreviewCard packId={activePack.id} format="ig-story-1" title="Instagram Hikaye 1 (Kanca)" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} />
-                        <VisualPreviewCard packId={activePack.id} format="ig-story-2" title="Instagram Hikaye 2 (Fayda)" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} />
-                        <VisualPreviewCard packId={activePack.id} format="ig-story-3" title="Instagram Hikaye 3 (CTA)" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} />
-                        <VisualPreviewCard packId={activePack.id} format="ig-reels" title="Instagram Reels Kapağı" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} />
-                        <VisualPreviewCard packId={activePack.id} format="yt-shorts" title="YouTube Shorts Kapağı" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} />
+                        <VisualPreviewCard packId={activePack.id} format="ig-story-1" title="Instagram Hikaye 1 (Kanca)" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} allowSafeZone />
+                        <VisualPreviewCard packId={activePack.id} format="ig-story-2" title="Instagram Hikaye 2 (Fayda)" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} allowSafeZone />
+                        <VisualPreviewCard packId={activePack.id} format="ig-story-3" title="Instagram Hikaye 3 (CTA)" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} allowSafeZone />
+                        <VisualPreviewCard packId={activePack.id} format="ig-reels" title="Instagram Reels Kapağı" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} allowSafeZone />
+                        <VisualPreviewCard packId={activePack.id} format="yt-shorts" title="YouTube Shorts Kapağı" sizeLabel="1080×1920 (9:16)" aspectClass="aspect-[9/16]" globalVariantOffset={globalVisualVariant} allowSafeZone />
                         <VisualPreviewCard packId={activePack.id} format="wa-card" title="WhatsApp Paylaşım Kartı" sizeLabel="1080×1080 (1:1)" aspectClass="aspect-square" globalVariantOffset={globalVisualVariant} />
                         <VisualPreviewCard packId={activePack.id} format="fb-post" title="Facebook Sayfa Görseli" sizeLabel="1200×630" aspectClass="aspect-[1200/630]" globalVariantOffset={globalVisualVariant} />
                         <VisualPreviewCard packId={activePack.id} format="gbp-post" title="Google İşletme (Haritalar)" sizeLabel="1200×900 (4:3)" aspectClass="aspect-[4/3]" globalVariantOffset={globalVisualVariant} />
@@ -661,353 +574,17 @@ export default function AdminSocialMediaPage() {
                     </div>
                   )}
 
-                  {/* INSTAGRAM TAB: POST + STORY + REELS */}
-                  {platformTab === "instagram" && (
-                    <div className="space-y-5">
-                      {/* 1. Instagram Post */}
-                      <div className="p-4 rounded-xl border border-pink-200 bg-pink-50/30 space-y-3">
-                        <div className="flex items-center justify-between flex-wrap gap-2">
-                          <h3 className="text-xs font-black text-pink-900 uppercase tracking-wider">
-                            1. Instagram Post (Kanca + Açıklama + Hashtag)
-                          </h3>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() =>
-                                copyText(
-                                  `${activePack.instagram.post.caption}\n\n${activePack.instagram.post.hashtags.join(" ")}`,
-                                  "Instagram Post"
-                                )
-                              }
-                              className="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                            >
-                              <Copy className="w-3 h-3" /> Kopyala
-                            </button>
-                            <button
-                              onClick={() => handlePublish(activePack.id, "instagramPost")}
-                              disabled={publishingKey === `${activePack.id}:instagramPost`}
-                              className="px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-60"
-                            >
-                              <Send className="w-3 h-3" /> Post Yayınla
-                            </button>
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                          <div className="md:col-span-4">
-                            <VisualPreviewCard
-                              packId={activePack.id}
-                              format="ig-post"
-                              title="Instagram Post Görseli"
-                              sizeLabel="1080×1350"
-                              aspectClass="aspect-[4/5]"
-                            />
-                          </div>
-                          <div className="md:col-span-8 space-y-2.5">
-                            <div className="p-3 bg-white rounded-lg border border-pink-100 text-xs whitespace-pre-line text-slate-700 leading-relaxed">
-                              {activePack.instagram.post.caption}
-                            </div>
-                            <div className="text-[11px] font-mono text-pink-700 break-words">
-                              {activePack.instagram.post.hashtags.join(" ")}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* 2. Instagram Story */}
-                      <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/30 space-y-3">
-                        <div className="flex items-center justify-between flex-wrap gap-2">
-                          <h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">
-                            2. Instagram Hikaye (3 Slaytlık Etkileşim Akışı)
-                          </h3>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() =>
-                                copyText(
-                                  activePack.instagram.story.slides
-                                    .map((s: any) => `SLAYT ${s.slideNo}: ${s.headline}\n${s.body}\nÇıkartma: ${s.stickerSuggestion}`)
-                                    .join("\n\n"),
-                                  "Instagram Hikaye Akışı"
-                                )
-                              }
-                              className="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                            >
-                              <Copy className="w-3 h-3" /> Kopyala
-                            </button>
-                            <button
-                              onClick={() => handlePublish(activePack.id, "instagramStory")}
-                              disabled={publishingKey === `${activePack.id}:instagramStory`}
-                              className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-60"
-                            >
-                              <Send className="w-3 h-3" /> Hikaye Yayınla
-                            </button>
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          {(activePack.instagram.story.slides || []).map((s: any) => (
-                            <div key={s.slideNo} className="space-y-2">
-                              <VisualPreviewCard
-                                packId={activePack.id}
-                                format={`ig-story-${s.slideNo}`}
-                                title={`Slayt ${s.slideNo} Görseli`}
-                                sizeLabel="1080×1920"
-                                aspectClass="aspect-[9/16]"
-                              />
-                              <div className="p-3 bg-white rounded-xl border border-purple-100 space-y-1.5">
-                                <span className="text-[10px] font-black uppercase text-purple-700">
-                                  Slayt {s.slideNo}
-                                </span>
-                                <div className="text-xs font-extrabold text-slate-900">{s.headline}</div>
-                                <div className="text-[11px] text-slate-600 whitespace-pre-line">{s.body}</div>
-                                <div className="text-[10px] bg-purple-50 text-purple-800 px-2 py-1 rounded-md font-semibold">
-                                  {s.stickerSuggestion}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* 3. Instagram Reels */}
-                      <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-black text-amber-900 uppercase tracking-wider">
-                            3. Instagram Reels (Kanca Senaryosu + Çekim Planı)
-                          </h3>
-                          <button
-                            onClick={() =>
-                              copyText(
-                                `0-3sn KANCA: ${activePack.instagram.reels.hook0_3s}\n\n3-15sn GÖVDE: ${activePack.instagram.reels.body3_15s}\n\n15-25sn CTA: ${activePack.instagram.reels.cta15_25s}\n\nÇEKİM PLANI: ${activePack.instagram.reels.visualDirection}\n\nAÇIKLAMA:\n${activePack.instagram.reels.caption}\n${activePack.instagram.reels.hashtags.join(" ")}`,
-                                "Reels Senaryosu"
-                              )
-                            }
-                            className="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Copy className="w-3 h-3" /> Senaryoyu Kopyala
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                          <div className="md:col-span-4">
-                            <VisualPreviewCard
-                              packId={activePack.id}
-                              format="ig-reels"
-                              title="Reels Kapak Görseli"
-                              sizeLabel="1080×1920"
-                              aspectClass="aspect-[9/16]"
-                            />
-                          </div>
-                          <div className="md:col-span-8 space-y-2 text-xs">
-                            <div className="p-2.5 bg-white rounded-lg border border-amber-100">
-                              <strong className="text-[#6b1d2f]">0–3 sn (Kanca / Hook):</strong> {activePack.instagram.reels.hook0_3s}
-                            </div>
-                            <div className="p-2.5 bg-white rounded-lg border border-amber-100">
-                              <strong className="text-slate-800">3–15 sn (Değer &amp; Hikaye):</strong> {activePack.instagram.reels.body3_15s}
-                            </div>
-                            <div className="p-2.5 bg-white rounded-lg border border-amber-100">
-                              <strong className="text-emerald-700">15–25 sn (Harekete Geçirici):</strong> {activePack.instagram.reels.cta15_25s}
-                            </div>
-                            <div className="p-2.5 bg-amber-100/50 rounded-lg text-[11px] text-amber-950">
-                              <strong>Görsel Çekim Yönergesi:</strong> {activePack.instagram.reels.visualDirection}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* WHATSAPP TAB */}
-                  {platformTab === "whatsapp" && (
-                    <div className="p-5 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-4">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h3 className="text-xs font-black text-emerald-900 uppercase">
-                          WhatsApp Kanal / Durum &amp; Müşteri Duyurusu
-                        </h3>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => copyText(activePack.whatsapp.broadcastText, "WhatsApp Metni")}
-                            className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Copy className="w-3.5 h-3.5" /> Kopyala
-                          </button>
-                          <a
-                            href={activePack.whatsapp.waShareUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp&apos;ta Paylaş
-                          </a>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                        <div className="md:col-span-5">
-                          <VisualPreviewCard
-                            packId={activePack.id}
-                            format="wa-card"
-                            title="WhatsApp Paylaşım Kartı"
-                            sizeLabel="1080×1080"
-                            aspectClass="aspect-square"
-                          />
-                        </div>
-                        <div className="md:col-span-7 space-y-3">
-                          <div className="p-4 bg-white rounded-xl border border-emerald-100 text-xs whitespace-pre-line text-slate-800 leading-relaxed">
-                            {activePack.whatsapp.broadcastText}
-                          </div>
-                          <div className="p-3 bg-white rounded-xl border border-emerald-100 text-xs">
-                            <span className="text-[10px] font-black uppercase text-emerald-700 block mb-1">
-                              Kısa Durum (Status) Metni
-                            </span>
-                            {activePack.whatsapp.statusCaption}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* FACEBOOK TAB */}
-                  {platformTab === "facebook" && (
-                    <div className="p-5 rounded-xl border border-blue-200 bg-blue-50/30 space-y-4">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h3 className="text-xs font-black text-blue-900 uppercase">
-                          Facebook Sayfa Gönderisi (Etkileşim &amp; Link)
-                        </h3>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() =>
-                              copyText(
-                                `${activePack.facebook.postText}\n\n${activePack.facebook.questionForEngagement}\n\n${activePack.facebook.hashtags.join(" ")}`,
-                                "Facebook Gönderisi"
-                              )
-                            }
-                            className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Copy className="w-3.5 h-3.5" /> Kopyala
-                          </button>
-                          <button
-                            onClick={() => handlePublish(activePack.id, "facebookPost")}
-                            disabled={publishingKey === `${activePack.id}:facebookPost`}
-                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-60"
-                          >
-                            <Send className="w-3.5 h-3.5" /> Facebook&apos;ta Yayınla
-                          </button>
-                        </div>
-                      </div>
-                      <VisualPreviewCard
-                        packId={activePack.id}
-                        format="fb-post"
-                        title="Facebook Paylaşım Görseli"
-                        sizeLabel="1200×630"
-                        aspectClass="aspect-[1200/630]"
-                      />
-                      <div className="p-4 bg-white rounded-xl border border-blue-100 text-xs whitespace-pre-line text-slate-800 leading-relaxed">
-                        {activePack.facebook.postText}
-                        {"\n\n"}
-                        {activePack.facebook.questionForEngagement}
-                      </div>
-                      <div className="text-[11px] font-mono text-blue-700">
-                        {activePack.facebook.hashtags.join(" ")}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* YOUTUBE TAB */}
-                  {platformTab === "youtube" && (
-                    <div className="p-5 rounded-xl border border-red-200 bg-red-50/30 space-y-4">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h3 className="text-xs font-black text-red-900 uppercase">
-                          YouTube Shorts — SEO Başlık, Açıklama, Senaryo &amp; Etiketler
-                        </h3>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() =>
-                              copyText(
-                                `BAŞLIK: ${activePack.youtube.shortsTitle}\n\nAÇIKLAMA:\n${activePack.youtube.seoDescription}\n\nSENARYO:\n${activePack.youtube.script0_30s}\n\nETİKETLER:\n${activePack.youtube.tags.join(", ")}`,
-                                "YouTube Shorts Paketi"
-                              )
-                            }
-                            className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Copy className="w-3.5 h-3.5" /> Tümünü Kopyala
-                          </button>
-                          <button
-                            onClick={() => handlePublish(activePack.id, "youtube")}
-                            className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Send className="w-3.5 h-3.5" /> Webhook&apos;a Gönder
-                          </button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                        <div className="md:col-span-4">
-                          <VisualPreviewCard
-                            packId={activePack.id}
-                            format="yt-shorts"
-                            title="YouTube Shorts Kapağı"
-                            sizeLabel="1080×1920"
-                            aspectClass="aspect-[9/16]"
-                          />
-                        </div>
-                        <div className="md:col-span-8 space-y-3">
-                          <div className="p-3 bg-white rounded-xl border border-red-100 text-xs">
-                            <span className="text-[10px] font-black uppercase text-red-700 block mb-1">SEO Video Başlığı</span>
-                            <span className="font-bold text-slate-900">{activePack.youtube.shortsTitle}</span>
-                          </div>
-                          <div className="p-3 bg-white rounded-xl border border-red-100 text-xs whitespace-pre-line text-slate-700">
-                            <span className="text-[10px] font-black uppercase text-red-700 block mb-1">30 Saniyelik Shorts Senaryosu</span>
-                            {activePack.youtube.script0_30s}
-                          </div>
-                          <div className="p-3 bg-white rounded-xl border border-red-100 text-xs whitespace-pre-line text-slate-700">
-                            <span className="text-[10px] font-black uppercase text-red-700 block mb-1">SEO Açıklama</span>
-                            {activePack.youtube.seoDescription}
-                          </div>
-                          <div className="text-[11px] font-mono text-slate-600">
-                            <strong>Etiketler:</strong> {activePack.youtube.tags.join(", ")}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* GOOGLE BUSINESS PROFILE TAB */}
-                  {platformTab === "googleBusiness" && (
-                    <div className="p-5 rounded-xl border border-sky-200 bg-sky-50/30 space-y-4">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h3 className="text-xs font-black text-sky-900 uppercase">
-                          Google İşletme Profili (Haritalar) — Yerel SEO Güncellemesi
-                        </h3>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => copyText(activePack.googleBusiness.summary, "Google İşletme Metni")}
-                            className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Copy className="w-3.5 h-3.5" /> Kopyala
-                          </button>
-                          <button
-                            onClick={() => handlePublish(activePack.id, "googleBusiness")}
-                            className="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Send className="w-3.5 h-3.5" /> Webhook&apos;a Gönder
-                          </button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                        <div className="md:col-span-5">
-                          <VisualPreviewCard
-                            packId={activePack.id}
-                            format="gbp-post"
-                            title="Google İşletme Kartı"
-                            sizeLabel="1200×900"
-                            aspectClass="aspect-[4/3]"
-                          />
-                        </div>
-                        <div className="md:col-span-7 space-y-3">
-                          <div className="p-4 bg-white rounded-xl border border-sky-100 text-xs text-slate-800 leading-relaxed">
-                            {activePack.googleBusiness.summary}
-                          </div>
-                          <div className="text-[11px] text-slate-600">
-                            <strong>CTA Butonu:</strong> Sipariş Ver → <span className="font-mono text-sky-700">{activePack.googleBusiness.ctaUrl}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                  {/* MODERNIZED 5-PLATFORM EDITORS (INSTAGRAM, WHATSAPP, FACEBOOK, YOUTUBE, GOOGLE BUSINESS) */}
+                  {platformTab !== "visuals" && (
+                    <SocialPlatformEditors
+                      pack={activePack}
+                      platformTab={platformTab}
+                      publishingKey={publishingKey}
+                      globalVisualVariant={globalVisualVariant}
+                      onPublish={handlePublish}
+                      onSavePackPatch={handleSavePackPatch}
+                      copyText={copyText}
+                    />
                   )}
                 </>
               )}

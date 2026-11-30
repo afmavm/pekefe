@@ -476,6 +476,58 @@ function buildTemplatePack(product: SocialProductInput): Omit<GeneratedSocialPac
   };
 }
 
+export function buildUtmUrl(baseUrl: string, source: string, medium = 'social', campaign = 'pekefe-studio'): string {
+  try {
+    const u = new URL(baseUrl);
+    u.searchParams.set('utm_source', source);
+    u.searchParams.set('utm_medium', medium);
+    u.searchParams.set('utm_campaign', campaign);
+    return u.toString();
+  } catch {
+    return baseUrl;
+  }
+}
+
+export async function updateSocialPackContent(
+  packId: string,
+  patch: Partial<Pick<GeneratedSocialPack, 'instagram' | 'facebook' | 'whatsapp' | 'youtube' | 'googleBusiness'>>
+): Promise<GeneratedSocialPack | null> {
+  const config = await getSocialMediaConfig();
+  const idx = config.packs.findIndex((p) => p.id === packId);
+  if (idx === -1) return null;
+
+  const existing = config.packs[idx];
+  const updated: GeneratedSocialPack = {
+    ...existing,
+    instagram: patch.instagram
+      ? {
+          post: { ...existing.instagram.post, ...(patch.instagram.post || {}) },
+          story: patch.instagram.story?.slides ? patch.instagram.story : existing.instagram.story,
+          reels: { ...existing.instagram.reels, ...(patch.instagram.reels || {}) },
+        }
+      : existing.instagram,
+    facebook: patch.facebook ? { ...existing.facebook, ...patch.facebook } : existing.facebook,
+    whatsapp: patch.whatsapp
+      ? {
+          ...existing.whatsapp,
+          ...patch.whatsapp,
+          waShareUrl: `https://wa.me/?text=${encodeURIComponent(
+            patch.whatsapp.broadcastText ?? existing.whatsapp.broadcastText
+          )}`,
+        }
+      : existing.whatsapp,
+    youtube: patch.youtube ? { ...existing.youtube, ...patch.youtube } : existing.youtube,
+    googleBusiness: patch.googleBusiness
+      ? { ...existing.googleBusiness, ...patch.googleBusiness }
+      : existing.googleBusiness,
+  };
+
+  const nextPacks = [...config.packs];
+  nextPacks[idx] = updated;
+  await persistSocialConfig({ ...config, packs: nextPacks });
+  return updated;
+}
+
 const TONE_INSTRUCTIONS: Record<SocialTone, string> = {
   viral: 'TON: Dikkat çekici, merak uyandıran viral kanca (hook) odaklı, yüksek kaydetme/paylaşma ve satış dönüşümü hedefleyen dinamik dil.',
   heritage: 'TON: Erzurum İspir yaylalarının 2014\'ten beri süregelen doğal üretim mirasını, güneşin doğal sıcaklığını, katkısızlığı ve güveni öne çıkaran sıcak hikaye anlatımı.',
@@ -506,8 +558,35 @@ export async function generateSocialPackForProduct(
   };
 
   if (apiKey) {
+    const lowerCheck = `${product.name} ${fallback.productCategory} ${product.shortDesc || ''} ${product.desc || ''}`.toLocaleLowerCase('tr-TR');
+    const isHoris = /(horis|hores|peynir helva)/i.test(lowerCheck);
+    const isDairy = !isHoris && /(kaymak|tereyağ|tereyag|peynir|süt\b|sut\b)/i.test(lowerCheck);
+    const isHerb = /(reyhan|kekik|nane|baharat|çay\b|cay\b)/i.test(lowerCheck);
+    const isLegume = /(fasulye|bakliyat)/i.test(lowerCheck);
+    const isDriedFruit = /(aşma|asma|kayısı|kayisi|kuru dut|dut kurusu|kurusu)/i.test(lowerCheck);
+
+    const productSpecialGuidance = isHoris
+      ? `KRİTİK ÜRÜN KURALI (HORİS / İSPİR PEYNİR HELVASI):
+- Horis ASLA tatlı değildir! Metinlerin HİÇBİRİNDE "tatlı", "tatlısı", "şerbetli" veya "çay yanı tatlısı" DEME!
+- Horis: Civil peyniri, süt kaymağı, un ve tuz ile hazırlanan; HAFİF TUZLU, yoğun süt ve peynir aromalı, hafif ısıtıldığında LİF LİF UZAYAN geleneksel İspir KAHVALTILIĞIDIR. ("Her helva tatlı değildir!")
+- Tüketim: Kahvaltıda sıcak ekmek veya kete ile, hafif ısıtılarak servis edilir.
+- Alerjen: Süt ve gluten içerir.
+- PEKEFE Horis ürününü otomatik olarak "resmî coğrafi işaretli" olarak etiketleme.`
+      : isDairy
+        ? `ÜRÜN KURALI (SÜT / KURU KAYMAK): Yayla sütünden geleneksel kurutma ile hazırlanır; "dut şırası" veya "güneşte yoğunlaştırma" ifadelerini KULLANMA!`
+        : isHerb
+          ? `ÜRÜN KURALI (DAĞ REYHANI / BAHARAT): Gölgede doğal kurutma yapılır, yüksek rakım aroması korunur; "dut şırası" veya "tatlı" ifadelerini KULLANMA!`
+          : isLegume
+            ? `ÜRÜN KURALI (İSPİR FASULYESİ): Coğrafi İşaretli İspir şeker fasulyesi, ince kabuklu, kabuk atmayan, kolay pişen bakliyat; "dut şırası" veya "tatlı" ifadelerini KULLANMA!`
+            : isDriedFruit
+              ? `ÜRÜN KURALI (EKŞİ/TATLI AŞMA / KURU MEYVE): Kükürtsüz, ilave şekersiz, İspir güneşinde doğal kurutulmuş kuru meyve; komposto, hoşaf veya sağlıklı atıştırmalık olarak sunulur.`
+              : `ÜRÜN KURALI: Ürünün kendi kategorisine ve gerçek içeriğine %100 sadık kal. Pekmezler yüksek ateşte kaynatılmadan güneşin doğal sıcaklığında yoğunlaştırılır (Gün Pekmezi).`;
+
     const prompt = `Sen Türkiye'nin en iyi D2C e-ticaret sosyal medya, görsel yönetmen ve SEO stratejistisin.
-Marka: PEKEFE İspir Yöresel Ürünler (Erzurum İspir, 2014'ten beri %100 doğal, ilave şekersiz, glikozsuz, güneşte olgunlaşan dut pekmezi, yaprak pestil, cevizli köme).
+Marka: PEKEFE İspir Yöresel Ürünler (Erzurum İspir, 2014'ten beri %100 doğal, katkısız geleneksel İspir lezzetleri: dut gün pekmezi, yaprak pestil, cevizli köme, İspir şeker fasulyesi, kuru kaymak, İspir peynir helvası/Horis, mor dağ reyhanı, güneş kurusu aşma, ham bal, dut sirkesi).
+MARKA ANAYASASI: ASLA "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "vakumlu düşük ısı" ifadelerini kullanma!
+${productSpecialGuidance}
+
 Ürün Adı: ${product.name}
 Kategori: ${fallback.productCategory}
 Fiyat: ${fallback.productPrice > 0 ? `${fallback.productPrice} TL` : 'Belirtilmedi'}

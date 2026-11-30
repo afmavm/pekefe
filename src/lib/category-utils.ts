@@ -177,7 +177,7 @@ export const PEKEFE_DEFAULT_CATEGORIES: CategoryRecord[] = [
     slug: "pekmez-cesitleri",
     parentId: null,
     shortDesc:
-      "İspir'in seçkin dut ve karadutlarından şeker ilavesiz, vakumlu düşük ısı ve geleneksel yöntemlerle hazırlanan doğal pekmez çeşitleri.",
+      "İspir'in seçkin beyaz dut ve karadutlarından şeker ilavesiz, güneşin doğal sıcaklığında ve geleneksel yöntemlerle hazırlanan doğal pekmez çeşitleri.",
     seoDesc:
       "PEKEFE pekmez çeşitleri, Erzurum İspir'in berrak dağ havasında olgunlaşan dut ve karadutlarından mevsiminde üretilir. Üretim sürecinde hiçbir koruyucu, glikoz şurubu veya ilave şeker kullanılmaz.\n\nDut pekmezi kahvaltı sofralarının vazgeçilmez doğal enerji kaynağı iken, karadut pekmezi yoğun rengi ve karakteristik mayhoş aromasıyla öne çıkar. Güneşin doğal sıcaklığıyla kıvam alan dut gün pekmezi ise geleneksel Anadolu mutfağının nadir lezzetlerindendir. Cam kavanozlarda hijyenik koşullarda paketlenen pekmezlerimiz, besin değerini koruyarak mutfağınıza gelir.",
     metaTitle: "Doğal Dut ve Karadut Pekmezi Çeşitleri | PEKEFE",
@@ -311,9 +311,9 @@ export const PEKEFE_DEFAULT_CATEGORIES: CategoryRecord[] = [
     slug: "yoresel-urunler",
     parentId: null,
     shortDesc:
-      "Erzurum İspir'in temiz doğasından özenle seçilmiş kuru dut ve mevsimlik geleneksel yöresel lezzetler.",
+      "Erzurum İspir'in temiz doğasından kuru kaymak, horis (peynir helvası), İspir fasulyesi, dağ reyhanı, güneş kurusu meyveler ve yöresel lezzetler.",
     seoDesc:
-      "Erzurum İspir, yüksek rakımı ve zengin bitki örtüsüyle Anadolu'nun en kıymetli doğal ürün havzalarından biridir. PEKEFE Doğal Yöresel Ürünler kategorisinde, bölgenin mevsiminde hasat edilen kuru dutları ve geleneksel sofraların seçkin yöresel ürünlerini bir araya getiriyoruz.\n\nHer ürünümüz menşei belli, temiz içerikli ve geleneksel üretim disiplininden ödün vermeden hazırlanır. Mevsimlik hasat takvimine göre yeni yöresel lezzetlerimiz bu koleksiyonda yerini alır.",
+      "Erzurum İspir, yüksek rakımı ve zengin yayla florasıyla Anadolu'nun en kıymetli doğal ürün havzalarından biridir. PEKEFE Doğal Yöresel Ürünler kategorisinde; geleneksel kuru kaymak, İspir peynir helvası (Horis), coğrafi işaretli İspir şeker fasulyesi, gölgede kurutulmuş mor dağ reyhanı, güneş kurusu ekşi/tatlı aşma, kuru dut, ham bal ve doğal fermantasyon sirke gibi bölgenin seçkin lezzetlerini bir araya getiriyoruz.\n\nHer ürünümüz menşei belli, katkısız ve yöresel mutfak kültürüne sadık kalınarak hazırlanır. Mevsimlik hasat takvimine göre yeni yöresel lezzetlerimiz bu koleksiyonda yerini alır.",
     metaTitle: "İspir Yöresel Ürünleri | Geleneksel Doğal Lezzetler",
     metaDescription:
       "Erzurum İspir'in doğal zenginliklerini ve geleneksel yöresel ürünlerini PEKEFE güvencesiyle keşfedin.",

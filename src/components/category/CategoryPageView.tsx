@@ -85,6 +85,87 @@ export default function CategoryPageView({
     .map((p) => p.trim())
     .filter(Boolean);
 
+  // Kategoriye özel 3'lü güven şeridi (PEKEFE Marka Anayasası ile tam uyumlu)
+  const catSlug = (activeSubCategory?.slug || mainCategory.slug || "").toLowerCase();
+  const mainSlug = (mainCategory.slug || "").toLowerCase();
+  const trustItems = (() => {
+    if (mainSlug === "pekmez-cesitleri" || catSlug.includes("pekmez")) {
+      return [
+        {
+          Icon: Leaf,
+          title: "Erzurum İspir Menşei",
+          desc: "Yüksek rakımlı İspir bahçelerinin mevsiminde toplanan %100 saf beyaz ve karadutlarından üretilir.",
+        },
+        {
+          Icon: ShieldCheck,
+          title: "Güneşte Doğal Yoğunlaştırma",
+          desc: "Dut şırası yüksek ateşte yakılmadan güneşin doğal sıcaklığında yoğunlaştırılır; ilave şeker ve glikoz içermez.",
+        },
+        {
+          Icon: Package,
+          title: "Cam Kavanoz & Güvenli Kargo",
+          desc: "Vakumlu cam kavanozlarda kırılmaya karşı korumalı olarak paketlenerek Türkiye geneline ulaştırılır.",
+        },
+      ];
+    }
+    if (mainSlug === "pestil-cesitleri" || mainSlug === "kome-cesitleri" || catSlug.includes("pestil") || catSlug.includes("kome")) {
+      return [
+        {
+          Icon: Leaf,
+          title: "Erzurum İspir Menşei",
+          desc: "Yüksek rakımlı İspir bahçelerinin doğal dut şırası ve seçkin yerli İspir cevizleriyle hazırlanır.",
+        },
+        {
+          Icon: ShieldCheck,
+          title: "Katkısız & Şeker İlavesiz",
+          desc: "Koruyucu, glikoz şurubu ve yapay aroma içermez; İspir'in nemsiz dağ havasında doğal olarak kurutulur.",
+        },
+        {
+          Icon: Package,
+          title: "Taze Paketleme & Güvenli Kargo",
+          desc: "Tazeliğini koruyan gıdaya uygun ambalajlarla özenle paketlenerek Türkiye geneline ulaştırılır.",
+        },
+      ];
+    }
+    if (mainSlug === "hediyelik-lezzetler" || catSlug.includes("hediyelik")) {
+      return [
+        {
+          Icon: Leaf,
+          title: "Seçkin İspir Koleksiyonu",
+          desc: "Erzurum İspir'in en sevilen geleneksel ve doğal lezzetlerini bir araya getiren özel hediye seçkileri.",
+        },
+        {
+          Icon: ShieldCheck,
+          title: "Katkısız & Güvenilir İçerik",
+          desc: "Setlerdeki tüm ürünler koruyucu ve glikoz şurubu içermeden geleneksel üretim anlayışıyla hazırlanır.",
+        },
+        {
+          Icon: Package,
+          title: "Şık Sunum & Güvenli Kargo",
+          desc: "Özel koruyucu hediye kutularında özenle paketlenerek Türkiye geneline güvenle ulaştırılır.",
+        },
+      ];
+    }
+    // Doğal Yöresel Ürünler & Diğer İspir Lezzetleri (Kuru Kaymak, Horis, Fasulye, Reyhan, Ekşi Aşma, Bal, Sirke vb.)
+    return [
+      {
+        Icon: Leaf,
+        title: "Erzurum İspir Menşei",
+        desc: "Erzurum İspir'in yüksek rakımlı yayla, bahçe ve dağ florasından mevsiminde özenle seçilen yöresel ürünler.",
+      },
+      {
+        Icon: ShieldCheck,
+        title: "Katkısız & Geleneksel Üretim",
+        desc: "Koruyucu ve yapay aroma içermez; yöresel mutfak kültürüne ve geleneksel tariflere sadık kalınarak hazırlanır.",
+      },
+      {
+        Icon: Package,
+        title: "Ürüne Uygun Korumalı Kargo",
+        desc: "Her ürün grubunun tazeliğini koruyan gıdaya uygun ambalajlarla özenle paketlenerek Türkiye geneline ulaştırılır.",
+      },
+    ];
+  })();
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-stone-950">
       {/* Structured Data (JSON-LD) */}
@@ -180,44 +261,24 @@ export default function CategoryPageView({
           mainCategoryTotalCount={mainCategoryTotalCount}
         />
 
-        {/* Minimalist İspir Menşei & Güven Şeridi */}
+        {/* Minimalist İspir Menşei & Güven Şeridi (Kategoriye Göre Dinamik) */}
         <section
           aria-label="PEKEFE Kalite Güvencesi"
           className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-4 border-y border-stone-200 dark:border-stone-800 py-8"
         >
-          <div className="flex items-start gap-3.5 px-2">
-            <Leaf className="w-5 h-5 text-[#5D1924] shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                Erzurum İspir Menşei
-              </h3>
-              <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                Yüksek rakımlı İspir bahçelerinin mevsiminde hasat edilen doğal dut ve yerli cevizleriyle hazırlanır.
-              </p>
+          {trustItems.map(({ Icon, title, desc }) => (
+            <div key={title} className="flex items-start gap-3.5 px-2">
+              <Icon className="w-5 h-5 text-[#5D1924] shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                  {title}
+                </h3>
+                <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                  {desc}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-start gap-3.5 px-2">
-            <ShieldCheck className="w-5 h-5 text-[#5D1924] shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                Katkısız &amp; Şeker İlavesiz
-              </h3>
-              <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                Koruyucu, glikoz şurubu ve yapay aroma içermez; geleneksel Anadolu üretim kültürüne sadıktır.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3.5 px-2">
-            <Package className="w-5 h-5 text-[#5D1924] shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                Taze Paketleme &amp; Güvenli Kargo
-              </h3>
-              <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                Tazeliğini koruyan vakumlu ve cam ambalajlarla özenle paketlenerek Türkiye geneline ulaştırılır.
-              </p>
-            </div>
-          </div>
+          ))}
         </section>
 
         {/* Özgün Kategori SEO İçerik Alanı (Editoryal 2 Sütun) */}

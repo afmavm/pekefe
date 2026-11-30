@@ -28,6 +28,13 @@ Kuruluş Felsefesi: "Dut şırasını ateşte yakmadan, güneş ışığında ve
 • Malzeme: Yerli İspir cevizi (%40), saf dut şırası herlesi, süt ve doğal buğday nişastası.
 • Kurutma: Keten bezler üzerinde İspir'in nemsiz dağ güneşi altında doğal yöntemlerle kurutulur.
 
+[ÜRÜN DETAYI — GELENEKSEL İSPİR PEYNİR HELVASI (HORİS / HORES)]
+• Karakteri: Klasik tatlı helvalardan farklı olarak TATLI DEĞİLDİR; hafif tuzlu, yoğun süt ve peynir aromalı, hafif ısıtıldığında lif lif uzayan geleneksel İspir kahvaltılığıdır. ("Her helva tatlı değildir!")
+• Geleneksel İçerik: Civil peyniri, süt kaymağı, un ve tuz.
+• Doku & Tüketim: Süt kaymağı ve unun kavrulup tel tel ayrılmış civil peynirle buluşturulmasıyla hazırlanır. Kahvaltıda sıcak ekmek veya kete eşliğinde hafifçe ısıtılarak servis edilmesi önerilir; ısıtıldığında lifli dokusu belirginleşir.
+• Alerjen Bilgisi: Süt ve gluten (buğday) içerir. Kesin içerik ve saklama bilgisi için ürün etiketi kontrol edilmelidir.
+• Coğrafi İşaret Notu: Erzurum Peynir Helvası (Tescil No: 806) mahreç işaretli bir yöresel lezzettir; ancak PEKEFE Horis ürünü için üretim tescil doğrulaması yapılmadan otomatik "resmî coğrafi işaretli" ifadesi kullanılmaz.
+
 [TÜKETİM VE SAKLAMA TAVSİYESİ]
 • Muhafaza: Oda sıcaklığında (18°C – 22°C), serin ve doğrudan güneş ışığı almayan yerde saklayınız.
 • Kaşık Önerisi: Bal ve pekmezlerin lezzetini ve besin değerini korumak için ahşap veya seramik kaşık ile tüketilmesi önerilir.`,
@@ -49,6 +56,15 @@ Kuruluş Felsefesi: "Dut şırasını ateşte yakmadan, güneş ışığında ve
  */
 export async function queryAiAssistant(message: string, role: string, userEmail?: string): Promise<string> {
   const lowerMsg = message.toLowerCase();
+
+  // 0. Horis / Peynir Helvası Soruları
+  if (
+    lowerMsg.includes("horis") ||
+    lowerMsg.includes("hores") ||
+    lowerMsg.includes("peynir helva")
+  ) {
+    return "PEKEFE Geleneksel İspir Peynir Helvası (Horis), klasik tatlı helvalardan farklı olarak TATLI DEĞİL, hafif tuzlu ve yoğun süt-peynir aromalı geleneksel bir İspir kahvaltılığıdır. Geleneksel tarifinde civil peyniri, süt kaymağı, un ve tuz bulunur (süt ve gluten alerjeni içerir). Tüketmeden önce hafifçe ısıttığınızda civil peynirinin lif lif uzayan dokusu ortaya çıkar; sıcak ekmek veya kete ile kahvaltıda harika olur.";
+  }
 
   // 1. Pekmez & Şeker Katkısı Soruları
   if (

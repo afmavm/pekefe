@@ -184,11 +184,32 @@ const STORY_TARGETS = new Set(["story_analysis", "story", "nutrition", "specs"])
 
 function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
   const lower = `${cleanName} ${cleanCategory}`.toLowerCase();
+  const isHoris = lower.includes("horis") || lower.includes("hores") || lower.includes("peynir helva");
   const isPekmez = lower.includes("pekmez");
   const isKome = lower.includes("köme") || lower.includes("kome") || lower.includes("sucuk");
   const isPestil = lower.includes("pestil");
   const isSirke = lower.includes("sirke");
   const isFasulye = lower.includes("fasulye") || lower.includes("bakliyat");
+
+  if (isHoris) {
+    return {
+      harvestStory: `Erzurum'un İspir yöresine özgü Horis (İspir Peynir Helvası), klasik tatlı helvalardan tamamen farklı olarak hafif tuzlu, yoğun süt ve peynir aromalı geleneksel bir kahvaltılıktır. Geleneksel tarifinde süt kaymağı ve unun özenle kavrulmasının ardından tel tel ayrılmış civil peyniri ve tuz eklenerek karakteristik kıvamına ulaştırılır.\n\nHafifçe ısıtıldığında civil peynirinin etkisiyle lif lif ayrılan ve uzayan eşsiz dokusuyla Horis, İspir'in nesilden nesile aktarılan kahvaltı kültürünün en ayırt edici lezzetlerinden biridir.`,
+      altitude: "1800 - 2200 Metre",
+      harvestSeason: "Yıl Boyu (Taze Üretim)",
+      ingredients: "Civil Peyniri, Süt Kaymağı, Buğday Unu, Tuz (Alerjen: Süt ve Gluten içerir)",
+      nutrients_energy: "365 kcal",
+      nutrients_carb: "18.5 g",
+      nutrients_protein: "15.2 g",
+      nutrients_calcium: "310 mg",
+      nutrients_iron: "0.8 mg",
+      hmfLevel: "Geleneksel Yöresel Reçete • Katkısız & Koruyucusuz",
+      ritual: "Tüketmeden önce tavada veya benmari usulü hafifçe ısıtılması önerilir; ısındığında lif lif uzayan dokusuyla sıcak ekmek veya kete eşliğinde kahvaltıda servis edilir.",
+      specsMaterial: "Erzurum / İspir",
+      specsBellows: "Süt Kaymağı, Un ve Tel Tel Civil Peyniri ile Geleneksel Hazırlama",
+      specsWeight: "Tatlı Değil · Hafif Tuzlu (İlave Şeker & Koruyucu İçermez)",
+      specsDimensions: "Gıdaya Uygun Koruyucu Ambalaj (Süt & Gluten Alerjeni İçerir)",
+    };
+  }
 
   if (isPekmez) {
     return {
@@ -508,6 +529,7 @@ GÖREV: Bu ürüne özel, TürKomp / gıda bilimi standartlarına uygun GERÇEK�
 - "specsBellows": Ürünün kendi gıda grubuna uygun gerçek üretim/kurutma/işleme yöntemi (PEKEFE anayasasına uygun; pekmezse güneşte doğal yoğunlaştırma, pestil/aşma/kuru meyveyse doğal güneş kurutması, reyhan/bitkiyse gölgede doğal kurutma, sirkese doğal fermantasyon, balsa ham süzme vb.).
 - "specsWeight": Ürüne uygun Şeker & Katkı Oranı (örn: "%0.0 İlave Şeker & Koruyucu").
 - "specsDimensions": Ürüne uygun Ambalaj & Saklama Özelliği (pekmez/bal/sirke için cam kavanoz/şişe, kuru meyve/pestil/reyhan için ışık ve nem geçirmeyen kilitli/vakumlu ambalaj, tereyağı/peynir için +4°C soğuk zincir ambalaj).
+- ÖZEL ÜRÜN KURALI (HORİS / HORES / İSPİR PEYNİR HELVASI): Eğer ürün Horis / Hores / Peynir Helvası ise ASLA tatlı olarak yazma! Horis hafif TUZLU, civil peyniri + süt kaymağı + un + tuz ile hazırlanan, hafif ısıtıldığında lif lif uzayan geleneksel İspir kahvaltılığıdır; süt ve gluten (buğday) alerjeni içerdiğini belirt ve PEKEFE ürününü otomatik "resmî coğrafi işaretli" olarak etiketleme.
 
 Sadece geçerli JSON döndür.`;
 
@@ -558,6 +580,7 @@ PEKEFE MARKA ANAYASASI (KESİN KURALLAR - ASLA İHLAL ETME):
 - PEKEFE ürünleri Erzurum İspir'in yüksek rakımlı yaylalarında doğal yollarla üretilir.
 - Pekmezler yüksek ateşte kaynatılmadan, GÜNEŞİN DOĞAL SICAKLIĞIYLA yoğunlaştırılan %100 doğal İspir dut gün pekmezidir.
 - Pestil ve kömeler İspir'in temiz dağ havasında ve güneşte kurutulur; ilave şeker, glikoz şurubu veya koruyucu kesinlikle içermez.
+- HORİS / PEYNİR HELVASI KURALI: Horis (Hores / İspir Peynir Helvası) tatlı DEĞİLDİR; civil peyniri, süt kaymağı, un ve tuzla hazırlanan, hafif ısıtıldığında lif lif uzayan tuzlu geleneksel kahvaltılıktır ("Her helva tatlı değildir!"). Süt ve gluten alerjeni içerir; otomatik "resmî coğrafi işaretli" iddiası KULLANMA.
 - YASAKLI İFADELER: Asla "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "yüksek ateşte kaynatılan" ifadelerini KULLANMA!
 
 ÜRÜN BİLGİLERİ:

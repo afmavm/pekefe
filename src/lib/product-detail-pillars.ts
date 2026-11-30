@@ -60,6 +60,47 @@ export function getProductDetailProfile(product: any): ProductDetailProfile {
     ? `${origin} yöresinin ${altitude} rakımlı yaylalarından özenle seçilen mahsul.`
     : `${origin} yöresinin temiz ve yüksek rakımlı yaylalarından özenle seçilen mahsul.`;
 
+  // 0. İspir Peynir Helvası (Horis / Hores) — Tatlı değil, tuzlu & lifli geleneksel kahvaltılık
+  if (/(horis|hores|peynir helvas|peynir helva)/i.test(haystack)) {
+    return {
+      family: "horis",
+      isHmfApplicable: false,
+      descBadge: { icon: "verified", label: "Geleneksel İspir Horis'i" },
+      storyBadge: { icon: "local_dining", label: "Tuzlu & Lifli Yöresel Lezzet", colorClass: "text-amber-600" },
+      pillars: [
+        {
+          icon: "verified",
+          title: "Tuzlu Geleneksel Helva",
+          desc: "Tatlı değil; civil peyniri, süt kaymağı, un ve tuzla hazırlanan yoğun peynir aromalı kahvaltılık.",
+        },
+        {
+          icon: "terrain",
+          title: "İspir Mutfak Mirası",
+          desc: `${origin} yöresinin nesilden nesile aktarılan özgün kahvaltı kültüründen gelen geleneksel lezzet.`,
+          color: "text-secondary",
+        },
+        {
+          icon: "local_dining",
+          title: "Sıcak Serviste Lifli Doku",
+          desc: customMethod || "Hafif ısıtıldığında tel tel ayrılan, lif lif uzayan karakteristik civil peyniri dokusu.",
+          color: "text-amber-500",
+        },
+      ],
+      microPillars: [
+        { icon: "eco", label: "Tuzlu Peynir Helvası", iconWrapClass: "bg-emerald-500/10 text-emerald-600" },
+        { icon: "local_dining", label: "Isıtıldığında Lifli Doku", iconWrapClass: "bg-amber-500/10 text-amber-600" },
+      ],
+      analysisRowLabel: "Kalite & Laboratuvar Analizi",
+      specMethodLabel: "Geleneksel Hazırlama",
+      defaultSpecMethod: "Süt Kaymağı, Un ve Tel Tel Civil Peyniri ile Geleneksel Pişirme",
+      defaultSpecSugar: "Tatlı Değil · Hafif Tuzlu (Alerjen: Süt ve Gluten)",
+      defaultSpecPackaging: "Gıdaya Uygun Korumalı Ambalaj (Etiket Talimatına Göre Saklayınız)",
+      defaultIngredients: "Civil Peyniri, Süt Kaymağı, Un, Tuz (Alerjen: Süt ve Gluten içerir)",
+      defaultStoryFallback: `${name}, Erzurum İspir yöresine özgü, klasik tatlı helvalardan farklı olarak tuzlu karakterde hazırlanan geleneksel bir kahvaltılıktır. Süt kaymağı, un ve tel tel ayrılmış civil peynirinin buluşmasıyla hafif ısıtıldığında lif lif uzayan kendine özgü bir doku kazanır.`,
+      defaultDescFallback: `${name}, tatlı değil hafif tuzlu karakteri ve ısıtıldığında lif lif uzayan civil peyniri dokusuyla İspir'in geleneksel kahvaltı sofralarının özel lezzetidir.`,
+    };
+  }
+
   // 1. Kuru Kaymak / Süt Ürünleri (Tereyağı, Peynir, Kaymak, Süt)
   if (/(kaymak|tereyağ|tereyag|peynir|çökelek|cokelek|lor|süt\b|sut\b|yoğurt|yogurt|ayran)/i.test(haystack)) {
     return {

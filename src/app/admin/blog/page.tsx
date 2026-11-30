@@ -78,7 +78,7 @@ export default function AdminBlogPage() {
 
   const handleSeedSeoBlogs = async () => {
     setSeedingSeo(true);
-    const t = toast.loading("3 yüksek arama hacimli SEO rehberi ekleniyor ve Blogger'a aktarılıyor...");
+    const t = toast.loading("13 blog yazısı PEKEFE Marka Anayasası, kapak görselleri ve %100 SEO linkleriyle güncelleniyor...");
     try {
       const res = await fetch("/api/admin/seed-seo-blogs", { method: "POST" });
       const data = await res.json();
@@ -86,11 +86,11 @@ export default function AdminBlogPage() {
       if (res.ok && data.success) {
         const syncedCount = (data.results || []).filter((r: any) => r.bloggerSynced).length;
         toast.success(
-          `${data.count} SEO blog yazısı yayınlandı${syncedCount > 0 ? ` ve ${syncedCount} yazı Blogger'a aktarıldı!` : "!"}`
+          `${data.count} blog yazısı premium SEO ve doğru kapak görselleriyle güncellendi${syncedCount > 0 ? ` (${syncedCount} Blogger senkron)` : ""}!`
         );
         fetchPosts();
       } else {
-        toast.error(data.error || "SEO yazıları eklenemedi.");
+        toast.error(data.error || "Blog yazıları güncellenemedi.");
       }
     } catch {
       toast.dismiss(t);
@@ -426,10 +426,10 @@ export default function AdminBlogPage() {
             onClick={handleSeedSeoBlogs}
             disabled={seedingSeo}
             className="px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-            title="3 adet yüksek arama hacimli İspir Pekmez, Köme ve Pestil SEO rehberini ekle"
+            title="Tüm 13 blog yazısını PEKEFE Marka Anayasası, doğrulanmış kapak görselleri ve %100 çalışan satın alma linkleriyle yeniden derle"
           >
             {seedingSeo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Star className="w-4 h-4 text-emerald-600" />}
-            3 SEO Rehberi Ekle
+            Tüm Blogları SEO &amp; Anayasaya Yükselt (13)
           </button>
           <button
             onClick={fetchPosts}

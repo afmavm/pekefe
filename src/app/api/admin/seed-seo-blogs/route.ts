@@ -19,6 +19,16 @@ export async function POST(req: Request) {
   if (!auth.ok) return auth.response;
 
   try {
+    // KRİTİK: MySQL'de BlogPost.content sütunu Prisma varsayılanı olarak VARCHAR(191) oluşmuş olabilir.
+    // Yazıların 191 karakterde kesilmesini kalıcı olarak önlemek için sütunları otomatik LONGTEXT/TEXT'e yükselt.
+    try {
+      await prisma.$executeRawUnsafe(
+        'ALTER TABLE `BlogPost` MODIFY COLUMN `content` LONGTEXT NOT NULL, MODIFY COLUMN `metaDesc` TEXT NULL, MODIFY COLUMN `title` VARCHAR(500) NOT NULL, MODIFY COLUMN `image` TEXT NULL'
+      );
+    } catch (alterErr) {
+      console.warn('[SEED SEO BLOGS] ALTER TABLE uyarısı (sütunlar zaten genişletilmiş olabilir):', alterErr);
+    }
+
     const liveProductsRaw = await getPublishedProductsServer().catch(() => []);
     const liveProducts = (liveProductsRaw || []).map((p: any) => ({
       id: String(p.id || ''),

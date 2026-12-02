@@ -57,8 +57,11 @@ export async function PUT(
 
     writeLocalBlogPostsFallback(updatedDiskPosts);
 
-    // 2. Safely attempt DB update
+    // 2. Safely attempt DB update (ensure LONGTEXT column first so MySQL never truncates at 191 chars)
     try {
+      await prisma.$executeRawUnsafe(
+        'ALTER TABLE `BlogPost` MODIFY COLUMN `content` LONGTEXT NOT NULL, MODIFY COLUMN `metaDesc` TEXT NULL, MODIFY COLUMN `title` VARCHAR(500) NOT NULL, MODIFY COLUMN `image` TEXT NULL'
+      ).catch(() => {});
       await prisma.blogPost.update({
         where: { id },
         data: {

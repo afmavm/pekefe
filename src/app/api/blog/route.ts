@@ -153,8 +153,11 @@ export async function POST(request: Request) {
     const updatedDisk = [newPost, ...diskPosts.filter((p: any) => p.slug !== slug)];
     writeLocalBlogPostsFallback(updatedDisk);
 
-    // Try DB insert safely
+    // Try DB insert safely (ensure LONGTEXT column first so MySQL never truncates at 191 chars)
     try {
+      await prisma.$executeRawUnsafe(
+        'ALTER TABLE `BlogPost` MODIFY COLUMN `content` LONGTEXT NOT NULL, MODIFY COLUMN `metaDesc` TEXT NULL, MODIFY COLUMN `title` VARCHAR(500) NOT NULL, MODIFY COLUMN `image` TEXT NULL'
+      ).catch(() => {});
       await prisma.blogPost.create({
         data: {
           id: newPost.id,

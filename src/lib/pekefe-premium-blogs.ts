@@ -614,5 +614,79 @@ ${ctaBox({
   secondaryHref: '/yoresel-urunler/diger-ispir-lezzetleri',
 })}`,
     },
+
+    // 14. Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? Gün Pekmezi ile Kaynatma Pekmez Farkı
+    {
+      id: 'blog-14',
+      title: 'Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? Gün Pekmezi ile Kaynatma Pekmez Arasındaki 6 Fark',
+      slug: 'hakiki-ispir-dut-pekmezi-nasil-anlasilir-gun-pekmezi-farki',
+      category: 'Üretim',
+      image: '/pekefe-dut-pekmezi-kavanoz-tr.jpg',
+      metaDesc:
+        'Hakiki İspir dut pekmezi nasıl anlaşılır? Güneşle yoğunlaştırılan Gün Pekmezi ile kaynatma pekmez arasındaki 6 temel fark, HMF ve kıvam testi rehberi.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>Hakiki İspir Dut Pekmezini Diğer Pekmezlerden Ayıran Gerçek Kriterler</h2>
+<p>Doğal pekmez seçerken yalnızca etiket üzerindeki ifadeler değil; pekmezin <strong>rengi, akışkanlığı, kokusu, boğazda bıraktığı his ve üretim yöntemi</strong> belirleyicidir. Erzurum İspir vadisinin asırlık geleneğinde öne çıkan <strong>Dut Gün Pekmezi</strong>, şırayı yüksek ateşte uzun süre kaynatmak yerine yayla güneşinin doğal sıcaklığıyla sabırla yoğunlaştırarak bambaşka bir kalite standardı sunar.</p>
+
+<h3>Gün Pekmezi ile Kaynatma Pekmez Arasındaki 6 Temel Fark</h3>
+<ol>
+  <li><strong>Isıl İşlem ve HMF Dengesi:</strong> Kaynatma pekmezler yüksek ateşte uzun süre piştiğinde karamelize olur ve yanık şeker kokusu gelişebilir. Gün Pekmezi ise şırayı yakmadan güneşin doğal sıcaklığıyla yoğunlaştırıldığı için doğal aroması ve HMF dengesi korunur.</li>
+  <li><strong>Renk ve Parlaklık:</strong> Hakiki İspir Dut Gün Pekmezi koyu kehribar-bordo tonlarında, berrak ve canlı bir görünüme sahiptir; kömürleşmiş siyaha dönük donuk bir renk taşımaz.</li>
+  <li><strong>Koku ve Boğaz Hissi:</strong> Kavanoz açıldığında taze beyaz dutun hafif meyvemsi kokusu hissedilir. Kaşıkla tadıldığında boğazı yakan acımsı bir yanık tat bırakmaz.</li>
+  <li><strong>Akışkanlık ve Kıvam:</strong> Ne su gibi akıp gider ne de glikoz şurubu eklenmiş ürünler gibi yapay biçimde lastikleşir; ipeksi ve dengeli bir akışkanlığa sahiptir.</li>
+  <li><strong>İlave Şeker ve Katkı Yokluğu:</strong> Gerçek İspir dut pekmezi yalnızca %100 saf İspir beyaz dutunun kendi doğal şırasından oluşur; rafine şeker, glikoz şurubu, kıvam artırıcı veya koruyucu içermez.</li>
+  <li><strong>Mevsimsel Sınırlı Rekolte:</strong> Yayla güneşine ve yaz hasadına bağlı olarak üretildiği için her yıl sınırlı miktarda elde edilir.</li>
+</ol>
+
+<h3>Evde Hakiki Dut Pekmezi Nasıl Kontrol Edilir?</h3>
+<p>Bir kaşık pekmezi oda sıcaklığında beyaz bir tabağa damlattığınızda renginin canlı kehribar tonunu koruduğunu, kokusunun yanık değil taze meyve karakterli olduğunu ve buzdolabında donmadan yoğunlaştığını görürsünüz. En güvenilir yöntem ise şeffaf üretim yapan, menşei ve analiz süreçleri açık bir üreticiden doğrudan temin etmektir.</p>
+
+${ctaBox({
+  eyebrow: 'YAYLA GÜNEŞİNDE SABIRLA YOĞUNLAŞTIRILDI',
+  title: 'Hakiki PEKEFE İspir Dut Gün Pekmezini Sofranıza Taşıyın',
+  desc: 'Şırayı yakmadan, ilave şeker ve katkı eklemeden Erzurum İspir’de üretilen hakiki Dut Gün Pekmezi cam kavanozda kapınızda.',
+  primaryLabel: 'İspir Dut Gün Pekmezi İncele →',
+  primaryHref: dutPekmezUrl,
+  secondaryLabel: 'Tüm Pekmez Çeşitleri',
+  secondaryHref: '/pekmez-cesitleri',
+})}`,
+    },
+
+    // 15. HMF Nedir? Pekmez Üretiminde Sıcaklık, Süre ve Güneşin Önemi
+    {
+      id: 'blog-hmf',
+      title: 'HMF Nedir? Pekmez Üretiminde Sıcaklık, Süre ve Güneşin Önemi',
+      slug: 'hmf-nedir-pekmez-uretiminde-sicakligin-onemi',
+      category: 'Üretim',
+      image: '/uploads/hmf-bilimsel-laboratuvar-analizi.jpg',
+      metaDesc:
+        'Dut pekmezi üretiminde HMF (5-Hidroksimetilfurfural) nedir? Yüksek ateşte yakmadan, yayla güneşinde doğal ve kontrollü yoğunlaştırmanın bilimsel incelikleri.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>HMF (5-Hidroksimetilfurfural) Nedir?</h2>
+<p>HMF (5-Hidroksimetilfurfural), şeker içeren gıdaların yüksek sıcaklığa maruz kalması sırasında oluşabilen doğal bir bileşiktir. Özellikle dut pekmezi, bal, reçel ve benzeri meyve şekeri bakımından zengin ürünlerde sıcaklık ve ısıl işlem süresi, HMF oluşumunu etkileyen en önemli faktörler arasında yer alır.</p>
+
+<h3>Pekmez Üretiminde Sıcaklık ve Süre Neden Önemlidir?</h3>
+<p>Pekmez üretiminde dut şırasının çok yüksek sıcaklıklarda ve uzun süre kaynatılması, HMF oluşumunun artmasına ve meyvenin doğal aromasının kaybolmasına neden olabilir. Bu nedenle geleneksel pekmez üretiminde sıcaklığın kontrol edilmesi ve şıranın gereğinden fazla ısıya maruz bırakılmaması büyük önem taşır.</p>
+
+<h3>PEKEFE&apos;de HMF&apos;ye Neden Dikkat Ediyoruz?</h3>
+<p>PEKEFE&apos;nin geleneksel üretim anlayışında dut şırasını yüksek ateşte uzun süre kaynatmak yerine, güneş ışığının ve doğal sıcaklığın etkisinden yararlanarak kontrollü biçimde yoğunlaştırmak esastır. Bu yaklaşım, İlhan Efe&apos;nin İspir vadisinde yıllardır sürdürdüğü geleneksel üretim anlayışının ve zanaatkarlığının önemli bir parçasıdır.</p>
+
+<blockquote>“Şırayı yakmadan, güneşin doğal sıcaklığından yararlanarak, uzun sürede yoğunlaştırmak.” — İlhan Efe</blockquote>
+
+<h3>Doğal Üretim, Kontrollü Süreç</h3>
+<p>HMF oluşumu yalnızca sıcaklığa bağlı değildir; süre, pH dengesi, meyve şekeri konsantrasyonu ve saklama koşulları da HMF miktarını etkileyebilir. Bu nedenle PEKEFE&apos;nin yaklaşımı: <strong>“HMF yoktur” demek değil; yüksek sıcaklıkta gereksiz ve uzun süreli kaynatmadan kaçınan, şeffaf ve kontrollü geleneksel üretim yöntemini benimsemektir.</strong></p>
+
+${ctaBox({
+  eyebrow: 'BİLİNÇLİ VE ŞEFFAF ÜRETİM',
+  title: 'Güneşin Doğal Sıcaklığıyla Yoğunlaştırılan İspir Dut Gün Pekmezi',
+  desc: 'Yüksek ateşte yakmadan, İspir yayla güneşiyle sabırla hazırlanan katkısız PEKEFE Dut Gün Pekmezini keşfedin.',
+  primaryLabel: 'İspir Dut Gün Pekmezi Satın Al →',
+  primaryHref: dutPekmezUrl,
+  secondaryLabel: 'Karadut Pekmezi',
+  secondaryHref: karadutUrl,
+})}`,
+    },
   ];
 }

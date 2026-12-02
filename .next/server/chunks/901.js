@@ -205,4 +205,34 @@ ${e({eyebrow:"YERLİ İSPİR CEVİZİ & SAF DUT ŞIRASI",title:"Bol Cevizli Taze
 </ol>
 <p style="font-size:13px;color:#64748b;"><em>Alerjen Bilgisi: Geleneksel Horis tarifi s\xfct ve gluten (buğday) i\xe7erir. Saklama koşulları ve kesin i\xe7erik i\xe7in \xfcr\xfcn etiketini kontrol ediniz.</em></p>
 
-${e({eyebrow:"HER HELVA TATLI DEĞİLDİR!",title:"İspir’in Meşhur Horis Lezzetiyle Kahvaltınızı Değiştirin",desc:"Civil peynirinin lif lif uzayan dokusunu ve İspir’in geleneksel kahvaltı k\xfclt\xfcr\xfcn\xfc taze \xfcretim PEKEFE g\xfcvencesiyle sofranıza taşıyın.",primaryLabel:"PEKEFE İspir Horis Sipariş Ver →",primaryHref:n,secondaryLabel:"Diğer İspir Lezzetleri",secondaryHref:"/yoresel-urunler/diger-ispir-lezzetleri"})}`}]}c.d(b,{l:()=>f})}};
+${e({eyebrow:"HER HELVA TATLI DEĞİLDİR!",title:"İspir’in Meşhur Horis Lezzetiyle Kahvaltınızı Değiştirin",desc:"Civil peynirinin lif lif uzayan dokusunu ve İspir’in geleneksel kahvaltı k\xfclt\xfcr\xfcn\xfc taze \xfcretim PEKEFE g\xfcvencesiyle sofranıza taşıyın.",primaryLabel:"PEKEFE İspir Horis Sipariş Ver →",primaryHref:n,secondaryLabel:"Diğer İspir Lezzetleri",secondaryHref:"/yoresel-urunler/diger-ispir-lezzetleri"})}`},{id:"blog-14",title:"Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? G\xfcn Pekmezi ile Kaynatma Pekmez Arasındaki 6 Fark",slug:"hakiki-ispir-dut-pekmezi-nasil-anlasilir-gun-pekmezi-farki",category:"\xdcretim",image:"/pekefe-dut-pekmezi-kavanoz-tr.jpg",metaDesc:"Hakiki İspir dut pekmezi nasıl anlaşılır? G\xfcneşle yoğunlaştırılan G\xfcn Pekmezi ile kaynatma pekmez arasındaki 6 temel fark, HMF ve kıvam testi rehberi.",isFeatured:!0,isActive:!0,content:`<h2>Hakiki İspir Dut Pekmezini Diğer Pekmezlerden Ayıran Ger\xe7ek Kriterler</h2>
+<p>Doğal pekmez se\xe7erken yalnızca etiket \xfczerindeki ifadeler değil; pekmezin <strong>rengi, akışkanlığı, kokusu, boğazda bıraktığı his ve \xfcretim y\xf6ntemi</strong> belirleyicidir. Erzurum İspir vadisinin asırlık geleneğinde \xf6ne \xe7ıkan <strong>Dut G\xfcn Pekmezi</strong>, şırayı y\xfcksek ateşte uzun s\xfcre kaynatmak yerine yayla g\xfcneşinin doğal sıcaklığıyla sabırla yoğunlaştırarak bambaşka bir kalite standardı sunar.</p>
+
+<h3>G\xfcn Pekmezi ile Kaynatma Pekmez Arasındaki 6 Temel Fark</h3>
+<ol>
+  <li><strong>Isıl İşlem ve HMF Dengesi:</strong> Kaynatma pekmezler y\xfcksek ateşte uzun s\xfcre piştiğinde karamelize olur ve yanık şeker kokusu gelişebilir. G\xfcn Pekmezi ise şırayı yakmadan g\xfcneşin doğal sıcaklığıyla yoğunlaştırıldığı i\xe7in doğal aroması ve HMF dengesi korunur.</li>
+  <li><strong>Renk ve Parlaklık:</strong> Hakiki İspir Dut G\xfcn Pekmezi koyu kehribar-bordo tonlarında, berrak ve canlı bir g\xf6r\xfcn\xfcme sahiptir; k\xf6m\xfcrleşmiş siyaha d\xf6n\xfck donuk bir renk taşımaz.</li>
+  <li><strong>Koku ve Boğaz Hissi:</strong> Kavanoz a\xe7ıldığında taze beyaz dutun hafif meyvemsi kokusu hissedilir. Kaşıkla tadıldığında boğazı yakan acımsı bir yanık tat bırakmaz.</li>
+  <li><strong>Akışkanlık ve Kıvam:</strong> Ne su gibi akıp gider ne de glikoz şurubu eklenmiş \xfcr\xfcnler gibi yapay bi\xe7imde lastikleşir; ipeksi ve dengeli bir akışkanlığa sahiptir.</li>
+  <li><strong>İlave Şeker ve Katkı Yokluğu:</strong> Ger\xe7ek İspir dut pekmezi yalnızca %100 saf İspir beyaz dutunun kendi doğal şırasından oluşur; rafine şeker, glikoz şurubu, kıvam artırıcı veya koruyucu i\xe7ermez.</li>
+  <li><strong>Mevsimsel Sınırlı Rekolte:</strong> Yayla g\xfcneşine ve yaz hasadına bağlı olarak \xfcretildiği i\xe7in her yıl sınırlı miktarda elde edilir.</li>
+</ol>
+
+<h3>Evde Hakiki Dut Pekmezi Nasıl Kontrol Edilir?</h3>
+<p>Bir kaşık pekmezi oda sıcaklığında beyaz bir tabağa damlattığınızda renginin canlı kehribar tonunu koruduğunu, kokusunun yanık değil taze meyve karakterli olduğunu ve buzdolabında donmadan yoğunlaştığını g\xf6r\xfcrs\xfcn\xfcz. En g\xfcvenilir y\xf6ntem ise şeffaf \xfcretim yapan, menşei ve analiz s\xfcre\xe7leri a\xe7ık bir \xfcreticiden doğrudan temin etmektir.</p>
+
+${e({eyebrow:"YAYLA G\xdcNEŞİNDE SABIRLA YOĞUNLAŞTIRILDI",title:"Hakiki PEKEFE İspir Dut G\xfcn Pekmezini Sofranıza Taşıyın",desc:"Şırayı yakmadan, ilave şeker ve katkı eklemeden Erzurum İspir’de \xfcretilen hakiki Dut G\xfcn Pekmezi cam kavanozda kapınızda.",primaryLabel:"İspir Dut G\xfcn Pekmezi İncele →",primaryHref:b,secondaryLabel:"T\xfcm Pekmez \xc7eşitleri",secondaryHref:"/pekmez-cesitleri"})}`},{id:"blog-hmf",title:"HMF Nedir? Pekmez \xdcretiminde Sıcaklık, S\xfcre ve G\xfcneşin \xd6nemi",slug:"hmf-nedir-pekmez-uretiminde-sicakligin-onemi",category:"\xdcretim",image:"/uploads/hmf-bilimsel-laboratuvar-analizi.jpg",metaDesc:"Dut pekmezi \xfcretiminde HMF (5-Hidroksimetilfurfural) nedir? Y\xfcksek ateşte yakmadan, yayla g\xfcneşinde doğal ve kontroll\xfc yoğunlaştırmanın bilimsel incelikleri.",isFeatured:!0,isActive:!0,content:`<h2>HMF (5-Hidroksimetilfurfural) Nedir?</h2>
+<p>HMF (5-Hidroksimetilfurfural), şeker i\xe7eren gıdaların y\xfcksek sıcaklığa maruz kalması sırasında oluşabilen doğal bir bileşiktir. \xd6zellikle dut pekmezi, bal, re\xe7el ve benzeri meyve şekeri bakımından zengin \xfcr\xfcnlerde sıcaklık ve ısıl işlem s\xfcresi, HMF oluşumunu etkileyen en \xf6nemli fakt\xf6rler arasında yer alır.</p>
+
+<h3>Pekmez \xdcretiminde Sıcaklık ve S\xfcre Neden \xd6nemlidir?</h3>
+<p>Pekmez \xfcretiminde dut şırasının \xe7ok y\xfcksek sıcaklıklarda ve uzun s\xfcre kaynatılması, HMF oluşumunun artmasına ve meyvenin doğal aromasının kaybolmasına neden olabilir. Bu nedenle geleneksel pekmez \xfcretiminde sıcaklığın kontrol edilmesi ve şıranın gereğinden fazla ısıya maruz bırakılmaması b\xfcy\xfck \xf6nem taşır.</p>
+
+<h3>PEKEFE&apos;de HMF&apos;ye Neden Dikkat Ediyoruz?</h3>
+<p>PEKEFE&apos;nin geleneksel \xfcretim anlayışında dut şırasını y\xfcksek ateşte uzun s\xfcre kaynatmak yerine, g\xfcneş ışığının ve doğal sıcaklığın etkisinden yararlanarak kontroll\xfc bi\xe7imde yoğunlaştırmak esastır. Bu yaklaşım, İlhan Efe&apos;nin İspir vadisinde yıllardır s\xfcrd\xfcrd\xfcğ\xfc geleneksel \xfcretim anlayışının ve zanaatkarlığının \xf6nemli bir par\xe7asıdır.</p>
+
+<blockquote>“Şırayı yakmadan, g\xfcneşin doğal sıcaklığından yararlanarak, uzun s\xfcrede yoğunlaştırmak.” — İlhan Efe</blockquote>
+
+<h3>Doğal \xdcretim, Kontroll\xfc S\xfcre\xe7</h3>
+<p>HMF oluşumu yalnızca sıcaklığa bağlı değildir; s\xfcre, pH dengesi, meyve şekeri konsantrasyonu ve saklama koşulları da HMF miktarını etkileyebilir. Bu nedenle PEKEFE&apos;nin yaklaşımı: <strong>“HMF yoktur” demek değil; y\xfcksek sıcaklıkta gereksiz ve uzun s\xfcreli kaynatmadan ka\xe7ınan, şeffaf ve kontroll\xfc geleneksel \xfcretim y\xf6ntemini benimsemektir.</strong></p>
+
+${e({eyebrow:"BİLİN\xc7Lİ VE ŞEFFAF \xdcRETİM",title:"G\xfcneşin Doğal Sıcaklığıyla Yoğunlaştırılan İspir Dut G\xfcn Pekmezi",desc:"Y\xfcksek ateşte yakmadan, İspir yayla g\xfcneşiyle sabırla hazırlanan katkısız PEKEFE Dut G\xfcn Pekmezini keşfedin.",primaryLabel:"İspir Dut G\xfcn Pekmezi Satın Al →",primaryHref:b,secondaryLabel:"Karadut Pekmezi",secondaryHref:c})}`}]}c.d(b,{l:()=>f})}};

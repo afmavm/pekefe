@@ -78,15 +78,14 @@ export default function AdminBlogPage() {
 
   const handleSeedSeoBlogs = async () => {
     setSeedingSeo(true);
-    const t = toast.loading("13 blog yazısı PEKEFE Marka Anayasası, kapak görselleri ve %100 SEO linkleriyle güncelleniyor...");
+    const t = toast.loading("Tüm 15 blog yazısı PEKEFE Marka Anayasası, kapak görselleri ve %100 SEO linkleriyle güncelleniyor...");
     try {
       const res = await fetch("/api/admin/seed-seo-blogs", { method: "POST" });
       const data = await res.json();
       toast.dismiss(t);
       if (res.ok && data.success) {
-        const syncedCount = (data.results || []).filter((r: any) => r.bloggerSynced).length;
         toast.success(
-          `${data.count} blog yazısı premium SEO ve doğru kapak görselleriyle güncellendi${syncedCount > 0 ? ` (${syncedCount} Blogger senkron)` : ""}!`
+          `${data.count} blog yazısı yayına alındı, premium SEO ve doğru kapak görselleriyle güncellendi!`
         );
         fetchPosts();
       } else {
@@ -426,10 +425,10 @@ export default function AdminBlogPage() {
             onClick={handleSeedSeoBlogs}
             disabled={seedingSeo}
             className="px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-            title="Tüm 13 blog yazısını PEKEFE Marka Anayasası, doğrulanmış kapak görselleri ve %100 çalışan satın alma linkleriyle yeniden derle"
+            title="Tüm 15 blog yazısını PEKEFE Marka Anayasası, doğrulanmış kapak görselleri ve %100 çalışan satın alma linkleriyle yeniden derle ve yayına al"
           >
             {seedingSeo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Star className="w-4 h-4 text-emerald-600" />}
-            Tüm Blogları SEO &amp; Anayasaya Yükselt (13)
+            Tüm Blogları SEO &amp; Anayasaya Yükselt (15)
           </button>
           <button
             onClick={fetchPosts}

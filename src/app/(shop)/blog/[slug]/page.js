@@ -3,84 +3,15 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import JsonLd from "@/components/seo/JsonLd";
+import { buildPremiumBlogPosts } from "@/lib/pekefe-premium-blogs";
 
 export const dynamic = "force-dynamic";
 
-const FALLBACK_POSTS = [
-  {
-    id: "blog-hmf",
-    title: "HMF Nedir? Pekmez Üretiminde Sıcaklık, Süre ve Güneşin Önemi",
-    slug: "hmf-nedir-pekmez-uretiminde-sicakligin-onemi",
-    category: "Geleneksel Üretim & Bilim",
-    image: "/uploads/hmf-bilimsel-laboratuvar-analizi.jpg",
-    metaDesc: "Dut pekmezi üretiminde HMF (5-Hidroksimetilfurfural) nedir? Yüksek ateşte yakmadan, yayla güneşinde doğal ve kontrollü yoğunlaştırmanın bilimsel incelikleri.",
-    content: `HMF (5-Hidroksimetilfurfural), şeker içeren gıdaların yüksek sıcaklığa maruz kalması sırasında oluşabilen doğal bir bileşiktir. Özellikle dut pekmezi, bal, reçel ve benzeri meyve şekeri bakımından zengin ürünlerde sıcaklık ve ısıl işlem süresi, HMF oluşumunu etkileyen önemli faktörler arasında yer alır.
-
-Pekmez üretiminde dut şırasının çok yüksek sıcaklıklarda ve uzun süre kaynatılması, HMF oluşumunun artmasına neden olabilir. Bu nedenle geleneksel pekmez üretiminde sıcaklığın kontrol edilmesi ve şıranın gereğinden fazla ısıya maruz bırakılmaması büyük önem taşır.
-
-PEKEFE'nin geleneksel üretim anlayışında dut şırasını yüksek ateşte uzun süre kaynatmak yerine, güneş ışığının ve doğal sıcaklığın etkisinden yararlanarak kontrollü biçimde yoğunlaştırmak esastır. Bu yaklaşım, İlhan Efe'nin İspir vadisinde yıllardır sürdürdüğü geleneksel üretim anlayışının ve zanaatkarlığının önemli bir parçasıdır.
-
-HMF oluşumu yalnızca sıcaklığa bağlı değildir. Süre, pH dengesi, meyve şekeri konsantrasyonu ve ortam koşulları da HMF miktarını etkileyebilir. Bu nedenle PEKEFE'nin yaklaşımı: “HMF yoktur” demek değil; yüksek sıcaklıkta gereksiz ve uzun süreli kaynatmadan kaçınan geleneksel üretim yöntemini benimsemektir.`,
-    readTime: "4 dk okuma",
-    createdAt: "2026-08-30T10:00:00.000Z",
-    isHmfArticle: true
-  },
-  {
-    id: "blog-1",
-    title: "Geleneksel İspir Dut Pekmezi Nasıl Üretilir?",
-    slug: "geleneksel-ispir-dut-pekmezi-nasil-uretilir",
-    category: "Geleneksel Üretim",
-    image: "/ispir-dut-hasadi.png",
-    metaDesc: "İspir yaylalarında 2200m rakımda yetişen saf beyaz dutların yüksek ateşte kaynatılmadan güneşin doğal sıcaklığıyla yoğunlaştırılma hikayesi.",
-    content: `İspir'in el değmemiş 2200 metre üzerindeki yaylalarında yetişen saf beyaz dutlar, tam olgunlaşma döneminde silkelenerek keten bezlere toplanır.\n\nToplanan dutlar, hiçbir kimyasal katkı maddesi veya ilave şeker eklenmeksizin preslenir ve doğal şırası elde edilir. Yüksek ateşte kaynatılmadan, İspir'in temiz dağ güneşinin doğal sıcaklığıyla ağır ağır yoğunlaştırılır.\n\nGüneşin doğal ısısıyla kıvam alma yöntemi, pekmezin karamelize olmadan HMF değerini düşük tutmasını, doğal meyve şekeri dengesini ve tüm besin değerini korumasını sağlar. Güneşte kıvam alan PEKEFE İspir Dut Gün Pekmezi, cam kavanozlara doldurularak el değmeden mühürlenir.`,
-    readTime: "5 dk okuma",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "blog-2",
-    title: "Ham Çiçek Balı ve İşlenmiş Bal Arasındaki 5 Temel Fark",
-    slug: "ham-cicek-bali-ve-islenmis-bal-arasindaki-farklar",
-    category: "Doğal Beslenme",
-    image: "/ispir-kackar-yaylalari-manzara.webp",
-    metaDesc: "Pastörize edilmemiş, 45 derece üzerinde ısıtılmamış hakiki ham çiçek balının polen ve canlı enzim zenginliği.",
-    content: `Market raflarında gördüğünüz berrak ve akışkan ballar ile doğadan kovan çıkışı elde edilen ham bal arasında hayati besin farkları bulunur.\n\n1. Pastörizasyon: Endüstriyel ballar kristalleşmeyi önlemek için yüksek ısıda (65-70°C) ısıtılır. Bu işlem balın içindeki duyarlı enzimleri ve vitaminleri yok eder. PEKEFE ham balı ise asla 45°C üzerine çıkarılmaz.\n2. Polen Filtreleme: Endüstriyel filtreleme balın kaynağını gösteren çiçek polenlerini süzer. Ham balda polenler doğal haliyle muhafaza edilir.\n3. Kristalleşme (Donma): Hakiki ham bal soğuk ortamda zamanla kristalleşir. Bu durum balın saflığının en büyük kanıtıdır.\n4. Aroma ve Tat Zenginliği: 2200m rakımlı Kaçkar yaylalarının binbir çeşit endemik çiçeğinin kokusu sadece ham balda hissedilir.\n5. Antioksidan Değeri: Isıl işlem görmemiş ham bal yüksek antibakteriyel etkiye sahiptir.`,
-    readTime: "4 dk okuma",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "blog-3",
-    title: "Pestil ve Köme Hazırlamanın İncelikleri: İspir Gelenekleri",
-    slug: "pestil-ve-kome-hazirlamanin-incelikleri",
-    category: "Yöresel Tarifler",
-    image: "/ispir-pestil-kurutma-gercek.png",
-    metaDesc: "Keten bezlerde güneşte kurutulan doğal dut pestili ve cevizli İspir kömesinin asırlık lezzet sırları.",
-    content: `Doğu Anadolu'nun kış aylarındaki en büyük enerji kaynağı olan pestil ve köme, yaz sonu dut hasadıyla başlar.\n\nSüt, nişasta ve süzme dut şırasının geleneksel yöntemle kontrollü ısıda herlenmesiyle elde edilen kıvamlı tatlı harç, incecik bezlere serilir. Yerli İspir cevizleri ipe dizilerek bu harca birkaç kez batırılır.\n\nTemiz dağ havasında ve doğrudan güneş ışığında kurutulan köme ve pestiller, hiçbir koruyucu madde içermeksizin lezzetini aylarca korur. PEKEFE geleneksel usta elleriyle hazırlanan kömeler, çocuklarınıza ve sevdiklerinize sunabileceğiniz en sağlıklı atıştırmalıktır.`,
-    readTime: "6 dk okuma",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "blog-4",
-    title: "Dut Pekmezinin Sağlığa Faydaları ve Günlük Tüketim Önerileri",
-    slug: "dut-pekmezinin-sagliga-faydalari",
-    category: "Sağlıklı Yaşam",
-    image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
-    metaDesc: "Demir, kalsiyum ve antioksidan deposu geleneksel dut pekmezinin vücut direncine ve enerji seviyesine etkileri.",
-    content: `Geleneksel İspir dut pekmezi, zengin mineral ve vitamin içeriğiyle doğal bir şifa kaynağıdır.\n\n- Kansızlık ve Demir Eksikliği: İçerdiği yüksek oranda organik demir sayesinde kan yapımını destekler.\n- Sporcu ve Çocuk Enerjisi: Doğal glukoz ve fruktoz içeriğiyle gün boyu zindelik sağlar.\n- Mide ve Sindirim Rahatlığı: Sabahları aç karnına alınan bir tatlı kaşığı dut pekmezi mide asidini dengelemeye yardımcı olur.\n- Kemik Gelişimi: Kalsiyum ve magnezyum deposudur.\n\nKullanım Önerisi: Her sabah kahvaltıdan önce 1-2 tatlı kaşığı tüketebilir veya ılık suya karıştırarak doğal bir detoks içeceği hazırlayabilirsiniz.`,
-    readTime: "3 dk okuma",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "blog-5",
-    title: "İspir Yaylalarının 2200m Rakımlı Flora Zenginliği",
-    slug: "ispir-yaylalarinin-2200m-rakimli-flora-zenginligi",
-    category: "Doğa & Coğrafya",
-    image: "/ispir-yedi-goller-kackar-manzara.webp",
-    metaDesc: "Kaçkar dağlarının eteklerindeki endemik çiçek türleri ve PEKEFE lezzetlerinin essiz aromatik kaynağı.",
-    content: `Erzurum İspir bölgesi, yüksek rakımı, temiz su kaynakları ve sanayi kirliliğinden uzak bakir doğasıyla Türkiye'nin en değerli arıcılık ve meyvecilik merkezlerinden biridir.\n\n2200 metrenin üzerindeki yaylalarda yetişen binlerce endemik çiçek türü, nektar zenginliği açısından eşsizdir. Kimyasal tarım ilaçlarının ulaşamadığı bu yüksek coğrafya, PEKEFE bal ve pekmezlerinin %100 katkısız ve saf olmasının arkasındaki ana sırdır.`,
-    readTime: "5 dk okuma",
-    createdAt: new Date().toISOString(),
-  }
-];
+const FALLBACK_POSTS = buildPremiumBlogPosts().map((p) => ({
+  ...p,
+  readTime: "4 dk okuma",
+  createdAt: "2026-11-30T10:00:00.000Z",
+}));
 
 function safeFormatDate(dateStr) {
   if (!dateStr) return "30 Ağustos 2026";
@@ -151,15 +82,12 @@ export async function generateMetadata({ params }) {
       images: [imageUrl],
     },
     keywords: [
-      "hmf",
-      "5-hidroksimetilfurfural",
-      "dut pekmezi",
-      "dut şırası",
-      "pekmez üretimi",
-      "ispir dut gün pekmezi",
-      "geleneksel üretim",
+      post.category || "ispir yöresel",
+      "erzurum ispir",
       "pekefe",
-      "ilhan efe"
+      "ilhan efe",
+      "katkısız yöresel ürünler",
+      ...String(post.slug || "").split("-").filter((w) => w.length > 3).slice(0, 6),
     ],
   };
 }
@@ -297,12 +225,16 @@ export default async function BlogPostPage({ params }) {
       )}
 
       {/* Makale İçeriği */}
-      <article className="prose prose-lg max-w-none text-slate-700 dark:text-slate-200 leading-relaxed mb-16 space-y-6 font-sans">
-        {post.content.split("\n\n").map((paragraph, idx) => (
-          <p key={idx} className="text-base md:text-[17.5px] leading-relaxed text-slate-700 dark:text-slate-200">
-            {paragraph}
-          </p>
-        ))}
+      <article className="prose prose-lg max-w-none text-slate-700 dark:text-slate-200 leading-relaxed mb-16 space-y-6 font-sans prose-headings:font-serif prose-headings:text-[#360e17] dark:prose-headings:text-amber-100 prose-strong:text-slate-900 dark:prose-strong:text-white prose-blockquote:border-l-[#b45309] prose-blockquote:bg-amber-50/60 dark:prose-blockquote:bg-slate-800/50 prose-blockquote:py-3 prose-blockquote:px-5 prose-blockquote:rounded-r-xl">
+        {/<[a-z][\s\S]*>/i.test(post.content || "") ? (
+          <div dangerouslySetInnerHTML={{ __html: post.content }} />
+        ) : (
+          (post.content || "").split("\n\n").map((paragraph, idx) => (
+            <p key={idx} className="text-base md:text-[17.5px] leading-relaxed text-slate-700 dark:text-slate-200">
+              {paragraph}
+            </p>
+          ))
+        )}
 
         {/* HMF Yazısına Özel 4 Aşamalı Görsel Kart & Alıntı Alanı */}
         {isHmf && (
@@ -382,7 +314,7 @@ export default async function BlogPostPage({ params }) {
                 </div>
               </div>
               <Link
-                href="/urun/ispir-dut-gun-pekmezi"
+                href="/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz"
                 className="inline-flex items-center gap-1.5 bg-[#b45309] hover:bg-amber-800 text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors shrink-0 shadow-xs"
               >
                 Ürünü İncele <span className="material-symbols-outlined text-sm">east</span>

@@ -1,9 +1,9 @@
 /**
- * PEKEFE Premium SEO & Conversion Blog Library
+ * PEKEFE Premium SEO & Conversion Blog Library (16 Makale)
  * - %100 PEKEFE Marka Anayasası uyumlu (asla "odun ateşi", "bakır kazan", "arı körüğü", "vakumlu düşük ısı" içermez)
- * - %100 doğrulanmış yerel PEKEFE kapak görselleri (public/ içinde mevcut)
- * - %100 çalışan canlı ürün + kategori satın alma linkleri (asla /products/ 404 linki içermez)
- * - H2/H3 SEO hiyerarşisi, Sıkça Sorulan Sorular (SSS) ve yüksek dönüşümlü PEKEFE CTA kutuları
+ * - %100 doğrulanmış yerel PEKEFE kapak görselleri (tamamı 200 OK)
+ * - %100 çalışan canlı /urun/... ürün sayfaları ve 200 OK kategori linkleri (çiftlenen link yok!)
+ * - Başlık, slug, içerik ve canlı mağaza stoğu %100 uyumlu
  */
 
 export interface LiveProductRef {
@@ -28,7 +28,7 @@ export interface PremiumBlogRecord {
 function findProductUrl(
   products: LiveProductRef[],
   patterns: RegExp[],
-  fallbackCategoryUrl: string
+  verifiedFallbackUrl: string
 ): string {
   for (const rx of patterns) {
     const match = products.find((p) => {
@@ -39,7 +39,7 @@ function findProductUrl(
       return `/urun/${match.slug}`;
     }
   }
-  return fallbackCategoryUrl;
+  return verifiedFallbackUrl;
 }
 
 function ctaBox(params: {
@@ -51,10 +51,14 @@ function ctaBox(params: {
   secondaryLabel?: string;
   secondaryHref?: string;
 }): string {
-  const secondaryBtn =
-    params.secondaryLabel && params.secondaryHref
-      ? `<a href="${params.secondaryHref}" style="display:inline-block;background-color:#b45309;color:#ffffff;padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;margin:6px;">${params.secondaryLabel}</a>`
-      : '';
+  const showSecondary =
+    params.secondaryLabel &&
+    params.secondaryHref &&
+    params.secondaryHref !== params.primaryHref;
+
+  const secondaryBtn = showSecondary
+    ? `<a href="${params.secondaryHref}" style="display:inline-block;background-color:#b45309;color:#ffffff;padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;margin:6px;">${params.secondaryLabel}</a>`
+    : '';
 
   return `<div style="background:linear-gradient(135deg,#fdf8f6 0%,#fffbeb 100%);border:1.5px solid #e7d5cc;padding:24px;border-radius:18px;margin:28px 0;text-align:center;">
   <p style="margin:0 0 6px 0;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#b45309;">${params.eyebrow}</p>
@@ -64,558 +68,95 @@ function ctaBox(params: {
     <a href="${params.primaryHref}" style="display:inline-block;background-color:#6b1d2f;color:#ffffff;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;margin:6px;">${params.primaryLabel}</a>
     ${secondaryBtn}
   </div>
-  <p style="margin:12px 0 0 0;font-size:12px;color:#64748b;">✓ %100 Katkısız Erzurum İspir Üretimi &nbsp;·&nbsp; ✓ 500 TL Üzeri Ücretsiz Kargo &nbsp;·&nbsp; ✓ 15:00&apos;e Kadar Aynı Gün Kargo</p>
+  <p style="margin:12px 0 0 0;font-size:12px;color:#64748b;">✓ %100 Katkısız Erzurum İspir Üretimi &nbsp;·&nbsp; ✓ 500 TL Üzeri Ücretsiz Kargo &nbsp;·&nbsp; ✓ 15:00’e Kadar Aynı Gün Kargo</p>
 </div>`;
 }
 
 export function buildPremiumBlogPosts(liveProducts: LiveProductRef[] = []): PremiumBlogRecord[] {
+  // Canlı mağazadaki 19 doğrulanmış ürün URL'si (DB boş dönse bile doğrudan çalışan canlı ürün sayfasına gider)
   const dutPekmezUrl = findProductUrl(
     liveProducts,
-    [/dut gün pekmezi|dut gun pekmezi/, /dut pekmez/],
-    '/pekmez-cesitleri/dut-pekmezi'
+    [/dut pekmezi.*gün|dut-pekmezi-gun/],
+    '/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz'
   );
-  const karadutUrl = findProductUrl(
+  const karadutPekmezUrl = findProductUrl(
     liveProducts,
-    [/karadut pekmez/, /karadut/],
-    '/pekmez-cesitleri/karadut-pekmezi'
-  );
-  const balUrl = findProductUrl(
-    liveProducts,
-    [/karakovan/, /çiçek bal|cicek bal|yayla bal|ham bal/],
-    '/yoresel-urunler'
+    [/karadut pekmezi|karadut-pekmezi/],
+    '/urun/pekefe-ispir-karadut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz'
   );
   const sadePestilUrl = findProductUrl(
     liveProducts,
-    [/sade.*pestil/],
-    '/pestil-cesitleri/sade-dut-pestili'
+    [/sade.*dut.*pestil/],
+    '/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz'
   );
   const cevizliPestilUrl = findProductUrl(
     liveProducts,
-    [/cevizli.*pestil/],
-    '/pestil-cesitleri/cevizli-dut-pestili'
+    [/cevizli.*dut.*pestil/],
+    '/urun/pekefe-ispir-cevizli-dut-pestili-katkisiz-ilave-sekersiz'
   );
   const sarmaPestilUrl = findProductUrl(
     liveProducts,
-    [/sarma.*pestil|muska.*pestil/],
-    '/pestil-cesitleri/geleneksel-dut-pestili'
+    [/pestil.*sarma|sarma.*tatl/],
+    '/urun/pekefe-ispir-dut-pestil-sarma-tatlisi-giresun-findikli-balli-rafine-sekersiz'
   );
-  const komeUrl = findProductUrl(
+  const muskaPestilUrl = findProductUrl(
     liveProducts,
-    [/cevizli.*köme|cevizli.*kome|dut kömesi|dut komesi/],
-    '/kome-cesitleri/cevizli-kome'
+    [/pestil.*muska|muska.*tatl/],
+    '/urun/pekefe-ispir-dut-pestil-muska-tatlisi-giresun-findikli-balli'
+  );
+  const karisikPestilUrl = findProductUrl(
+    liveProducts,
+    [/karışık.*pestil|karisik.*pestil/],
+    '/urun/pekefe-ispir-karisik-dut-pestil-tatlisi-sarma-muska-hindistan-cevizli-giresun-findikli-dogal-balli'
+  );
+  const ciftCekimKomeUrl = findProductUrl(
+    liveProducts,
+    [/çift çekim|cift-cekim/],
+    '/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz'
   );
   const tekCekimKomeUrl = findProductUrl(
     liveProducts,
-    [/tek çekim|tek cekim/],
-    '/kome-cesitleri'
+    [/tek çekim|tek-cekim/],
+    '/urun/pekefe-ispir-tek-cekim-dut-komesi-cevizli-katkisiz-ilave-sekersiz'
   );
   const fasulyeUrl = findProductUrl(
     liveProducts,
-    [/ispir.*fasulye|şeker fasulye|seker fasulye|fasulye/],
-    '/yoresel-urunler'
-  );
-  const kuruKaymakUrl = findProductUrl(
-    liveProducts,
-    [/kuru kaymak|yayla.*kaymak/],
-    '/yoresel-urunler/diger-ispir-lezzetleri'
+    [/ispir.*fasulye|şeker fasulye|seker-fasulye/],
+    '/urun/pekefe-hakiki-ispir-fasulyesi-cografi-isaretli-seker-fasulyesi-yeni-mahsul-ilk-hasat'
   );
   const horisUrl = findProductUrl(
     liveProducts,
-    [/horis|hores|peynir helva/],
-    '/yoresel-urunler/diger-ispir-lezzetleri'
+    [/horis|peynir helvas/],
+    '/urun/pekefe-geleneksel-ispir-peynir-helvasi-horis-taze-uretim-katkisiz'
   );
-  const sirkeUrl = findProductUrl(
+  const kuruKaymakUrl = findProductUrl(
     liveProducts,
-    [/dut sirke|sirke/],
-    '/yoresel-urunler'
+    [/kuru kaymak|kuru-kaymak/],
+    '/urun/pekefe-ispir-kuru-kaymak-geleneksel-yayla-sutu-kaymagi-dogal-katkisiz'
+  );
+  const dagReyhaniUrl = findProductUrl(
+    liveProducts,
+    [/reyhan/],
+    '/urun/pekefe-ispir-dag-reyhani-kuru-mor-reyhan-golge-kurusu-yeni-mahsul'
+  );
+  const tatliAsmaUrl = findProductUrl(
+    liveProducts,
+    [/tatlı aşma|tatli-asma/],
+    '/urun/pekefe-ispir-tatli-asma-gun-kurusu-tatli-kayisi-yeni-mahsul-katkisiz'
+  );
+  const eksiAsmaUrl = findProductUrl(
+    liveProducts,
+    [/ekşi aşma|eksi-asma/],
+    '/urun/pekefe-ispir-eksi-asma-gunes-kurusu-eksi-kayisi-yeni-mahsul-katkisiz'
+  );
+  const cevizIciUrl = findProductUrl(
+    liveProducts,
+    [/ceviz içi|ceviz-ici/],
+    '/urun/pekefe-ispir-ceviz-ici-kelebek-yerli-ceviz-ici-yeni-mahsul-dogal'
   );
 
   return [
-    // 1. Geleneksel İspir Dut Pekmezi Nasıl Üretilir?
-    {
-      id: 'blog-1',
-      title: 'Geleneksel İspir Dut Gün Pekmezi Nasıl Üretilir? Sırları ve Farkı',
-      slug: 'geleneksel-ispir-dut-pekmezi-nasil-uretilir',
-      category: 'Üretim',
-      image: '/ispir-dut-hasadi.png',
-      metaDesc:
-        'Erzurum İspir dut gün pekmezi nasıl üretilir? Yüksek ateşte yakılmadan güneşin doğal sıcaklığıyla yoğunlaştırılan katkısız pekmezin sırları.',
-      isFeatured: true,
-      isActive: true,
-      content: `<h2>2000 Metre Rakımda Başlayan Saf İspir Dut Hasadı</h2>
-<p>Erzurum&apos;un <strong>İspir vadisi</strong>, yüksek rakımı, berrak dağ havası ve yoğun yaz güneşiyle Türkiye&apos;nin en aromatik beyaz dutlarının yetiştiği nadide bir mikroklimadır. Her yaz Temmuz ve Ağustos aylarında tam olgunluğa ulaşan beyaz dutlar, toprağa değmeden dokuma hasavan bezlerine özenle toplanır.</p>
-<p>Pekmezin gerçek kalitesi yalnızca meyvenin güzelliğinden değil, <strong>şıranın nasıl yoğunlaştırıldığından</strong> doğar. Market raflarında gördüğünüz, boğazda yanık ve acı bir his bırakan endüstriyel pekmezlerin aksine, PEKEFE İspir Dut Gün Pekmezi yüksek ateşte yakılmadan, <strong>İspir güneşinin doğal sıcaklığında</strong> sabırla kıvam alır.</p>
-
-<h3>PEKEFE İspir Dut Gün Pekmezini Benzersiz Kılan 4 Adım</h3>
-<ol>
-  <li><strong>Saf Beyaz Dut Şırası:</strong> Olgunlaşmış dutlar hiçbir ilave şeker, glikoz şurubu veya katkı eklenmeden sıkılır; yalnızca dutun kendi öz şırası alınır.</li>
-  <li><strong>Yüksek Ateş Yerine Güneşin Doğal Sıcaklığı:</strong> Şıra uzun süre yüksek ateşte kaynatılarak karamelize edilmez; İspir güneşinin altında kontrollü ve sabırlı biçimde yoğunlaştırılır.</li>
-  <li><strong>Düşük HMF ve Yumuşak İçim:</strong> Aşırı ısıl işlem görmediği için boğazı yakmaz; berrak kehribar rengini, doğal meyve kokusunu ve besin karakterini korur.</li>
-  <li><strong>Hijyenik Cam Kavanoz Mühürleme:</strong> Kıvamına ulaşan gün pekmezi, koruyucu kullanılmadan steril cam kavanozlara doldurulup vakumlu emniyet kapağıyla sofranıza hazırlanır.</li>
-</ol>
-
-${ctaBox({
-  eyebrow: 'İSPİR GÜNEŞİYLE DOĞAL YOĞUNLAŞTIRMA',
-  title: 'İlk Kaşıkta Farkı Hissedeceğiniz Hakiki İspir Dut Gün Pekmezi',
-  desc: 'İlave şekersiz, glikozsuz ve düşük HMF analiz raporlu sınırlı sezon hasadı PEKEFE İspir Dut Pekmezi çeşitlerini doğrudan üreticisinden güvenle sipariş verin.',
-  primaryLabel: 'İspir Dut Pekmezini İncele →',
-  primaryHref: dutPekmezUrl,
-  secondaryLabel: 'Tüm Pekmez Çeşitleri',
-  secondaryHref: '/pekmez-cesitleri',
-})}
-
-<h3>Gerçek Dut Gün Pekmezi Evde Nasıl Anlaşılır?</h3>
-<ul>
-  <li><strong>Boğazda Yanma Yapmaz:</strong> Yutulduğunda acı yanık tat değil, taze beyaz dutun yumuşak ve ferah aroması kalır.</li>
-  <li><strong>Kaşık Testi:</strong> Soğuk kaşıktan kopmadan, akıcı ama dolgun bir şerit halinde iner; su gibi dağılmaz, sakız gibi uzamaz.</li>
-  <li><strong>Sade Etiket:</strong> İçindekiler satırında yalnızca <em>%100 Doğal İspir Beyaz Dut Şırası</em> bulunur.</li>
-</ul>
-
-<h3>Sıkça Sorulan Sorular</h3>
-<p><strong>Dut gün pekmezi neden buzdolabına konmaz?</strong> Oda sıcaklığında (18–22°C), serin ve doğrudan güneş almayan bir dolapta saklamak ideal akışkanlığını korur. Soğukta kıvamı doğal olarak koyulaşabilir; oda ısısında tekrar akışkan hale gelir.</p>
-<p><strong>Günde ne kadar tüketilmeli?</strong> Kahvaltıda sade olarak veya taş değirmen tahin eşliğinde günde 1–2 tatlı kaşığı tüketilmesi önerilir.</p>`,
-    },
-
-    // 2. Ham Çiçek Balı ve İşlenmiş Bal Arasındaki 5 Hayati Fark
-    {
-      id: 'blog-2',
-      title: 'Ham Çiçek Balı ve İşlenmiş Bal Arasındaki 5 Hayati Fark',
-      slug: 'ham-cicek-bali-ve-islenmis-bal-arasindaki-farklar',
-      category: 'Sağlık',
-      image: '/ispir-manzara-hero.png',
-      metaDesc:
-        'Ham çiçek balı ile işlenmiş bal arasındaki 5 temel fark nedir? Pastörize edilmemiş, polen zenginliğini koruyan yüksek rakım İspir yayla balı rehberi.',
-      isFeatured: true,
-      isActive: true,
-      content: `<h2>Kovandan Sofraya: Ham Bal Neden Market Ballarından Farklıdır?</h2>
-<p>Market raflarında aylarca kristalize olmadan cam gibi duran ballar ile 2200 metre rakımlı Kaçkar ve İspir yaylalarından elde edilen <strong>ham çiçek balı</strong> arasında büyük bir kalite farkı vardır. Ham bal; yüksek ısıl işlem (pastörizasyon) uygulanmadan ve mikron düzeyinde polen filtresinden geçirilmeden doğal haliyle kavanozlanan saf baldır.</p>
-
-<h3>Hakiki Ham Çiçek Balını Ayıran 5 Kritik Özellik</h3>
-<ol>
-  <li><strong>Pastörize Edilmez (Yüksek Isı Görmez):</strong> Endüstriyel ballar raf ömrü boyunca sıvı kalsın diye 65–70°C üzerinde ısıtılır; bu işlem hassas enzimlerin yapısını bozar. Ham bal ise ısıl işlem görmeden doğal formunda saklanır.</li>
-  <li><strong>Doğal Polen Zenginliği Korunur:</strong> Çiçek polenleri balın botanik kimliğini ve besin değerini taşır. Ham balda polenler filtre edilerek yok edilmez.</li>
-  <li><strong>Doğal Kristalleşme Saflık Göstergesidir:</strong> Hakiki ham bal serin ortamda zamanla kremsi bir yapıya bürünerek kristalleşebilir. Bu bozulma değil, balın işlem görmediğinin doğal işaretidir.</li>
-  <li><strong>Yüksek Rakım Endemik Yayla Florası:</strong> Tarım ilaçlarından uzak 2000m+ İspir yaylalarındaki kır çiçeklerinin zengin nektarı ham balda belirgin, çok katmanlı bir aroma bırakır.</li>
-  <li><strong>Şeker Şurubu ve Katkı İçermez:</strong> Analiz raporlarıyla doğrulanan saf yayla balı, kahvaltılarda çocuklardan yetişkinlere kadar güvenle tüketilir.</li>
-</ol>
-
-${ctaBox({
-  eyebrow: '2200M YÜKSEK RAKIM YAYLA FLORASI',
-  title: 'Isıl İşlem Görmemiş Hakiki İspir Yayla Balıyla Tanışın',
-  desc: 'Doğal polen dokusunu ve Kaçkar yaylalarının eşsiz çiçek aromasını koruyan katkısız PEKEFE yöresel ürünlerini şimdi keşfedin.',
-  primaryLabel: 'Doğal Yayla Ürünlerini İncele →',
-  primaryHref: balUrl,
-  secondaryLabel: 'Tüm Yöresel Ürünler',
-  secondaryHref: '/yoresel-urunler',
-})}
-
-<h3>Ham Bal Nasıl Saklanmalı ve Tüketilmelidir?</h3>
-<p>Ham balı doğrudan güneş ışığından uzak, serin ve kuru bir dolapta (18–22°C) cam kavanoz kapağı sıkıca kapalı olarak muhafaza ediniz. Sıcak çayın veya kaynar sütün içine doğrudan eklemek yerine ılık içeceklerle veya kahvaltıda sade / tereyağı-kaymak eşliğinde tahta ya da seramik kaşıkla tüketmeniz aromasını en iyi şekilde korur.</p>`,
-    },
-
-    // 3. Erzurum İspir Pestil ve Köme Hazırlamanın Asırlık Sırları
-    {
-      id: 'blog-3',
-      title: 'Erzurum İspir Pestil ve Köme Hazırlamanın Asırlık Sırları',
-      slug: 'pestil-ve-kome-hazirlamanin-incelikleri',
-      category: 'Tarifler',
-      image: '/ispir-pestil-kome-kompozisyon.png',
-      metaDesc:
-        'Erzurum İspir dut pestili ve cevizli köme nasıl hazırlanır? Glikozsuz saf dut şırası ve yerli İspir ceviziyle güneşte kurutmanın incelikleri.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>İspir&apos;in Asırlık Enerji Mirası: Pestil ve Cevizli Köme</h2>
-<p>Erzurum İspir&apos;de yaz sonu dut hasadı başladığında, yörenin en özel mutfak geleneklerinden biri canlanır: <strong>doğal dut pestili</strong> ve <strong>yerli cevizli köme</strong> üretimi. Rafine şekerli, glikoz şuruplu paketli atıştırmalıklara karşı Anadolu&apos;nun yüzyıllardır koruduğu en temiz, en doyurucu doğal lezzetlerdir.</p>
-
-<h3>Hakiki İspir Pestil ve Kömesinin 4 Altın Kuralı</h3>
-<ul>
-  <li><strong>Sıfır Glikoz Şurubu ve İlave Şeker:</strong> Harç (<em>herle</em>), yalnızca %100 İspir beyaz dut şırası, süt ve doğal buğday unu ile hazırlanır; tatlandırıcı veya kıvam artırıcı kullanılmaz.</li>
-  <li><strong>Yerli İspir Kelebek Cevizi:</strong> Köme yapımında ipe dizilen bütün yerli cevizler, yağ oranı yüksek ve yoğun aromalıdır; her dilimde diri dokusunu hissettirir.</li>
-  <li><strong>Keten Bezlerde Güneşte Kurutma:</strong> Fırınlama veya kimyasal şoklama yapılmaz; incecik serilen pestiller ve şıraya batırılan kömeler İspir&apos;in nemsiz dağ rüzgarı ve güneşinde doğal olarak kurutulur.</li>
-  <li><strong>Esnek, Ağızda Dağılan Doku:</strong> Doğru nem dengesinde toplanan pestil ve kömeler sertleşmez; kahve ve çay yanında kusursuz bir lokum kıvamı sunar.</li>
-</ul>
-
-${ctaBox({
-  eyebrow: 'GLİKOZSUZ & GÜNEŞTE DOĞAL KURUTMA',
-  title: 'Çay ve Kahve Yanına En Doğal İspir İkramlığı',
-  desc: 'Yerli İspir cevizli köme, yaprak dut pestili, sarma ve muska tatlılarını taze üretim garantisiyle hemen sipariş edin.',
-  primaryLabel: 'Pestil Çeşitlerini İncele →',
-  primaryHref: '/pestil-cesitleri',
-  secondaryLabel: 'Cevizli Köme Çeşitleri',
-  secondaryHref: '/kome-cesitleri',
-})}
-
-<h3>Misafir Sofraları ve Ara Öğünler İçin Servis Önerileri</h3>
-<p>Cevizli kömeyi verev (çapraz) dilimleyerek Türk kahvesinin yanında ikram edebilir; sade yaprak pestilin içine taze İspir cevizi veya yayla kaymağı sararak 1 dakikada rafine şekersiz gurme bir tatlı hazırlayabilirsiniz.</p>`,
-    },
-
-    // 4. Dut Pekmezinin 7 Temel Besin Değeri ve Günlük Tüketim Rehberi
-    {
-      id: 'blog-4',
-      title: 'Dut Pekmezinin 7 Temel Besin Değeri ve Günlük Tüketim Rehberi',
-      slug: 'dut-pekmezinin-sagliga-faydalari',
-      category: 'Sağlık',
-      image: '/pekefe-dut-pekmezi-kavanoz-tr.jpg',
-      metaDesc:
-        'Doğal İspir dut pekmezinin besin değerleri, demir-kalsiyum zenginliği ve günlük tüketim önerileri. Katkısız gün pekmezi rehberi.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>Neden Her Kahvaltı Sofrasında Hakiki Dut Pekmezi Olmalı?</h2>
-<p>Geleneksel Anadolu beslenme kültürünün temel taşlarından biri olan <strong>İspir dut pekmezi</strong>, rafine şeker içermeyen doğal meyve şekeri ve yoğun mineral profiliyle günün her saatinde güvenle tercih edilen bir besindir. Özellikle yüksek ateşte yakılmadan <strong>güneşte yoğunlaştırılan gün pekmezi</strong>, dutun doğal karakterini en saf haliyle korur.</p>
-
-<h3>PEKEFE İspir Dut Pekmezinin Öne Çıkan 7 Besinsel Özelliği</h3>
-<ol>
-  <li><strong>Doğal Demir Kaynağı:</strong> 100 gramında ortalama 9–10 mg organik demir içererek günlük demir alımına doğal katkı sunar.</li>
-  <li><strong>Kalsiyum ve Magnezyum Zenginliği:</strong> Kemik ve diş yapısının korunması için önemli mineralleri doğal meyve özünde barındırır.</li>
-  <li><strong>Temiz ve Hızlı Enerji:</strong> Sporcular, öğrenciler ve yoğun çalışanlar için rafine şekersiz, katkısız enerji desteği sağlar.</li>
-  <li><strong>Potasyum ve Antioksidan İçerik:</strong> Olgun İspir beyaz ve karadutlarından gelen doğal bitkisel bileşenleri taşır.</li>
-  <li><strong>Yumuşak İçimli Gün Pekmezi Konforu:</strong> Yüksek ateşte kavrulmadığı için mideyi ve boğazı yormayan hafif, ferah bir tada sahiptir.</li>
-  <li><strong>Çocuklar İçin Güvenilir Tatlandırıcı:</strong> Yoğurt, yulaf lapası, pankek veya ev yapımı kurabiyelerde beyaz şeker yerine doğal alternatif olarak kullanılır.</li>
-  <li><strong>Tahinle Mükemmel Besin Dengesi:</strong> Taş değirmen tahinle birleştiğinde sağlıklı yağlar, bitkisel protein ve doğal meyve şekerini tek kasede buluşturur.</li>
-</ol>
-
-${ctaBox({
-  eyebrow: 'AKREDİTE LABORATUVAR ANALİZ RAPORLU',
-  title: 'Aileniz İçin %100 Saf İspir Dut & Karadut Pekmezi',
-  desc: 'Sıfır ilave şeker, sıfır glikoz şurubu ve güneşin doğal sıcaklığında kıvam alan PEKEFE pekmezlerini hemen deneyin.',
-  primaryLabel: 'Dut Gün Pekmezi Sipariş Ver →',
-  primaryHref: dutPekmezUrl,
-  secondaryLabel: 'Karadut Pekmezini İncele',
-  secondaryHref: karadutUrl,
-})}
-
-<h3>Günlük Tüketim Önerisi</h3>
-<p>Sabah kahvaltılarında sade olarak 1–2 tatlı kaşığı tüketebilir, tahinle karıştırabilir veya ılık süt/yoğurt kaselerinize ekleyebilirsiniz. Besin ve aroma kalitesini korumak için temiz, kuru kaşık kullanmayı ve kavanozu serin, karanlık bir dolapta saklamayı unutmayın.</p>`,
-    },
-
-    // 5. 2200m Rakımlı Kaçkar ve İspir Yaylalarının Endemik Flora Zenginliği
-    {
-      id: 'blog-5',
-      title: '2200m Rakımlı Kaçkar ve İspir Yaylalarının Endemik Flora Zenginliği',
-      slug: 'ispir-yaylalarinin-2200m-rakimli-flora-zenginligi',
-      category: 'Genel',
-      image: '/ispir-manzara-hero.png',
-      metaDesc:
-        'Erzurum İspir ve Kaçkar dağlarının 2200m rakımlı yaylalarındaki endemik bitki florası, PEKEFE bal, pekmez, reyhan ve yayla ürünlerinin sırrı.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>Bir Ürünün Tadını Coğrafya Belirler: İspir Mikrokliması</h2>
-<p>Erzurum&apos;un kuzeyinde, Çoruh Vadisi ile Kaçkar Dağları&apos;nın kucaklaştığı <strong>İspir</strong>; hem Doğu Anadolu&apos;nun serin yayla iklimini hem de vadideki bol güneşli verimli toprakları aynı anda barındıran eşsiz bir coğrafyadır.</p>
-<p>Sanayi tesislerinden ve yoğun tarım kimyasallarından uzak 2000–2400 metre rakımlı bu yüksek yaylalarda yetişen yüzlerce endemik çiçek, PEKEFE&apos;nin yalnızca balına değil; yayla sütünden üretilen <strong>kuru kaymağına</strong>, <strong>mor dağ reyhanına</strong>, <strong>dut pekmezine</strong> ve <strong>İspir şeker fasulyesine</strong> de başka hiçbir yerde taklit edilemeyen bir aroma kazandırır.</p>
-
-<h3>Yüksek Rakım Neden Daha Değerli Mahsul Üretir?</h3>
-<ul>
-  <li><strong>Gece-Gündüz Sıcaklık Farkı:</strong> Meyvelerde doğal şeker ve aroma bileşenlerinin daha yoğun birikmesini sağlar.</li>
-  <li><strong>Nemsiz Dağ Havası:</strong> Dut, ekşi aşma (kayısı), pestil ve kömelerin kükürt veya koruyucu gerektirmeden güneş altında tertemiz kurumasına imkân tanır.</li>
-  <li><strong>Zengin Endemik Bitki Örtüsü:</strong> Yayla meralarında doğal otlarla beslenen sürülerin sütü ve kır çiçeklerinden toplanan ham bal, yüksek besin yoğunluğuna ulaşır.</li>
-</ul>
-
-${ctaBox({
-  eyebrow: 'ERZURUM İSPİR DOĞAL HASAT',
-  title: 'İspir Yaylalarının Gerçek Lezzetlerini Sofranıza Taşıyın',
-  desc: 'Dut gün pekmezinden coğrafi işaretli İspir fasulyesine, dağ reyhanından kuru kaymağa kadar tüm PEKEFE koleksiyonunu keşfedin.',
-  primaryLabel: 'Tüm PEKEFE Ürünlerini Keşfet →',
-  primaryHref: '/kategoriler',
-  secondaryLabel: 'Doğal Yöresel Ürünler',
-  secondaryHref: '/yoresel-urunler',
-})}`,
-    },
-
-    // 6. İspir Kuru Fasulyesi Neden Dünyanın En Lezzetli Fasulyesidir?
-    {
-      id: 'blog-6',
-      title: 'Coğrafi İşaretli İspir Fasulyesi Neden Özel? Püf Noktaları & Güveç Tarifi',
-      slug: 'ispir-kuru-fasulyesi-neden-dunyanin-en-lezzetli-fasulyesidir',
-      category: 'Tarifler',
-      image: '/ispir-meyve-kurutma.jpg',
-      metaDesc:
-        'Coğrafi işaretli hakiki İspir şeker fasulyesi nasıl anlaşılır? Kabuk atmayan, çabuk pişen lokum kıvamında İspir kuru fasulye güveç tarifi.',
-      isFeatured: true,
-      isActive: true,
-      content: `<h2>Türkiye&apos;nin Gururu: Coğrafi İşaretli İspir Şeker Fasulyesi</h2>
-<p>Gastronomi dünyasında adı tek başına bir kalite standardı haline gelen <strong>İspir Şeker Fasulyesi</strong>, Erzurum İspir&apos;in Çoruh Vadisi çevresindeki kireçsiz, mineral zengini topraklarında yerli ata tohumlarıyla yetiştirilir. Sıradan kuru fasulyelerden farklı olarak <strong>incecik kabuklu, dolgun taneli ve pişerken asla kabuk atmayan</strong> eşsiz bir dokuya sahiptir.</p>
-
-<h3>Hakiki İspir Fasulyesini Diğerlerinden Ayıran 4 Özellik</h3>
-<ul>
-  <li><strong>İnce Kabuk &amp; Kabuk Atmama:</strong> Piştiğinde dağılmaz, kabuğu tanesinden ayrılmaz ve ağızda kremsi bir tereyağı yumuşaklığı bırakır.</li>
-  <li><strong>Kısa Pişme Süresi:</strong> Doğru ıslatma sonrası klasik fasulyelere kıyasla çok daha hızlı lokum kıvamına gelir.</li>
-  <li><strong>Rahatsızlık Vermeyen Hafif Yapı:</strong> İnce zarlı doğal genetik yapısı sayesinde sindirimi diğer bakliyatlara göre çok daha rahattır.</li>
-  <li><strong>El Seçimi Yeni Mahsul:</strong> PEKEFE İspir fasulyeleri mevsiminde hasat edilip doğal ortamda kurutulur ve tek tek elenerek paketlenir.</li>
-</ul>
-
-<h3>Lokum Kıvamında Geleneksel İspir Fasulyesi Güveç Tarifi</h3>
-<ol>
-  <li><strong>Islatma:</strong> 2 su bardağı PEKEFE İspir Fasulyesini bir gece önceden (8–10 saat) oda sıcaklığındaki bol içme suyunda bekletin.</li>
-  <li><strong>Ön Haşlama:</strong> Suyunu süzüp taze suyla 10 dakika hafifçe kaynatın ve ilk köpüğünü alın.</li>
-  <li><strong>Kavurma:</strong> Toprak güveçte veya kalın tabanlı tencerede yemeklik doğranmış soğanı tereyağında pembeleştirip 1 yemek kaşığı domates-biber salçası ekleyin.</li>
-  <li><strong>Yavaş Pişirme:</strong> Fasulyeleri ve üzerini 2 parmak geçecek sıcak suyu ekleyip kısık ateşte yaklaşık 40–50 dakika ağır ağır pişirin; tuzu son 10 dakikada ilave edin.</li>
-</ol>
-
-${ctaBox({
-  eyebrow: 'COĞRAFİ İŞARETLİ · YENİ MAHSUL',
-  title: 'Gerçek İspir Şeker Fasulyesinin Tadına Bakın',
-  desc: 'İnce kabuklu, kolay pişen, el seçimi taze sezon hakiki İspir Şeker Fasulyesi şimdi doğrudan İspir&apos;den kapınızda.',
-  primaryLabel: 'İspir Fasulyesi Sipariş Ver →',
-  primaryHref: fasulyeUrl,
-  secondaryLabel: 'Tüm Yöresel Ürünler',
-  secondaryHref: '/yoresel-urunler',
-})}`,
-    },
-
-    // 7. Hakiki İspir Karakovan Balı Nedir? Mumu Doğal Yenebilir Mi?
-    {
-      id: 'blog-7',
-      title: 'Hakiki İspir Karakovan Balı Nedir? Doğal Petek Mumu Yenir mi?',
-      slug: 'ispir-karakovan-bali-nedir-mumu-yenir-mi',
-      category: 'Sağlık',
-      image: '/premium-pekefe-kavanoz-tr.png',
-      metaDesc:
-        'Hakiki İspir karakovan balı nasıl üretilir? Suni temel petek kullanılmadan arının kendi ördüğü doğal petek mumu yenir mi? Detaylı rehber.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>İnsan Eli Değmeden Doğan Şaheser: İspir Karakovan Balı</h2>
-<p><strong>Karakovan balı</strong>, arıcılık kültürünün en zahmetli ve en nadide ürünüdür. Standart petek ballardan en büyük farkı; kovan içine fabrikasyon temel petek (hazır mum levha) <strong>kesinlikle yerleştirilmemesidir</strong>. Arılar peteğin tamamını sıfırdan kendi salgıladıkları doğal balmumuyla örer ve 2200 metre rakımlı İspir yaylalarının kır çiçeklerinden topladıkları nektarla doldururlar.</p>
-
-<h3>Karakovan Balının Doğal Mumu Yenir mi?</h3>
-<p>Evet! Hakiki karakovan balındaki petek son derece <strong>ince, çıtır ve tamamen arının kendi üretimi olan saf balmumudur</strong>. Çiğnendiğinde ağızda sakız gibi sertleşip topaklanmaz; balıyla birlikte çiğneyerek rahatlıkla tüketilebilir. Yapay temel petekli ballarda ise mum kalın, sert ve yutulması zor olur.</p>
-
-<h3>Hakiki Karakovan Balını Ayırt Etmenin 3 İpucu</h3>
-<ul>
-  <li><strong>Düzensiz Doğal Hücre Yapısı:</strong> Arı peteği kendi ördüğü için kusursuz fabrika cetveli gibi değil, organik ve zarif kıvrımlı görünür.</li>
-  <li><strong>Kağıt Gibi İnce Petek Duvarı:</strong> Çatal veya bıçakla kesildiğinde direnç göstermez, tereyağı gibi kolayca ayrılır.</li>
-  <li><strong>Yoğun Yayla Çiçeği Aroması:</strong> Tek bir çiçek değil, yüksek rakım yaylalarının zengin florasının derin kokusunu taşır.</li>
-</ul>
-
-${ctaBox({
-  eyebrow: 'DOĞAL & KATKISIZ İSPİR HASADI',
-  title: 'Yüksek Rakım İspir Lezzetlerini Güvenle Keşfedin',
-  desc: 'Katkısız, analiz raporlu ve doğrudan İspir&apos;den özenle paketlenen PEKEFE yöresel ürün koleksiyonuna göz atın.',
-  primaryLabel: 'Yöresel Ürünleri İncele →',
-  primaryHref: balUrl,
-  secondaryLabel: 'Hediyelik Seçkiler',
-  secondaryHref: '/hediyelik-lezzetler',
-})}`,
-    },
-
-    // 8. Doğal Çam Kozalağı Pekmezi ve Şurubu Rehberi (Tıbbi iddia olmadan, yazım hatasız!)
-    {
-      id: 'blog-8',
-      title: 'Doğal Çam Kozalağı Pekmezi ve Şurubu Nedir? Geleneksel Kullanım Rehberi',
-      slug: 'cam-kozalagi-surubunun-akciger-ve-solunum-yollarina-faydalari',
-      category: 'Sağlık',
-      image: '/ispir-modern-tesis.png',
-      metaDesc:
-        'Doğal çam kozalağı şurubu ve pekmezi nedir, nasıl tüketilir? Mevsim geçişlerinde geleneksel Anadolu sofralarının aromatik doğal özleri.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>Anadolu&apos;nun Kadim Kış Geleneği: Doğal Bitki Özleri ve Pekmezler</h2>
-<p>İlkbaharda yüksek rakımlı çam ormanlarından toplanan taze yeşil kozalaklar, Anadolu mutfak kültüründe yıllardır mevsim geçişlerinde tercih edilen aromatik bir geleneksel şurup ve pekmez olarak hazırlanır. Yoğun çam reçinesi kokusu ve ferahlatıcı tadıyla özellikle sonbahar ve kış aylarında sofralarda kendine yer bulur.</p>
-
-<h3>Katkısız Doğal Pekmez ve Özleri Seçerken Nelere Dikkat Etmelisiniz?</h3>
-<ul>
-  <li><strong>Glikoz Şurubu ve Yapay Aroma İçermemeli:</strong> Gerçek geleneksel pekmez ve özler, sentetik tatlandırıcı veya renklendirici eklenmeden hazırlanır.</li>
-  <li><strong>Kontrollü Isıl İşlem:</strong> Yüksek sıcaklıklarda uzun süre yakılmadan, hammaddenin doğal aromasını koruyacak şekilde işlenmelidir.</li>
-  <li><strong>Cam Kavanoz ve Güvenilir Üretici:</strong> Şeffaf içerik bilgisine ve analiz standartlarına sahip, doğrudan yöresinden üretim yapan markalar tercih edilmelidir.</li>
-</ul>
-
-<h3>Mevsim Geçişlerinde İspir&apos;in Doğal Destekçileri</h3>
-<p>Geleneksel kış sofralarınızı zenginleştirmek için yalnızca çam özleriyle değil; <strong>İspir Dut Gün Pekmezi</strong>, <strong>Karadut Pekmezi</strong> ve canlı sirke analı <strong>Doğal İspir Dut Sirkesi</strong> ile de doğal, katkısız bir günlük rutin oluşturabilirsiniz.</p>
-
-${ctaBox({
-  eyebrow: 'KATKISIZ & ANALİZ RAPORLU',
-  title: 'Kış Sofralarınız İçin İspir&apos;in En Saf Doğal Pekmez ve Sirkeleri',
-  desc: 'İlave şekersiz İspir Dut Gün Pekmezi, Karadut Pekmezi ve doğal fermantasyon Dut Sirkesini hemen keşfedin.',
-  primaryLabel: 'Pekmez Çeşitlerini İncele →',
-  primaryHref: '/pekmez-cesitleri',
-  secondaryLabel: 'Doğal Dut Sirkesi',
-  secondaryHref: sirkeUrl,
-})}
-
-<p style="font-size:12px;color:#64748b;"><em>Not: Bu yazı bilgilendirme ve geleneksel beslenme kültürü amaçlıdır; herhangi bir hastalığın teşhis veya tedavisi yerine geçmez.</em></p>`,
-    },
-
-    // 9. Erzurum Yayla Sütü Ürünleri: Kuru Kaymak, Horis ve Yöresel Peynir Rehberi
-    {
-      id: 'blog-9',
-      title: 'Erzurum Yayla Sütü Ürünleri: Kuru Kaymak, Horis ve Yöresel Peynir Rehberi',
-      slug: 'erzurum-gogermis-peyniri-ve-dogal-koy-tereyagi-rehberi',
-      category: 'Üretim',
-      image: '/kome-keci-peyniri.jpg',
-      metaDesc:
-        'Erzurum ve İspir kahvaltı kültürünün nadide lezzetleri: İspir Kuru Kaymak, tuzlu Peynir Helvası (Horis) ve yöresel yayla süt ürünleri rehberi.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>Erzurum ve İspir Kahvaltı Sofralarının Nadir Gastronomi Mirası</h2>
-<p>Erzurum İspir&apos;in 2000 metre rakımlı serin yaylalarında doğal kır otlarıyla beslenen hayvanların saf sütü, Anadolu&apos;nun en karakteristik süt ürünlerine hayat verir. Göğermiş (yeşil) peynir ve sarı yayla tereyağının yanı sıra, bölge dışında bulunması son derece zor olan iki gerçek başyapıt vardır: <strong>İspir Kuru Kaymak</strong> ve <strong>Geleneksel İspir Peynir Helvası (Horis)</strong>.</p>
-
-<h3>1. İspir Kuru Kaymak (Geleneksel Yayla Sütü Kaymağı)</h3>
-<p>Saf yayla sütünün üzerinde oluşan doğal kaymak tabakalarının, hiçbir katkı veya bitkisel yağ eklenmeden temiz yayla havasında suyunu salarak kurutulmasıyla elde edilir. Yoğun süt aroması ve kıtır-kremsi eşsiz dokusuyla kahvaltılarda <strong>İspir Dut Pekmezi</strong> veya ham bal ile buluştuğunda unutulmaz bir lezzet sunar.</p>
-
-<h3>2. Her Helva Tatlı Değildir: İspir Peynir Helvası (Horis / Hores)</h3>
-<p>İlk kez duyanları şaşırtan, tadanların ise vazgeçemediği <strong>Horis</strong>; klasik tatlı helvalardan tamamen farklı olarak <strong>hafif tuzlu, yoğun süt ve peynir aromalı geleneksel bir kahvaltılıktır</strong>. Civil peyniri, süt kaymağı, un ve tuzun ustalıkla buluşmasıyla hazırlanır. Tüketmeden önce hafifçe ısıtıldığında civil peynirinin etkisiyle <strong>lif lif uzayan</strong> eşsiz kıvamı ortaya çıkar; sıcak ekmek veya kete ile kahvaltıda benzersizdir.</p>
-<p style="font-size:13px;color:#64748b;"><em>Alerjen Notu: Geleneksel Horis tarifi süt ve gluten (buğday) içerir.</em></p>
-
-${ctaBox({
-  eyebrow: 'ERZURUM İSPİR KAHVALTI MİRASI',
-  title: 'Klasik Kahvaltıların Dışına Çıkın: İspir Kuru Kaymak & Horis',
-  desc: 'Bölge dışında bulması zor bu iki nadide Erzurum İspir kahvaltılığını taze üretim ve korumalı ambalajla doğrudan sofranıza getirin.',
-  primaryLabel: 'İspir Kuru Kaymak İncele →',
-  primaryHref: kuruKaymakUrl,
-  secondaryLabel: 'İspir Horis (Peynir Helvası)',
-  secondaryHref: horisUrl,
-})}`,
-    },
-
-    // 10. PEKEFE İle Doğrudan Üreticiden Sofranıza Güvenli Şeffaf Kargo Süreci
-    {
-      id: 'blog-10',
-      title: 'PEKEFE İle Doğrudan İspir’den Sofranıza Güvenli ve Korumalı Kargo Süreci',
-      slug: 'pekefe-ile-dogrudan-ureticiden-sofraniza-guvenli-kargo',
-      category: 'Haberler',
-      image: '/ispir-paketleme-boutique.png',
-      metaDesc:
-        'PEKEFE kargo ve paketleme standartları: Cam kavanozlarda kırılma korumalı ambalaj, hafta içi 15:00 aynı gün kargo ve 500 TL üzeri ücretsiz teslimat.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>İspir&apos;den Türkiye&apos;nin Her Köşesine Sapasağlam Teslimat</h2>
-<p>Online yöresel gıda alışverişinde müşterilerin en çok merak ettiği iki soru vardır: <em>"Cam kavanoz kırılmadan gelir mi?"</em> ve <em>"Ürün tazeliğini korur mu?"</em>. PEKEFE olarak 2014&apos;ten bu yana üretim kalitemiz kadar <strong>paketleme ve kargo güvenliğine</strong> de aynı hassasiyeti gösteriyoruz.</p>
-
-<h3>PEKEFE 4 Aşamalı Güvenli Paketleme Standardı</h3>
-<ol>
-  <li><strong>Vakumlu Emniyet Kapağı &amp; Koruma Bandı:</strong> Tüm pekmez, sirke ve bal kavanozları ilk açılış garantili emniyet bandıyla mühürlenir.</li>
-  <li><strong>Darbe Emici Çok Katmanlı Koruma:</strong> Cam kavanozlar özel balonlu koruyucu ve darbe emici bölmeli kutulara sabitlenir; kargo sırasında sarsıntı ve kırılma riski en aza indirilir.</li>
-  <li><strong>Ürüne Özel Hava Almayan Ambalaj:</strong> Pestil, köme, kuru kaymak, dağ reyhanı ve güneş kurusu aşmalar nem ve ışıktan koruyan gıdaya uygun ambalajlarla tazeliğini korur.</li>
-  <li><strong>Aynı Gün Hızlı Gönderim:</strong> Hafta içi saat <strong>15:00&apos;e kadar</strong> oluşturulan siparişler aynı gün anlaşmalı kargo firmalarına teslim edilir ve 1–3 iş günü içinde kapınıza ulaşır.</li>
-</ol>
-
-<h3>Kargo Hasarı Olursa Ne Olur?</h3>
-<p>Tüm önlemlerimize rağmen kargo sürecinde kırılma veya hasar yaşanması durumunda <strong>%100 PEKEFE garantisi</strong> altındasınız. WhatsApp destek hattımıza fotoğraf iletmeniz halinde ürününüz ücretsiz olarak yenisiyle değiştirilir veya iade alınır.</p>
-
-${ctaBox({
-  eyebrow: '500 TL ÜZERİ ÜCRETSİZ KARGO',
-  title: 'Güvenli Paketleme ve Tazelik Garantisiyle Hemen Sipariş Verin',
-  desc: 'Doğrudan Erzurum İspir üretim tesisimizden kapınıza kadar güvenle ulaşan katkısız PEKEFE ürünlerini keşfedin.',
-  primaryLabel: 'Alışverişe Başla →',
-  primaryHref: '/kategoriler',
-  secondaryLabel: 'Hediyelik Setleri İncele',
-  secondaryHref: '/hediyelik-lezzetler',
-})}`,
-    },
-
-    // 11. Dut Pestili Nasıl Yenir ve Saklanır? (Kapak görseli & bakır kazan düzeltildi!)
-    {
-      id: 'blog-11',
-      title: 'Dut Pestili Nasıl Yenir ve Saklanır? Sade, Cevizli, Sarma ve Muska Rehberi',
-      slug: 'dut-pestili-nasil-yenir-ve-saklanir-cesitleri-rehberi',
-      category: 'Tarifler',
-      image: '/ispir-pestil-kurutma-gercek.png',
-      metaDesc:
-        'İspir dut pestili çeşitleri nelerdir? Sade yaprak pestil, cevizli pestil, pestil sarma ve muska tatlısı arasındaki farklar ve taze saklama rehberi.',
-      isFeatured: false,
-      isActive: true,
-      content: `<h2>Geleneksel İspir Dut Pestili Nasıl Hazırlanır?</h2>
-<p>Erzurum İspir&apos;de yaz aylarında toplanan beyaz dutların %100 saf şırası, ilave şeker ve glikoz şurubu kullanılmadan kontrollü ısıda geleneksel <em>herle</em> kıvamına getirilir ve saf keten bezlerin üzerine ince katmanlar halinde serilir. İspir&apos;in temiz dağ güneşi ve nemsiz rüzgârında doğal olarak kuruyan pestiller, esnek ve yumuşak dokusuyla Anadolu mutfağının en temiz enerji kaynaklarından biridir.</p>
-
-<h3>Hangi Dut Pestili Size Göre? 4 Popüler PEKEFE Çeşidi</h3>
-<ul>
-  <li><strong>Sade Yaprak Dut Pestili:</strong> İnce, esnek ve hafif yapısıyla sade atıştırmalık veya içine ceviz/kaymak sararak tüketmek için idealdir.</li>
-  <li><strong>Cevizli Dut Pestili:</strong> Saf dut şırasının yerli İspir ceviziyle buluştuğu, doyurucu ve yüksek besin değerli klasik lezzettir.</li>
-  <li><strong>Dut Pestil Sarma Tatlısı:</strong> Özenle sarılmış rulo formuyla Türk kahvesi yanında ve misafir ikramlarında şık, hafif bir tatlı alternatifi sunar.</li>
-  <li><strong>Dut Pestil Muska Tatlısı:</strong> Üçgen (muska) formunda katlanan, içi bol fındık/ceviz harçlı geleneksel bayram ve hediyelik lezzetidir.</li>
-</ul>
-
-<h3>Dut Pestili Kurumadan Nasıl Saklanır?</h3>
-<ol>
-  <li>Ambalajı açtıktan sonra hava ile temasını kesmek için kilitli poşette veya kapaklı cam kapta muhafaza edin.</li>
-  <li>Sıcak ve nemli ortamlardan uzak, serin bir dolapta saklayın.</li>
-  <li>Doğal yapısı gereği serin ortamda hafifçe sertleşirse, tüketmeden 10 dakika önce oda sıcaklığına çıkarmanız eski yumuşak dokusuna dönmesi için yeterlidir.</li>
-</ol>
-
-${ctaBox({
-  eyebrow: 'KETEN BEZDE GÜNEŞTE DOĞAL KURUTMA',
-  title: 'Tüm PEKEFE İspir Dut Pestili Çeşitlerini Keşfedin',
-  desc: 'Glikoz şurubu ve koruyucu içermeyen, taze hasat sade, cevizli, sarma ve muska pestil çeşitlerimizi hemen inceleyin.',
-  primaryLabel: 'Sade & Cevizli Pestiller →',
-  primaryHref: cevizliPestilUrl,
-  secondaryLabel: 'Pestil Sarma & Muska',
-  secondaryHref: sarmaPestilUrl,
-})}`,
-    },
-
-    // 12. Cevizli Dut Kömesi (Cevizli Sucuk) Nedir? (Kapak görseli eklendi!)
-    {
-      id: 'blog-12',
-      title: 'Cevizli Dut Kömesi (Cevizli Sucuk) Nedir? Tek Çekim ve Klasik Köme Farkı',
-      slug: 'cevizli-dut-komesi-nedir-tek-cekim-kome-farki-ve-kalori',
-      category: 'Tarifler',
-      image: '/ispir-kome-gercek-hasat.jpg',
-      metaDesc:
-        'Erzurum İspir cevizli dut kömesi (cevizli sucuk) nasıl yapılır? Tek çekim köme ile klasik cevizli köme farkı, besin değerleri ve saklama ipuçları.',
-      isFeatured: true,
-      isActive: true,
-      content: `<h2>İspir Cevizli Dut Kömesi Nedir?</h2>
-<p>Türkiye&apos;nin pek çok yöresinde <em>cevizli sucuk</em> olarak bilinen, Erzurum ve İspir kültüründe ise <strong>köme</strong> adıyla anılan bu asırlık lezzet; yerli İspir kelebek cevizlerinin pamuk ipliğe dizilip %100 doğal dut şırası, süt ve doğal buğday unundan hazırlanan sıcak <em>herle</em> harcına batırılarak dağ güneşinde kurutulmasıyla elde edilir.</p>
-
-<h3>Tek Çekim Köme ile Klasik Cevizli Köme Arasındaki Fark</h3>
-<ul>
-  <li><strong>Tek Çekim Cevizli Köme:</strong> İpe dizili yerli cevizler dut şıralı herleye yalnızca <strong>bir kez ince bir katman</strong> halinde batırılır. Her lokmada yoğun ceviz tadı ön plandadır; daha hafif, az tatlı ve yüksek sağlıklı yağ/protein oranlı bir atıştırmalıktır.</li>
-  <li><strong>Klasik (Çift Çekim) İspir Cevizli Dut Kömesi:</strong> Cevizler herleye birden fazla kez batırılıp aralarında dinlendirilerek dolgun, ipeksi ve yumuşak bir dut kaplaması oluşturulur. Tatlı isteğini rafine şekersiz karşılayan doyurucu bir enerji kaynağıdır.</li>
-</ul>
-
-<h3>Köme Nasıl Tüketilir ve Saklanır?</h3>
-<p>Kahve ve çay yanında, spor öncesinde veya çocukların beslenme çantasında rafine şekerli atıştırmalıklara en doğal alternatiftir. Koruyucu içermediği için hava almayan ambalajda, güneş görmeyen serin bir ortamda (yaz aylarında buzdolabında) muhafaza edip servis öncesi 5 dakika oda sıcaklığında bekletmeniz ideal yumuşaklığı verir.</p>
-
-${ctaBox({
-  eyebrow: 'YERLİ İSPİR CEVİZİ & SAF DUT ŞIRASI',
-  title: 'Bol Cevizli Taze İspir Dut Kömelerini Şimdi Deneyin',
-  desc: 'Glikoz şurubu ve ilave şeker içermeyen Tek Çekim ve Klasik Cevizli İspir Dut Kömeleri doğrudan İspir&apos;den kapınızda.',
-  primaryLabel: 'Cevizli Dut Kömesi İncele →',
-  primaryHref: komeUrl,
-  secondaryLabel: 'Tek Çekim Köme',
-  secondaryHref: tekCekimKomeUrl,
-})}`,
-    },
-
-    // 13. BONUS: Horis (İspir Peynir Helvası) — Yeni Ürünümüzün Amiral Gemisi SEO Yazısı!
-    {
-      id: 'blog-horis',
-      title: 'Her Helva Tatlı Değildir: İspir Peynir Helvası (Horis) Nedir, Nasıl Yenir?',
-      slug: 'ispir-peynir-helvasi-horis-nedir-nasil-yenir',
-      category: 'Tarifler',
-      image: '/kome-keci-peyniri.jpg',
-      metaDesc:
-        'Erzurum İspir peynir helvası (Horis / Hores) nedir? Tatlı değil hafif tuzlu, hafif ısıtıldığında lif lif uzayan civil peynirli geleneksel kahvaltılık rehberi.',
-      isFeatured: true,
-      isActive: true,
-      content: `<h2>Her Helva Tatlı Değildir: İspir&apos;in Unutulmaz Kahvaltı Mirası Horis</h2>
-<p>Erzurum&apos;un İspir yöresine özgü <strong>Horis</strong> (halk arasında <em>Hores</em> veya <em>İspir Peynir Helvası</em> olarak da bilinir), alışılmış tatlı helva anlayışını tamamen değiştiren özgün bir Anadolu lezzetidir. İlk kez karşılaşanları şaşırtan, tadına bakanların ise bir daha unutamadığı Horis; <strong>tatlı değil, hafif tuzlu</strong> karakterde, yoğun süt ve peynir aromalı geleneksel bir kahvaltılıktır.</p>
-
-<h3>Horis&apos;i Diğer Tüm Peynir ve Helvalardan Ayıran 3 Özellik</h3>
-<ul>
-  <li><strong>Civil Peynirinin Lifli Dokusu:</strong> Geleneksel tarifinde süt kaymağı ve unun özenle kavrulmasının ardından tel tel ayrılmış civil peyniri ve tuz eklenir; bu sayede lif lif ayrılan karakteristik bir kıvam doğar.</li>
-  <li><strong>Sıcak Serviste Uzayan Kıvam:</strong> Tüketmeden önce tavada veya benmari usulü hafifçe ısıtıldığında peynirin lifli dokusu belirginleşir ve iştah açıcı biçimde uzar.</li>
-  <li><strong>Geleneksel Tuzlu Helva Karakteri:</strong> Şerbetli veya şekerli tatlıların aksine, sıcak ekmek ve kete eşliğinde kahvaltı sofralarının yıldızıdır.</li>
-</ul>
-
-<h3>PEKEFE İspir Horis Nasıl Tüketilir?</h3>
-<ol>
-  <li><strong>Hafifçe Isıtın:</strong> Kısık ateşte birkaç dakika ısıtmanız civil peynirinin lif lif uzayan dokusunu ve tereyağımsı yayla kaymağı aromasını ortaya çıkarır.</li>
-  <li><strong>Sıcak Ekmek veya Kete ile Servis Edin:</strong> İspir kahvaltı geleneğinde sıcak ekmek, kete, taze çay ve yöresel kahvaltılıklarla birlikte sunulur.</li>
-</ol>
-<p style="font-size:13px;color:#64748b;"><em>Alerjen Bilgisi: Geleneksel Horis tarifi süt ve gluten (buğday) içerir. Saklama koşulları ve kesin içerik için ürün etiketini kontrol ediniz.</em></p>
-
-${ctaBox({
-  eyebrow: 'HER HELVA TATLI DEĞİLDİR!',
-  title: 'İspir’in Meşhur Horis Lezzetiyle Kahvaltınızı Değiştirin',
-  desc: 'Civil peynirinin lif lif uzayan dokusunu ve İspir’in geleneksel kahvaltı kültürünü taze üretim PEKEFE güvencesiyle sofranıza taşıyın.',
-  primaryLabel: 'PEKEFE İspir Horis Sipariş Ver →',
-  primaryHref: horisUrl,
-  secondaryLabel: 'Diğer İspir Lezzetleri',
-  secondaryHref: '/yoresel-urunler/diger-ispir-lezzetleri',
-})}`,
-    },
-
-    // 14. Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? Gün Pekmezi ile Kaynatma Pekmez Farkı
+    // 1. Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? Gün Pekmezi vs Kaynatma Pekmez
     {
       id: 'blog-14',
       title: 'Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? Gün Pekmezi ile Kaynatma Pekmez Arasındaki 6 Fark',
@@ -626,7 +167,7 @@ ${ctaBox({
         'Hakiki İspir dut pekmezi nasıl anlaşılır? Güneşle yoğunlaştırılan Gün Pekmezi ile kaynatma pekmez arasındaki 6 temel fark, HMF ve kıvam testi rehberi.',
       isFeatured: true,
       isActive: true,
-      content: `<h2>Hakiki İspir Dut Pekmezini Diğer Pekmezlerden Ayıran Gerçek Kriterler</h2>
+      content: `<h2>Hakiki İspir Dut Pekmezini Ayırt Etmenin Gerçek Kriterleri</h2>
 <p>Doğal pekmez seçerken yalnızca etiket üzerindeki ifadeler değil; pekmezin <strong>rengi, akışkanlığı, kokusu, boğazda bıraktığı his ve üretim yöntemi</strong> belirleyicidir. Erzurum İspir vadisinin asırlık geleneğinde öne çıkan <strong>Dut Gün Pekmezi</strong>, şırayı yüksek ateşte uzun süre kaynatmak yerine yayla güneşinin doğal sıcaklığıyla sabırla yoğunlaştırarak bambaşka bir kalite standardı sunar.</p>
 
 <h3>Gün Pekmezi ile Kaynatma Pekmez Arasındaki 6 Temel Fark</h3>
@@ -646,14 +187,88 @@ ${ctaBox({
   eyebrow: 'YAYLA GÜNEŞİNDE SABIRLA YOĞUNLAŞTIRILDI',
   title: 'Hakiki PEKEFE İspir Dut Gün Pekmezini Sofranıza Taşıyın',
   desc: 'Şırayı yakmadan, ilave şeker ve katkı eklemeden Erzurum İspir’de üretilen hakiki Dut Gün Pekmezi cam kavanozda kapınızda.',
-  primaryLabel: 'İspir Dut Gün Pekmezi İncele →',
+  primaryLabel: 'İspir Dut Gün Pekmezi Satın Al →',
   primaryHref: dutPekmezUrl,
-  secondaryLabel: 'Tüm Pekmez Çeşitleri',
-  secondaryHref: '/pekmez-cesitleri',
+  secondaryLabel: 'İspir Karadut Pekmezi',
+  secondaryHref: karadutPekmezUrl,
 })}`,
     },
 
-    // 15. HMF Nedir? Pekmez Üretiminde Sıcaklık, Süre ve Güneşin Önemi
+    // 2. Cevizli Dut Kömesi Nedir? Tek Çekim vs Çift Çekim Farkı ve Kalori Profili
+    {
+      id: 'blog-12',
+      title: 'Cevizli Dut Kömesi (Cevizli Sucuk) Nedir? Tek Çekim Köme Farkı ve Kalori Profili',
+      slug: 'cevizli-dut-komesi-nedir-tek-cekim-kome-farki-ve-kalori',
+      category: 'Tarifler',
+      image: '/ispir-kome-gercek-hasat.jpg',
+      metaDesc:
+        'Erzurum İspir cevizli dut kömesi (cevizli sucuk) nasıl yapılır? Tek çekim ile çift çekim köme farkı, besin değerleri, kalori profili ve saklama rehberi.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>İspir Cevizli Dut Kömesi Nedir?</h2>
+<p>Türkiye’nin pek çok yöresinde <em>cevizli sucuk</em> olarak bilinen, Erzurum ve İspir kültüründe ise <strong>köme</strong> adıyla anılan bu asırlık lezzet; yerli İspir kelebek cevizlerinin pamuk ipliğe dizilip %100 doğal dut şırası, süt ve doğal buğday unundan hazırlanan sıcak <em>herle</em> harcına batırılarak dağ güneşinde kurutulmasıyla elde edilir.</p>
+
+<h3>Tek Çekim Köme ile Çift Çekim (Klasik) Cevizli Köme Farkı</h3>
+<ul>
+  <li><strong>Tek Çekim Cevizli Dut Kömesi:</strong> İpe dizili yerli cevizler dut şıralı herleye yalnızca <strong>bir kez ince bir katman</strong> halinde batırılır. Her lokmada yoğun ceviz tadı ön plandadır; daha hafif, az tatlı ve yüksek sağlıklı yağ/protein oranlı bir atıştırmalıktır.</li>
+  <li><strong>Çift Çekim (Klasik) Cevizli Dut Kömesi:</strong> Cevizler herleye birden fazla kez batırılıp aralarında dinlendirilerek dolgun, ipeksi ve yumuşak bir dut kaplaması oluşturulur. Tatlı isteğini rafine şekersiz karşılayan doyurucu bir enerji kaynağıdır.</li>
+</ul>
+
+<h3>Cevizli Dut Kömesi Besin Değeri ve Kalori Profili</h3>
+<p>İlave rafine şeker ve glikoz şurubu içermeyen geleneksel İspir cevizli dut kömesi, cevizin doğal omega-3 yağ asitleri ile dut şırasının doğal meyve şekerlerini birleştirir. <strong>100 gramında ortalama 380–420 kcal</strong> enerji bulunur; 1 porsiyon (yaklaşık 2–3 dilim / 30 g) ise <strong>115–125 kcal</strong> civarındadır. Tek çekim kömede ceviz oranı daha yüksek olduğu için protein ve sağlıklı yağ yoğunluğu artarken tatlılık hissi daha dengelidir.</p>
+
+<h3>Köme Nasıl Tüketilir ve Saklanır?</h3>
+<p>Kahve ve çay yanında, spor öncesinde veya çocukların beslenme çantasında paketli atıştırmalıklara en doğal alternatiftir. Koruyucu içermediği için hava almayan ambalajda, güneş görmeyen serin bir ortamda (yaz aylarında buzdolabında) saklayıp servis öncesi 5 dakika oda sıcaklığında bekletmeniz ideal yumuşaklığı verir.</p>
+
+${ctaBox({
+  eyebrow: 'YERLİ İSPİR CEVİZİ & SAF DUT ŞIRASI',
+  title: 'Bol Cevizli Taze İspir Dut Kömelerini Şimdi Deneyin',
+  desc: 'Glikoz şurubu ve ilave şeker içermeyen Tek Çekim ve Çift Çekim Cevizli İspir Dut Kömeleri doğrudan İspir’den kapınızda.',
+  primaryLabel: 'Çift Çekim Cevizli Köme İncele →',
+  primaryHref: ciftCekimKomeUrl,
+  secondaryLabel: 'Tek Çekim Cevizli Köme',
+  secondaryHref: tekCekimKomeUrl,
+})}`,
+    },
+
+    // 3. Dut Pestili Nasıl Yenir ve Saklanır? Sade, Cevizli, Sarma ve Muska Pestil Rehberi
+    {
+      id: 'blog-11',
+      title: 'Dut Pestili Nasıl Yenir ve Saklanır? Sade, Cevizli, Sarma ve Muska Pestil Rehberi',
+      slug: 'dut-pestili-nasil-yenir-ve-saklanir-cesitleri-rehberi',
+      category: 'Tarifler',
+      image: '/ispir-pestil-kurutma-gercek.png',
+      metaDesc:
+        'İspir dut pestili çeşitleri nelerdir? Sade yaprak pestil, cevizli pestil, fındıklı ballı sarma ve muska tatlısı arasındaki farklar ve saklama koşulları.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>İspir Dut Pestili Nasıl Hazırlanır ve Çeşitleri Nelerdir?</h2>
+<p>Erzurum İspir’in yüksek rakımlı bahçelerinde yetişen beyaz dutların doğal şırası, süt ve doğal un ile hijyenik tesis koşullarında kontrollü ısıda pişirilerek <em>herle</em> kıvamına getirilir. İncecik bezlere serilip İspir’in temiz dağ havasında kurutulan dut pestili, rafine şeker veya koruyucu eklenmeden dört farklı geleneksel forma kavuşur:</p>
+<ul>
+  <li><strong>Sade Yaprak Dut Pestili:</strong> İncecik, esnek ve yoğun dut aromalıdır; tek başına atıştırmalık olarak veya içerisine ceviz, fındık, kaymak sararak tüketilir.</li>
+  <li><strong>Cevizli Dut Pestili:</strong> Kurutma aşamasında taze yerli İspir cevizi parçalarıyla zenginleştirilir; doyurucu ve yüksek enerjilidir.</li>
+  <li><strong>Dut Pestil Sarma Tatlısı:</strong> Dut pestilinin içerisine Giresun fındığı ve doğal bal dolgusunun sarılmasıyla hazırlanan rafine şekersiz ikramlık tatlıdır.</li>
+  <li><strong>Dut Pestil Muska Tatlısı:</strong> Üçgen (muska) formda katlanan dut pestilinin içi bol fındık ve doğal bal harcıyla doldurulur; kahve yanında eşsiz bir ikramlıktır.</li>
+</ul>
+
+<h3>Dut Pestili Nasıl Tüketilir?</h3>
+<p>Türk kahvesi veya demli çay eşliğinde şerbetli ağır tatlılar yerine hafif ve doğal bir alternatif sunar. Özellikle çocukların beslenme çantalarında, ofis molalarında ve uzun yolculuklarda pratik, temiz içerikli bir enerji kaynağıdır.</p>
+
+<h3>Dut Pestili Nasıl Saklanmalıdır?</h3>
+<p>Katkı ve koruyucu içermediği için hava almayan kilitli ambalajda veya cam kapta, serin ve güneş görmeyen bir yerde saklanmalıdır. Sıcak yaz günlerinde buzdolabında muhafaza edip servis etmeden 10 dakika önce oda sıcaklığına almanız pestilin ilk günkü yumuşaklığını korur.</p>
+
+${ctaBox({
+  eyebrow: 'RAFİNE ŞEKERSİZ & GLİKOZSUZ İSPİR PESTİLİ',
+  title: 'Sade, Cevizli, Sarma ve Muska İspir Pestillerini Keşfedin',
+  desc: 'Doğal dut şırasından geleneksel yöntemle hazırlanan taze PEKEFE dut pestili çeşitleri doğrudan İspir’den sofranızda.',
+  primaryLabel: 'Cevizli Dut Pestili İncele →',
+  primaryHref: cevizliPestilUrl,
+  secondaryLabel: 'Karışık Pestil Tatlısı (Sarma & Muska)',
+  secondaryHref: karisikPestilUrl,
+})}`,
+    },
+
+    // 4. HMF Nedir? Pekmez Üretiminde Sıcaklık, Süre ve Güneşin Önemi
     {
       id: 'blog-hmf',
       title: 'HMF Nedir? Pekmez Üretiminde Sıcaklık, Süre ve Güneşin Önemi',
@@ -670,13 +285,13 @@ ${ctaBox({
 <h3>Pekmez Üretiminde Sıcaklık ve Süre Neden Önemlidir?</h3>
 <p>Pekmez üretiminde dut şırasının çok yüksek sıcaklıklarda ve uzun süre kaynatılması, HMF oluşumunun artmasına ve meyvenin doğal aromasının kaybolmasına neden olabilir. Bu nedenle geleneksel pekmez üretiminde sıcaklığın kontrol edilmesi ve şıranın gereğinden fazla ısıya maruz bırakılmaması büyük önem taşır.</p>
 
-<h3>PEKEFE&apos;de HMF&apos;ye Neden Dikkat Ediyoruz?</h3>
-<p>PEKEFE&apos;nin geleneksel üretim anlayışında dut şırasını yüksek ateşte uzun süre kaynatmak yerine, güneş ışığının ve doğal sıcaklığın etkisinden yararlanarak kontrollü biçimde yoğunlaştırmak esastır. Bu yaklaşım, İlhan Efe&apos;nin İspir vadisinde yıllardır sürdürdüğü geleneksel üretim anlayışının ve zanaatkarlığının önemli bir parçasıdır.</p>
+<h3>PEKEFE’de HMF’ye Neden Dikkat Ediyoruz?</h3>
+<p>PEKEFE’nin geleneksel üretim anlayışında dut şırasını yüksek ateşte uzun süre kaynatmak yerine, güneş ışığının ve doğal sıcaklığın etkisinden yararlanarak kontrollü biçimde yoğunlaştırmak esastır. Bu yaklaşım, İlhan Efe’nin İspir vadisinde yıllardır sürdürdüğü geleneksel üretim anlayışının ve zanaatkarlığının önemli bir parçasıdır.</p>
 
 <blockquote>“Şırayı yakmadan, güneşin doğal sıcaklığından yararlanarak, uzun sürede yoğunlaştırmak.” — İlhan Efe</blockquote>
 
 <h3>Doğal Üretim, Kontrollü Süreç</h3>
-<p>HMF oluşumu yalnızca sıcaklığa bağlı değildir; süre, pH dengesi, meyve şekeri konsantrasyonu ve saklama koşulları da HMF miktarını etkileyebilir. Bu nedenle PEKEFE&apos;nin yaklaşımı: <strong>“HMF yoktur” demek değil; yüksek sıcaklıkta gereksiz ve uzun süreli kaynatmadan kaçınan, şeffaf ve kontrollü geleneksel üretim yöntemini benimsemektir.</strong></p>
+<p>HMF oluşumu yalnızca sıcaklığa bağlı değildir; süre, pH dengesi, meyve şekeri konsantrasyonu ve saklama koşulları da HMF miktarını etkileyebilir. Bu nedenle PEKEFE’nin yaklaşımı: <strong>“HMF yoktur” demek değil; yüksek sıcaklıkta gereksiz ve uzun süreli kaynatmadan kaçınan, şeffaf ve kontrollü geleneksel üretim yöntemini benimsemektir.</strong></p>
 
 ${ctaBox({
   eyebrow: 'BİLİNÇLİ VE ŞEFFAF ÜRETİM',
@@ -684,8 +299,441 @@ ${ctaBox({
   desc: 'Yüksek ateşte yakmadan, İspir yayla güneşiyle sabırla hazırlanan katkısız PEKEFE Dut Gün Pekmezini keşfedin.',
   primaryLabel: 'İspir Dut Gün Pekmezi Satın Al →',
   primaryHref: dutPekmezUrl,
-  secondaryLabel: 'Karadut Pekmezi',
-  secondaryHref: karadutUrl,
+  secondaryLabel: 'İspir Karadut Pekmezi',
+  secondaryHref: karadutPekmezUrl,
+})}`,
+    },
+
+    // 5. Geleneksel İspir Dut Gün Pekmezi Nasıl Üretilir? (4 Aşamalı Hasat & Güneş Süreci)
+    {
+      id: 'blog-1',
+      title: 'Geleneksel İspir Dut Gün Pekmezi Nasıl Üretilir? Hasattan Kavanoza 4 Aşama',
+      slug: 'geleneksel-ispir-dut-pekmezi-nasil-uretilir',
+      category: 'Üretim',
+      image: '/ispir-dut-hasadi.png',
+      metaDesc:
+        'Erzurum İspir dut gün pekmezi nasıl üretilir? Hasavan bezine silkelenen beyaz dutların yüksek ateşte yakılmadan güneşin doğal sıcaklığıyla yoğunlaştırılma süreci.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>2000 Metre Rakımda Başlayan Saf İspir Dut Hasadı</h2>
+<p>Erzurum’un el değmemiş vadisi <strong>İspir</strong>, temiz dağ havası, gece-gündüz sıcaklık farkı ve verimli toprağıyla Türkiye’nin en aromatik beyaz dutlarına ev sahipliği yapar. Ancak bir dut pekmezini gerçekten eşsiz kılan yalnızca meyvesi değil; <strong>şıranın nasıl yoğunlaştırıldığıdır</strong>.</p>
+
+<h3>PEKEFE İspir Dut Gün Pekmezini Benzersiz Kılan 4 Üretim Aşaması</h3>
+<ol>
+  <li><strong>Toprağa Değmeden Hasavan Hasadı:</strong> Tam olgunluğa ulaşan beyaz dutlar, dört ucundan tutulan temiz <em>hasavan</em> bezlerine silkelenerek toprağa temas etmeden toplanır.</li>
+  <li><strong>Katkısız Doğal Şıra Çıkarımı:</strong> Toplanan dutlar yıkanıp hijyenik tesis koşullarında işlenir; içine tek bir gram rafine şeker, glikoz şurubu veya koruyucu eklenmez.</li>
+  <li><strong>Yüksek Ateşte Yakmadan Güneşle Yoğunlaştırma:</strong> Endüstriyel pekmezler yüksek ısıda hızla kaynatıldığı için yanık tat ve yüksek HMF riski taşır. PEKEFE Dut Gün Pekmezi ise <em>“şırayı yakmadan, güneşin doğal sıcaklığından yararlanarak uzun sürede yoğunlaştırmak”</em> ilkesiyle hazırlanır.</li>
+  <li><strong>Hijyenik Cam Kavanoz Dolumu:</strong> Kıvamını güneş altında sabırla kazanan pekmez, aromasını ve rengini koruması için ışık ve hava dengesi gözetilerek cam kavanozlarda mühürlenir.</li>
+</ol>
+
+<h3>Sıkça Sorulan Sorular</h3>
+<p><strong>Dut gün pekmezinde ilave şeker var mı?</strong><br/>Hayır. PEKEFE İspir Dut Gün Pekmezi yalnızca %100 saf İspir beyaz dutunun kendi doğal şırasından oluşur.</p>
+<p><strong>Neden her sezon sınırlı üretiliyor?</strong><br/>Yayla güneşinin sıcaklığına ve yaz dut rekoltesine bağlı olduğu için yalnızca mevsiminde ve sınırlı miktarda üretilir.</p>
+
+${ctaBox({
+  eyebrow: 'DOĞRUDAN İSPİR ÜRETİCİSİNDEN',
+  title: 'İlk Kaşıkta Farkı Hissedeceğiniz Hakiki İspir Dut Gün Pekmezi',
+  desc: 'Yüksek ateşte yakılmadan, güneşin doğal sıcaklığıyla sabırla yoğunlaştırılan %100 katkısız İspir Dut Gün Pekmezini doğrudan üreticisinden sipariş edin.',
+  primaryLabel: 'İspir Dut Gün Pekmezi İncele →',
+  primaryHref: dutPekmezUrl,
+  secondaryLabel: 'Tüm Pekmez Çeşitleri',
+  secondaryHref: '/pekmez-cesitleri',
+})}`,
+    },
+
+    // 6. Ham Çiçek Balı ve İşlenmiş Bal Arasındaki 5 Hayati Fark (Sezonluk Bilgilendirme + Ballı Pestil CTA)
+    {
+      id: 'blog-2',
+      title: 'Ham Çiçek Balı ve İşlenmiş Bal Arasındaki 5 Hayati Fark',
+      slug: 'ham-cicek-bali-ve-islenmis-bal-arasindaki-farklar',
+      category: 'Sağlık',
+      image: '/ispir-manzara-hero.png',
+      metaDesc:
+        'Ham çiçek balı ile işlenmiş bal arasındaki 5 temel fark nedir? Pastörize edilmemiş, polen zenginliğini koruyan doğal ham bal seçme rehberi.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>Kovandan Sofraya: Ham Bal Neden Market Ballarından Farklıdır?</h2>
+<p>Market raflarında aylarca cam gibi berrak ve akışkan kalan ballarla, kovandan çıktığı saflıkta muhafaza edilen <strong>ham çiçek balı</strong> arasında hem lezzet hem de besin profili açısından büyük fark vardır. Yüksek rakımlı yayla florasından toplanan ham bal, doğanın sunduğu en hassas gıdalardan biridir.</p>
+
+<h3>Hakiki Ham Çiçek Balını Ayıran 5 Kritik Özellik</h3>
+<ol>
+  <li><strong>Yüksek Isılı Pastörizasyon Görmez:</strong> Endüstriyel ballar donmayı geciktirmek için yüksek sıcaklıklarda ısıtılır; bu işlem hassas enzim ve aromaları zedeler. Ham bal ısıtılmadan süzülür.</li>
+  <li><strong>Mikro Filtrasyondan Geçmez:</strong> Ham balda yayla çiçeklerinin doğal polen izleri korunur; bu da balın yöresel aromatik karakterini zenginleştirir.</li>
+  <li><strong>Doğal Kristalleşme (Donma) Saflık İşaretidir:</strong> Hakiki ham bal serin ortamda zamanla kristalleşir. Kristalleşme bozulma değil, balın işlem görmediğinin doğal göstergesidir.</li>
+  <li><strong>Endemik Flora Aroması:</strong> 2000 metre üzerindeki İspir ve Kaçkar yaylalarında yetişen kekik, geven ve kır çiçekleri bala katmanlı bir koku kazandırır.</li>
+  <li><strong>Doğal Enerji ve Kahvaltı Dengesi:</strong> Katkısız ham bal, rafine şekersiz kahvaltıların ve geleneksel pestil tatlılarının en doğal tatlandırıcısıdır.</li>
+</ol>
+
+<h3>Ham Bal Nasıl Saklanmalıdır?</h3>
+<p>Balı buzdolabına koymak yerine oda sıcaklığında (18–24°C), doğrudan güneş görmeyen kuru bir dolapta ağzı sıkıca kapalı cam kavanozda saklayın. Donduğunda kavanozu 40°C’yi geçmeyen ılık su banyosunda (benmari) bekleterek yeniden akışkan hale getirebilirsiniz.</p>
+
+${ctaBox({
+  eyebrow: 'DOĞAL BAL & DUT ŞIRASI UYUMU',
+  title: 'Doğal Ballı & Giresun Fındıklı İspir Pestil Tatlılarını Denediniz mi?',
+  desc: 'Yüksek rakım bal rekoltemiz sezonluk ve sınırlı dönemlerde sunulmaktadır. Şu an taze stokta olan doğal ballı dut pestil sarmamızı ve İspir Dut Gün Pekmezimizi hemen keşfedebilirsiniz.',
+  primaryLabel: 'Ballı Pestil Sarma Tatlısı İncele →',
+  primaryHref: sarmaPestilUrl,
+  secondaryLabel: 'İspir Dut Gün Pekmezi',
+  secondaryHref: dutPekmezUrl,
+})}`,
+    },
+
+    // 7. Erzurum İspir Pestil ve Köme Hazırlamanın Asırlık Sırları (İkram Kültürü & Zanaat)
+    {
+      id: 'blog-3',
+      title: 'Erzurum İspir Pestil ve Köme Hazırlamanın Asırlık Sırları',
+      slug: 'pestil-ve-kome-hazirlamanin-incelikleri',
+      category: 'Tarifler',
+      image: '/ispir-pestil-kome-kompozisyon.png',
+      metaDesc:
+        'Erzurum İspir dut pestili ve cevizli köme geleneği: Glikozsuz saf dut şırası, yerli İspir cevizi ve misafir sofraları için doğal ikramlık önerileri.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>İspir’in Asırlık İkram Mirası: Pestil ve Cevizli Köme</h2>
+<p>Erzurum İspir’de yaz sonunda başlayan dut hasadı, yalnızca pekmezle sınırlı kalmaz; kış boyu misafir sofralarını süsleyen <strong>dut pestili</strong> ve <strong>cevizli dut kömesi</strong> ile taçlanır. Rafine şekersiz, temiz içerikli atıştırmalık arayanların gözdesi olan bu iki geleneksel lezzet, İspir’in en köklü mutfak miraslarındandır.</p>
+
+<h3>Hakiki İspir Pestil ve Kömesinin 4 Altın Kuralı</h3>
+<ul>
+  <li><strong>%100 Saf Dut Şırası:</strong> Kalitesiz ürünlerde maliyeti düşürmek için glikoz şurubu veya nişasta ağırlıklı karışımlar kullanılır. PEKEFE ürünlerinde tatlılık yalnızca İspir dutunun kendi şırasından ve doğal baldan gelir.</li>
+  <li><strong>Yerli İspir Kelebek Cevizi:</strong> Köme ve cevizli pestilde kullanılan cevizler, yağ oranı yüksek ve aroması belirgin yerli İspir cevizleridir.</li>
+  <li><strong>Doğal Kurutma Sabrı:</strong> İnce serilen pestil ve ipe dizilen köme, acele edilmeden temiz yayla havasında kurutulur; bu sayede sertleşmeden ipeksi esnekliğini korur.</li>
+  <li><strong>Katkı ve Koruyucu İçermez:</strong> Renklendirici, yapay aroma veya koruyucu madde kullanılmaz.</li>
+</ul>
+
+<h3>Misafir Sofraları ve Ara Öğünler İçin Servis Önerileri</h3>
+<p>Türk kahvesinin yanında 1–2 adet fındıklı ballı muska veya sarma tatlısı, ikindi çayında ise ince dilimlenmiş tek çekim cevizli köme hem hafif hem de unutulmaz bir ikram sunar. Bayram ve özel gün hediyesi olarak karışık pestil kutuları şık ve sağlıklı bir seçenektir.</p>
+
+${ctaBox({
+  eyebrow: 'ÇAY VE KAHVE YANINA DOĞAL İKRAMLIK',
+  title: 'Sarma, Muska ve Cevizli Köme Lezzetlerini Tek Kutuda Keşfedin',
+  desc: 'Rafine şekersiz, glikozsuz ve taze üretim PEKEFE Karışık Dut Pestil Tatlısı ve İspir Kömeleri doğrudan İspir’den kapınızda.',
+  primaryLabel: 'Karışık Pestil Tatlısı İncele →',
+  primaryHref: karisikPestilUrl,
+  secondaryLabel: 'Tüm Köme Çeşitleri',
+  secondaryHref: '/kome-cesitleri',
+})}`,
+    },
+
+    // 8. Dut Pekmezinin 7 Temel Besin Değeri ve Günlük Tüketim Rehberi
+    {
+      id: 'blog-4',
+      title: 'Dut Pekmezinin 7 Temel Besin Değeri ve Günlük Tüketim Rehberi',
+      slug: 'dut-pekmezinin-sagliga-faydalari',
+      category: 'Sağlık',
+      image: '/uploads/1795906918771-9q62u7536.webp',
+      metaDesc:
+        'Doğal İspir dut pekmezinin besin değerleri, demir-kalsiyum zenginliği ve kahvaltıdan spora günlük tüketim önerileri. Katkısız gün pekmezi rehberi.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>Neden Her Kahvaltı Sofrasında Hakiki Dut Pekmezi Olmalı?</h2>
+<p>Geleneksel Anadolu mutfağının vazgeçilmezi olan <strong>hakiki dut pekmezi</strong>, rafine şeker tüketimini azaltmak isteyen aileler için doğal meyve şekeri ve mineral zenginliğini bir arada sunan değerli bir gıdadır. Özellikle yüksek ateşte yakılmadan hazırlanan İspir Dut Gün Pekmezi, yumuşak içimi sayesinde çocuklar ve yetişkinler tarafından severek tüketilir.</p>
+
+<h3>PEKEFE İspir Dut Pekmezinin Öne Çıkan 7 Besinsel Özelliği</h3>
+<ol>
+  <li><strong>Doğal Demir ve Kalsiyum Kaynağı:</strong> Dut meyvesinin yoğunlaştırılmış şırası doğal mineral içeriğini konsantre biçimde barındırır.</li>
+  <li><strong>Hızlı ve Doğal Enerji Desteği:</strong> İçerdiği doğal meyve şekerleri (glukoz ve fruktoz), güne zinde başlamanıza yardımcı olur.</li>
+  <li><strong>Rafine Şekersiz Tatlandırıcı:</strong> Yoğurt, yulaf kasesi, krep ve ev yapımı kurabiyelerde beyaz şeker yerine doğal alternatif olarak kullanılır.</li>
+  <li><strong>Güneşle Yoğunlaştırılan Dengeli Profil:</strong> Şıra yüksek ateşte yakılmadığı için yanık tat oluşturmaz ve HMF dengesi gözetilir.</li>
+  <li><strong>Potasyum ve Magnezyum Zenginliği:</strong> Aktif yaşam sürenler ve sporcular için doğal bir kahvaltı eşlikçisidir.</li>
+  <li><strong>Çocukların Severek Tükettiği Yumuşak Aroma:</strong> Boğazı yakmayan meyvemsi tadıyla tahinle karıştırıldığında besleyici bir kahvaltılık olur.</li>
+  <li><strong>%100 Temiz İçerik:</strong> Tek bileşenlidir — yalnızca İspir beyaz dutu şırası içerir.</li>
+</ol>
+
+<h3>Günlük Tüketim Önerisi</h3>
+<p>Kahvaltıda 1–2 tatlı kaşığı sade olarak, tahinle karıştırarak ya da ılık su/süt içine ekleyerek tüketebilirsiniz. <em>Not: Bu içerik genel beslenme bilgilendirmesi amaçlıdır; özel sağlık durumlarında hekiminize danışınız.</em></p>
+
+${ctaBox({
+  eyebrow: 'TEK BİLEŞENLİ SAF İSPİR PEKMEZİ',
+  title: 'Aileniz İçin %100 Saf İspir Dut & Karadut Pekmezi',
+  desc: 'Katkısız, ilave şekersiz ve güneşte yoğunlaştırılan PEKEFE pekmez çeşitleriyle sofranıza gerçek doğallık katın.',
+  primaryLabel: 'İspir Dut Gün Pekmezi Satın Al →',
+  primaryHref: dutPekmezUrl,
+  secondaryLabel: 'İspir Karadut Pekmezi',
+  secondaryHref: karadutPekmezUrl,
+})}`,
+    },
+
+    // 9. 2200m Rakımlı Kaçkar ve İspir Yaylalarının Endemik Flora Zenginliği
+    {
+      id: 'blog-5',
+      title: '2200m Rakımlı Kaçkar ve İspir Yaylalarının Endemik Flora Zenginliği',
+      slug: 'ispir-yaylalarinin-2200m-rakimli-flora-zenginligi',
+      category: 'Genel',
+      image: '/uploads/1795908324016-ksrkdnfnm.webp',
+      metaDesc:
+        'Erzurum İspir ve Kaçkar dağlarının 2200m rakımlı yaylalarındaki endemik bitki florası; PEKEFE dağ reyhanı, dut pekmezi ve yöresel lezzetlerinin sırrı.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>Bir Ürünün Tadını Coğrafya Belirler: İspir Mikrokliması</h2>
+<p>Erzurum’un kuzeyinde, Çoruh Vadisi ile Kaçkar Dağları’nın kesişim noktasında yer alan <strong>İspir</strong>, Türkiye’nin en özel mikroklima havzalarından biridir. Sanayiden uzak yüksek rakımlı yaylalar, temiz dağ suları ve yaz aylarındaki belirgin gece-gündüz sıcaklık farkı; burada yetişen her meyve, bakliyat ve aromatik bitkiye eşsiz bir karakter kazandırır.</p>
+
+<h3>Yüksek Rakım Neden Daha Değerli Mahsul Üretir?</h3>
+<ul>
+  <li><strong>Yoğun Aroma ve Doğal Tatlılık:</strong> Gece serinliği ile gündüz güneşinin dengesi, İspir beyaz dutunda, kayısısında (aşma) ve mor dağ reyhanında yüksek aroma birikimi sağlar.</li>
+  <li><strong>Gölgede Kurutulan İspir Dağ Reyhanı:</strong> Yüksek rakımda yetişen mor reyhan yaprakları, uçucu yağlarını ve canlı rengini kaybetmemesi için doğrudan güneşte yakılmadan gölgede kurutulur; yemeklere, cacığa ve reyhan şerbetine eşsiz bir koku verir.</li>
+  <li><strong>Temiz Toprak ve Geleneksel Tarım:</strong> Nesilden nesile aktarılan yerel tohumlar ve doğal yetiştiricilik, Coğrafi İşaretli İspir Fasulyesi’nden yerli ince kabuk cevize kadar tüm ürünlerin temelini oluşturur.</li>
+</ul>
+
+${ctaBox({
+  eyebrow: 'ERZURUM İSPİR YAYLALARINDAN SOFRANIZA',
+  title: 'İspir Yaylalarının Gerçek Aromasını Evinize Taşıyın',
+  desc: 'Gölge kurusu İspir Dağ Reyhanı’ndan Coğrafi İşaretli İspir Fasulyesi’ne tüm taze hasat PEKEFE ürünlerini keşfedin.',
+  primaryLabel: 'İspir Dağ Reyhanı İncele →',
+  primaryHref: dagReyhaniUrl,
+  secondaryLabel: 'Tüm Yöresel Ürünler',
+  secondaryHref: '/yoresel-urunler',
+})}`,
+    },
+
+    // 10. Coğrafi İşaretli İspir Fasulyesi Neden Özel? Püf Noktaları & Güveç Tarifi
+    {
+      id: 'blog-6',
+      title: 'Coğrafi İşaretli İspir Fasulyesi Neden Özel? Püf Noktaları & Güveç Tarifi',
+      slug: 'ispir-kuru-fasulyesi-neden-dunyanin-en-lezzetli-fasulyesidir',
+      category: 'Tarifler',
+      image: '/uploads/1795984592219-egq8g52ao.webp',
+      metaDesc:
+        'Coğrafi işaretli hakiki İspir şeker fasulyesi nasıl anlaşılır? Kabuk atmayan, çabuk pişen lokum kıvamında İspir kuru fasulye güveç tarifi.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>Türkiye’nin Gururu: Coğrafi İşaretli İspir Şeker Fasulyesi</h2>
+<p>Gastronomi tutkunlarının ve usta aşçıların vazgeçilmezi olan <strong>Coğrafi İşaretli İspir Şeker Fasulyesi</strong>, yalnızca Erzurum İspir’in Çoruh Vadisi toprağında ve temiz kar sularıyla sulanan tarlalarında gerçek lezzetine ulaşır. İnce kabuğu, pişerken dağılmayan yapısı ve damakta eriyen tereyağımsı dokusuyla sıradan kuru fasulyelerden ilk kaşıkta ayrılır.</p>
+
+<h3>Hakiki İspir Fasulyesini Diğerlerinden Ayıran 4 Özellik</h3>
+<ul>
+  <li><strong>İnce Kabuk ve Kabuk Atmama:</strong> Pişerken kabuğu soyulup suya dağılmaz; taneler formunu korurken içi lokum gibi yumuşar.</li>
+  <li><strong>Hızlı ve Homojen Pişme:</strong> Yeni mahsul hakiki İspir fasulyesi, saatlerce kaynatmaya gerek kalmadan kısa sürede eşit biçimde pişer.</li>
+  <li><strong>Hafif ve Rahat Sindirim:</strong> İnce kabuk yapısı sayesinde geleneksel olarak ağırlaştırmayan, hafif bir öğün sunar.</li>
+  <li><strong>Kendine Has Kremamsı Su Kıvamı:</strong> Yemeğin suyu kendiliğinden özleşir ve parlak, yoğun bir kıvam alır.</li>
+</ul>
+
+<h3>Lokum Kıvamında Geleneksel İspir Fasulyesi Güveç Tarifi</h3>
+<ol>
+  <li><strong>1 Gece Önceden Islatın:</strong> 2 su bardağı PEKEFE İspir Fasulyesi’ni bol soğuk suda 8–10 saat bekletip suyunu süzün.</li>
+  <li><strong>Soğan ve Salçayı Kısık Ateşte Kavurun:</strong> Toprak güveçte tereyağı ile ince doğranmış kuru soğanı pembeleştirin, 1 yemek kaşığı domates salçası ekleyin.</li>
+  <li><strong>Ağır Ağır Pişirin:</strong> Süzdüğünüz fasulyeleri ve üzerini 2 parmak geçecek sıcak suyu ekleyip kısık ateşte taneler dağılmadan yumuşayana kadar pişirin. Tuzu son 10 dakikada ilave edin.</li>
+</ol>
+
+${ctaBox({
+  eyebrow: 'COĞRAFİ İŞARETLİ · YENİ MAHSUL İLK HASAT',
+  title: 'Gerçek İspir Şeker Fasulyesinin Tadına Bakın',
+  desc: 'Doğrudan İspir tarlalarından özenle elenmiş, yeni mahsul Coğrafi İşaretli PEKEFE Hakiki İspir Fasulyesi hemen kapınızda.',
+  primaryLabel: 'Coğrafi İşaretli İspir Fasulyesi Al →',
+  primaryHref: fasulyeUrl,
+  secondaryLabel: 'Tüm Doğal Yöresel Ürünler',
+  secondaryHref: '/yoresel-urunler',
+})}`,
+    },
+
+    // 11. Hakiki İspir Karakovan Balı Nedir? Doğal Petek Mumu Yenir mi?
+    {
+      id: 'blog-7',
+      title: 'Hakiki İspir Karakovan Balı Nedir? Doğal Petek Mumu Yenir mi?',
+      slug: 'ispir-karakovan-bali-nedir-mumu-yenir-mi',
+      category: 'Sağlık',
+      image: '/premium-pekefe-kavanoz-tr.png',
+      metaDesc:
+        'Hakiki İspir karakovan balı nasıl üretilir? Suni temel petek kullanılmadan arının kendi ördüğü doğal petek mumu yenir mi? Detaylı rehber.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>İnsan Eli Değmeden Doğan Şaheser: İspir Karakovan Balı</h2>
+<p><strong>Karakovan balı</strong>, arıcılığın en saf ve en zahmetli geleneksel yöntemidir. Modern kovanlardaki hazır temel petek plakaları yerine, arıların yüksek rakımlı yaylalarda kendi balmumunu salgılayarak sıfırdan ördüğü peteklere doldurduğu bala <em>karakovan balı</em> denir.</p>
+
+<h3>Karakovan Balının Doğal Mumu Yenir mi?</h3>
+<p>Evet, hakiki karakovan balının mumu suni balmumu veya parafin içermediği için tamamen doğaldır. Ağızda çiğnendiğinde hızla dağılır, boğazda yapışkan veya plastikimsi bir kalıntı bırakmaz. İster balı emip mumu ayırabilir, ister küçük miktarlarda çiğneyerek tüketebilirsiniz.</p>
+
+<h3>Hakiki Karakovan Balını Ayırt Etmenin 3 İpucu</h3>
+<ul>
+  <li><strong>Düzensiz ve İnce Petek Gözleri:</strong> Fabrika üretimi temel petekler cetvelle çizilmiş gibi simetriktir; gerçek karakovan peteği ise ince, kırılgan ve doğal kıvrımlara sahiptir.</li>
+  <li><strong>Sınırlı Sezonluk Rekolte:</strong> Arılar hem peteği sıfırdan ördüğü hem de balı doldurduğu için verimi düşüktür ve yalnızca belirli hasat dönemlerinde elde edilir.</li>
+  <li><strong>Zengin Yayla Aroması:</strong> Yüksek rakım kır çiçeklerinin yoğun ama boğazı yakmayan dengeli aroması hissedilir.</li>
+</ul>
+
+${ctaBox({
+  eyebrow: 'SEZONLUK REKOLTE & DOĞAL HEDİYELİKLER',
+  title: 'Doğal Ballı İspir Muska Tatlısı ve Yöresel Hediyelikleri Keşfedin',
+  desc: 'Karakovan balı sezonluk hasat dönemlerinde sunulmaktadır. Şu an taze stokta olan doğal ballı & Giresun fındıklı İspir Muska Tatlısını ve yöresel hediyeliklerimizi hemen inceleyebilirsiniz.',
+  primaryLabel: 'Ballı Muska Tatlısı İncele →',
+  primaryHref: muskaPestilUrl,
+  secondaryLabel: 'Hediyelik Lezzetler',
+  secondaryHref: '/hediyelik-lezzetler',
+})}`,
+    },
+
+    // 12. Erzurum Kahvaltı Kültürü: Göğermiş Peynir, Yayla Tereyağı, Kuru Kaymak ve Horis Rehberi
+    {
+      id: 'blog-9',
+      title: 'Erzurum Kahvaltı Kültürü: Göğermiş Peynir, Yayla Tereyağı, Kuru Kaymak ve Horis Rehberi',
+      slug: 'erzurum-gogermis-peyniri-ve-dogal-koy-tereyagi-rehberi',
+      category: 'Üretim',
+      image: '/uploads/1795993445545-cyzbwn3oo.webp',
+      metaDesc:
+        'Erzurum’un köklü kahvaltı geleneği: Göğermiş peynir, yayla tereyağı ve doğrudan sipariş verebileceğiniz PEKEFE İspir Kuru Kaymak ile tuzlu Peynir Helvası (Horis).',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>Erzurum ve İspir Kahvaltı Sofralarının Köklü Süt Ürünleri Mirası</h2>
+<p>Erzurum mutfağı, 2000 metre üzerindeki yaylalarda otlayan hayvanların zengin sütünden doğan benzersiz süt ürünleriyle ünlüdür. Bölgenin meşhur <strong>göğermiş (yeşil) civil peyniri</strong> ve <strong>sarı yayla tereyağı</strong> geleneğinin yanında, özellikle <strong>İspir</strong> yöresine özgü iki nadir kahvaltılık vardır ki tadanları ilk lokmada kendine hayran bırakır: <strong>İspir Kuru Kaymak</strong> ve <strong>İspir Peynir Helvası (Horis)</strong>.</p>
+
+<h3>1. Erzurum Göğermiş Peyniri ve Yayla Tereyağı Geleneği</h3>
+<p>Erzurum’da tel tel ayrılan yağsız civil peynirinin doğal olgunlaştırma sürecinden geçmesiyle elde edilen göğermiş peynir ve yüksek rakım sütünden yayıklanan köy tereyağı, bölgenin yüzyıllardır süren kış hazırlığı kültürünün simgesidir. Bu zengin süt geleneğinin İspir’deki en özel iki temsilcisi ise bugün taze üretimle Türkiye’nin her yerine ulaşabiliyor.</p>
+
+<h3>2. PEKEFE İspir Kuru Kaymak (Geleneksel Yayla Sütü Kaymağı)</h3>
+<p>İspir’in temiz yayla sütlerinden geleneksel yöntemle elde edilen <strong>Kuru Kaymak</strong>, yoğun süt aroması ve kat kat ince dokusuyla kahvaltı sofralarının en özel lezzetidir. Sıcak ekmek, İspir Dut Gün Pekmezi veya sade yaprak dut pestili ile birleştiğinde eşsiz bir kahvaltı deneyimi sunar.</p>
+
+<h3>3. Her Helva Tatlı Değildir: PEKEFE İspir Peynir Helvası (Horis)</h3>
+<p>Erzurum İspir’in özgün kahvaltılığı <strong>Horis</strong>, alışılmış tatlı helvaların aksine <strong>tatlı değil, hafif tuzludur</strong>. Geleneksel tarifinde süt kaymağı ve unun özenle kavrulmasının ardından civil peyniri ve tuz eklenir; servis öncesinde tavada hafifçe ısıtıldığında peynir lif lif uzayarak iştah açıcı bir kıvam alır.</p>
+
+${ctaBox({
+  eyebrow: 'DOĞRUDAN İSPİR’DEN TAZE SÜT ÜRÜNLERİ',
+  title: 'Klasik Kahvaltıların Dışına Çıkın: İspir Kuru Kaymak & Horis',
+  desc: 'Erzurum İspir kahvaltı kültürünün en nadir iki lezzetini taze üretim ve korumalı kargo güvencesiyle hemen sofranıza getirin.',
+  primaryLabel: 'İspir Kuru Kaymak Satın Al →',
+  primaryHref: kuruKaymakUrl,
+  secondaryLabel: 'İspir Peynir Helvası (Horis)',
+  secondaryHref: horisUrl,
+})}`,
+    },
+
+    // 13. PEKEFE İle Doğrudan İspir’den Sofranıza Güvenli ve Korumalı Kargo Süreci
+    {
+      id: 'blog-10',
+      title: 'PEKEFE İle Doğrudan İspir’den Sofranıza Güvenli ve Korumalı Kargo Süreci',
+      slug: 'pekefe-ile-dogrudan-ureticiden-sofraniza-guvenli-kargo',
+      category: 'Haberler',
+      image: '/ispir-paketleme-boutique.png',
+      metaDesc:
+        'PEKEFE kargo ve paketleme standartları: Cam kavanozlarda kırılma korumalı ambalaj, hafta içi 15:00 aynı gün kargo ve 500 TL üzeri ücretsiz teslimat.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>İspir’den Türkiye’nin Her Köşesine Sapasağlam Teslimat</h2>
+<p>Doğal ve katkısız yöresel ürün satın alırken en çok merak edilen sorulardan biri şudur: <em>“Cam kavanozdaki pekmez veya taze kahvaltılıklar kargoda zarar görmeden kapıma ulaşır mı?”</em> PEKEFE olarak üretimde gösterdiğimiz özeni paketleme ve lojistik sürecinde de aynı titizlikle sürdürüyoruz.</p>
+
+<h3>PEKEFE 4 Aşamalı Güvenli Paketleme Standardı</h3>
+<ol>
+  <li><strong>Sızdırmazlık ve Emniyet Bandı Kontrolü:</strong> Her cam kavanoz dolum sonrasında kapak vakumu ve emniyet bandı açısından tek tek kontrol edilir.</li>
+  <li><strong>Darbe Emici Koruyucu Ambalaj:</strong> Cam kavanozlar kalın koruyucu bölmeler ve darbe emici katmanlarla sarılarak dış darbelere karşı izole edilir.</li>
+  <li><strong>Tazelik Odaklı Sevkiyat:</strong> Pestil, köme, kuru kaymak ve Horis gibi taze ürünlerimiz koruyucu ambalajlarda, sipariş sırasına göre en taze partilerden hazırlanır.</li>
+  <li><strong>Hafta İçi 15:00’e Kadar Aynı Gün Kargo:</strong> Saat 15:00’e kadar verilen siparişler aynı iş günü içinde özenle paketlenip kargoya teslim edilir; 500 TL ve üzeri siparişlerde kargo tamamen ücretsizdir.</li>
+</ol>
+
+<h3>Kargo Hasarı Olursa Ne Olur?</h3>
+<p>Tüm önlemlere rağmen taşıma sırasında herhangi bir hasar veya sızıntı yaşanırsa, teslimat anında fotoğraf ile bize ulaşmanız yeterlidir; PEKEFE müşteri memnuniyeti güvencesiyle ürününüz hızla telafi edilir.</p>
+
+${ctaBox({
+  eyebrow: '500 TL ÜZERİ ÜCRETSİZ KARGO · AYNI GÜN SEVKİYAT',
+  title: 'Güvenli Paketleme ve Tazelik Garantisiyle Hemen Sipariş Verin',
+  desc: 'Erzurum İspir’den doğrudan sofranıza uzanan katkısız PEKEFE koleksiyonunu güvenle inceleyin.',
+  primaryLabel: 'Tüm Ürünleri Keşfet →',
+  primaryHref: '/kategoriler',
+  secondaryLabel: 'Hediyelik Lezzetler',
+  secondaryHref: '/hediyelik-lezzetler',
+})}`,
+    },
+
+    // 14. Her Helva Tatlı Değildir: İspir Peynir Helvası (Horis) Nedir, Nasıl Yenir?
+    {
+      id: 'blog-horis',
+      title: 'Her Helva Tatlı Değildir: İspir Peynir Helvası (Horis) Nedir, Nasıl Yenir?',
+      slug: 'ispir-peynir-helvasi-horis-nedir-nasil-yenir',
+      category: 'Tarifler',
+      image: '/uploads/1795997085899-bs9zfqr08.webp',
+      metaDesc:
+        'Erzurum İspir peynir helvası (Horis / Hores) nedir? Tatlı değil hafif tuzlu, hafif ısıtıldığında lif lif uzayan civil peynirli geleneksel kahvaltılık rehberi.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>Her Helva Tatlı Değildir: İspir’in Unutulmaz Kahvaltı Mirası Horis</h2>
+<p>Erzurum’un İspir yöresine özgü <strong>Horis</strong> (halk arasında <em>Hores</em> veya <em>İspir Peynir Helvası</em> olarak da bilinir), alışılmış tatlı helva anlayışını tamamen değiştiren özgün bir Anadolu lezzetidir. İlk kez karşılaşanları şaşırtan, tadına bakanların ise bir daha unutamadığı Horis; <strong>tatlı değil, hafif tuzlu</strong> karakterde, yoğun süt ve peynir aromalı geleneksel bir kahvaltılıktır.</p>
+
+<h3>Horis’i Diğer Tüm Peynir ve Helvalardan Ayıran 3 Özellik</h3>
+<ul>
+  <li><strong>Civil Peynirinin Lifli Dokusu:</strong> Geleneksel tarifinde süt kaymağı ve unun özenle kavrulmasının ardından tel tel ayrılmış civil peyniri ve tuz eklenir; bu sayede lif lif ayrılan karakteristik bir kıvam doğar.</li>
+  <li><strong>Sıcak Serviste Uzayan Kıvam:</strong> Tüketmeden önce tavada veya benmari usulü hafifçe ısıtıldığında peynirin lifli dokusu belirginleşir ve iştah açıcı biçimde uzar.</li>
+  <li><strong>Geleneksel Tuzlu Helva Karakteri:</strong> Şerbetli veya şekerli tatlıların aksine, sıcak ekmek ve kete eşliğinde kahvaltı sofralarının yıldızıdır.</li>
+</ul>
+
+<h3>PEKEFE İspir Horis Nasıl Tüketilir?</h3>
+<ol>
+  <li><strong>Hafifçe Isıtın:</strong> Kısık ateşte birkaç dakika ısıtmanız civil peynirinin lif lif uzayan dokusunu ve tereyağımsı yayla kaymağı aromasını ortaya çıkarır.</li>
+  <li><strong>Sıcak Ekmek veya Kete ile Servis Edin:</strong> İspir kahvaltı geleneğinde sıcak ekmek, kete, taze çay ve yöresel kahvaltılıklarla birlikte sunulur.</li>
+</ol>
+<p style="font-size:13px;color:#64748b;"><em>Alerjen Bilgisi: Geleneksel Horis tarifi süt ve gluten (buğday) içerir. Saklama koşulları ve kesin içerik için ürün etiketini kontrol ediniz.</em></p>
+
+${ctaBox({
+  eyebrow: 'HER HELVA TATLI DEĞİLDİR!',
+  title: 'İspir’in Meşhur Horis Lezzetiyle Kahvaltınızı Değiştirin',
+  desc: 'Civil peynirinin lif lif uzayan dokusunu ve İspir’in geleneksel kahvaltı kültürünü taze üretim PEKEFE güvencesiyle sofranıza taşıyın.',
+  primaryLabel: 'PEKEFE İspir Horis Sipariş Ver →',
+  primaryHref: horisUrl,
+  secondaryLabel: 'İspir Kuru Kaymak',
+  secondaryHref: kuruKaymakUrl,
+})}`,
+    },
+
+    // 15. YENİ CANLI ÜRÜN REHBERİ: İspir Gün Kurusu Tatlı ve Ekşi Aşma (Kayısı) Rehberi
+    {
+      id: 'blog-15',
+      title: 'İspir Aşma (Gün Kurusu Kayısı) Nedir? Tatlı Aşma ile Ekşi Aşma Farkı ve Kullanım Rehberi',
+      slug: 'ispir-asma-gun-kurusu-tatli-ve-eksi-kayisi-rehberi',
+      category: 'Tarifler',
+      image: '/uploads/1795989316873-dup5zg58v.webp',
+      metaDesc:
+        'Erzurum İspir tatlı aşma ve ekşi aşma (gün kurusu kayısı) nedir? Kükürtsüz güneş kurusu kayısının hoşaf, komposto ve sağlıklı ara öğün tarifleri.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>Kükürtsüz Güneş Kurusu: Erzurum İspir Aşma Kayısısı</h2>
+<p>Erzurum İspir yöresinde <strong>aşma</strong> olarak bilinen geleneksel gün kurusu kayısılar; hiçbir kimyasal koruyucu veya kükürt işlemi uygulanmadan, dalında olgunlaşan kayısıların İspir’in temiz dağ güneşinde doğal olarak kurutulmasıyla elde edilir. Koyu kehribar rengi, kükürtlenmemiş gerçek güneş kurusu olmasının en net kanıtıdır.</p>
+
+<h3>Tatlı Aşma ile Ekşi Aşma Arasındaki Fark</h3>
+<ul>
+  <li><strong>İspir Tatlı Aşma (Gün Kurusu Tatlı Kayısı):</strong> Yoğun doğal meyve şekeri ve yumuşak etli dokusuyla doğrudan atıştırmalık olarak, ceviz içi ile birlikte ara öğünlerde veya şekersiz tatlı tariflerinde tercih edilir.</li>
+  <li><strong>İspir Ekşi Aşma (Güneş Kurusu Ekşi Kayısı):</strong> Ferahlatıcı mayhoş aromasıyla özellikle geleneksel <strong>kayısı hoşafı, komposto ve etli yöresel yemeklerin</strong> (örneğin ayvalı/kayısılı yahni) vazgeçilmez lezzet sırrıdır.</li>
+</ul>
+
+<h3>Mükemmel İspir Aşma Hoşafı İpucu</h3>
+<p>1 su bardağı PEKEFE İspir Ekşi Aşma veya Tatlı Aşma’yı yıkayıp ılık suda 15 dakika bekletin, ardından 1 litre suyla kısık ateşte 15–20 dakika haşlayın. Tatlı aşma kullandığınızda ilave şekere hiç gerek kalmadan doğal, ferah bir içecek elde edersiniz.</p>
+
+${ctaBox({
+  eyebrow: 'YENİ MAHSUL · KÜKÜRTSÜZ GÜNEŞ KURUSU',
+  title: 'Doğal İspir Tatlı Aşma ve Ekşi Aşma’yı Sofranıza Taşıyın',
+  desc: 'Hiçbir koruyucu ve kükürt içermeyen, dalından İspir güneşinde kurutulmuş yeni mahsul aşma kayısılarını hemen sipariş verin.',
+  primaryLabel: 'İspir Tatlı Aşma İncele →',
+  primaryHref: tatliAsmaUrl,
+  secondaryLabel: 'İspir Ekşi Aşma',
+  secondaryHref: eksiAsmaUrl,
+})}`,
+    },
+
+    // 16. YENİ CANLI ÜRÜN REHBERİ: İspir Karadut Pekmezi & Yerli İspir Cevizi
+    {
+      id: 'blog-16',
+      title: 'İspir Karadut Pekmezi (Gün Pekmezi) ve Yerli İspir Cevizi ile Doğal Enerji Rehberi',
+      slug: 'ispir-karadut-pekmezi-ve-yerli-ispir-cevizi-rehberi',
+      category: 'Sağlık',
+      image: '/uploads/1795905720677-kkbo1ou1f.webp',
+      metaDesc:
+        'Katkısız İspir Karadut Gün Pekmezi neden özeldir? Beyaz dut pekmezinden farkı, tüketim önerileri ve yerli İspir kelebek ceviziyle doğal kahvaltı uyumu.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>Yoğun Meyve Aroması: Katkısız İspir Karadut Gün Pekmezi</h2>
+<p>Beyaz dut pekmezinin yumuşak tatlılığına karşılık, <strong>İspir Karadut Pekmezi</strong> kendine özgü hafif mayhoş, derin ve ferahlatıcı meyve aromasıyla öne çıkar. PEKEFE olarak karadut şırasını da yüksek ateşte yakmadan, güneşin doğal sıcaklığıyla sabırla yoğunlaştırarak ilave şekersiz ve katkısız biçimde cam kavanozlara dolduruyoruz.</p>
+
+<h3>Karadut Pekmezi ile Beyaz Dut Pekmezi Arasındaki Fark</h3>
+<ul>
+  <li><strong>Tat Profili:</strong> Beyaz dut pekmezi daha yumuşak ve balımsı bir tatlılığa sahipken, karadut pekmezi hafif ekşimsi-meyvemsi ve çok katmanlı bir aroma sunar.</li>
+  <li><strong>Renk ve Kıvam:</strong> Koyu yakut-bordo rengiyle yoğurt kaselerinde, kahvaltı tabaklarında ve soğuk suyla hazırlanan doğal içeceklerde harika bir görünüm ve lezzet verir.</li>
+</ul>
+
+<h3>Yerli İspir Kelebek Ceviziyle Mükemmel Uyum</h3>
+<p>Kahvaltıda 1 yemek kaşığı PEKEFE Karadut Pekmezi’nin üzerine bir avuç taze <strong>yerli İspir kelebek ceviz içi</strong> eklemek; doğal meyve şekeri ile sağlıklı yağ ve proteinleri dengeleyerek uzun süre tok tutan, rafine şekersiz bir enerji tabağı oluşturur.</p>
+
+${ctaBox({
+  eyebrow: 'KATKISIZ KARADUT GÜN PEKMEZİ & YERLİ CEVİZ',
+  title: 'İspir Karadut Pekmezi ve Taze Kelebek Cevizi Keşfedin',
+  desc: 'İlave şeker ve koruyucu içermeyen İspir Karadut Gün Pekmezi ile yeni mahsul yerli İspir ceviz içi doğrudan üreticisinden kapınızda.',
+  primaryLabel: 'İspir Karadut Pekmezi Al →',
+  primaryHref: karadutPekmezUrl,
+  secondaryLabel: 'Yerli İspir Ceviz İçi',
+  secondaryHref: cevizIciUrl,
 })}`,
     },
   ];

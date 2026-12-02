@@ -46,7 +46,7 @@ export default function Tesisimiz() {
       {/* ─── HERO SECTION (Cinematic Editorial Header) ─── */}
       <header className="relative h-[65vh] min-h-[520px] max-h-[720px] flex items-center justify-center overflow-hidden">
         <Image
-          src="/uploads/ispir-modern-hijyenik-tesis-dolum.webp"
+          src="/ispir-modern-tesis.png"
           alt="PEKEFE İspir Modern Üretim ve Dolum Tesisi"
           fill
           priority
@@ -103,17 +103,17 @@ export default function Tesisimiz() {
           <div className="lg:col-span-6 relative">
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 dark:border-slate-800 group">
               <Image
-                src="/uploads/ispir-bakir-kazan-ahsap-cendere.webp"
-                alt="Geleneksel ve Modern Vakumlu Kazanlar"
+                src="/pekefe-dut-pekmezi-kavanoz-tr.jpg"
+                alt="Güneşin Doğal Sıcaklığıyla Yoğunlaştırılan İspir Dut Gün Pekmezi"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent z-10" />
               <div className="absolute bottom-6 left-6 right-6 text-white z-20 space-y-1">
-                <span className="text-amber-300 text-xs font-mono tracking-widest uppercase block font-bold">Kapalı Sistem · Düşük Sıcaklık</span>
-                <h3 className="font-serif text-xl font-bold">Vakum Altında Yoğunlaştırma Ünitesi</h3>
-                <p className="text-xs text-slate-200">Meyve şekeri yanmadan, berrak ve altın sarısı kıvamında üretilir.</p>
+                <span className="text-amber-300 text-xs font-mono tracking-widest uppercase block font-bold">Güneşin Doğal Sıcaklığı · Kontrollü Süreç</span>
+                <h3 className="font-serif text-xl font-bold">Şırayı Yakmadan Doğal Yoğunlaştırma</h3>
+                <p className="text-xs text-slate-200">Dut şırası yüksek ateşte yakılmadan, berrak ve doğal meyve aromasıyla kıvam alır.</p>
               </div>
             </div>
           </div>
@@ -239,14 +239,14 @@ export default function Tesisimiz() {
           {/* Big Photo 1 */}
           <div className="md:col-span-2 rounded-3xl overflow-hidden shadow-lg relative group border border-slate-200/80 dark:border-slate-800">
             <Image
-              src="/uploads/ispir-modern-hijyenik-tesis-dolum.webp"
+              src="/ispir-modern-tesis.png"
               alt="PEKEFE Hijyenik Dolum ve Üretim Hattı"
               fill
               sizes="(max-width: 768px) 100vw, 66vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6 z-10">
-              <span className="text-white font-serif text-lg font-bold">Steril Dolum ve Hijyen Hattı</span>
+              <span className="text-white font-serif text-lg font-bold">Hijyenik Üretim ve Kalite Kontrol Tesisimiz</span>
             </div>
           </div>
 
@@ -267,21 +267,21 @@ export default function Tesisimiz() {
           {/* Photo 3 */}
           <div className="rounded-3xl overflow-hidden shadow-lg relative group border border-slate-200/80 dark:border-slate-800">
             <Image
-              src="/uploads/ispir-bakir-kazan-ahsap-cendere.webp"
-              alt="Geleneksel Ahşap Cendere & Güneşte Doğal Yoğunlaştırma"
+              src="/ispir-paketleme-boutique.png"
+              alt="PEKEFE Korumalı Ambalaj ve Cam Kavanoz Hazırlığı"
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6 z-10">
-              <span className="text-white font-serif text-base font-bold">Geleneksel Ahşap Cendere &amp; Güneşte Doğal Yoğunlaştırma</span>
+              <span className="text-white font-serif text-base font-bold">Özenli Cam Kavanoz &amp; Korumalı Paketleme</span>
             </div>
           </div>
 
           {/* Big Photo 4 */}
           <div className="md:col-span-2 rounded-3xl overflow-hidden shadow-lg relative group border border-slate-200/80 dark:border-slate-800">
             <Image
-              src="/uploads/ispir-keten-bezde-pestil-serimi.webp"
+              src="/ispir-pestil-kurutma-gercek.png"
               alt="Keten Bezlerde Güneşte Pestil Kurutma"
               fill
               sizes="(max-width: 768px) 100vw, 66vw"

@@ -57,7 +57,7 @@ const DEFAULT_SLIDES: HeroSlide[] = [
     title: "Kuşaktan Kuşağa Aktarılan",
     highlightTitle: "Asırlık Usuller.",
     subtitle: "Hiçbir katkı maddesi, ilave şeker veya koruyucu kimyasal içermeyen %100 saf ve yoğun gövdeli geleneksel Pekefe lezzet şöleni.",
-    image: "/geleneksel-kazan.png",
+    image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
     active: true,
     objectPositionX: 50,
     objectPositionY: 50,

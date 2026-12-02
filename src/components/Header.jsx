@@ -19,8 +19,8 @@ const NAV_SHORT_LABELS = {
 // Her ana kategori için mega menüde kullanılan gerçek İspir üretim görselleri ve kadraj odakları
 const MEGA_MENU_PRODUCTION_MEDIA = {
   "pestil-cesitleri": {
-    src: "/uploads/ispir-keten-bezde-pestil-serimi.webp",
-    imgClass: "object-cover object-[center_74%] scale-[1.12] group-hover:scale-[1.17]",
+    src: "/ispir-pestil-kurutma-gercek.png",
+    imgClass: "object-cover object-center group-hover:scale-105",
     badge: "Güneşte Kurutma",
   },
   "pekmez-cesitleri": {

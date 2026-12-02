@@ -172,23 +172,23 @@ export default function Home() {
     },
     {
       title: "Öz Şıranın Çıkarılması",
-      desc: "Toplanan dutlar kaynak sularıyla temizlenir, geleneksel ahşap pres cenderelerde sıkılarak posasından arındırılmış saf öz şıra elde edilir.",
-      image: "/uploads/ispir-karadut-kaynatma-bakir-kazan.webp",
+      desc: "Toplanan beyaz dutlar temiz kaynak sularıyla yıkanır ve hijyenik tesis koşullarında sıkılarak posasından arındırılmış %100 saf dut şırası elde edilir.",
+      image: "/ispir-dut-hasadi.png",
     },
     {
       title: "Güneşte Doğal Yoğunlaştırma (Gün Pekmezi)",
       desc: "Dut şırası yüksek ateşte yakılmaz; İlhan Efe zanaatkar yaklaşımıyla geniş hijyenik kaplarda İspir'in dağ güneşi altında sabırla ideal kıvamına ulaştırılır.",
-      image: "/uploads/ispir-bakir-kazan-ahsap-cendere.webp",
+      image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
     },
     {
       title: "Keten Bezlerde Güneşle Kurutma",
       desc: "İncecik keten sergiler üzerine dökülen dut herlesi, İspir'in nemsiz dağ rüzgarı ve bol güneşi altında 2 gün boyunca doğal olarak kurutulur.",
-      image: "/uploads/ispir-keten-bezde-pestil-serimi.webp",
+      image: "/ispir-pestil-kurutma-gercek.png",
     },
     {
       title: "Usta Sarımı, Sıfır Atık & Hijyenik Paketleme",
-      desc: "Usta ellerden fındık ezmeli ve cevizli sarma pestiller hazırlanıp nem bariyerli vakumlarda paketlenirken; kalan dut posaları hayvan yemi olarak yöre çiftçilerine kazandırılır.",
-      image: "/uploads/ispir-el-sarimi-pestil-cesitleri.webp",
+      desc: "Usta ellerden Giresun fındıklı, ballı ve cevizli pestil çeşitleri hazırlanıp nem bariyerli vakumlarda paketlenirken; kalan dut posaları hayvan yemi olarak yöre çiftçilerine kazandırılır.",
+      image: "/ispir-pestil-kome-kompozisyon.png",
       gallery: [
         { label: "Vakumlu Cevizli Pestil", src: "/ispir-vakum-cevizli-pestil-beyaz.png" },
         { label: "Vakumlu Sade Pestil", src: "/ispir-vakum-sade-pestil-beyaz.png" },
@@ -231,7 +231,7 @@ export default function Home() {
       months: "ARALIK - MART",
       climate: "Rakım: 2000m+ | Sıcaklık: -15°C - 2°C",
       story: "Toprağın kar örtüsü altında dinlendiği dönemdir. Depolanan gün pekmezi, köme ve yaprak pestillerimiz iklimlendirmeli mahzenlerimizde nem bariyerli vakumlarla asaletini korur.",
-      image: "/uploads/ispir-modern-hijyenik-tesis-dolum.webp",
+      image: "/ispir-modern-tesis.png",
       action: "İklimlendirmeli Mahzen & Kalite Kontrol",
     },
   };
@@ -929,14 +929,14 @@ export default function Home() {
             </div>
             <div className="relative aspect-[4/5] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group row-span-2">
               <Image
-                src="/uploads/ispir-modern-hijyenik-tesis-dolum.webp"
-                alt="Pekefe Steril Üretim Tesisimiz"
+                src="/ispir-modern-tesis.png"
+                alt="Pekefe Hijyenik Üretim Tesisimiz"
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Steril Tesisimiz</span>
+                <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Üretim Tesisimiz</span>
               </div>
             </div>
             <div className="relative aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
@@ -953,7 +953,7 @@ export default function Home() {
             </div>
             <div className="relative aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
               <Image
-                src="/uploads/ispir-keten-bezde-pestil-serimi.webp"
+                src="/ispir-pestil-kurutma-gercek.png"
                 alt="Güneşte Keten Bez Pestil Sergisi"
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
@@ -977,14 +977,14 @@ export default function Home() {
             </div>
             <div className="relative aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
               <Image
-                src="/uploads/ispir-bakir-kazan-ahsap-cendere.webp"
-                alt="Güneşte Doğal Yoğunlaştırma (İspir Gün Pekmezi)"
+                src="/ispir-paketleme-boutique.png"
+                alt="PEKEFE Özenli Korumalı Paketleme"
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Güneşte Doğal Yoğunlaştırma</span>
+                <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Özenli Paketleme</span>
               </div>
             </div>
           </div>

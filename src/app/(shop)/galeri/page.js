@@ -33,9 +33,9 @@ export default function Galeri() {
 
   const instagramPosts = [
     { src: "/uploads/ispir_hikayemiz_baba_ogul_beyaz_dut.jpg", likes: 482, caption: "İspirin bereketli topraklarında şafak vakti baba-oğul dut hasadı." },
-    { src: "/uploads/ispir-bakir-kazan-ahsap-cendere.webp", likes: 620, caption: "İspir yaylalarında geleneksel ahşap cendere ve güneşte doğal yoğunlaştırma süreci." },
-    { src: "/uploads/ispir-keten-bezde-pestil-serimi.webp", likes: 534, caption: "İspir güneşi altında keten bezlerde kuruyan ipeksi pestil." },
-    { src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg", likes: 710, caption: "Katkısız %100 saf İspir dut pekmezi cam kavanozlarımız." },
+    { src: "/ispir-kome-gercek-hasat.jpg", likes: 620, caption: "Yerli İspir cevizleriyle saf dut şırasından hazırlanan geleneksel dut kömesi." },
+    { src: "/ispir-pestil-kurutma-gercek.png", likes: 534, caption: "İspir güneşi altında keten bezlerde kuruyan ipeksi dut pestili." },
+    { src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg", likes: 710, caption: "Katkısız %100 saf İspir dut gün pekmezi cam kavanozlarımız." },
   ];
 
   const featuredMedia = mediaItems.find((item) => item.isFeatured) || mediaItems[0];

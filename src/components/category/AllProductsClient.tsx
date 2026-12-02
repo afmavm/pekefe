@@ -21,9 +21,9 @@ interface AllProductsClientProps {
 
 const BANNER_IMAGES = [
   { src: "/uploads/ispir-dut-bahcesi-hasat-baba-ogul.jpg", label: "1. Doğal Hasat" },
-  { src: "/uploads/ispir-bakir-kazan-ahsap-cendere.webp", label: "2. Bakır Kazan" },
-  { src: "/uploads/ispir-keten-bezde-pestil-serimi.webp", label: "3. İspir Güneşi" },
-  { src: "/uploads/ispir-el-sarimi-pestil-cesitleri.webp", label: "4. Özel Yöresel Mahsul" },
+  { src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg", label: "2. Gün Pekmezi" },
+  { src: "/ispir-pestil-kurutma-gercek.png", label: "3. İspir Güneşi" },
+  { src: "/ispir-kome-gercek-hasat.jpg", label: "4. Özel Yöresel Mahsul" },
 ];
 
 export default function AllProductsClient({

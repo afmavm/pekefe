@@ -22,7 +22,7 @@ const DEFAULT_CLIENT_POSTS = [
     title: "İspir Dut Gün Pekmezi Nedir? Klasik Pekmezden Farkı ve Güneşle Yoğunlaştırma Sanatı",
     slug: "ispir-dut-gun-pekmezi-nedir-klasik-pekmezden-farki",
     category: "Geleneksel Üretim & Bilim",
-    image: "/uploads/ispir-bakir-kazan-ahsap-cendere.webp",
+    image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
     metaDesc: "İspir Dut Gün Pekmezi nedir? Güneşin doğal sıcaklığıyla sabırla yoğunlaştırılan geleneksel gün pekmezinin klasik kaynatma pekmezden farkları ve 7 aşamalı üretim süreci.",
     content: "Dut Gün Pekmezi, olgunlaşmış beyaz dutların suyu çıkarıldıktan sonra güneş altında bekletilerek suyunun doğal olarak buharlaştırılması ve sabırla yoğunlaştırılmasıyla elde edilir. Buradaki 'gün' kelimesi güneş anlamında kullanılır.",
     readTime: "5 dk okuma",

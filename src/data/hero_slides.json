@@ -4,7 +4,7 @@
     "tag": "2000 Metre Rakımlı İspir Kaçkar Dağları",
     "title": "Zamanın Yavaş Akışında,",
     "highlightTitle": "Doğanın Saf İmzası.",
-    "subtitle": "Karlı dağ zirveleri, nemsiz yüksek dağ rüzgârları ve bol güneşli vadileriyle İspir Kaçkar yaylaları; Pekefe’nin eşsiz aromatik lezzetlerinin doğduğu kadim topraklardır.",
+    "subtitle": "Karlı dağ zirveleri, nemsiz yüksek dağ rüzgârları ve bol güneşli vadileriyle İspir Kaçkar yaylaları; PEKEFE’nin eşsiz aromatik lezzetlerinin doğduğu kadim topraklardır.",
     "image": "/uploads/1785710026606-l95h5vlp5.webp",
     "active": true,
     "objectPositionX": 50,
@@ -72,7 +72,7 @@
     "imageScale": 1,
     "primaryCta": {
       "text": "Dut Gün Pekmezini İncele",
-      "href": "/urun/ispir-dut-gun-pekmezi"
+      "href": "/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz"
     },
     "secondaryCta": {
       "text": "Doğal Üretim Süreci",
@@ -84,78 +84,18 @@
     "tag": "Güneşin Doğal Sıcaklığıyla Yoğunlaşan Gün Pekmezi",
     "title": "Şırayı Ateşte Yakmadan,",
     "highlightTitle": "Güneşin Doğal Sıcaklığıyla.",
-    "subtitle": "İlhan Efe zanaatkar yaklaşımıyla; dut şırası yüksek sıcaklıkta uzun süre kaynatılmadan İspir güneşi altında sabırla yoğunlaştırılır. %100 saf ve doğal lezzet.",
-    "image": "/uploads/ispir-bakir-kazan-ahsap-cendere.webp",
+    "subtitle": "İlhan Efe zanaatkar yaklaşımıyla; dut şırası yüksek sıcaklıkta uzun süre kaynatılmadan İspir güneşi altında sabırla yoğunlaştırılır. %100 saf, katkısız ve ilave şekersiz lezzet.",
+    "image": "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
     "active": true,
     "objectPositionX": 50,
     "objectPositionY": 50,
     "imageScale": 1,
     "primaryCta": {
       "text": "Geleneksel Gün Pekmezi",
-      "href": "/urun/ispir-dut-gun-pekmezi"
+      "href": "/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz"
     },
     "secondaryCta": {
       "text": "Üretim Tesisimiz",
-      "href": "/tesisimiz"
-    }
-  },
-  {
-    "id": "slide-user-4",
-    "tag": "Katkısız %100 Karadut & Doğal Dut Sirkesi",
-    "title": "Ağır Ağır Demlenen,",
-    "highlightTitle": "Yoğun Gövdeli Şifa.",
-    "subtitle": "İspir dağlarının taze karadutları ve sirke anasıyla meşe fıçılarda aylarca fermente edilen canlı probiyotik dut sirkemiz.",
-    "image": "/uploads/ispir-karadut-kaynatma-bakir-kazan.webp",
-    "active": true,
-    "objectPositionX": 50,
-    "objectPositionY": 50,
-    "imageScale": 1,
-    "primaryCta": {
-      "text": "Doğal Dut Sirkesi",
-      "href": "/urun/ispir-dogal-dut-sirkesi"
-    },
-    "secondaryCta": {
-      "text": "Tüm Koleksiyon",
-      "href": "/kategoriler"
-    }
-  },
-  {
-    "id": "slide-user-13",
-    "tag": "TKDK Destekli Modern & Hijyenik Tesis",
-    "title": "Kuşaktan Kuşağa Aktarılan",
-    "highlightTitle": "Avrupa Standartlarında Zanaat.",
-    "subtitle": "Gıda Bakanlığı ve TKDK onaylı tesisimizde, dut şırasını yakmadan doğal sıcaklıkla yoğunlaştırarak ürettiğimiz %100 saf geleneksel lezzetler.",
-    "image": "/geleneksel-kazan.png",
-    "active": true,
-    "objectPositionX": 50,
-    "objectPositionY": 50,
-    "imageScale": 1,
-    "primaryCta": {
-      "text": "Geleneksel Pekmezler",
-      "href": "/kategoriler"
-    },
-    "secondaryCta": {
-      "text": "Üretim Tesisimiz",
-      "href": "/tesisimiz"
-    }
-  },
-  {
-    "id": "slide-user-5",
-    "tag": "Güneşte Keten Bezlerde Doğal Olgunlaşma",
-    "title": "Keten Sergilerde İpeksi Doku,",
-    "highlightTitle": "Güneşle Olgunlaşan Pestil.",
-    "subtitle": "Sıcak herlenin keten bezlere milimetrik incelikte serilmesi ve İspir’in nemsiz dağ rüzgârlarında kurumaya bırakılmasıyla elde edilen coğrafi tescilli saray lezzeti.",
-    "image": "/uploads/ispir-keten-bezde-pestil-serimi.webp",
-    "active": true,
-    "objectPositionX": 50,
-    "objectPositionY": 50,
-    "imageScale": 1,
-    "primaryCta": {
-      "text": "Yaprak Dut Pestili İncele",
-      "href": "/urun/ispir-yaprak-dut-pestili"
-    },
-    "secondaryCta": {
-      "text": "Geleneksel Üretim",
       "href": "/tesisimiz"
     }
   },
@@ -164,99 +104,39 @@
     "tag": "Güneşte Keten Bezlerde Doğal Kurutma",
     "title": "İpeksi Dokusuyla Güneşte",
     "highlightTitle": "Olgunlaşan Pestil.",
-    "subtitle": "Keten sergilere milimetrik hassasiyetle dökülen dut herlesi, İspir'in nemsiz dağ rüzgârları ve bol güneşi altında eşsiz aromasına kavuşur.",
+    "subtitle": "Keten sergilere milimetrik hassasiyetle dökülen saf dut herlesi, İspir’in nemsiz dağ rüzgârları ve bol güneşi altında ilave şekersiz eşsiz aromasına kavuşur.",
     "image": "/ispir-pestil-kurutma-gercek.png",
     "active": true,
     "objectPositionX": 50,
     "objectPositionY": 50,
     "imageScale": 1,
     "primaryCta": {
-      "text": "Yaprak Dut Pestili İncele",
-      "href": "/urun/ispir-yaprak-dut-pestili"
+      "text": "Sade Dut Pestili İncele",
+      "href": "/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz"
     },
     "secondaryCta": {
       "text": "Tüm Pestil Çeşitleri",
-      "href": "/kategoriler"
-    }
-  },
-  {
-    "id": "slide-user-6",
-    "tag": "6 Adımda Asırlık Zanaatkarlık Rehberi",
-    "title": "Duttan Sergiye Usta Dokunuşlar,",
-    "highlightTitle": "Adım Adım Lezzet Yolculuğu.",
-    "subtitle": "Hasavan Hasadı ➔ Cendere Pres ➔ Güneşle Yoğunlaştırma ➔ Keten Döküm ➔ Ceviz Serpimi ➔ Sıfır Atık Hayvan Yemi.",
-    "image": "/uploads/ispir-pestil-uretim-yolculugu-6-adim.webp",
-    "active": true,
-    "objectPositionX": 50,
-    "objectPositionY": 20,
-    "imageScale": 1,
-    "primaryCta": {
-      "text": "Üretim Tesisimiz",
-      "href": "/tesisimiz"
-    },
-    "secondaryCta": {
-      "text": "Hasat Hikayemiz",
-      "href": "/hikayemiz"
-    }
-  },
-  {
-    "id": "slide-user-7",
-    "tag": "Yüksek Standartlı Steril Tesis & Kalite Kontrol",
-    "title": "Zanaatkar Ruh,",
-    "highlightTitle": "Steril Standartlar.",
-    "subtitle": "Asırlık geleneksel tarifler; paslanmaz krom tanklar, hassas sıcaklık sensörleri ve el değmeden steril cam kavanozlama sistemiyle güvenle sofralarınıza ulaşır.",
-    "image": "/uploads/ispir-modern-hijyenik-tesis-dolum.webp",
-    "active": true,
-    "objectPositionX": 50,
-    "objectPositionY": 50,
-    "imageScale": 1,
-    "primaryCta": {
-      "text": "Üretim Tesisimiz",
-      "href": "/tesisimiz"
-    },
-    "secondaryCta": {
-      "text": "Sertifikalarımız",
-      "href": "/sertifikalar"
-    }
-  },
-  {
-    "id": "slide-user-8",
-    "tag": "Usta Ellerden Özel Sarma Pestil Çeşitleri",
-    "title": "El Sarımı İncelik,",
-    "highlightTitle": "Zengin Yöresel Çeşitler.",
-    "subtitle": "Hindistan Cevizli, Fındık Ezmeli ve Kadayıflı Sarma Pestil çeşitlerimiz; usta ellerin hassas sarım işçiliği ve %100 doğal malzemelerle steril tesisimizde hazırlanır.",
-    "image": "/uploads/ispir-el-sarimi-pestil-cesitleri.webp",
-    "active": true,
-    "objectPositionX": 50,
-    "objectPositionY": 50,
-    "imageScale": 1,
-    "primaryCta": {
-      "text": "Sarma Pestil Çeşitleri",
-      "href": "/kategoriler"
-    },
-    "secondaryCta": {
-      "text": "Üretim Tesisimiz",
-      "href": "/tesisimiz"
+      "href": "/pestil-cesitleri"
     }
   },
   {
     "id": "slide-user-9",
-    "tag": "Geleneksel Muska Pestil & İspir Köme Seçkisi",
-    "title": "Asırlık Saray Tarifi,",
-    "highlightTitle": "Zerafet Dolu Köme Ve Muska.",
-    "subtitle": "İspir cevizi ve fındık ezmesiyle doldurulan Muska Pestil, Cevizli Köme ve özel dolgulu saray tatlılarımız; damaklarda unutulmaz bir lezzet izi bırakır.",
+    "tag": "Geleneksel Muska & Sarma Pestil Seçkisi",
+    "title": "Giresun Fındığı ve Doğal Balla,",
+    "highlightTitle": "İspir Sarma ve Muska.",
+    "subtitle": "Giresun fındığı, doğal bal ve yerli İspir ceviziyle hazırlanan rafine şekersiz Muska, Sarma ve Karışık Dut Pestil tatlılarımız sofralarınıza doğal zarafet katar.",
     "image": "/uploads/ispir-muska-kome-saray-tatlilari.webp",
     "active": true,
     "objectPositionX": 50,
     "objectPositionY": 50,
     "imageScale": 1,
     "primaryCta": {
-      "text": "Köme & Muska Koleksiyonu",
-      "href": "/kategoriler"
+      "text": "Karışık Pestil Tatlısı",
+      "href": "/urun/pekefe-ispir-karisik-dut-pestil-tatlisi-sarma-muska-hindistan-cevizli-giresun-findikli-dogal-balli"
     },
     "secondaryCta": {
-      "text": "Seçkin Mahsuller",
-      "href": "/kategoriler"
+      "text": "Tüm Pestil Çeşitleri",
+      "href": "/pestil-cesitleri"
     }
   },
   {
@@ -264,7 +144,7 @@
     "tag": "Yerli İspir Cevizi ile Harmanlanmış",
     "title": "Asil Tatların Zarafet Dolu",
     "highlightTitle": "Zengin Uyumu.",
-    "subtitle": "İpe dizilmiş yerli cevizlerin saf dut şırası herlesine daldırılmasıyla üretilen coğrafi tescilli saray lezzeti İspir Cevizli Dut Kömesi.",
+    "subtitle": "İpe dizilmiş yerli İspir cevizlerinin %100 saf dut şırası herlesine daldırılıp dağ güneşinde kurutulmasıyla hazırlanan geleneksel İspir Cevizli Dut Kömesi.",
     "image": "/ispir-kome-gercek-hasat.jpg",
     "active": true,
     "objectPositionX": 50,
@@ -272,11 +152,11 @@
     "imageScale": 1,
     "primaryCta": {
       "text": "Cevizli Köme İncele",
-      "href": "/urun/ispir-cevizli-kome-sucuk"
+      "href": "/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz"
     },
     "secondaryCta": {
-      "text": "Rekolte Kulübü",
-      "href": "/rekolte-kulubu"
+      "text": "Tek Çekim Köme",
+      "href": "/urun/pekefe-ispir-tek-cekim-dut-komesi-cevizli-katkisiz-ilave-sekersiz"
     }
   }
 ]

@@ -101,20 +101,41 @@ export default function Header() {
   const profileRef = useRef(null);
   const navRef = useRef(null);
   const closeTimeoutRef = useRef(null);
+  const switchTimeoutRef = useRef(null);
 
-  const handleDropdownEnter = (slug) => {
+  const clearMenuTimers = () => {
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
-    setOpenDropdownSlug(slug);
+    if (switchTimeoutRef.current) {
+      clearTimeout(switchTimeoutRef.current);
+      switchTimeoutRef.current = null;
+    }
+  };
+
+  const handleDropdownEnter = (slug) => {
+    clearMenuTimers();
+    // Eğer zaten aynı menü açıksa anında açık tut; başka bir menü açıksa çapraz fare geçişinde yanlışlıkla değişmemesi için kısa bir intent gecikmesi uygula
+    if (openDropdownSlug && openDropdownSlug !== slug) {
+      switchTimeoutRef.current = setTimeout(() => {
+        setOpenDropdownSlug(slug);
+      }, 90);
+    } else {
+      setOpenDropdownSlug(slug);
+    }
   };
 
   const handleDropdownLeave = () => {
+    clearMenuTimers();
     closeTimeoutRef.current = setTimeout(() => {
       setOpenDropdownSlug(null);
-    }, 170);
+    }, 320);
   };
+
+  useEffect(() => {
+    return () => clearMenuTimers();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -283,7 +304,7 @@ export default function Header() {
           </div>
 
           {/* Desktop Navigation Links */}
-          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-4 xl:gap-6 flex-1 min-w-0" role="menubar" aria-label="Birincil Menü">
+          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-4 xl:gap-6 flex-1 min-w-0 h-full" role="menubar" aria-label="Birincil Menü">
             <Link href="/" className={getLinkClass("/")}>Ana Sayfa</Link>
 
             {desktopNavCategories.map((cat, idx) => {
@@ -315,7 +336,7 @@ export default function Header() {
               return (
                 <div
                   key={cat.id}
-                  className="relative py-2 flex items-center shrink-0"
+                  className="relative h-full flex items-center shrink-0"
                   onMouseEnter={() => handleDropdownEnter(cat.slug)}
                   onMouseLeave={handleDropdownLeave}
                 >
@@ -355,16 +376,18 @@ export default function Header() {
                     </button>
                   </div>
 
-                  {/* Görünmez Hover Bridge + Premium 2-Kolon (%43 / %57) Animasyonlu Mega Menü */}
+                  {/* Kesintisiz Hover Köprüsü + Premium 2-Kolon (%43 / %57) Animasyonlu Mega Menü */}
                   <div
                     role="menu"
                     aria-hidden={!isDropdownOpen}
-                    onMouseEnter={() => handleDropdownEnter(cat.slug)}
-                    onMouseLeave={handleDropdownLeave}
-                    className={`absolute top-full -mt-1 pt-4 w-[560px] xl:w-[600px] z-50 transition-all duration-200 ease-out ${panelAlignClass} ${
+                    onMouseEnter={() => {
+                      clearMenuTimers();
+                      setOpenDropdownSlug(cat.slug);
+                    }}
+                    className={`absolute top-full pt-2 w-[560px] xl:w-[600px] z-50 transition-all duration-200 ease-out before:content-[''] before:absolute before:-top-3 before:inset-x-0 before:h-4 ${panelAlignClass} ${
                       isDropdownOpen
                         ? "opacity-100 translate-y-0 pointer-events-auto"
-                        : "opacity-0 -translate-y-1.5 pointer-events-none"
+                        : "opacity-0 -translate-y-1 pointer-events-none"
                     }`}
                   >
                     <div className="bg-[#FAF8F5] dark:bg-stone-900 rounded-2xl shadow-2xl border border-stone-200/90 dark:border-stone-800 overflow-hidden grid grid-cols-[43%_57%]">

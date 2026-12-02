@@ -42,7 +42,7 @@ Kuruluş Felsefesi: "Dut şırasını ateşte yakmadan, güneş ışığında ve
   businessRules: `[TİCARİ KURALLAR VE LOJİSTİK]
 • Kargo Politikası: Hafta içi saat 15:00'e kadar verilen siparişler aynı gün kargoya teslim edilir. Teslimat süresi 1-3 iş günüdür.
 • Anlaşmalı Kargolar: Yurtiçi Kargo, MNG Kargo, Aras Kargo.
-• Ücretsiz Kargo: 500 TL ve üzeri siparişlerde kargo ücretsizdir.
+• Ücretsiz Kargo: 5.000 TL ve üzeri siparişlerde kargo ücretsizdir.
 • İade Politikası: Mesafeli Sözleşmeler Yönetmeliği Md. 15/ç gereği çabuk bozulabilen veya ambalajı/koruma bandı açılmış gıda ürünlerinde keyfi cayma hakkı kullanılamaz. Ancak kargo sırasında hasar gören veya teslim edildikten sonra üründe herhangi bir kusur tespit edilen gıda ürünleri 6502 sayılı Kanun kapsamında ücretsiz iade alınır veya değiştirilir.
 • Ödeme Yöntemleri: Kredi kartı (taksit seçeneği), Havale/EFT ve kapıda ödeme.
 
@@ -110,7 +110,7 @@ export async function queryAiAssistant(message: string, role: string, userEmail?
         }
       } catch {}
     }
-    return "Hafta içi saat 15:00'e kadar verilen tüm siparişleriniz aynı gün kargoya verilir. Anlaşmalı kargolarımızla 1-3 iş günü içerisinde adresinize teslim edilmektedir. 500 TL üzeri kargo ücretsizdir.";
+    return "Hafta içi saat 15:00'e kadar verilen tüm siparişleriniz aynı gün kargoya verilir. Anlaşmalı kargolarımızla 1-3 iş günü içerisinde adresinize teslim edilmektedir. 5.000 TL üzeri kargo ücretsizdir.";
   }
 
   // 4. Bayilik / Toptan Alım Soruları

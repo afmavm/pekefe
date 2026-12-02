@@ -138,7 +138,7 @@ export default function PopupAdminPage() {
       toast.info("⚡ Flaş İndirim şablonu yüklendi.");
     } else if (presetType === "free_shipping") {
       setBadge("🚚 ÜCRETSİZ KARGO");
-      setTitle("500 TL Üzerine Kargo Bedava!");
+      setTitle("5.000 TL Üzerine Kargo Bedava!");
       setDescription("Siparişinizi tamamlayın, Türkiye'nin her yerine özel soğuk zincirli ve tescilli kargo ile kapınıza gelsin.");
       setImageUrl("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&q=80");
       setCouponCode("BEDAVAKARGO");

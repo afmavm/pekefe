@@ -68,7 +68,7 @@ function ctaBox(params: {
     <a href="${params.primaryHref}" style="display:inline-block;background-color:#6b1d2f;color:#ffffff;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;margin:6px;">${params.primaryLabel}</a>
     ${secondaryBtn}
   </div>
-  <p style="margin:12px 0 0 0;font-size:12px;color:#64748b;">✓ %100 Katkısız Erzurum İspir Üretimi &nbsp;·&nbsp; ✓ 500 TL Üzeri Ücretsiz Kargo &nbsp;·&nbsp; ✓ 15:00’e Kadar Aynı Gün Kargo</p>
+  <p style="margin:12px 0 0 0;font-size:12px;color:#64748b;">✓ %100 Katkısız Erzurum İspir Üretimi &nbsp;·&nbsp; ✓ 5.000 TL Üzeri Ücretsiz Kargo &nbsp;·&nbsp; ✓ 15:00’e Kadar Aynı Gün Kargo</p>
 </div>`;
 }
 
@@ -602,7 +602,7 @@ ${ctaBox({
       category: 'Haberler',
       image: '/ispir-paketleme-boutique.png',
       metaDesc:
-        'PEKEFE kargo ve paketleme standartları: Cam kavanozlarda kırılma korumalı ambalaj, hafta içi 15:00 aynı gün kargo ve 500 TL üzeri ücretsiz teslimat.',
+        'PEKEFE kargo ve paketleme standartları: Cam kavanozlarda kırılma korumalı ambalaj, hafta içi 15:00 aynı gün kargo ve 5.000 TL üzeri ücretsiz teslimat.',
       isFeatured: false,
       isActive: true,
       content: `<h2>İspir’den Türkiye’nin Her Köşesine Sapasağlam Teslimat</h2>
@@ -613,14 +613,14 @@ ${ctaBox({
   <li><strong>Sızdırmazlık ve Emniyet Bandı Kontrolü:</strong> Her cam kavanoz dolum sonrasında kapak vakumu ve emniyet bandı açısından tek tek kontrol edilir.</li>
   <li><strong>Darbe Emici Koruyucu Ambalaj:</strong> Cam kavanozlar kalın koruyucu bölmeler ve darbe emici katmanlarla sarılarak dış darbelere karşı izole edilir.</li>
   <li><strong>Tazelik Odaklı Sevkiyat:</strong> Pestil, köme, kuru kaymak ve Horis gibi taze ürünlerimiz koruyucu ambalajlarda, sipariş sırasına göre en taze partilerden hazırlanır.</li>
-  <li><strong>Hafta İçi 15:00’e Kadar Aynı Gün Kargo:</strong> Saat 15:00’e kadar verilen siparişler aynı iş günü içinde özenle paketlenip kargoya teslim edilir; 500 TL ve üzeri siparişlerde kargo tamamen ücretsizdir.</li>
+  <li><strong>Hafta İçi 15:00’e Kadar Aynı Gün Kargo:</strong> Saat 15:00’e kadar verilen siparişler aynı iş günü içinde özenle paketlenip kargoya teslim edilir; 5.000 TL ve üzeri siparişlerde kargo tamamen ücretsizdir.</li>
 </ol>
 
 <h3>Kargo Hasarı Olursa Ne Olur?</h3>
 <p>Tüm önlemlere rağmen taşıma sırasında herhangi bir hasar veya sızıntı yaşanırsa, teslimat anında fotoğraf ile bize ulaşmanız yeterlidir; PEKEFE müşteri memnuniyeti güvencesiyle ürününüz hızla telafi edilir.</p>
 
 ${ctaBox({
-  eyebrow: '500 TL ÜZERİ ÜCRETSİZ KARGO · AYNI GÜN SEVKİYAT',
+  eyebrow: '5.000 TL ÜZERİ ÜCRETSİZ KARGO · AYNI GÜN SEVKİYAT',
   title: 'Güvenli Paketleme ve Tazelik Garantisiyle Hemen Sipariş Verin',
   desc: 'Erzurum İspir’den doğrudan sofranıza uzanan katkısız PEKEFE koleksiyonunu güvenle inceleyin.',
   primaryLabel: 'Tüm Ürünleri Keşfet →',

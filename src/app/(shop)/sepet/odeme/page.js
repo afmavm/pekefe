@@ -1620,9 +1620,9 @@ export default function Odeme() {
                       <span className="material-symbols-outlined text-[14px] text-amber-600">bolt</span>
                       Siparişinize Tek Tıkla Ekleyin
                     </span>
-                    {!isShippingFree && subtotal < 500 && (
+                    {!isShippingFree && (
                       <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        Kargo Avantajı
+                        Tek Kargoda Birleştir
                       </span>
                     )}
                   </div>

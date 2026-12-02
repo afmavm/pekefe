@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Toast } from "@/components/ui/Toast";
 import { getCart, clearCart, addToCart, clearAppliedCoupon } from "@/utils/cartStorage";
-import { trackBeginCheckout } from "@/lib/gtm-ecommerce";
+import { trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from "@/lib/gtm-ecommerce";
 import { calculateShippingSummary } from "@/lib/shipping-calculator";
 import { getProducts, fetchLiveProducts } from "@/utils/productsStorage";
 import { turkeyLocations } from "@/data/turkey-locations";
@@ -61,6 +61,23 @@ export default function Odeme() {
     trackedCheckoutRef.current = true;
     trackBeginCheckout(cartItems, subtotal, appliedCoupon?.code || null);
   }, [cartItems, subtotal, appliedCoupon]);
+
+  const lastTrackedShippingRef = useRef("");
+  useEffect(() => {
+    if (!selectedCarrier || !Array.isArray(cartItems) || cartItems.length === 0) return;
+    const key = `${selectedCarrier}:${shippingMethod}`;
+    if (lastTrackedShippingRef.current === key) return;
+    lastTrackedShippingRef.current = key;
+    trackAddShippingInfo(cartItems, subtotal, `${selectedCarrier} (${shippingMethod})`, appliedCoupon?.code || null);
+  }, [selectedCarrier, shippingMethod, cartItems, subtotal, appliedCoupon]);
+
+  const lastTrackedPaymentRef = useRef("");
+  useEffect(() => {
+    if (!paymentMethod || !Array.isArray(cartItems) || cartItems.length === 0) return;
+    if (lastTrackedPaymentRef.current === paymentMethod) return;
+    lastTrackedPaymentRef.current = paymentMethod;
+    trackAddPaymentInfo(cartItems, subtotal, paymentMethod, appliedCoupon?.code || null);
+  }, [paymentMethod, cartItems, subtotal, appliedCoupon]);
 
   // Sessiz Terk Edilen Sepet Yakalama (Retention Engine — 2.5s debounce)
   useEffect(() => {
@@ -1590,6 +1607,74 @@ export default function Odeme() {
                 Tüm Fiyatlara %{siteSettings?.companyDefaultKdv ?? 10} Gıda KDV'si Dâhildir
               </div>
             </div>
+
+            {/* Tek Tık Order Bump (BOFU AOV Artırıcı — Sepette Olmayan Tamamlayıcı Ürün) */}
+            {!paytrToken && recommendations && recommendations.length > 0 && (() => {
+              const bumpItem = recommendations.find((p) => Number(p?.stock ?? p?.stock_quantity ?? 1) > 0) || recommendations[0];
+              if (!bumpItem) return null;
+              const bumpPrice = Number(bumpItem.sale_price ?? bumpItem.price ?? 0);
+              return (
+                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-[#FAF8F5] border-2 border-dashed border-amber-300/90 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-800 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[14px] text-amber-600">bolt</span>
+                      Siparişinize Tek Tıkla Ekleyin
+                    </span>
+                    {!isShippingFree && subtotal < 500 && (
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                        Kargo Avantajı
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-amber-200/70 shrink-0">
+                      <Image
+                        src={bumpItem.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                        alt={bumpItem.name}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-900 line-clamp-1">{bumpItem.name}</p>
+                      <p className="text-xs font-extrabold text-[#6b1d2f] mt-0.5">
+                        +₺{bumpPrice.toLocaleString("tr-TR")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addToCart(
+                          {
+                            id: String(bumpItem.id),
+                            productId: String(bumpItem.id),
+                            sku: bumpItem.sku || String(bumpItem.id),
+                            name: bumpItem.name,
+                            price: bumpPrice,
+                            stock: bumpItem.stock ?? bumpItem.stock_quantity ?? 50,
+                            image: bumpItem.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
+                            category: bumpItem.category || "Yöresel Ürünler",
+                          },
+                          1
+                        );
+                        const updated = getCart();
+                        setCartItems(updated);
+                        setSubtotal(updated.reduce((acc, i) => acc + Number(i.price || 0) * Number(i.quantity || 1), 0));
+                        setToast({
+                          isOpen: true,
+                          message: `"${bumpItem.name}" siparişinize eklendi!`,
+                          type: "success",
+                        });
+                      }}
+                      className="shrink-0 px-3 py-2 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] text-white text-[11px] font-bold transition cursor-pointer shadow-sm"
+                    >
+                      + Ekle
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Error Message Box */}
             {errorMsg && (

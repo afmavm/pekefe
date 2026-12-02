@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
+import { captureUtmAttribution } from "@/lib/gtm-ecommerce";
 
 const STORAGE_KEY = "pekefe_cookie_consent_v1";
 const DEFAULT_GTM_IDS = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MVFDVLJL, GTM-5G6JF6TV";
@@ -33,6 +34,11 @@ export default function AnalyticsScripts() {
   const [gtmEnabled, setGtmEnabled] = useState<boolean>(true);
   const [requireConsent, setRequireConsent] = useState<boolean>(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState<boolean>(false);
+
+  // Ziyaretçinin Google Ads / Meta / Instagram UTM & gclid bilgisini yakala (First + Last Touch)
+  useEffect(() => {
+    captureUtmAttribution();
+  }, [pathname]);
 
   // Yönetim panelinden (Admin > SEO > Google Tag Manager & Analitik) güncel ayarları çek
   useEffect(() => {

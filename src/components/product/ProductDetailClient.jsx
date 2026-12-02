@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { trackViewItem } from "@/lib/gtm-ecommerce";
 import { Toast } from "@/components/ui/Toast";
@@ -17,6 +17,15 @@ import { PEKEFE_DEFAULT_CATEGORIES, resolveProductCategories } from "@/lib/categ
 export default function UrunDetay({ params }) {
   const state = useProductDetailState(params);
   const trackedProductIdRef = useRef(null);
+  const [showStickyAtc, setShowStickyAtc] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowStickyAtc(window.scrollY > 380);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const p = state.product;
@@ -202,6 +211,39 @@ export default function UrunDetay({ params }) {
       />
 
       <Toast message={state.toastMsg} isOpen={state.toastOpen} onClose={() => state.setToastOpen(false)} />
+
+      {/* ── Mobile Sticky Add-to-Cart Bar (MOFU → BOFU Conversion Booster) ── */}
+      {showStickyAtc && state.product && (() => {
+        const activeStock = Number(state.selectedVariant?.stock ?? state.product?.stock ?? state.product?.stock_quantity ?? 1);
+        const outOfStock = activeStock <= 0;
+        const vLabel = state.selectedVariant ? getVariantLabel(state.selectedVariant) : "";
+        return (
+          <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
+                {state.product.name}
+              </p>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-base font-extrabold text-[#6b1d2f] dark:text-amber-400">
+                  ₺{Number(state.displayPrice || 0).toLocaleString("tr-TR")}
+                </span>
+                {vLabel && (
+                  <span className="text-[11px] text-stone-500 truncate">· {vLabel}</span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={state.handleAddToCart}
+              className="shrink-0 px-5 py-3 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] disabled:bg-stone-300 text-white text-xs font-bold tracking-wide shadow-md active:scale-95 transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
+              {outOfStock ? "Tükendi" : "Sepete Ekle"}
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 }

@@ -12,6 +12,41 @@ export default function HomePopup() {
   const [config, setConfig] = useState<any>(null);
   const [copied, setCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(null);
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadSubmitting, setLeadSubmitting] = useState(false);
+  const [leadUnlocked, setLeadUnlocked] = useState(false);
+  const [leadError, setLeadError] = useState("");
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("pekefe_lead_captured") === "1") {
+        setLeadUnlocked(true);
+      }
+    } catch {}
+  }, []);
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = leadEmail.trim();
+    if (!cleaned || !cleaned.includes("@")) {
+      setLeadError("Lütfen geçerli bir e-posta adresi giriniz.");
+      return;
+    }
+    setLeadError("");
+    setLeadSubmitting(true);
+    try {
+      await fetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleaned, source: "home_popup_lead" }),
+      });
+    } catch {}
+    try {
+      localStorage.setItem("pekefe_lead_captured", "1");
+    } catch {}
+    setLeadUnlocked(true);
+    setLeadSubmitting(false);
+  };
 
   useEffect(() => {
     if (cmsData?.popupConfig) {
@@ -173,14 +208,39 @@ export default function HomePopup() {
             </div>
           )}
 
-          {/* Coupon Code Banner */}
-          {config.couponCode && (
+          {/* Lead Capture Gate -> Coupon Code Reveal */}
+          {config.couponCode && !leadUnlocked && (
+            <form onSubmit={handleLeadSubmit} className="w-full space-y-2.5 mb-5">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="email"
+                  required
+                  value={leadEmail}
+                  onChange={(e) => setLeadEmail(e.target.value)}
+                  placeholder="E-posta adresiniz (kod anında açılır)"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#6b1d2f]"
+                />
+                <button
+                  type="submit"
+                  disabled={leadSubmitting}
+                  className="px-4 py-2.5 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] text-white text-xs font-bold transition cursor-pointer shrink-0 disabled:opacity-60"
+                >
+                  {leadSubmitting ? "Açılıyor..." : "Kodu Aç →"}
+                </button>
+              </div>
+              {leadError && <p className="text-[11px] text-red-600 font-semibold">{leadError}</p>}
+              <p className="text-[11px] text-slate-400">Spam göndermiyoruz; sadece özel hasat fırsatları ve indirim kodları.</p>
+            </form>
+          )}
+
+          {/* Coupon Code Banner (Unlocked) */}
+          {config.couponCode && leadUnlocked && (
             <div 
               onClick={handleCopyCoupon}
-              className="bg-amber-50/80 hover:bg-amber-100/80 border-2 border-dashed border-amber-300 rounded-xl p-3 mb-5 flex items-center justify-between cursor-pointer transition shadow-sm group"
+              className="bg-amber-50/80 hover:bg-amber-100/80 border-2 border-dashed border-amber-300 rounded-xl p-3 mb-5 flex items-center justify-between cursor-pointer transition shadow-sm group w-full"
             >
               <div className="flex flex-col text-left">
-                <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">İndirim Kodu:</span>
+                <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">İndirim Kodunuz Hazır:</span>
                 <span className="font-mono font-black text-sm text-amber-950 tracking-wider">{config.couponCode}</span>
               </div>
               <button 

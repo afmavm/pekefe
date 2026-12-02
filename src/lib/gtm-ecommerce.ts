@@ -146,3 +146,113 @@ export function trackPurchase(order: {
     items,
   });
 }
+
+export function trackAddShippingInfo(
+  items: GtmProductInput[],
+  subtotal?: number,
+  shippingTier?: string,
+  coupon?: string | null
+) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  const normalized = items.map((i) => normalizeGtmItem(i));
+  const value =
+    subtotal != null && subtotal > 0
+      ? toSafeNumber(subtotal)
+      : toSafeNumber(normalized.reduce((acc, i) => acc + i.price * i.quantity, 0));
+
+  pushDataLayer("add_shipping_info", {
+    currency: "TRY",
+    value,
+    ...(shippingTier ? { shipping_tier: shippingTier } : {}),
+    ...(coupon ? { coupon } : {}),
+    items: normalized,
+  });
+}
+
+export function trackAddPaymentInfo(
+  items: GtmProductInput[],
+  subtotal?: number,
+  paymentType?: string,
+  coupon?: string | null
+) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  const normalized = items.map((i) => normalizeGtmItem(i));
+  const value =
+    subtotal != null && subtotal > 0
+      ? toSafeNumber(subtotal)
+      : toSafeNumber(normalized.reduce((acc, i) => acc + i.price * i.quantity, 0));
+
+  const utm = getUtmAttribution();
+  pushDataLayer("add_payment_info", {
+    currency: "TRY",
+    value,
+    ...(paymentType ? { payment_type: paymentType } : {}),
+    ...(coupon ? { coupon } : {}),
+    ...(utm?.lastTouch?.utm_source ? { utm_source: utm.lastTouch.utm_source } : {}),
+    ...(utm?.lastTouch?.utm_campaign ? { utm_campaign: utm.lastTouch.utm_campaign } : {}),
+    items: normalized,
+  });
+}
+
+const UTM_STORAGE_KEY = "pekefe_utm_attribution_v1";
+
+export interface UtmTouch {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  gclid?: string;
+  fbclid?: string;
+  landingPage?: string;
+  capturedAt: string;
+}
+
+export interface UtmAttribution {
+  firstTouch?: UtmTouch;
+  lastTouch?: UtmTouch;
+}
+
+export function captureUtmAttribution(): UtmAttribution | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"] as const;
+    const found: Partial<UtmTouch> = {};
+    let hasAny = false;
+    for (const k of keys) {
+      const v = params.get(k);
+      if (v && v.trim()) {
+        found[k] = v.trim().slice(0, 120);
+        hasAny = true;
+      }
+    }
+    const existingRaw = localStorage.getItem(UTM_STORAGE_KEY);
+    const existing: UtmAttribution = existingRaw ? JSON.parse(existingRaw) : {};
+    if (!hasAny) return existing;
+
+    const touch: UtmTouch = {
+      ...found,
+      landingPage: window.location.pathname,
+      capturedAt: new Date().toISOString(),
+    };
+    const next: UtmAttribution = {
+      firstTouch: existing.firstTouch || touch,
+      lastTouch: touch,
+    };
+    localStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return null;
+  }
+}
+
+export function getUtmAttribution(): UtmAttribution | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(UTM_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}

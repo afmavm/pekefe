@@ -956,6 +956,38 @@ export default function Header() {
 
               {/* Drawer Footer Actions */}
               <div className="border-t border-outline-variant/10 pt-4 space-y-4">
+                {/* 500 TL Ücretsiz Kargo İlerleme Çubuğu (AOV Booster) */}
+                {(() => {
+                  const FREE_SHIPPING_THRESHOLD = 500;
+                  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+                  const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+                  return (
+                    <div className={`p-3 rounded-xl border text-xs ${
+                      remaining === 0
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                        : "bg-amber-50/80 border-amber-200 text-amber-900"
+                    }`}>
+                      <div className="flex items-center justify-between font-bold mb-1.5">
+                        <span className="flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                          {remaining === 0
+                            ? "Tebrikler! Ücretsiz Kargo Kazandınız"
+                            : `Ücretsiz Kargoya ₺${remaining.toLocaleString("tr-TR")} Kaldı`}
+                        </span>
+                        <span className="text-[11px] font-mono">%{pct}</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            remaining === 0 ? "bg-emerald-500" : "bg-[#b45309]"
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 <div className="flex justify-between items-center text-sm font-bold text-primary">
                   <span>Toplam Tutar:</span>
                   <span className="font-mono text-base" aria-live="polite">₺{subtotal.toLocaleString("tr-TR")}</span>

@@ -37,7 +37,7 @@ const STYLE_PROMPTS: Record<AiStyle, string> = {
   'marble-studio':
     'luxury dark burgundy and warm cream veined Italian marble podium, soft architectural studio rim lighting, subtle golden dust particles, warm amber highlights, high-end Michelin gourmet commercial product backdrop, ultra clean composition, 8k',
   'rustic-table':
-    'authentic artisanal Turkish breakfast wooden table made of aged walnut, hand-hammered copper spoon, linen napkin, warm ceramic bowl of walnuts, soft window light, cozy heritage culinary magazine photography, rich textures, 8k',
+    'authentic artisanal Turkish breakfast wooden table made of aged walnut, carved wooden spoon, linen napkin, warm ceramic bowl of walnuts, soft window light, cozy heritage culinary magazine photography, rich textures, 8k',
   'golden-cinematic':
     'cinematic moody dark editorial photography, dramatic warm golden hour spotlight from the side, deep espresso and burgundy shadows, glowing amber droplets and natural organic textures, luxury gourmet advertising backdrop, 8k',
   'minimal-cream':
@@ -253,12 +253,15 @@ async function buildBrandedComposite(params: {
   width: number;
   height: number;
   productName: string;
-  priceText: string;
   hookText: string;
   format: AiFormat;
 }): Promise<Buffer> {
-  const { width, height, productName, priceText, hookText, format } = params;
+  const { width, height, productName, hookText, format } = params;
   const isLandscape = width > height;
+  const cleanHook = String(hookText || '')
+    .replace(/₺\s*\d[\d.,]*/g, '')
+    .replace(/\b\d[\d.,]*\s*(?:TL|₺)\b/gi, '')
+    .trim();
 
   // 1. Prepare photorealistic AI background
   const baseBg = await sharp(params.bgBuffer)
@@ -268,18 +271,19 @@ async function buildBrandedComposite(params: {
 
   const composites: sharp.OverlayOptions[] = [];
 
-  // 2. Subtle luxury scrim so text & real product pop cleanly
+  // 2. Luxury editorial scrim + hairline frame so hook typography & product pop cleanly
   const scrimSvg = `
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="topScrim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#140609" stop-opacity="0.72"/>
-          <stop offset="28%" stop-color="#140609" stop-opacity="0.18"/>
-          <stop offset="62%" stop-color="#140609" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#140609" stop-opacity="0.88"/>
+          <stop offset="0%" stop-color="#120508" stop-opacity="0.78"/>
+          <stop offset="28%" stop-color="#120508" stop-opacity="0.22"/>
+          <stop offset="60%" stop-color="#120508" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#120508" stop-opacity="0.92"/>
         </linearGradient>
       </defs>
       <rect width="${width}" height="${height}" fill="url(#topScrim)" />
+      <rect x="20" y="20" width="${width - 40}" height="${height - 40}" rx="28" fill="none" stroke="#f5d08a" stroke-opacity="0.32" stroke-width="1.5"/>
     </svg>`;
   composites.push({ input: Buffer.from(scrimSvg), top: 0, left: 0 });
 
@@ -288,8 +292,8 @@ async function buildBrandedComposite(params: {
     const boxSize = isLandscape
       ? Math.round(height * 0.68)
       : format === 'ig-story'
-        ? Math.round(width * 0.62)
-        : Math.round(width * 0.52);
+        ? Math.round(width * 0.60)
+        : Math.round(width * 0.50);
 
     const imgX = isLandscape
       ? Math.round(width - boxSize - 56)
@@ -312,63 +316,65 @@ async function buildBrandedComposite(params: {
 
     const frameBorderSvg = `
       <svg width="${boxSize + 24}" height="${boxSize + 24}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="${boxSize + 16}" height="${boxSize + 16}" rx="40" ry="40" fill="rgba(255,255,255,0.12)" stroke="#fde68a" stroke-width="3" stroke-opacity="0.85"/>
+        <rect x="4" y="4" width="${boxSize + 16}" height="${boxSize + 16}" rx="40" ry="40" fill="rgba(255,255,255,0.10)" stroke="#f5d08a" stroke-width="2.5" stroke-opacity="0.88"/>
       </svg>`;
 
     composites.push({ input: Buffer.from(frameBorderSvg), top: imgY - 12, left: imgX - 12 });
     composites.push({ input: framedProduct, top: imgY, left: imgX });
   }
 
-  // 4. Razor-sharp PEKEFE Luxury Typography Overlay
-  const titleLines = wrapLines(productName, isLandscape ? 22 : 24, 2);
-  const hookLines = wrapLines(hookText, isLandscape ? 34 : 36, 2);
+  // 4. Razor-sharp PEKEFE Hook-First Luxury Editorial Typography Overlay (ZERO PRICES)
+  const hookLines = wrapLines(cleanHook || "İspir'den Sofranıza Gerçek Yöresel Fark", isLandscape ? 24 : 26, 3);
+  const titleLines = wrapLines(productName, isLandscape ? 32 : 34, 1);
 
   let textSvg = '';
   if (isLandscape) {
     const leftX = 56;
-    const titleY = Math.round(height * 0.34);
+    const hookY = Math.round(height * 0.30);
+    const hookBlockH = hookLines.length * 46;
     textSvg = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="${leftX}" y="44" width="270" height="44" rx="22" fill="#6b1d2f" stroke="#fde68a" stroke-width="1.5"/>
-        <text x="${leftX + 135}" y="72" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="#fde68a" letter-spacing="2">PEKEFE · İSPİR</text>
-        ${titleLines
-          .map(
-            (line, i) =>
-              `<text x="${leftX}" y="${titleY + i * 54}" font-family="DejaVu Sans, Arial, sans-serif" font-size="44" font-weight="900" fill="#ffffff">${line}</text>`
-          )
-          .join('')}
+        <rect x="${leftX}" y="44" width="320" height="42" rx="21" fill="#5e1326" fill-opacity="0.92" stroke="#f5d08a" stroke-width="1.5"/>
+        <text x="${leftX + 160}" y="71" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#fde68a" letter-spacing="2.2">PEKEFE · ERZURUM İSPİR</text>
+        <rect x="${leftX}" y="${hookY - 34}" width="6" height="${hookBlockH + 8}" rx="3" fill="#f5d08a"/>
         ${hookLines
           .map(
             (line, i) =>
-              `<text x="${leftX}" y="${titleY + titleLines.length * 54 + 24 + i * 32}" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="500" fill="#f8fafc" fill-opacity="0.92">${line}</text>`
+              `<text x="${leftX + 22}" y="${hookY + i * 46}" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" font-weight="900" fill="#ffffff">${line}</text>`
           )
           .join('')}
-        <rect x="${leftX}" y="${height - 110}" width="210" height="58" rx="16" fill="#f59e0b"/>
-        <text x="${leftX + 105}" y="${height - 73}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="900" fill="#23070e">${escapeXml(priceText)}</text>
-        <text x="${leftX + 234}" y="${height - 74}" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#fde68a">pekefe.com · %100 Doğal</text>
+        ${titleLines
+          .map(
+            (line, i) =>
+              `<text x="${leftX}" y="${hookY + hookBlockH + 26 + i * 28}" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#fde68a">${line}</text>`
+          )
+          .join('')}
+        <text x="${leftX}" y="${height - 134}" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" fill-opacity="0.82" letter-spacing="1.4">%100 KATKISIZ  ·  GELENEKSEL ÜRETİM  ·  HIZLI KARGO</text>
+        <rect x="${leftX}" y="${height - 108}" width="390" height="56" rx="28" fill="#f5d08a"/>
+        <text x="${leftX + 195}" y="${height - 73}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="900" fill="#23070e">Ürünü &amp; Hikayeyi Keşfet → pekefe.com</text>
       </svg>`;
   } else {
     const centerX = Math.round(width / 2);
-    const bottomTitleY = format === 'ig-story' ? Math.round(height * 0.67) : Math.round(height * 0.72);
+    const bottomHookY = format === 'ig-story' ? Math.round(height * 0.65) : Math.round(height * 0.69);
     textSvg = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="${centerX - 165}" y="64" width="330" height="50" rx="25" fill="#6b1d2f" fill-opacity="0.92" stroke="#fde68a" stroke-width="2"/>
-        <text x="${centerX}" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="800" fill="#fde68a" letter-spacing="3">PEKEFE · İSPİR 2014</text>
-        ${titleLines
-          .map(
-            (line, i) =>
-              `<text x="${centerX}" y="${bottomTitleY + i * 56}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="46" font-weight="900" fill="#ffffff">${line}</text>`
-          )
-          .join('')}
+        <rect x="${centerX - 185}" y="64" width="370" height="50" rx="25" fill="#5e1326" fill-opacity="0.92" stroke="#f5d08a" stroke-width="1.8"/>
+        <text x="${centerX}" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="800" fill="#fde68a" letter-spacing="3">PEKEFE · İSPİR 2014</text>
         ${hookLines
           .map(
             (line, i) =>
-              `<text x="${centerX}" y="${bottomTitleY + titleLines.length * 56 + 18 + i * 34}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="500" fill="#f8fafc" fill-opacity="0.9">${line}</text>`
+              `<text x="${centerX}" y="${bottomHookY + i * 50}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="900" fill="#ffffff">${line}</text>`
           )
           .join('')}
-        <rect x="${centerX - 150}" y="${height - 155}" width="300" height="66" rx="33" fill="#f59e0b"/>
-        <text x="${centerX}" y="${height - 112}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="900" fill="#23070e">${escapeXml(priceText)}</text>
-        <text x="${centerX}" y="${height - 52}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#fde68a" letter-spacing="1.5">pekefe.com · %100 Katkısız &amp; Doğal</text>
+        ${titleLines
+          .map(
+            (line, i) =>
+              `<text x="${centerX}" y="${bottomHookY + hookLines.length * 50 + 22 + i * 32}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#fde68a">${line}</text>`
+          )
+          .join('')}
+        <rect x="${centerX - 240}" y="${height - 155}" width="480" height="66" rx="33" fill="#f5d08a"/>
+        <text x="${centerX}" y="${height - 113}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="900" fill="#23070e">KEŞFET &amp; İNCELE → pekefe.com</text>
+        <text x="${centerX}" y="${height - 52}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#f8fafc" fill-opacity="0.85" letter-spacing="1.8">%100 KATKISIZ · ERZURUM İSPİR · AYNI GÜN KARGO</text>
       </svg>`;
   }
 
@@ -438,15 +444,12 @@ export async function POST(request: NextRequest) {
     let finalPng: Buffer;
     if (mode === 'branded') {
       const productBuf = await loadProductImageBuffer(pack.productImage);
-      const priceText =
-        pack.productPrice > 0 ? `₺${Number(pack.productPrice).toLocaleString('tr-TR')}` : 'Taze Mahsul';
       finalPng = await buildBrandedComposite({
         bgBuffer: rawImageBuffer,
         productBuffer: productBuf,
         width: spec.width,
         height: spec.height,
         productName: pack.productName,
-        priceText,
         hookText: pack.instagram?.post?.hook || "İspir Yaylası'ndan Sofranıza",
         format,
       });

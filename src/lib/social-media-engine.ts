@@ -332,56 +332,88 @@ function toAbsoluteUrl(url?: string): string {
   return `${SITE_URL}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
 }
 
+function stripPriceMentions(str = ''): string {
+  return String(str || '')
+    .split('\n')
+    .filter((line) => !/^\s*(?:💰\s*)?(?:güncel\s+)?\*?fiyat\*?\s*:/i.test(line))
+    .join('\n')
+    .replace(/\(\s*(?:₺\s*[\d.,]+|[\d.,]+\s*(?:TL|₺))\s*\)/gi, '')
+    .replace(/(?:güncel\s+)?fiyat[ıi]?\s*:\s*(?:₺\s*[\d.,]+|[\d.,]+\s*(?:TL|₺))\.?/gi, '')
+    .replace(/₺\s*\d[\d.,]*/g, '')
+    .replace(/\b\d[\d.,]*\s*(?:TL|₺)\b/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function buildTemplatePack(product: SocialProductInput): Omit<GeneratedSocialPack, 'id' | 'createdAt' | 'publishStatus'> {
   const slug = product.slug || slugifyTr(product.name || product.id);
   const productUrl = `${SITE_URL}/urun/${slug}`;
   const productImage = toAbsoluteUrl(product.image);
   const price = resolveWebRetailPrice(product);
-  const priceText = price > 0 ? `₺${price.toLocaleString('tr-TR')}` : 'Taze Mahsul';
   const category = product.category || 'İspir Yöresel Ürünler';
   const cleanSummary = stripHtml(product.shortDesc || product.desc || '').slice(0, 220) ||
-    `Erzurum İspir yaylalarından geleneksel yöntemlerle, ilave şekersiz ve katkısız hazırlanan ${product.name}.`;
+    `Erzurum İspir yaylalarından geleneksel yöntemlerle, katkısız ve doğal hazırlanan ${product.name}.`;
 
-  const baseHashtags = [
-    '#pekefe',
-    '#ispir',
-    '#erzurum',
-    '#yoreselurunler',
-    '#dogallezzet',
-    '#katkisiz',
-    '#dutpekmezi',
-    '#pestil',
-    '#kome',
-    '#dogalbeslenme',
-    '#anadolumutfagi',
-    '#gunpekmezi',
-  ];
+  const lower = `${product.name} ${category} ${cleanSummary}`.toLocaleLowerCase('tr-TR');
+  const isHoris = /(horis|hores|peynir helva)/i.test(lower);
+  const isLegume = /(fasulye|bakliyat)/i.test(lower);
+  const isDairy = !isHoris && /(kaymak|tereyağ|tereyag|peynir|süt\b|sut\b)/i.test(lower);
+  const isHerb = /(reyhan|kekik|nane|baharat|çay\b|cay\b)/i.test(lower);
+  const isPekmez = /(pekmez|dut\b|pestil|köme|kome|cevizli sucuk)/i.test(lower);
 
-  const igPostHook = `🛑 Market raflarındaki glikozlu ürünleri unutun: ${product.name} İspir'den sofranıza geldi!`;
+  const hookHeadline = isHoris
+    ? `Her helva tatlı değildir: Isıtınca lif lif uzayan İspir Horis'i hiç denediniz mi?`
+    : isLegume
+      ? `Neden gerçek İspir fasulyesi pişerken kabuk atmaz? İşte Coğrafi İşaret sırrı!`
+      : isDairy
+        ? `Sıradan kahvaltılıkları unutun: Yüksek yayla sütünden gerçek İspir kuru kaymağı!`
+        : isHerb
+          ? `Bir tutamı tüm mutfağı sarar: İspir'in yüksek rakım mor dağ reyhanını kokladınız mı?`
+          : isPekmez
+            ? `Ateşte yakmadan, sadece İspir güneşinde yoğunlaştırılan gerçek lezzetle tanışın!`
+            : `Market raflarındaki sıradan ürünleri unutun: ${product.name} gerçek İspir usulüyle sofranızda!`;
+
+  const benefitBullet = isHoris
+    ? `• Civil peyniri ve süt kaymağıyla hafif tuzlu kahvaltılık\n• Hafif ısıtıldığında lif lif uzayan eşsiz kıvam\n• Koruyucu ve yapay aroma içermez`
+    : isLegume
+      ? `• Resmî Coğrafi İşaretli hakiki İspir şeker fasulyesi\n• İnce kabuklu, pişerken kabuk atmayan ve kolay pişen yapı\n• Yeni mahsul, ilk hasat özenle seçilmiş taneler`
+      : isDairy
+        ? `• Erzurum İspir yayla sütlerinden geleneksel üretim\n• Katkısız, koruyucusuz saf süt aroması\n• Kahvaltılarda bal ve pekmezle eşsiz uyum`
+        : isHerb
+          ? `• Gölgede doğal kurutma ile korunan yoğun uçucu aroma\n• Yüksek rakım İspir dağlarından mevsiminde hasat\n• %100 doğal, katkısız ve taze paketleme`
+          : `• Sıfır ilave şeker, sıfır glikoz şurubu\n• İspir'in temiz dağ güneşiyle geleneksel hazırlık\n• Koruyucu & renklendirici içermez`;
+
+  const baseHashtags = isLegume
+    ? ['#pekefe', '#ispirfasulyesi', '#cografiisaret', '#ispir', '#erzurum', '#yoreselurunler', '#sekerfasulye', '#dogallezzet', '#anadolumutfagi', '#katkisiz']
+    : isHoris
+      ? ['#pekefe', '#horis', '#ispirpeynirhelvasi', '#ispir', '#erzurum', '#kahvaltilik', '#yoreselurunler', '#dogallezzet', '#anadolumutfagi', '#katkisiz']
+      : ['#pekefe', '#ispir', '#erzurum', '#yoreselurunler', '#dogallezzet', '#katkisiz', '#dutpekmezi', '#pestil', '#kome', '#dogalbeslenme', '#anadolumutfagi', '#gunpekmezi'];
+
+  const igPostHook = hookHeadline;
   const igPostCaption = [
     igPostHook,
     '',
     `✨ ${cleanSummary}`,
     '',
-    `✅ %100 Katkısız & İlave Şekersiz`,
-    `☀️ İspir'in temiz dağ güneşiyle geleneksel üretim`,
-    `📦 Güvenli ambalaj & Türkiye'nin her yerine hızlı kargo`,
-    price > 0 ? `💰 Fiyat: ${priceText}` : '',
+    `✅ %100 Katkısız • Erzurum İspir Üretimi`,
+    `🏔️ 2014'ten beri değişmeyen geleneksel ustalık`,
+    `📦 Özenli ambalaj & Türkiye'nin her yerine hızlı kargo`,
     '',
-    `👇 Siz bu lezzeti sade mi yoksa çay/kahve yanında mı tercih edersiniz? Yorumlara yazın!`,
-    `🛒 Hemen sipariş: ${productUrl}`,
+    `👇 Sizce gerçek yöresel lezzeti sıradan olandan ayıran ilk detay nedir? Yorumlarda buluşalım!`,
+    `🔗 Ürünün hikayesini ve detaylarını incelemek için profildeki bağlantıya veya pekefe.com'a göz atın: ${productUrl}`,
   ]
     .filter((l) => l !== '')
     .join('\n');
 
   const waBroadcast = [
-    `🌿 *YENİ TAZE MAHSUL: ${product.name}*`,
+    `✨ *${hookHeadline}*`,
     '',
+    `*${product.name}*`,
     cleanSummary,
     '',
-    price > 0 ? `💰 *Fiyat:* ${priceText}` : '',
     `✅ %100 Doğal • Katkısız • Erzurum İspir Üretimi`,
-    `🛒 Hemen İncele & Sipariş Ver:\n${productUrl}`,
+    `🔗 Detayları İncele & Keşfet:\n${productUrl}`,
     `_PEKEFE İspir Yöresel Ürünler_`,
   ]
     .filter(Boolean)
@@ -401,77 +433,76 @@ function buildTemplatePack(product: SocialProductInput): Omit<GeneratedSocialPac
         hook: igPostHook,
         caption: igPostCaption,
         hashtags: baseHashtags,
-        cta: `Profildeki linkten veya www.pekefe.com üzerinden hemen sipariş verin!`,
+        cta: `Profildeki bağlantıdan veya pekefe.com üzerinden bu eşsiz İspir lezzetini keşfedin!`,
       },
       story: {
         slides: [
           {
             slideNo: 1,
             type: 'hook',
-            headline: `Gerçek İspir lezzetini denediniz mi? 👀`,
-            body: `${product.name} taze üretimle stoklarımızda!`,
-            stickerSuggestion: 'Anket Çıkartması: "Bayılırım 😍" / "İlk kez deneyeceğim 🤩"',
+            headline: hookHeadline.slice(0, 78),
+            body: `Çoğu kişi aradaki farkı ilk lokmada anlıyor. Kaydırın ve nedenini görün.`,
+            stickerSuggestion: 'Anket Çıkartması: "Daha önce denedim 😍" / "İlk kez göreceğim 👀"',
           },
           {
             slideNo: 2,
             type: 'benefit',
-            headline: `Neden PEKEFE ${product.name}?`,
-            body: `• Sıfır ilave şeker & glikoz\n• İspir dağ güneşinde doğal kurutma/yoğunlaştırma\n• Koruyucu & renklendirici içermez`,
+            headline: `Sıradan ürünlerle farkı ne?`,
+            body: benefitBullet,
             stickerSuggestion: 'Emoji Kaydırıcı (🔥)',
           },
           {
             slideNo: 3,
             type: 'cta',
-            headline: `Sofranıza gelsin! ${priceText}`,
-            body: `Aşağıdaki bağlantıya tıklayıp güvenle sipariş oluşturun.`,
+            headline: `Gerçek İspir farkını sofranızda yaşayın`,
+            body: `Taze üretim detaylarını incelemek için aşağıdaki bağlantıya dokunun.`,
             stickerSuggestion: `Bağlantı Çıkartması → ${productUrl}`,
           },
         ],
       },
       reels: {
-        hook0_3s: `"Bu gördüğünüz ${product.name} neden diğerlerinden tamamen farklı?" (Yakın plan doku / parlaklık çekimi)`,
-        body3_15s: `Erzurum İspir'in yüksek yaylalarından toplanan doğal dutlarla, glikoz şurubu ve koruyucu eklemeden geleneksel yöntemlerle hazırlanıyor. ${cleanSummary.slice(0, 110)}`,
-        cta15_25s: `Gerçek İspir lezzetini sofranıza taşımak için profildeki linke tıklayın veya pekefe.com'u ziyaret edin!`,
-        visualDirection: '0-3sn: Yakın plan ürün dokusu / kesit · 3-10sn: Kavanoz/paket açılışı ve servis anı · 10-20sn: Çay/tahin eşliğinde sunum + PEKEFE logosu.',
-        caption: `🔥 ${product.name} ile gerçek İspir lezzetini keşfedin!\n\n${cleanSummary}\n\n🛒 Sipariş: ${productUrl}`,
+        hook0_3s: `"${hookHeadline}" (Yakın plan doku ve servis açılışı)`,
+        body3_15s: `Erzurum İspir'in temiz dağ havasında, katkı ve koruyucu kullanmadan geleneksel yöntemlerle hazırlanıyor. ${cleanSummary.slice(0, 110)}`,
+        cta15_25s: `Bu eşsiz İspir lezzetinin tüm detaylarını keşfetmek için profildeki bağlantıya dokunun veya pekefe.com'u ziyaret edin!`,
+        visualDirection: '0-3sn: Yakın plan ürün dokusu / kesit · 3-10sn: Kavanoz/paket açılışı ve servis anı · 10-20sn: Sofrada sunum + PEKEFE logosu.',
+        caption: `${hookHeadline}\n\n${cleanSummary}\n\n🔗 Keşfet: ${productUrl}`,
         hashtags: [...baseHashtags.slice(0, 8), '#reels', '#keşfet', '#yoreseltatlar'],
       },
     },
     facebook: {
-      hook: `Erzurum İspir yaylalarından sofranıza: ${product.name} artık stoklarımızda! 🌿`,
+      hook: hookHeadline,
       postText: [
-        `Erzurum İspir yaylalarından sofranıza: ${product.name} artık stoklarımızda! 🌿`,
+        hookHeadline,
         '',
         cleanSummary,
         '',
-        `2014'ten bu yana geleneksel üretim kültürümüze sadık kalarak; ilave şeker, glikoz şurubu ve koruyucu kullanmadan hazırlıyoruz.`,
-        price > 0 ? `Güncel Fiyat: ${priceText}` : '',
+        `2014'ten bu yana Erzurum İspir'de geleneksel üretim kültürümüze sadık kalarak; koruyucu ve katkı maddesi kullanmadan hazırlıyoruz.`,
         '',
-        `Detaylı incelemek ve güvenle sipariş vermek için:`,
+        `Ürünü yakından incelemek ve hikayesini keşfetmek için:`,
         productUrl,
       ]
         .filter((l) => l !== '')
         .join('\n'),
-      questionForEngagement: `Sizin memleketinizde bu lezzet en çok neyle birlikte tüketilir? Yorumlarda buluşalım 👇`,
+      questionForEngagement: `Sizce sofrada gerçek yöresel lezzeti tek lokmada ele veren en önemli detay nedir? Yorumlarda paylaşın 👇`,
       hashtags: ['#PEKEFE', '#İspir', '#ErzurumYöresel', '#DoğalÜrünler', '#Katkısız'],
       linkUrl: productUrl,
     },
     whatsapp: {
       broadcastText: waBroadcast,
-      statusCaption: `🌿 Taze Mahsul: ${product.name} (${priceText}) • %100 Doğal İspir Üretimi 👉 ${productUrl}`,
+      statusCaption: `✨ ${hookHeadline} • ${product.name} 👉 ${productUrl}`,
       waShareUrl: `https://wa.me/?text=${encodeURIComponent(waBroadcast)}`,
     },
     youtube: {
-      shortsTitle: `${product.name} | %100 Doğal İspir Üretimi #shorts`.slice(0, 95),
-      seoDescription: `${product.name} nedir, nasıl üretilir ve neden katkısızdır?\n\n${cleanSummary}\n\n🛒 Güvenle Sipariş Ver: ${productUrl}\n🌐 Tüm İspir Yöresel Ürünlerimiz: ${SITE_URL}\n\n#pekefe #ispir #dutpekmezi #pestil #kome #yoreselurunler #shorts`,
-      script0_30s: `[0-3sn KANCA] Gerçek ${product.name} nasıl anlaşılır?\n[3-18sn GÖVDE] Erzurum İspir'in temiz dağ havasında, sıfır ilave şeker ve glikoz olmadan geleneksel yöntemle hazırlanan PEKEFE ${product.name}, doğal aromasını ve besin değerini korur.\n[18-30sn CTA] Açıklamadaki linkten hemen inceleyip sipariş verebilirsiniz. Kanalımıza abone olmayı unutmayın!`,
-      tags: ['pekefe', 'ispir', 'erzurum yöresel ürünler', product.name.toLowerCase(), 'dut pekmezi', 'dut pestili', 'cevizli köme', 'doğal gıda', 'katkısız'],
+      shortsTitle: `${hookHeadline.slice(0, 62)} | PEKEFE İspir #shorts`.slice(0, 95),
+      seoDescription: `${product.name} neden diğerlerinden farklı?\n\n${cleanSummary}\n\n🔗 Detayları İncele: ${productUrl}\n🌐 Tüm İspir Yöresel Ürünlerimiz: ${SITE_URL}\n\n#pekefe #ispir #yoreselurunler #dogallezzet #shorts`,
+      script0_30s: `[0-3sn KANCA] ${hookHeadline}\n[3-18sn GÖVDE] Erzurum İspir'in temiz dağ havasında, katkı ve koruyucu eklemeden geleneksel yöntemle hazırlanan PEKEFE ${product.name}, gerçek yöresel aromasını korur.\n[18-30sn CTA] Açıklamadaki bağlantıdan ürünü yakından inceleyebilirsiniz. Kanalımıza abone olmayı unutmayın!`,
+      tags: ['pekefe', 'ispir', 'erzurum yöresel ürünler', product.name.toLowerCase(), 'doğal gıda', 'katkısız', 'yöresel lezzetler'],
     },
     googleBusiness: {
-      summary: `Erzurum İspir'den taze üretim ${product.name} şimdi PEKEFE'de! ${cleanSummary} İlave şeker, glikoz ve koruyucu içermez. ${price > 0 ? `Fiyat: ${priceText}. ` : ''}Türkiye'nin her yerine özenli ambalaj ve hızlı kargo ile kapınızda.`,
-      ctaType: 'ORDER',
+      summary: `${hookHeadline} ${cleanSummary} Erzurum İspir'den %100 katkısız üretim ve Türkiye'nin her yerine özenli ambalajla hızlı gönderim. Detaylar pekefe.com'da.`,
+      ctaType: 'LEARN_MORE',
       ctaUrl: productUrl,
-      localKeywords: ['Erzurum İspir yöresel ürünler', product.name, 'PEKEFE', 'katkısız dut pekmezi', 'İspir pestil köme'],
+      localKeywords: ['Erzurum İspir yöresel ürünler', product.name, 'PEKEFE', 'katkısız doğal ürünler'],
     },
   };
 }
@@ -583,19 +614,26 @@ export async function generateSocialPackForProduct(
               : `ÜRÜN KURALI: Ürünün kendi kategorisine ve gerçek içeriğine %100 sadık kal. Pekmezler yüksek ateşte kaynatılmadan güneşin doğal sıcaklığında yoğunlaştırılır (Gün Pekmezi).`;
 
     const prompt = `Sen Türkiye'nin en iyi D2C e-ticaret sosyal medya, görsel yönetmen ve SEO stratejistisin.
-Marka: PEKEFE İspir Yöresel Ürünler (Erzurum İspir, 2014'ten beri %100 doğal, katkısız geleneksel İspir lezzetleri: dut gün pekmezi, yaprak pestil, cevizli köme, İspir şeker fasulyesi, kuru kaymak, İspir peynir helvası/Horis, mor dağ reyhanı, güneş kurusu aşma, ham bal, dut sirkesi).
-MARKA ANAYASASI: ASLA "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "vakumlu düşük ısı" ifadelerini kullanma!
+Marka: PEKEFE İspir Yöresel Ürünler (Erzurum İspir, 2014'ten beri %100 doğal, katkısız geleneksel İspir lezzetleri: dut gün pekmezi, yaprak pestil, cevizli köme, Coğrafi İşaretli İspir şeker fasulyesi, kuru kaymak, İspir peynir helvası/Horis, mor dağ reyhanı, güneş kurusu aşma, ham bal).
+
+MARKA ANAYASASI (KESİN YASAKLAR):
+- ASLA "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "vakumlu düşük ısı", "şifa", "dut sirkesi" ifadelerini kullanma!
+- ASLA FİYAT YAZMA: Hiçbir gönderide, başlıkta, kancada, hikaye slaytında, Reels senaryosunda, WhatsApp mesajında veya Google İşletme özetinde fiyat, "TL", "₺", "sadece X TL" veya rakamsal ücret bilgisi YER ALMASIN! Amacımız fiyatla değil, merak ve kalite algısıyla kullanıcıyı pekefe.com'a çekmek.
+
+KANCA TAKTİĞİ (SCROLL-STOPPING HOOK KURALI):
+- Her platformun ilk cümlesi (hook) kullanıcıyı akışta anında durduran keskin bir MERAK, ZITLIK, EZBER BOZMA veya SORU kancası olmalı.
+- "Geleneksel lezzetlerin en seçkin hali", "Yeni ürünümüz stoklarımızda", "Harika bir lezzet" gibi sıkıcı, jenerik girişleri ASLA KULLANMA!
+- Kancalar (instagram.post.hook, facebook.hook, story.slides[0].headline) doğrudan tasarım görselinin ana başlığına basılacağı için 6-11 kelimelik, vurucu, merak ettiren ve tek bakışta okunan cümleler olsun.
 ${productSpecialGuidance}
 
 Ürün Adı: ${product.name}
 Kategori: ${fallback.productCategory}
-Fiyat: ${fallback.productPrice > 0 ? `${fallback.productPrice} TL` : 'Belirtilmedi'}
 Ürün URL: ${fallback.productUrl}
 Açıklama: ${stripHtml(product.shortDesc || product.desc || '').slice(0, 450)}
 ${TONE_INSTRUCTIONS[tone]}
 ${customBrief ? `ÖZEL KAMPANYA VURGUSU / NOT: ${customBrief}` : ''}
 
-Bu ürün için 5 platforma özel, HER PLATFORMUN KENDİ KURALLARINA VE SEO YAPISINA UYGUN, ETKİLİ KANCA (HOOK) YÖNTEMLİ Türkçe içerik paketi ve İngilizce 1 adet fotogerçekçi reklam fotoğrafı arka plan sahne promptu ("aiScenePrompt", kesinlikle metin/yazı içermesin) üret.
+Bu ürün için 5 platforma özel, HER PLATFORMUN KENDİ KURALLARINA VE SEO YAPISINA UYGUN, FİYATSIZ, GÜÇLÜ KANCA (HOOK) YÖNTEMLİ Türkçe içerik paketi ve İngilizce 1 adet fotogerçekçi reklam fotoğrafı arka plan sahne promptu ("aiScenePrompt", kesinlikle metin/yazı içermesin) üret.
 Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
 {
   "aiScenePrompt": "Photorealistic luxury editorial food photography background scene in English, no text, no logos...",
@@ -611,7 +649,7 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
   "facebook": { "hook": "...", "postText": "...", "questionForEngagement": "...", "hashtags": ["#..."], "linkUrl": "${fallback.productUrl}" },
   "whatsapp": { "broadcastText": "...", "statusCaption": "..." },
   "youtube": { "shortsTitle": "...", "seoDescription": "...", "script0_30s": "...", "tags": ["..."] },
-  "googleBusiness": { "summary": "...", "ctaType": "ORDER", "ctaUrl": "${fallback.productUrl}", "localKeywords": ["..."] }
+  "googleBusiness": { "summary": "...", "ctaType": "LEARN_MORE", "ctaUrl": "${fallback.productUrl}", "localKeywords": ["..."] }
 }`;
 
     const candidateModels = [
@@ -644,6 +682,7 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
         const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
         const parsed = JSON.parse(cleaned);
         if (parsed?.instagram?.post && parsed?.facebook && parsed?.youtube && parsed?.googleBusiness) {
+          const cleanWaBroadcast = stripPriceMentions(parsed.whatsapp?.broadcastText || fallback.whatsapp.broadcastText);
           finalCore = {
             ...finalCore,
             generatedBy: 'gemini',
@@ -653,18 +692,59 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
                 ? parsed.aiScenePrompt.trim()
                 : finalCore.aiScenePrompt,
             instagram: {
-              post: { ...fallback.instagram.post, ...parsed.instagram.post },
-              story: parsed.instagram.story?.slides?.length ? parsed.instagram.story : fallback.instagram.story,
-              reels: { ...fallback.instagram.reels, ...parsed.instagram.reels },
+              post: {
+                ...fallback.instagram.post,
+                ...parsed.instagram.post,
+                hook: stripPriceMentions(parsed.instagram.post.hook || fallback.instagram.post.hook),
+                caption: stripPriceMentions(parsed.instagram.post.caption || fallback.instagram.post.caption),
+                cta: stripPriceMentions(parsed.instagram.post.cta || fallback.instagram.post.cta),
+              },
+              story: parsed.instagram.story?.slides?.length
+                ? {
+                    slides: parsed.instagram.story.slides.map((s: any, idx: number) => ({
+                      ...s,
+                      slideNo: s.slideNo || idx + 1,
+                      headline: stripPriceMentions(s.headline || ''),
+                      body: stripPriceMentions(s.body || ''),
+                      stickerSuggestion: stripPriceMentions(s.stickerSuggestion || ''),
+                    })),
+                  }
+                : fallback.instagram.story,
+              reels: {
+                ...fallback.instagram.reels,
+                ...parsed.instagram.reels,
+                hook0_3s: stripPriceMentions(parsed.instagram.reels?.hook0_3s || fallback.instagram.reels.hook0_3s),
+                body3_15s: stripPriceMentions(parsed.instagram.reels?.body3_15s || fallback.instagram.reels.body3_15s),
+                cta15_25s: stripPriceMentions(parsed.instagram.reels?.cta15_25s || fallback.instagram.reels.cta15_25s),
+                caption: stripPriceMentions(parsed.instagram.reels?.caption || fallback.instagram.reels.caption),
+              },
             },
-            facebook: { ...fallback.facebook, ...parsed.facebook, linkUrl: fallback.productUrl },
+            facebook: {
+              ...fallback.facebook,
+              ...parsed.facebook,
+              hook: stripPriceMentions(parsed.facebook.hook || fallback.facebook.hook),
+              postText: stripPriceMentions(parsed.facebook.postText || fallback.facebook.postText),
+              questionForEngagement: stripPriceMentions(parsed.facebook.questionForEngagement || fallback.facebook.questionForEngagement),
+              linkUrl: fallback.productUrl,
+            },
             whatsapp: {
-              broadcastText: parsed.whatsapp?.broadcastText || fallback.whatsapp.broadcastText,
-              statusCaption: parsed.whatsapp?.statusCaption || fallback.whatsapp.statusCaption,
-              waShareUrl: `https://wa.me/?text=${encodeURIComponent(parsed.whatsapp?.broadcastText || fallback.whatsapp.broadcastText)}`,
+              broadcastText: cleanWaBroadcast,
+              statusCaption: stripPriceMentions(parsed.whatsapp?.statusCaption || fallback.whatsapp.statusCaption),
+              waShareUrl: `https://wa.me/?text=${encodeURIComponent(cleanWaBroadcast)}`,
             },
-            youtube: { ...fallback.youtube, ...parsed.youtube },
-            googleBusiness: { ...fallback.googleBusiness, ...parsed.googleBusiness, ctaUrl: fallback.productUrl },
+            youtube: {
+              ...fallback.youtube,
+              ...parsed.youtube,
+              shortsTitle: stripPriceMentions(parsed.youtube.shortsTitle || fallback.youtube.shortsTitle),
+              seoDescription: stripPriceMentions(parsed.youtube.seoDescription || fallback.youtube.seoDescription),
+              script0_30s: stripPriceMentions(parsed.youtube.script0_30s || fallback.youtube.script0_30s),
+            },
+            googleBusiness: {
+              ...fallback.googleBusiness,
+              ...parsed.googleBusiness,
+              summary: stripPriceMentions(parsed.googleBusiness.summary || fallback.googleBusiness.summary),
+              ctaUrl: fallback.productUrl,
+            },
           };
           break;
         }

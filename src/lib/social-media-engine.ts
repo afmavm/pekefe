@@ -820,6 +820,18 @@ export async function publishSocialPack(
   if ((target === 'all' || target === 'facebookPost') && config.facebook.enabled) {
     if (config.facebook.pageId && config.facebook.pageAccessToken) {
       try {
+        // Sistem Kullanıcısı jetonu girildiyse Meta Graph API'den otomatik olarak Page Access Token al
+        let effectivePageToken = config.facebook.pageAccessToken;
+        try {
+          const tokenRes = await fetch(
+            `${GRAPH_API_BASE}/${encodeURIComponent(config.facebook.pageId)}?fields=access_token&access_token=${encodeURIComponent(config.facebook.pageAccessToken)}`
+          );
+          const tokenData = await tokenRes.json().catch(() => null);
+          if (tokenRes.ok && tokenData?.access_token) {
+            effectivePageToken = tokenData.access_token;
+          }
+        } catch {}
+
         const message = `${pack.facebook.postText}\n\n${pack.facebook.questionForEngagement}\n\n${pack.facebook.hashtags.join(' ')}`;
         const fbRes = await fetch(
           `${GRAPH_API_BASE}/${encodeURIComponent(config.facebook.pageId)}/photos`,
@@ -829,7 +841,7 @@ export async function publishSocialPack(
             body: JSON.stringify({
               url: absVisuals.facebookPost,
               caption: message,
-              access_token: config.facebook.pageAccessToken,
+              access_token: effectivePageToken,
             }),
           }
         );

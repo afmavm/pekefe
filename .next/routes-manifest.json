@@ -1370,6 +1370,18 @@
       "namedRegex": "^/api/admin/social\\-media(?:/)?$"
     },
     {
+      "page": "/api/admin/social-media/analytics",
+      "regex": "^/api/admin/social\\-media/analytics(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/social\\-media/analytics(?:/)?$"
+    },
+    {
+      "page": "/api/admin/social-media/product-truth",
+      "regex": "^/api/admin/social\\-media/product\\-truth(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/social\\-media/product\\-truth(?:/)?$"
+    },
+    {
       "page": "/api/admin/users",
       "regex": "^/api/admin/users(?:/)?$",
       "routeKeys": {},
@@ -1836,6 +1848,12 @@
       "regex": "^/api/social\\-media/ai\\-visual(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/social\\-media/ai\\-visual(?:/)?$"
+    },
+    {
+      "page": "/api/social-media/cron",
+      "regex": "^/api/social\\-media/cron(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/social\\-media/cron(?:/)?$"
     },
     {
       "page": "/api/social-media/visual",

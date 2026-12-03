@@ -23,11 +23,11 @@ import {
 import { toast } from "sonner";
 
 export const VISUAL_THEMES = [
-  { label: "İmza Bordo", dot: "bg-[#6b1d2f]" },
-  { label: "Sıcak Traverten", dot: "bg-[#e8dccb] border border-stone-400" },
-  { label: "Gece Editoryal", dot: "bg-[#0f172a]" },
-  { label: "Yayla Zümrüt", dot: "bg-[#06503f]" },
-  { label: "Kehribar Hasat", dot: "bg-[#92400e]" },
+  { label: "Kestane Editoryal", dot: "bg-[#493326]" },
+  { label: "Keten Kremi", dot: "bg-[#F2EBDD] border border-[#B69A76]" },
+  { label: "Koyu Antrasit", dot: "bg-[#292A28]" },
+  { label: "Toprak & Kehribar", dot: "bg-[#B69A76]" },
+  { label: "Yayla Orman", dot: "bg-[#234232]" },
 ];
 
 export function buildUtmClientUrl(baseUrl: string, source: string, medium = "social"): string {

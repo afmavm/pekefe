@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSocialMediaConfig, GeneratedSocialPack } from '@/lib/social-media-engine';
+import { getVisualTemplateSpec, type VisualTemplateSpec } from '@/lib/visual-templates';
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
@@ -17,6 +18,16 @@ type VisualFormat =
   | 'wa-card'
   | 'yt-shorts'
   | 'gbp-post';
+
+interface VisualOverrides {
+  template?: VisualTemplateSpec | null;
+  headline?: string;
+  subtitle?: string;
+  eyebrow?: string;
+  cta?: string;
+  imageUrl?: string;
+  showLogo?: boolean;
+}
 
 const DIMENSIONS: Record<VisualFormat, { width: number; height: number }> = {
   'ig-post': { width: 1080, height: 1350 },
@@ -51,111 +62,113 @@ interface VisualTheme {
   glowColor: string;
 }
 
+// PEKEFE VISUAL BRAND BOOK RESMÎ 5 TEMA PALETİ
+// Kestane Kahvesi #493326 · Güneş Kehribarı #C58B32 · Keten Kremi #F2EBDD · Koyu Antrasit #292A28 · Toprak #B69A76
 const THEMES: VisualTheme[] = [
-  // 0: İmza Bordo & Altın (PEKEFE Editorial Signature)
+  // 0: Kestane Editoryal (Kestane Kahvesi #493326 + Güneş Kehribarı #C58B32 + Keten Kremi #F2EBDD)
   {
-    name: 'İmza Bordo',
-    bgStart: '#2a0811',
-    bgMid: '#561526',
-    bgEnd: '#1a040a',
-    cardBg: 'rgba(15, 3, 7, 0.42)',
-    cardStroke: 'rgba(245, 208, 122, 0.28)',
-    hairline: 'rgba(245, 208, 122, 0.20)',
-    titleColor: '#ffffff',
-    subColor: '#f3e4e7',
-    accentBg: '#eab308',
-    accentText: '#1c050b',
-    pillBg: 'rgba(234, 179, 8, 0.16)',
-    pillText: '#fde68a',
-    ctaBg: '#fdfaf6',
-    ctaText: '#561526',
-    footerText: '#f5d07a',
-    imgBorder: 'rgba(245, 208, 122, 0.55)',
-    glowColor: '#eab308',
+    name: 'Kestane Editoryal',
+    bgStart: '#36241a',
+    bgMid: '#493326',
+    bgEnd: '#261912',
+    cardBg: 'rgba(26, 17, 12, 0.50)',
+    cardStroke: 'rgba(197, 139, 50, 0.34)',
+    hairline: 'rgba(242, 235, 221, 0.18)',
+    titleColor: '#F2EBDD',
+    subColor: '#e4d6c2',
+    accentBg: '#C58B32',
+    accentText: '#261912',
+    pillBg: 'rgba(197, 139, 50, 0.18)',
+    pillText: '#f5d494',
+    ctaBg: '#F2EBDD',
+    ctaText: '#493326',
+    footerText: '#e6c17a',
+    imgBorder: 'rgba(197, 139, 50, 0.58)',
+    glowColor: '#C58B32',
   },
-  // 1: Sıcak Traverten & Bordo (2026 Modern Organic Luxury)
+  // 1: Keten Kremi (Ferah Ana Yüzey #F2EBDD + Kestane Kahvesi #493326 + Toprak #B69A76)
   {
-    name: 'Sıcak Traverten',
-    bgStart: '#fbf8f3',
-    bgMid: '#f3ece1',
-    bgEnd: '#e8dccb',
-    cardBg: '#ffffff',
-    cardStroke: 'rgba(107, 29, 47, 0.16)',
-    hairline: 'rgba(107, 29, 47, 0.14)',
-    titleColor: '#2d0c15',
-    subColor: '#5c4b46',
-    accentBg: '#6b1d2f',
-    accentText: '#fffbeb',
-    pillBg: 'rgba(107, 29, 47, 0.09)',
-    pillText: '#6b1d2f',
-    ctaBg: '#6b1d2f',
-    ctaText: '#ffffff',
-    footerText: '#6b1d2f',
-    imgBorder: 'rgba(107, 29, 47, 0.22)',
-    glowColor: '#d97706',
-  },
-  // 2: Gece Editoryal & Şampanya Altın (High-Fashion Dark)
-  {
-    name: 'Gece Editoryal',
-    bgStart: '#0b0f19',
-    bgMid: '#151419',
-    bgEnd: '#070709',
-    cardBg: 'rgba(255, 255, 255, 0.05)',
-    cardStroke: 'rgba(251, 191, 36, 0.30)',
-    hairline: 'rgba(251, 191, 36, 0.16)',
-    titleColor: '#fef3c7',
-    subColor: '#d4d4d8',
-    accentBg: '#f59e0b',
-    accentText: '#0b0f19',
-    pillBg: 'rgba(245, 158, 11, 0.15)',
-    pillText: '#fde68a',
-    ctaBg: '#f59e0b',
-    ctaText: '#0b0f19',
-    footerText: '#e2e8f0',
-    imgBorder: 'rgba(251, 191, 36, 0.45)',
-    glowColor: '#f59e0b',
-  },
-  // 3: İspir Yayla Zümrüt & Altın (Botanical Heritage)
-  {
-    name: 'Yayla Zümrüt',
-    bgStart: '#04382c',
-    bgMid: '#06503f',
-    bgEnd: '#022119',
-    cardBg: 'rgba(2, 24, 18, 0.42)',
-    cardStroke: 'rgba(167, 243, 208, 0.25)',
-    hairline: 'rgba(167, 243, 208, 0.18)',
-    titleColor: '#ffffff',
-    subColor: '#d1fae5',
-    accentBg: '#f59e0b',
-    accentText: '#141210',
-    pillBg: 'rgba(167, 243, 208, 0.14)',
-    pillText: '#a7f3d0',
-    ctaBg: '#ffffff',
-    ctaText: '#04382c',
-    footerText: '#a7f3d0',
-    imgBorder: 'rgba(110, 231, 183, 0.45)',
-    glowColor: '#10b981',
-  },
-  // 4: Kehribar Hasat & Bordo (Warm Artisanal)
-  {
-    name: 'Kehribar Hasat',
-    bgStart: '#5c280a',
-    bgMid: '#7c370f',
-    bgEnd: '#351404',
-    cardBg: 'rgba(30, 10, 2, 0.40)',
-    cardStroke: 'rgba(254, 243, 199, 0.28)',
-    hairline: 'rgba(254, 243, 199, 0.18)',
-    titleColor: '#fffbeb',
-    subColor: '#fde68a',
-    accentBg: '#6b1d2f',
+    name: 'Keten Kremi',
+    bgStart: '#f8f4ec',
+    bgMid: '#F2EBDD',
+    bgEnd: '#e6d8c3',
+    cardBg: '#fdfbf7',
+    cardStroke: 'rgba(73, 51, 38, 0.18)',
+    hairline: 'rgba(182, 154, 118, 0.45)',
+    titleColor: '#493326',
+    subColor: '#5b4a3f',
+    accentBg: '#C58B32',
     accentText: '#ffffff',
-    pillBg: 'rgba(255, 251, 235, 0.15)',
-    pillText: '#fef3c7',
-    ctaBg: '#fffbeb',
-    ctaText: '#5c280a',
-    footerText: '#fde68a',
-    imgBorder: 'rgba(253, 230, 138, 0.48)',
-    glowColor: '#fbbf24',
+    pillBg: 'rgba(73, 51, 38, 0.09)',
+    pillText: '#493326',
+    ctaBg: '#493326',
+    ctaText: '#F2EBDD',
+    footerText: '#493326',
+    imgBorder: 'rgba(182, 154, 118, 0.65)',
+    glowColor: '#C58B32',
+  },
+  // 2: Koyu Antrasit (Koyu Antrasit #292A28 + Güneş Kehribarı #C58B32 + Keten Kremi #F2EBDD)
+  {
+    name: 'Koyu Antrasit',
+    bgStart: '#1d1e1c',
+    bgMid: '#292A28',
+    bgEnd: '#151614',
+    cardBg: 'rgba(255, 255, 255, 0.05)',
+    cardStroke: 'rgba(197, 139, 50, 0.34)',
+    hairline: 'rgba(182, 154, 118, 0.22)',
+    titleColor: '#F2EBDD',
+    subColor: '#d7cfc3',
+    accentBg: '#C58B32',
+    accentText: '#1d1e1c',
+    pillBg: 'rgba(197, 139, 50, 0.16)',
+    pillText: '#f3d28f',
+    ctaBg: '#C58B32',
+    ctaText: '#1d1e1c',
+    footerText: '#B69A76',
+    imgBorder: 'rgba(197, 139, 50, 0.48)',
+    glowColor: '#C58B32',
+  },
+  // 3: Toprak & Kehribar (Doğal Toprak #B69A76 + Kestane Kahvesi #493326)
+  {
+    name: 'Toprak & Kehribar',
+    bgStart: '#c7ae8d',
+    bgMid: '#B69A76',
+    bgEnd: '#987c58',
+    cardBg: 'rgba(242, 235, 221, 0.92)',
+    cardStroke: 'rgba(73, 51, 38, 0.24)',
+    hairline: 'rgba(73, 51, 38, 0.22)',
+    titleColor: '#292A28',
+    subColor: '#493326',
+    accentBg: '#493326',
+    accentText: '#F2EBDD',
+    pillBg: 'rgba(73, 51, 38, 0.14)',
+    pillText: '#493326',
+    ctaBg: '#493326',
+    ctaText: '#F2EBDD',
+    footerText: '#292A28',
+    imgBorder: 'rgba(73, 51, 38, 0.36)',
+    glowColor: '#F2EBDD',
+  },
+  // 4: Yayla Orman (Yardımcı İkincil Ton #234232 + Keten Kremi #F2EBDD + Kehribar #C58B32)
+  {
+    name: 'Yayla Orman',
+    bgStart: '#183024',
+    bgMid: '#234232',
+    bgEnd: '#102118',
+    cardBg: 'rgba(12, 26, 19, 0.48)',
+    cardStroke: 'rgba(197, 139, 50, 0.30)',
+    hairline: 'rgba(242, 235, 221, 0.18)',
+    titleColor: '#F2EBDD',
+    subColor: '#d9e5dc',
+    accentBg: '#C58B32',
+    accentText: '#183024',
+    pillBg: 'rgba(197, 139, 50, 0.18)',
+    pillText: '#f5d494',
+    ctaBg: '#F2EBDD',
+    ctaText: '#234232',
+    footerText: '#e6c17a',
+    imgBorder: 'rgba(197, 139, 50, 0.46)',
+    glowColor: '#C58B32',
   },
 ];
 
@@ -209,10 +222,14 @@ function renderMultilineSvgText(
   anchor: 'start' | 'middle' | 'end' = 'start'
 ): string {
   if (lines.length === 0) return '';
+  const fontFamily =
+    fontSize >= 32
+      ? "Playfair Display, Georgia, DejaVu Serif, Times New Roman, serif"
+      : "Manrope, Inter, DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif";
   const tspans = lines
     .map((line, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : lineHeight}">${line}</tspan>`)
     .join('');
-  return `<text x="${x}" y="${startY}" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fill}" text-anchor="${anchor}">${tspans}</text>`;
+  return `<text x="${x}" y="${startY}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fill}" text-anchor="${anchor}">${tspans}</text>`;
 }
 
 function stripPricesFromText(str: string): string {
@@ -582,16 +599,128 @@ async function renderVisualPng(
     .toBuffer();
 }
 
+async function renderTemplateSpecialPng(
+  pack: GeneratedSocialPack,
+  template: VisualTemplateSpec,
+  variantIndex: number,
+  overrides: VisualOverrides
+): Promise<Buffer> {
+  const { width, height } = template;
+  const theme = THEMES[variantIndex % THEMES.length];
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+
+  const baseHeadline = stripPricesFromText(
+    overrides.headline ||
+      pack.contentIntelligence?.hook ||
+      pack.instagram?.post?.hook ||
+      pack.productName
+  );
+  const headline = template.maxHeadlineWords
+    ? baseHeadline.split(/\s+/).filter(Boolean).slice(0, template.maxHeadlineWords).join(' ')
+    : baseHeadline;
+  const subtitle = stripPricesFromText(
+    overrides.subtitle || pack.contentIntelligence?.story || pack.productName
+  );
+  const eyebrow = escapeXml(overrides.eyebrow || template.defaultEyebrow).toUpperCase();
+  const cta = escapeXml(overrides.cta || template.defaultCta);
+
+  let svgOverlay = '';
+  let imgBox = { x: 0, y: 0, w: 0, h: 0, r: 28 };
+
+  if (template.layoutKind === 'youtube-thumb') {
+    const scale = width / 1280;
+    imgBox = {
+      x: Math.round(700 * scale),
+      y: Math.round(64 * scale),
+      w: Math.round(516 * scale),
+      h: Math.round(592 * scale),
+      r: Math.round(28 * scale),
+    };
+    const headLines = wrapLines(headline, 16, 2);
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="55%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect x="${Math.round(24 * scale)}" y="${Math.round(24 * scale)}" width="${width - Math.round(48 * scale)}" height="${height - Math.round(48 * scale)}" rx="${Math.round(26 * scale)}" fill="none" stroke="${theme.hairline}" stroke-width="${Math.max(1.5, 2 * scale)}"/>
+        <rect x="${Math.round(68 * scale)}" y="${Math.round(72 * scale)}" width="${Math.round(340 * scale)}" height="${Math.round(44 * scale)}" rx="${Math.round(22 * scale)}" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+        <text x="${Math.round(238 * scale)}" y="${Math.round(100 * scale)}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="${Math.round(17 * scale)}" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="2">${eyebrow}</text>
+        <rect x="${Math.round(68 * scale)}" y="${Math.round(186 * scale)}" width="${Math.round(10 * scale)}" height="${Math.round(220 * scale)}" rx="5" fill="${theme.accentBg}"/>
+        ${renderMultilineSvgText(headLines, Math.round(102 * scale), Math.round(262 * scale), Math.round(92 * scale), Math.round(72 * scale), theme.titleColor, 900, 'start')}
+        <text x="${Math.round(68 * scale)}" y="${Math.round(528 * scale)}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="${Math.round(24 * scale)}" font-weight="700" fill="${theme.subColor}">${escapeXml(pack.productName.slice(0, 38))}</text>
+        ${showLogo ? `<text x="${Math.round(68 * scale)}" y="${Math.round(628 * scale)}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="${Math.round(24 * scale)}" font-weight="900" fill="${theme.footerText}" letter-spacing="5">PEKEFE · ${cta}</text>` : ''}
+        <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
+      </svg>`;
+  } else {
+    // Pinterest Pin (1000x1500, 2:3)
+    imgBox = { x: 80, y: 500, w: 840, h: 720, r: 30 };
+    const headLines = wrapLines(headline, 24, 3);
+    const subLines = wrapLines(subtitle, 42, 2);
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="50%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect x="26" y="26" width="${width - 52}" height="${height - 52}" rx="34" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
+        <rect x="64" y="64" width="440" height="46" rx="23" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+        <text x="284" y="93" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.8">${eyebrow}</text>
+        ${showLogo ? `<text x="936" y="96" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="26" font-weight="900" fill="${theme.footerText}" text-anchor="end" letter-spacing="5">PEKEFE</text>` : ''}
+        <rect x="64" y="142" width="872" height="320" rx="28" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+        <rect x="92" y="172" width="7" height="260" rx="3.5" fill="${theme.accentBg}"/>
+        ${renderMultilineSvgText(headLines, 120, 232, 54, 40, theme.titleColor, 900, 'start')}
+        ${renderMultilineSvgText(subLines, 120, 396, 32, 22, theme.subColor, 500, 'start')}
+        <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
+        <rect x="80" y="1272" width="840" height="84" rx="22" fill="${theme.ctaBg}"/>
+        <text x="500" y="1323" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="${theme.ctaText}" text-anchor="middle">${cta}</text>
+        <text x="500" y="1426" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="${theme.footerText}" text-anchor="middle" letter-spacing="1.5">PEKEFE İSPİR · 2014’TEN BERİ · WWW.PEKEFE.COM</text>
+      </svg>`;
+  }
+
+  const composites: sharp.OverlayOptions[] = [];
+  if (rawImgBuf) {
+    try {
+      const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
+      composites.push({ input: roundedImg, left: imgBox.x, top: imgBox.y });
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const packId = searchParams.get('packId') || '';
+    const templateParam = searchParams.get('template') || '';
     const formatParam = (searchParams.get('format') || 'ig-post') as VisualFormat;
     const variantRaw = Number(searchParams.get('v') || searchParams.get('variant') || 0);
     const variantIndex = Number.isFinite(variantRaw) ? Math.abs(Math.floor(variantRaw)) : 0;
     const download = searchParams.get('download') === '1';
 
-    const format: VisualFormat = DIMENSIONS[formatParam] ? formatParam : 'ig-post';
+    const templateSpec = getVisualTemplateSpec(templateParam);
+    const overrides: VisualOverrides = {
+      template: templateSpec,
+      headline: searchParams.get('headline') || undefined,
+      subtitle: searchParams.get('subtitle') || undefined,
+      eyebrow: searchParams.get('eyebrow') || undefined,
+      cta: searchParams.get('cta') || undefined,
+      imageUrl: searchParams.get('imageUrl') || undefined,
+      showLogo: searchParams.get('showLogo') !== '0',
+    };
 
     const config = await getSocialMediaConfig();
     const pack = config.packs.find((p) => p.id === packId) || config.packs[0];
@@ -600,7 +729,51 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
     }
 
-    const pngBuffer = await renderVisualPng(pack, format, variantIndex);
+    // Düzenlenebilir query override'ları varsa geçici bir pack kopyası üzerinden uygula (gerçek kaydı bozmaz)
+    const effectivePack: GeneratedSocialPack = {
+      ...pack,
+      productImage: overrides.imageUrl || pack.productImage,
+      instagram: {
+        ...pack.instagram,
+        post: {
+          ...pack.instagram.post,
+          hook: overrides.headline ? stripPricesFromText(overrides.headline) : pack.instagram.post.hook,
+          cta: overrides.cta ? stripPricesFromText(overrides.cta) : pack.instagram.post.cta,
+        },
+      },
+      facebook: {
+        ...pack.facebook,
+        hook: overrides.headline ? stripPricesFromText(overrides.headline) : pack.facebook.hook,
+        questionForEngagement: overrides.subtitle
+          ? stripPricesFromText(overrides.subtitle)
+          : pack.facebook.questionForEngagement,
+      },
+    };
+
+    let pngBuffer: Buffer;
+    let fileTag = formatParam;
+
+    if (
+      templateSpec &&
+      (templateSpec.layoutKind === 'youtube-thumb' || templateSpec.layoutKind === 'pinterest-vertical')
+    ) {
+      pngBuffer = await renderTemplateSpecialPng(effectivePack, templateSpec, variantIndex, overrides);
+      fileTag = templateSpec.id as any;
+    } else {
+      const mappedFormat: VisualFormat = templateSpec
+        ? templateSpec.layoutKind === 'story-vertical'
+          ? templateSpec.id === 'reels-cover'
+            ? 'ig-reels'
+            : 'ig-story-1'
+          : templateSpec.layoutKind === 'landscape-split'
+            ? 'fb-post'
+            : 'ig-post'
+        : DIMENSIONS[formatParam]
+          ? formatParam
+          : 'ig-post';
+      fileTag = (templateSpec?.id || mappedFormat) as any;
+      pngBuffer = await renderVisualPng(effectivePack, mappedFormat, variantIndex);
+    }
 
     const headers: Record<string, string> = {
       'Content-Type': 'image/png',
@@ -608,7 +781,7 @@ export async function GET(request: NextRequest) {
     };
     if (download) {
       const safeSlug = (pack.productSlug || 'pekefe-urun').replace(/[^a-z0-9-_]/gi, '');
-      headers['Content-Disposition'] = `attachment; filename="pekefe-${safeSlug}-${format}-v${variantIndex + 1}.png"`;
+      headers['Content-Disposition'] = `attachment; filename="pekefe-${safeSlug}-${fileTag}-v${variantIndex + 1}.png"`;
     }
 
     return new NextResponse(new Uint8Array(pngBuffer), { status: 200, headers });

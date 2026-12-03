@@ -1343,6 +1343,24 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/admin/social-media/analytics/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/social-media/analytics">> = Specific
+  const handler = {} as typeof import("../../src/app/api/admin/social-media/analytics/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/api/admin/social-media/product-truth/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/social-media/product-truth">> = Specific
+  const handler = {} as typeof import("../../src/app/api/admin/social-media/product-truth/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/admin/social-media/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/social-media">> = Specific
@@ -2265,6 +2283,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/social-media/ai-visual">> = Specific
   const handler = {} as typeof import("../../src/app/api/social-media/ai-visual/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/api/social-media/cron/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/social-media/cron">> = Specific
+  const handler = {} as typeof import("../../src/app/api/social-media/cron/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

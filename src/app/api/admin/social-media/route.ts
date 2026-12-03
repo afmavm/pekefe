@@ -6,8 +6,18 @@ import {
   getSocialMediaConfig,
   publishSocialPack,
   saveSocialMediaConfig,
+  updatePackWorkflow,
   updateSocialPackContent,
 } from '@/lib/social-media-engine';
+import { PLATFORM_CAPABILITIES } from '@/lib/platform-intelligence';
+import { PEKEFE_VISUAL_TEMPLATES } from '@/lib/visual-templates';
+import {
+  HARD_FORBIDDEN_PATTERNS,
+  listAllBrandDocuments,
+  PEKEFE_BRAND_IDENTITY,
+  PEKEFE_TYPOGRAPHY,
+  PEKEFE_VISUAL_PALETTE,
+} from '@/lib/brand-brain';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +35,17 @@ export async function GET() {
       getPublishedProductsServer().catch(() => []),
     ]);
 
+    const packs = config.packs || [];
+    const dashboardMetrics = {
+      total: packs.length,
+      draft: packs.filter((p) => !p.approvalStatus || p.approvalStatus === 'DRAFT' || p.approvalStatus === 'AI_GENERATED').length,
+      inReview: packs.filter((p) => p.approvalStatus === 'IN_REVIEW' || p.approvalStatus === 'REVISION_REQUIRED').length,
+      approved: packs.filter((p) => p.approvalStatus === 'APPROVED').length,
+      scheduled: packs.filter((p) => p.approvalStatus === 'SCHEDULED').length,
+      published: packs.filter((p) => p.approvalStatus === 'PUBLISHED').length,
+      failed: packs.filter((p) => p.approvalStatus === 'FAILED').length,
+    };
+
     return NextResponse.json({
       aiCapabilities: {
         hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
@@ -33,6 +54,16 @@ export async function GET() {
           ? ['Google Gemini 3.x / Imagen AI', 'FLUX.1 (Ücretsiz AI)', 'PEKEFE Editorial Stüdyo']
           : ['FLUX.1 (Ücretsiz AI)', 'PEKEFE Editorial Stüdyo'],
       },
+      dashboardMetrics,
+      brandBrain: {
+        identity: PEKEFE_BRAND_IDENTITY,
+        palette: PEKEFE_VISUAL_PALETTE,
+        typography: PEKEFE_TYPOGRAPHY,
+        forbiddenRules: HARD_FORBIDDEN_PATTERNS.map((r) => ({ id: r.id, label: r.label })),
+        documents: listAllBrandDocuments(),
+      },
+      platformCapabilities: PLATFORM_CAPABILITIES,
+      visualTemplates: PEKEFE_VISUAL_TEMPLATES,
       settings: {
         enabled: config.enabled,
         autoGenerateOnNewProduct: config.autoGenerateOnNewProduct,
@@ -107,6 +138,10 @@ export async function POST(request: Request) {
       }
       const pack = await generateSocialPackForProduct(target, {
         tone: body.tone || 'viral',
+        pillar: body.pillar || 'product_spotlight',
+        targetAudience: typeof body.targetAudience === 'string' ? body.targetAudience : '',
+        publishGoal: typeof body.publishGoal === 'string' ? body.publishGoal : '',
+        contentTopic: typeof body.contentTopic === 'string' ? body.contentTopic : '',
         customBrief: typeof body.customBrief === 'string' ? body.customBrief : '',
       });
       return NextResponse.json({ success: true, pack });
@@ -125,6 +160,22 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Paket ID ve güncelleme verisi zorunludur.' }, { status: 400 });
       }
       const updated = await updateSocialPackContent(String(body.packId), body.patch);
+      if (!updated) {
+        return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, pack: updated });
+    }
+
+    if (action === 'set-workflow') {
+      if (!body.packId) {
+        return NextResponse.json({ error: 'İçerik paketi ID zorunludur.' }, { status: 400 });
+      }
+      const updated = await updatePackWorkflow(String(body.packId), {
+        approvalStatus: body.approvalStatus,
+        scheduledAt: body.scheduledAt,
+        reviewNote: body.reviewNote,
+        actorEmail: auth.session.user.email || auth.session.user.name || 'admin',
+      });
       if (!updated) {
         return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
       }

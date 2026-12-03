@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Download, ExternalLink, Image as ImageIcon, LayoutTemplate, RefreshCw } from "lucide-react";
+import { PEKEFE_BRAND_THEMES, PEKEFE_VISUAL_TEMPLATES, type VisualTemplateId } from "@/lib/visual-templates";
+
+interface SocialVisualTemplatesStudioProps {
+  pack: any;
+}
+
+export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTemplatesStudioProps) {
+  const [templateId, setTemplateId] = useState<VisualTemplateId>("premium-product-post");
+  const [themeIndex, setThemeIndex] = useState(0);
+  const [headline, setHeadline] = useState("");
+  const [subtitle, setSubtitle] = useState("");
+  const [eyebrow, setEyebrow] = useState("");
+  const [cta, setCta] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [showLogo, setShowLogo] = useState(true);
+  const [mediaItems, setMediaItems] = useState<any[]>([]);
+  const [rev, setRev] = useState(0);
+
+  const selectedSpec =
+    PEKEFE_VISUAL_TEMPLATES.find((t) => t.id === templateId) || PEKEFE_VISUAL_TEMPLATES[0];
+
+  useEffect(() => {
+    fetch("/api/cms/media", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((items) => {
+        if (Array.isArray(items)) setMediaItems(items.slice(0, 24));
+      })
+      .catch(() => {});
+  }, []);
+
+  if (!pack) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
+        16 profesyonel şablonu önizlemek için önce Content Studio&apos;dan bir ürün paketi seçin veya üretin.
+      </div>
+    );
+  }
+
+  const qs = new URLSearchParams({
+    packId: pack.id,
+    template: templateId,
+    v: String(themeIndex),
+    showLogo: showLogo ? "1" : "0",
+    r: String(rev),
+  });
+  if (headline.trim()) qs.set("headline", headline.trim());
+  if (subtitle.trim()) qs.set("subtitle", subtitle.trim());
+  if (eyebrow.trim()) qs.set("eyebrow", eyebrow.trim());
+  if (cta.trim()) qs.set("cta", cta.trim());
+  if (imageUrl.trim()) qs.set("imageUrl", imageUrl.trim());
+
+  const previewUrl = `/api/social-media/visual?${qs.toString()}`;
+  const downloadUrl = `${previewUrl}&download=1`;
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 className="text-sm font-black text-[#493326] flex items-center gap-2">
+            <LayoutTemplate className="w-4 h-4 text-[#C58B32]" />
+            16 Profesyonel Düzenlenebilir Tasarım Şablonu (Visual Brand Book)
+          </h3>
+          <p className="text-xs text-slate-500">
+            Fiyatsız, Türkçe karakter destekli, gerçek ürün fotoğrafı öncelikli şablon stüdyosu.
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {PEKEFE_BRAND_THEMES.map((th, idx) => (
+            <button
+              key={th.label}
+              onClick={() => setThemeIndex(idx)}
+              title={th.label}
+              className={`w-6 h-6 rounded-full transition cursor-pointer ${th.dot} ${
+                themeIndex === idx ? "ring-2 ring-offset-2 ring-[#C58B32]" : "opacity-75 hover:opacity-100"
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 16 Şablon Seçici */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+        {PEKEFE_VISUAL_TEMPLATES.map((tpl) => {
+          const active = tpl.id === templateId;
+          return (
+            <button
+              key={tpl.id}
+              onClick={() => {
+                setTemplateId(tpl.id);
+                setRev((r) => r + 1);
+              }}
+              className={`p-2 rounded-xl border text-left transition cursor-pointer ${
+                active
+                  ? "border-[#493326] bg-[#F2EBDD] text-[#493326] shadow-sm"
+                  : "border-slate-200 hover:border-[#B69A76] text-slate-700"
+              }`}
+            >
+              <p className="text-[11px] font-bold leading-tight line-clamp-2">{tpl.turkishName}</p>
+              <p className="text-[9px] text-slate-500 mt-1">{tpl.width}×{tpl.height}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Canlı Düzenleme Kontrolleri */}
+        <div className="lg:col-span-5 space-y-3 bg-[#F2EBDD]/30 border border-[#B69A76]/30 rounded-2xl p-4 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-black text-[#493326]">{selectedSpec.name}</span>
+            <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200">
+              {selectedSpec.width}×{selectedSpec.height} ({selectedSpec.aspect})
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600">{selectedSpec.description}</p>
+
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">
+              Kanca Başlığı {selectedSpec.maxHeadlineWords ? `(Maks. ${selectedSpec.maxHeadlineWords} kelime)` : ""}
+            </label>
+            <input
+              value={headline}
+              onChange={(e) => setHeadline(e.target.value)}
+              placeholder={pack.instagram?.post?.hook || "Boş bırakılırsa paket kancası kullanılır"}
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Üst Rozet (Eyebrow)</label>
+            <input
+              value={eyebrow}
+              onChange={(e) => setEyebrow(e.target.value)}
+              placeholder={selectedSpec.defaultEyebrow}
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Alt Açıklama</label>
+            <input
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              placeholder={pack.productName}
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Aksiyon Çağrısı (CTA — Fiyatsız)</label>
+            <input
+              value={cta}
+              onChange={(e) => setCta(e.target.value)}
+              placeholder={selectedSpec.defaultCta}
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            />
+          </div>
+
+          {/* Medya Kütüphanesi Seçici */}
+          <div>
+            <label className="block font-bold text-slate-700 mb-1 flex items-center gap-1">
+              <ImageIcon className="w-3.5 h-3.5 text-[#C58B32]" />
+              Görsel Kaynağı (Gerçek Ürün / Medya Kütüphanesi)
+            </label>
+            <select
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            >
+              <option value="">Varsayılan Ürün Fotoğrafı ({pack.productName.slice(0, 30)})</option>
+              {mediaItems.map((m) => (
+                <option key={m.id} value={m.url}>
+                  {m.name} ({m.tag || "medya"})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <label className="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={showLogo}
+              onChange={(e) => setShowLogo(e.target.checked)}
+              className="rounded accent-[#493326]"
+            />
+            PEKEFE Marka İmzasını Göster
+          </label>
+
+          <div className="flex items-center gap-2 pt-2">
+            <button
+              onClick={() => setRev((r) => r + 1)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#493326] text-[#F2EBDD] font-bold hover:bg-[#36241a] cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Önizlemeyi Yenile
+            </button>
+            <a
+              href={downloadUrl}
+              download
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#C58B32] text-white font-bold hover:opacity-90"
+            >
+              <Download className="w-3.5 h-3.5" /> PNG
+            </a>
+            <a
+              href={previewUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center p-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Canlı PNG Önizleme */}
+        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-[#292A28]/5 border border-slate-200 rounded-2xl p-4 min-h-[380px]">
+          <img
+            src={previewUrl}
+            alt={selectedSpec.name}
+            className="max-h-[520px] w-auto rounded-xl shadow-lg border border-black/10 object-contain"
+          />
+          <p className="text-[11px] text-slate-500 mt-3">
+            Tema: <strong>{PEKEFE_BRAND_THEMES[themeIndex]?.label}</strong> · Şablon: <strong>{selectedSpec.turkishName}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

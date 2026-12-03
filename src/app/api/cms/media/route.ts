@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth-helpers";
 import { writeFile, unlink } from "fs/promises";
 import path from "path";
 import fs from "fs";
@@ -13,13 +14,11 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: "desc" }
     });
 
-    // Seed default items if the media table is empty
+    // Seed clean PEKEFE brand items if the media table is empty
     if (items.length === 0) {
       const defaultItems = [
-        { name: "logo_dark.webp", url: "/uploads/logo_dark.png", size: "45 KB", tag: "logo", alt: "PEKEFE Geleneksel & Doğal Lezzetler Kurumsal Logosu" },
-        { name: "banner_honey.webp", url: "/uploads/banner_honey.jpg", size: "380 KB", tag: "banner", alt: "Arı Kovanı ve Bal Süzme Slayt Görseli" },
-        { name: "hive_wood.webp", url: "/uploads/hive_wood.png", size: "120 KB", tag: "product", alt: "304 Kalite Paslanmaz Krom Arı Kovanı" },
-        { name: "comb_wax.webp", url: "/uploads/comb_wax.png", size: "85 KB", tag: "product", alt: "Doğal Petek Mum Kalıbı Görseli" },
+        { name: "logo.png", url: "/logo.png", size: "45 KB", tag: "logo", alt: "PEKEFE Geleneksel Ürünler Kurumsal Logosu" },
+        { name: "pekefe-dut-pekmezi-kavanoz-tr.jpg", url: "/pekefe-dut-pekmezi-kavanoz-tr.jpg", size: "180 KB", tag: "product", alt: "PEKEFE İspir Dut Gün Pekmezi" },
       ];
 
       for (const d of defaultItems) {
@@ -50,8 +49,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST: Add new media (supports JSON link URL addition AND local file uploads)
+// POST: Add new media (Admin Protected)
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const contentType = request.headers.get("content-type") || "";
 
@@ -141,8 +143,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// DELETE: Delete a media item
+// DELETE: Delete a media item (Admin Protected)
 export async function DELETE(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

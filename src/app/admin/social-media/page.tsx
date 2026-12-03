@@ -2,13 +2,18 @@
 
 import { useEffect, useState } from "react";
 import {
+  BookOpen,
+  Calendar,
   Camera,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
   Globe,
   Image as ImageIcon,
+  LayoutDashboard,
+  LayoutTemplate,
   Loader2,
   MapPin,
   MessageCircle,
@@ -18,21 +23,28 @@ import {
   Send,
   Settings,
   Share2,
+  ShieldCheck,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import AiVisualStudioPanel from "@/components/admin/AiVisualStudioPanel";
 import { SocialPlatformEditors, VisualPreviewCard } from "@/components/admin/SocialPlatformEditors";
+import SocialBrandBrainTab from "@/components/admin/SocialBrandBrainTab";
+import SocialVisualTemplatesStudio from "@/components/admin/SocialVisualTemplatesStudio";
+import SocialCalendarApprovalTab from "@/components/admin/SocialCalendarApprovalTab";
+import ExtendedPlatformsView from "@/components/admin/ExtendedPlatformsView";
+import SocialAnalyticsTab from "@/components/admin/SocialAnalyticsTab";
 
-type MainView = "studio" | "settings";
-type PlatformTab = "visuals" | "instagram" | "facebook" | "whatsapp" | "youtube" | "googleBusiness";
+type MainView = "dashboard" | "studio" | "visualStudio" | "brandBrain" | "calendar" | "analytics" | "settings";
+type PlatformTab = "visuals" | "instagram" | "facebook" | "whatsapp" | "youtube" | "googleBusiness" | "extended";
 
 export default function AdminSocialMediaPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<MainView>("studio");
   const [selectedProductId, setSelectedProductId] = useState("");
+  const [selectedPillar, setSelectedPillar] = useState<"brand_story" | "product_spotlight" | "educational" | "campaign_sales">("product_spotlight");
   const [selectedTone, setSelectedTone] = useState<"viral" | "heritage" | "promo" | "luxury" | "ugc">("viral");
   const [customBrief, setCustomBrief] = useState("");
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
@@ -148,6 +160,7 @@ export default function AdminSocialMediaPage() {
         body: JSON.stringify({
           action: "generate",
           productId: selectedProductId,
+          pillar: selectedPillar,
           tone: selectedTone,
           customBrief,
         }),
@@ -260,38 +273,121 @@ export default function AdminSocialMediaPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
         <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-            <Share2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#6b1d2f] shrink-0" />
-            Sosyal Medya AI İçerik &amp; Otomatik Yayın Stüdyosu
+          <h1 className="text-lg sm:text-xl font-black text-[#493326] flex items-center gap-2.5">
+            <Share2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#C58B32] shrink-0" />
+            PEKEFE Brand Brain · AI Creative Studio &amp; Sosyal Medya Yönetimi
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Instagram (Post · Hikaye · Reels), WhatsApp, Facebook, YouTube Shorts &amp; Google İşletme — Yeni üründe otomatik kanca yöntemli üretim
+            10 Platform · 16 Düzenlenebilir Şablon · Product Truth · AI Guardrails · Zorunlu Yönetici Onaylı Yayın Sistemi
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <button
-            onClick={() => setView("studio")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              view === "studio"
-                ? "bg-[#6b1d2f] text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            İçerik Stüdyosu ({packs.length})
-          </button>
-          <button
-            onClick={() => setView("settings")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-              view === "settings"
-                ? "bg-[#6b1d2f] text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-            API &amp; Otomasyon Ayarları
-          </button>
+        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+          {[
+            { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+            { id: "studio", label: `Content Studio (${packs.length})`, icon: Sparkles },
+            { id: "visualStudio", label: "Visual Studio (16)", icon: LayoutTemplate },
+            { id: "brandBrain", label: "Brand Brain", icon: BookOpen },
+            { id: "calendar", label: "Takvim & Onay", icon: Calendar },
+            { id: "analytics", label: "Analitik & Loglar", icon: ShieldCheck },
+            { id: "settings", label: "API & Ayarlar", icon: Settings },
+          ].map((nav) => {
+            const Icon = nav.icon;
+            return (
+              <button
+                key={nav.id}
+                onClick={() => setView(nav.id as MainView)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  view === nav.id
+                    ? "bg-[#493326] text-[#F2EBDD] shadow-sm"
+                    : "bg-slate-100 text-slate-700 hover:bg-[#F2EBDD]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {nav.label}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {/* DASHBOARD VIEW */}
+      {view === "dashboard" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { label: "Toplam Üretim", value: data?.dashboardMetrics?.total ?? packs.length, cls: "bg-[#F2EBDD] text-[#493326]" },
+              { label: "Taslak / AI", value: data?.dashboardMetrics?.draft ?? 0, cls: "bg-blue-50 text-blue-800" },
+              { label: "İnceleme / Revizyon", value: data?.dashboardMetrics?.inReview ?? 0, cls: "bg-amber-50 text-amber-800" },
+              { label: "Onaylı", value: data?.dashboardMetrics?.approved ?? 0, cls: "bg-emerald-50 text-emerald-800" },
+              { label: "Planlanan", value: data?.dashboardMetrics?.scheduled ?? 0, cls: "bg-indigo-50 text-indigo-800" },
+              { label: "Yayınlanan / Hata", value: `${data?.dashboardMetrics?.published ?? 0} / ${data?.dashboardMetrics?.failed ?? 0}`, cls: "bg-slate-100 text-slate-800" },
+            ].map((kpi) => (
+              <div key={kpi.label} className={`rounded-2xl p-4 border border-black/5 ${kpi.cls}`}>
+                <p className="text-[11px] font-bold opacity-80">{kpi.label}</p>
+                <p className="text-2xl font-black mt-1">{kpi.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h2 className="text-sm font-black text-[#493326] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#C58B32]" />
+              10 Platform Gerçek API &amp; Yayın Durumu Matrisi
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {(data?.platformCapabilities || []).map((pl: any) => (
+                <div key={pl.id} className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-black text-[#292A28]">{pl.name}</span>
+                    <span
+                      className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                        pl.apiStatus === "REAL_API"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : pl.apiStatus === "WEBHOOK_ONLY"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {pl.apiStatus === "REAL_API" ? "GERÇEK API" : pl.apiStatus === "WEBHOOK_ONLY" ? "WEBHOOK" : "İÇERİK HAZIR"}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-500">{pl.handle}</p>
+                  <p className="text-[10px] text-slate-600 leading-snug">{pl.apiStatusLabel}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VISUAL STUDIO (16 TEMPLATES) VIEW */}
+      {view === "visualStudio" && (
+        <div className="space-y-5">
+          <SocialVisualTemplatesStudio pack={activePack} />
+          {activePack && <AiVisualStudioPanel pack={activePack} onUpdated={loadData} />}
+        </div>
+      )}
+
+      {/* BRAND BRAIN & PRODUCT TRUTH VIEW */}
+      {view === "brandBrain" && <SocialBrandBrainTab brandBrain={data?.brandBrain} />}
+
+      {/* CONTENT CALENDAR & APPROVAL CENTER VIEW */}
+      {view === "calendar" && (
+        <SocialCalendarApprovalTab
+          packs={packs}
+          onUpdated={loadData}
+          onPublishApproved={(pid) => handlePublish(pid, "all")}
+          publishingKey={publishingKey}
+        />
+      )}
+
+      {/* REAL ANALYTICS & PUBLISH LOGS VIEW */}
+      {view === "analytics" && (
+        <SocialAnalyticsTab
+          onRetryPublish={(pid, target) => handlePublish(pid, target)}
+          publishingKey={publishingKey}
+        />
+      )}
 
       {/* STUDIO VIEW */}
       {view === "studio" && (
@@ -345,54 +441,67 @@ export default function AdminSocialMediaPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-              <div className="md:col-span-4">
-                <label className="block text-[10px] font-bold text-rose-100/80 mb-1">Ürün Seçin</label>
+              <div className="md:col-span-3">
+                <label className="block text-[10px] font-bold text-amber-100/80 mb-1">Ürün Seçin (Product ID)</label>
                 <select
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-bold focus:outline-none"
+                  className="w-full px-3 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-bold focus:outline-none"
                 >
                   {(data?.products || []).map((p: any) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} — ₺{Number(p.price || 0).toLocaleString("tr-TR")}
+                      {p.name}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="md:col-span-3">
-                <label className="block text-[10px] font-bold text-rose-100/80 mb-1">Kampanya Tonu</label>
+              <div className="md:col-span-2">
+                <label className="block text-[10px] font-bold text-amber-100/80 mb-1">İçerik Stratejisi (4 Pillar)</label>
+                <select
+                  value={selectedPillar}
+                  onChange={(e) => setSelectedPillar(e.target.value as any)}
+                  className="w-full px-3 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-bold focus:outline-none"
+                >
+                  <option value="product_spotlight">B. Ürün Tanıtımı</option>
+                  <option value="brand_story">A. Marka Hikâyesi</option>
+                  <option value="educational">C. Bilgilendirici</option>
+                  <option value="campaign_sales">D. Kampanya &amp; Seçki</option>
+                </select>
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-[10px] font-bold text-amber-100/80 mb-1">Kampanya Tonu</label>
                 <select
                   value={selectedTone}
                   onChange={(e) => setSelectedTone(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-bold focus:outline-none"
+                  className="w-full px-3 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-bold focus:outline-none"
                 >
-                  <option value="viral">🔥 Viral Kanca &amp; Satış</option>
-                  <option value="heritage">🌿 İspir Hikayesi &amp; Doğallık</option>
-                  <option value="promo">🎁 Fırsat &amp; Kampanya Aciliyeti</option>
-                  <option value="luxury">💎 Premium Gurme Marka</option>
-                  <option value="ugc">🎬 Samimi Müşteri Dili (UGC)</option>
+                  <option value="viral">🔥 Kanca Odaklı</option>
+                  <option value="heritage">🌿 İspir Mirası</option>
+                  <option value="promo">🎁 Sezonluk Seçki</option>
+                  <option value="luxury">💎 Premium Artisan</option>
+                  <option value="ugc">🎬 Samimi Deneyim</option>
                 </select>
               </div>
               <div className="md:col-span-3">
-                <label className="block text-[10px] font-bold text-rose-100/80 mb-1">
-                  Özel Vurgu (İsteğe Bağlı)
+                <label className="block text-[10px] font-bold text-amber-100/80 mb-1">
+                  Özel Vurgu / Hedef Kitle (Fiyatsız)
                 </label>
                 <input
                   type="text"
                   value={customBrief}
                   onChange={(e) => setCustomBrief(e.target.value)}
-                  placeholder="Örn: Yeni hasat, %10 indirim..."
-                  className="w-full px-3.5 py-2.5 bg-white/15 border border-white/20 text-white placeholder:text-rose-200/70 rounded-xl text-xs focus:outline-none focus:bg-white/20"
+                  placeholder="Örn: İlk hasat, hediyelik seçki..."
+                  className="w-full px-3 py-2.5 bg-white/15 border border-white/20 text-white placeholder:text-amber-100/60 rounded-xl text-xs focus:outline-none focus:bg-white/20"
                 />
               </div>
               <div className="md:col-span-2">
                 <button
                   onClick={handleGenerate}
                   disabled={generating || !selectedProductId}
-                  className="w-full px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-lg disabled:opacity-60"
+                  className="w-full px-3 py-2.5 bg-[#C58B32] hover:bg-[#b57c27] text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-lg disabled:opacity-60"
                 >
                   {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  5 Platform Üret
+                  10 Platform Üret
                 </button>
               </div>
             </div>
@@ -518,8 +627,9 @@ export default function AdminSocialMediaPage() {
                       { id: "instagram", label: "Instagram (Post · Hikaye · Reels)", icon: Camera },
                       { id: "whatsapp", label: "WhatsApp", icon: MessageCircle },
                       { id: "facebook", label: "Facebook", icon: Globe },
-                      { id: "youtube", label: "YouTube Shorts", icon: PlayCircle },
+                      { id: "youtube", label: "YouTube (@pekefeispir)", icon: PlayCircle },
                       { id: "googleBusiness", label: "Google İşletme", icon: MapPin },
+                      { id: "extended", label: "TikTok · X · Threads · Pinterest · LinkedIn", icon: Share2 },
                     ].map((tab) => {
                       const Icon = tab.icon;
                       return (
@@ -574,8 +684,11 @@ export default function AdminSocialMediaPage() {
                     </div>
                   )}
 
+                  {/* EXTENDED 5 PLATFORMS (TIKTOK, X, THREADS, PINTEREST, LINKEDIN) */}
+                  {platformTab === "extended" && <ExtendedPlatformsView pack={activePack} />}
+
                   {/* MODERNIZED 5-PLATFORM EDITORS (INSTAGRAM, WHATSAPP, FACEBOOK, YOUTUBE, GOOGLE BUSINESS) */}
-                  {platformTab !== "visuals" && (
+                  {platformTab !== "visuals" && platformTab !== "extended" && (
                     <SocialPlatformEditors
                       pack={activePack}
                       platformTab={platformTab}

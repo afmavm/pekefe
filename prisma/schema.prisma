@@ -187,6 +187,9 @@ model Product {
   isDeal                   Boolean               @default(false)
   salesCount               Int                   @default(0)
 
+  // PEKEFE Brand Brain — Ürün Doğruluk Kartı (1:1)
+  productTruthCard         ProductTruthCard?
+
   @@index([category])
   @@index([createdAt])
   @@index([isDeleted])
@@ -1383,4 +1386,42 @@ model EmailLog {
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@map("email_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PEKEFE BRAND BRAIN — PRODUCT TRUTH DATABASE (20 Alanlı Ürün Bilgi Bankası)
+// ─────────────────────────────────────────────────────────────────────────────
+model ProductTruthCard {
+  id                 String    @id @default(cuid())
+  productId          String    @unique @map("product_id")
+  product            Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productGroup       String    @default("other") @map("product_group")
+  shortDescription   String?   @db.Text @map("short_description")
+  longDescription    String?   @db.LongText @map("long_description")
+  ingredients        String    @default("NEEDS_VERIFICATION") @db.Text
+  rawMaterial        String    @default("NEEDS_VERIFICATION") @db.Text @map("raw_material")
+  productionMethod   String    @default("NEEDS_VERIFICATION") @db.Text @map("production_method")
+  productionSteps    Json      @map("production_steps")
+  geographicalOrigin String    @default("İspir / Erzurum") @map("geographical_origin")
+  technicalSpecs     Json      @map("technical_specs")
+  brixValue          String    @default("NEEDS_VERIFICATION") @map("brix_value")
+  brixSource         String    @default("UNKNOWN") @map("brix_source")
+  hmfValue           String    @default("NEEDS_VERIFICATION") @map("hmf_value")
+  hmfSource          String    @default("UNKNOWN") @map("hmf_source")
+  nutritionFacts     String    @default("NEEDS_VERIFICATION") @db.Text @map("nutrition_facts")
+  storageConditions  String    @default("NEEDS_VERIFICATION") @db.Text @map("storage_conditions")
+  servingSuggestions Json      @map("serving_suggestions")
+  productionPhotos   Json      @map("production_photos")
+  verifiedBrandStory String    @default("NEEDS_VERIFICATION") @db.LongText @map("verified_brand_story")
+  allowedClaims      Json      @map("allowed_claims")
+  forbiddenClaims    Json      @map("forbidden_claims")
+  verificationStatus String    @default("PARTIAL") @map("verification_status")
+  verifiedBy         String?   @map("verified_by")
+  verifiedAt         DateTime? @map("verified_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([productGroup])
+  @@index([verificationStatus])
+  @@map("product_truth_cards")
 }

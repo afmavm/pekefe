@@ -35,14 +35,17 @@ const AI_FORMATS = [
   { id: "wa-card", label: "WhatsApp Kartı", size: "1080×1080 (1:1)" },
   { id: "fb-post", label: "Facebook Görseli", size: "1200×630 (16:9)" },
   { id: "gbp-post", label: "Google İşletme", size: "1200×900 (4:3)" },
+  { id: "yt-thumb", label: "YouTube Thumbnail", size: "1280×720 (16:9)" },
+  { id: "pinterest-pin", label: "Pinterest Pin", size: "1000×1500 (2:3)" },
+  { id: "linkedin-card", label: "LinkedIn Kurumsal", size: "1200×627" },
 ];
 
 const AI_STYLES = [
-  { id: "ispir-sunlight", label: "☀️ Güneşli İspir Yaylası", desc: "Doğal sabah güneşi & ahşap" },
-  { id: "marble-studio", label: "🏛️ Lüks Mermer Stüdyo", desc: "Bordo & krem mermer podyum" },
-  { id: "rustic-table", label: "🪵 Rustik Kahvaltı Sofrası", desc: "Ceviz masa & bakır kaşık" },
-  { id: "golden-cinematic", label: "🎬 Altın Saat Sinematik", desc: "Dramatik lüks reklam ışığı" },
-  { id: "minimal-cream", label: "🤍 Minimalist Krem", desc: "Modern traverten & gün ışığı" },
+  { id: "ispir-sunlight", label: "☀️ Güneşli İspir Yaylası", desc: "Doğal sabah güneşi & ham ahşap" },
+  { id: "marble-studio", label: "🏛️ Kestane & Keten Stüdyo", desc: "Kestane kahvesi & keten kremi podyum" },
+  { id: "rustic-table", label: "🪵 Rustik Kahvaltı Sofrası", desc: "Ceviz masa & el oyması ahşap kaşık" },
+  { id: "golden-cinematic", label: "🎬 Altın Saat Belgesel", desc: "Sıcak kehribar ışığı & doğal doku" },
+  { id: "minimal-cream", label: "🤍 Keten Kremi Minimal", desc: "Doğal taş, ham keten & gün ışığı" },
 ];
 
 const PROVIDER_LABELS: Record<string, { label: string; cls: string }> = {

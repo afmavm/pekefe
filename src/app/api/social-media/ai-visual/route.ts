@@ -5,6 +5,7 @@ import {
   saveSocialMediaConfig,
   AiGeneratedVisualItem,
 } from '@/lib/social-media-engine';
+import { getProductTruthById } from '@/lib/product-truth';
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
@@ -12,7 +13,15 @@ import path from 'path';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-type AiFormat = 'ig-post' | 'ig-story' | 'wa-card' | 'fb-post' | 'gbp-post';
+type AiFormat =
+  | 'ig-post'
+  | 'ig-story'
+  | 'wa-card'
+  | 'fb-post'
+  | 'gbp-post'
+  | 'yt-thumb'
+  | 'pinterest-pin'
+  | 'linkedin-card';
 type AiStyle =
   | 'ispir-sunlight'
   | 'marble-studio'
@@ -29,19 +38,22 @@ const FORMAT_SPECS: Record<
   'wa-card': { width: 1080, height: 1080, genW: 1024, genH: 1024, aspect: '1:1', label: 'WhatsApp Kartı' },
   'fb-post': { width: 1200, height: 630, genW: 1200, genH: 630, aspect: '16:9', label: 'Facebook Görseli' },
   'gbp-post': { width: 1200, height: 900, genW: 1152, genH: 864, aspect: '4:3', label: 'Google İşletme' },
+  'yt-thumb': { width: 1280, height: 720, genW: 1280, genH: 720, aspect: '16:9', label: 'YouTube Thumbnail' },
+  'pinterest-pin': { width: 1000, height: 1500, genW: 832, genH: 1248, aspect: '2:3', label: 'Pinterest Pin' },
+  'linkedin-card': { width: 1200, height: 627, genW: 1200, genH: 627, aspect: '1.91:1', label: 'LinkedIn Kurumsal' },
 };
 
 const STYLE_PROMPTS: Record<AiStyle, string> = {
   'ispir-sunlight':
-    'sun-drenched Anatolian highland terrace in Ispir Turkey, warm morning golden sunlight filtering through green mulberry leaves, rustic stone and warm walnut wood surface, scattered fresh walnuts and golden honey-like amber light, editorial gourmet food photography, shallow depth of field, 8k',
+    'sun-drenched Anatolian highland terrace in Ispir Turkey, warm morning golden sunlight filtering through green mulberry leaves, raw stone and aged walnut wood surface, warm linen cream (#F2EBDD) and earth sand (#B69A76) tones, editorial gourmet food photography, shallow depth of field, 8k',
   'marble-studio':
-    'luxury dark burgundy and warm cream veined Italian marble podium, soft architectural studio rim lighting, subtle golden dust particles, warm amber highlights, high-end Michelin gourmet commercial product backdrop, ultra clean composition, 8k',
+    'luxury chestnut brown (#493326) and warm linen cream (#F2EBDD) natural stone podium, soft architectural daylight rim lighting, subtle sun amber (#C58B32) highlights, high-end Anatolian artisan food commercial backdrop, ultra clean composition, 8k',
   'rustic-table':
-    'authentic artisanal Turkish breakfast wooden table made of aged walnut, carved wooden spoon, linen napkin, warm ceramic bowl of walnuts, soft window light, cozy heritage culinary magazine photography, rich textures, 8k',
+    'authentic artisanal Turkish breakfast wooden table made of aged walnut, carved wooden spoon, raw linen napkin (#F2EBDD), natural ceramic bowl, soft window light, cozy heritage culinary magazine photography, rich natural textures, 8k',
   'golden-cinematic':
-    'cinematic moody dark editorial photography, dramatic warm golden hour spotlight from the side, deep espresso and burgundy shadows, glowing amber droplets and natural organic textures, luxury gourmet advertising backdrop, 8k',
+    'cinematic moody dark editorial documentary photography, dramatic warm golden hour sunbeam from the side, deep chestnut brown (#493326) and charcoal (#292A28) shadows, warm sun amber (#C58B32) natural highlights, luxury artisan food backdrop, 8k',
   'minimal-cream':
-    'ultra-clean modern minimalist warm alabaster and travertine stone studio surface, soft diffused daylight, delicate natural botanical shadow of mulberry branch, Scandinavian-meets-Anatolian luxury organic skincare-grade food aesthetic, 8k',
+    'ultra-clean modern minimalist warm linen cream (#F2EBDD) and travertine stone studio surface, soft diffused daylight, delicate natural botanical shadow of mulberry branch, Scandinavian-meets-Anatolian artisan food aesthetic, 8k',
 };
 
 function escapeXml(str: string): string {
@@ -397,11 +409,24 @@ export async function POST(request: NextRequest) {
       body.engine === 'google' || body.engine === 'flux' ? body.engine : 'auto';
     const customPrompt = typeof body.customPrompt === 'string' ? body.customPrompt.trim() : '';
 
+    const referenceImageUrl =
+      typeof body.referenceImageUrl === 'string' && body.referenceImageUrl.trim()
+        ? body.referenceImageUrl.trim()
+        : '';
+
     const config = await getSocialMediaConfig();
     const pack = config.packs.find((p) => p.id === packId);
     if (!pack) {
       return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
     }
+
+    const truth = await getProductTruthById(pack.productId).catch(() => null);
+    const visualTruthGuard =
+      truth?.productGroup === 'ispir-horis'
+        ? 'Strictly savory Turkish breakfast table context (warm bread, tea, linen); NEVER depict sweet syrup or dessert toppings.'
+        : truth?.productGroup === 'ispir-dag-reyhani'
+          ? 'Cool shaded natural highland herb drying aesthetic; NEVER depict direct harsh sun boiling or syrup.'
+          : 'Strictly authentic natural daylight Anatolian artisan aesthetic; NEVER depict wood fire, smoke, or copper cauldrons.';
 
     const spec = FORMAT_SPECS[format];
     const finalPrompt = await buildEnrichedPrompt({
@@ -409,7 +434,7 @@ export async function POST(request: NextRequest) {
       productCategory: pack.productCategory || 'İspir Yöresel Ürünler',
       style,
       mode,
-      customPrompt,
+      customPrompt: [customPrompt, visualTruthGuard].filter(Boolean).join(' '),
     });
 
     let rawImageBuffer: Buffer | null = null;
@@ -443,7 +468,7 @@ export async function POST(request: NextRequest) {
 
     let finalPng: Buffer;
     if (mode === 'branded') {
-      const productBuf = await loadProductImageBuffer(pack.productImage);
+      const productBuf = await loadProductImageBuffer(referenceImageUrl || pack.productImage);
       finalPng = await buildBrandedComposite({
         bgBuffer: rawImageBuffer,
         productBuffer: productBuf,

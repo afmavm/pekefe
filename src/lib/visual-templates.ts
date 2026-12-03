@@ -1,0 +1,267 @@
+/**
+ * PEKEFE VISUAL INTELLIGENCE — 16 Profesyonel Düzenlenebilir Tasarım Şablonu & Visual Brand Book Paleti
+ * (Master Prompt Bölüm 3, 4 ve 9)
+ */
+
+export type VisualTemplateId =
+  | 'premium-product-post'
+  | 'product-carousel'
+  | 'brand-story'
+  | 'ispir-heritage'
+  | 'traditional-production'
+  | 'artisan-portrait'
+  | 'educational-infographic'
+  | 'customer-testimonial'
+  | 'product-launch'
+  | 'seasonal-campaign'
+  | 'instagram-story'
+  | 'reels-cover'
+  | 'youtube-thumbnail'
+  | 'youtube-documentary-cover'
+  | 'pinterest-pin'
+  | 'corporate-announcement';
+
+export interface VisualTemplateSpec {
+  id: VisualTemplateId;
+  name: string;
+  turkishName: string;
+  platform: string;
+  width: number;
+  height: number;
+  aspect: string;
+  defaultEyebrow: string;
+  defaultCta: string;
+  maxHeadlineWords?: number;
+  layoutKind: 'portrait-card' | 'story-vertical' | 'landscape-split' | 'youtube-thumb' | 'pinterest-vertical';
+  description: string;
+}
+
+export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
+  {
+    id: 'premium-product-post',
+    name: 'Premium Product Post',
+    turkishName: 'Premium Ürün Vitrini',
+    platform: 'Instagram Feed',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'PEKEFE · İSPİR 2014',
+    defaultCta: 'Ürünü & Hikâyeyi Keşfet → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'Ana ürün vitrini, kanca başlığı ve gerçek ürün fotoğrafı kompozisyonu.',
+  },
+  {
+    id: 'product-carousel',
+    name: 'Product Carousel',
+    turkishName: 'Ürün Karusel Slaytı',
+    platform: 'Instagram Carousel',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'KAYDIR & KEŞFET · 01',
+    defaultCta: 'Detaylar için kaydır →',
+    layoutKind: 'portrait-card',
+    description: 'Çok slaytlı ürün hikâyesi ve fark anlatımı için düzenli karusel şablonu.',
+  },
+  {
+    id: 'brand-story',
+    name: 'Brand Story',
+    turkishName: 'Marka Hikâyesi',
+    platform: 'Instagram / Facebook',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'İSPİR’DEN GELEN GELENEK · 2014',
+    defaultCta: 'Hikâyemizi Keşfet → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'PEKEFE 2014 kuruluş felsefesi, aile ustalığı ve kültürel miras anlatımı.',
+  },
+  {
+    id: 'ispir-heritage',
+    name: 'Ispir Heritage',
+    turkishName: 'İspir & Çoruh Mirası',
+    platform: 'Instagram / Pinterest',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'ÇORUH VADİSİ · COĞRAFİ MİRAS',
+    defaultCta: 'Coğrafyanın İzinde → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'İspir coğrafyası, yüksek rakım, iklim ve yöresel gastronomi kültürü.',
+  },
+  {
+    id: 'traditional-production',
+    name: 'Traditional Production',
+    turkishName: 'Geleneksel Üretim Gerçeği',
+    platform: 'Instagram / Facebook',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'DOĞRULANMIŞ ÜRETİM SÜRECİ',
+    defaultCta: 'Üretim Kültürümüzü İncele →',
+    layoutKind: 'portrait-card',
+    description: 'Visual Truth uyumlu, gerçek üretim aşamasını anlatan belgesel kart.',
+  },
+  {
+    id: 'artisan-portrait',
+    name: 'Artisan Portrait',
+    turkishName: 'Ustalık & Emek Portresi',
+    platform: 'Instagram / LinkedIn',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'USTALIK VE EMEK · PEKEFE',
+    defaultCta: 'Emeğin Hikâyesi → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'Gerçek üretici ve zanaatkâr anlatımı için sıcak editoryal portre kartı.',
+  },
+  {
+    id: 'educational-infographic',
+    name: 'Educational Infographic',
+    turkishName: 'Bilgilendirici İnfografik',
+    platform: 'Instagram / Pinterest',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'GASTRONOMİ REHBERİ · BİLİYOR MUYDUNUZ?',
+    defaultCta: 'Kaydet & Paylaş · pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'Brix, HMF, saklama koşulları ve ürün farkları için yüksek kaydetmeli infografik.',
+  },
+  {
+    id: 'customer-testimonial',
+    name: 'Customer Testimonial',
+    turkishName: 'Gerçek Müşteri Deneyimi',
+    platform: 'Instagram / Facebook',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'DOĞRULANMIŞ SOFRA DENEYİMİ',
+    defaultCta: 'Siz de Keşfedin → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'Yalnızca gerçek ve doğrulanmış müşteri yorumları için sade alıntı tasarımı.',
+  },
+  {
+    id: 'product-launch',
+    name: 'Product Launch',
+    turkishName: 'Yeni Ürün / İlk Hasat',
+    platform: 'Instagram / WhatsApp',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'YENİ MAHSUL · İLK HASAT',
+    defaultCta: 'İlk Hasadı Keşfet → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'Yeni ürün veya sezonun ilk hasadı için premium lansman kartı (fiyatsız).',
+  },
+  {
+    id: 'seasonal-campaign',
+    name: 'Seasonal Campaign',
+    turkishName: 'Sezonluk Özel Seçki',
+    platform: 'Instagram / Facebook',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'SEZONLUK SEÇKİ · PEKEFE İSPİR',
+    defaultCta: 'Seçkiyi İncele → pekefe.com',
+    layoutKind: 'portrait-card',
+    description: 'Bayram, kış sofrası veya özel gün seçkileri için pazaryeri dili olmayan lüks kart.',
+  },
+  {
+    id: 'instagram-story',
+    name: 'Instagram Story',
+    turkishName: 'Instagram Hikâye (9:16)',
+    platform: 'Instagram Story',
+    width: 1080,
+    height: 1920,
+    aspect: '9:16',
+    defaultEyebrow: 'PEKEFE · HİKÂYE',
+    defaultCta: 'Bağlantıya Dokun & Keşfet →',
+    layoutKind: 'story-vertical',
+    description: 'Üst/alt güvenli alan korumalı 9:16 dikey hikâye tasarımı.',
+  },
+  {
+    id: 'reels-cover',
+    name: 'Reels Cover',
+    turkishName: 'Reels / TikTok Kapak',
+    platform: 'Instagram Reels / TikTok',
+    width: 1080,
+    height: 1920,
+    aspect: '9:16',
+    defaultEyebrow: 'İSPİR’DEN KISA HİKÂYE · REELS',
+    defaultCta: 'İzlemek İçin Dokun →',
+    layoutKind: 'story-vertical',
+    description: '4:5 profil ızgarasında ortalanan güvenli alanlı dikey video kapağı.',
+  },
+  {
+    id: 'youtube-thumbnail',
+    name: 'YouTube Thumbnail',
+    turkishName: 'YouTube Kapak (Maks. 4 Kelime)',
+    platform: 'YouTube (@pekefeispir)',
+    width: 1280,
+    height: 720,
+    aspect: '16:9',
+    defaultEyebrow: 'PEKEFE İSPİR',
+    defaultCta: '@pekefeispir',
+    maxHeadlineWords: 4,
+    layoutKind: 'youtube-thumb',
+    description: 'Abartısız, sıfır clickbait, en fazla 3–4 kelimelik sinematik YouTube kapağı.',
+  },
+  {
+    id: 'youtube-documentary-cover',
+    name: 'YouTube Documentary Cover',
+    turkishName: 'YouTube Belgesel Kapağı',
+    platform: 'YouTube (@pekefeispir)',
+    width: 1920,
+    height: 1080,
+    aspect: '16:9',
+    defaultEyebrow: 'BELGESEL · ÇORUH VADİSİ',
+    defaultCta: 'PEKEFE BELGESEL SERİSİ',
+    maxHeadlineWords: 4,
+    layoutKind: 'youtube-thumb',
+    description: 'Uzun metraj üretim hikâyesi ve röportajlar için 1920×1080 sinematik kapak.',
+  },
+  {
+    id: 'pinterest-pin',
+    name: 'Pinterest Pin',
+    turkishName: 'Pinterest Gastronomi Pini',
+    platform: 'Pinterest',
+    width: 1000,
+    height: 1500,
+    aspect: '2:3',
+    defaultEyebrow: 'ANADOLU GASTRONOMİSİ · İSPİR',
+    defaultCta: 'Tarif & Ürün Detayı → pekefe.com',
+    layoutKind: 'pinterest-vertical',
+    description: '2:3 dikey arama odaklı tarif, servis fikri ve yöresel ürün pini.',
+  },
+  {
+    id: 'corporate-announcement',
+    name: 'Corporate Announcement',
+    turkishName: 'Kurumsal & B2B Duyuru',
+    platform: 'LinkedIn / Facebook',
+    width: 1200,
+    height: 627,
+    aspect: '1.91:1',
+    defaultEyebrow: 'PEKEFE KURUMSAL · 2014’TEN BERİ',
+    defaultCta: 'Kurumsal Hikâyemiz → pekefe.com',
+    layoutKind: 'landscape-split',
+    description: 'LinkedIn ve kurumsal iş ortaklıkları için vakur yatay duyuru kartı.',
+  },
+];
+
+export function getVisualTemplateSpec(id?: string | null): VisualTemplateSpec | null {
+  if (!id) return null;
+  return PEKEFE_VISUAL_TEMPLATES.find((t) => t.id === id) || null;
+}
+
+/**
+ * PEKEFE Visual Brand Book Resmi 5 Tema Varyantı
+ * Kestane Kahvesi #493326 · Güneş Kehribarı #C58B32 · Keten Kremi #F2EBDD · Koyu Antrasit #292A28 · Toprak #B69A76
+ */
+export const PEKEFE_BRAND_THEMES = [
+  { label: 'Kestane Editoryal', dot: 'bg-[#493326]' },
+  { label: 'Keten Kremi', dot: 'bg-[#F2EBDD] border border-[#B69A76]' },
+  { label: 'Koyu Antrasit', dot: 'bg-[#292A28]' },
+  { label: 'Toprak & Kehribar', dot: 'bg-[#B69A76]' },
+  { label: 'Yayla Orman (Yardımcı)', dot: 'bg-[#234232]' },
+] as const;

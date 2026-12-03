@@ -2,6 +2,24 @@ import { prisma, withTimeout } from '@/lib/prisma';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { slugifyTr } from '@/lib/category-utils';
 import { resolveWebRetailPrice } from '@/lib/pricing-resolver';
+import { retrieveBrandContext } from '@/lib/brand-brain';
+import {
+  buildProductTruthPromptBlock,
+  getProductTruthById,
+  type ProductTruthRecord,
+} from '@/lib/product-truth';
+import {
+  auditSocialPackWithGuardrails,
+  type GuardrailAuditReport,
+} from '@/lib/content-guardrails';
+import {
+  buildDefaultYoutubeTimestamps,
+  buildFallbackExtendedPlatforms,
+  enforceYoutubeThumbnailWordLimit,
+  normalizeExtendedPlatforms,
+  type ExtendedPlatformsContent,
+} from '@/lib/platform-intelligence';
+import { recordPublishLog } from '@/lib/social-analytics-publishing';
 import fs from 'fs';
 import path from 'path';
 
@@ -51,6 +69,45 @@ export function buildSocialVisualUrls(packId: string, absolute = false): SocialP
 
 export type SocialTone = 'viral' | 'heritage' | 'promo' | 'luxury' | 'ugc';
 
+export type ContentPillar =
+  | 'brand_story'
+  | 'product_spotlight'
+  | 'educational'
+  | 'campaign_sales';
+
+export type ApprovalStatus =
+  | 'DRAFT'
+  | 'AI_GENERATED'
+  | 'IN_REVIEW'
+  | 'REVISION_REQUIRED'
+  | 'APPROVED'
+  | 'SCHEDULED'
+  | 'PUBLISHED'
+  | 'FAILED';
+
+export interface ContentIntelligencePayload {
+  pillar: ContentPillar;
+  title: string;
+  hook: string;
+  story: string;
+  proof: string;
+  value: string;
+  mainCopy: string;
+  cta: string;
+  seoKeywords: string[];
+  visualBrief: string;
+  videoBrief: string;
+  alternativeCopy: string;
+  publishingRecommendation: string;
+  brandBrainSources: string[];
+  productTruthSnapshot?: {
+    productId: string;
+    productGroup: string;
+    verificationStatus: string;
+    needsVerificationFields: string[];
+  };
+}
+
 export interface AiGeneratedVisualItem {
   id: string;
   url: string;
@@ -74,7 +131,18 @@ export interface GeneratedSocialPack {
   generatedBy: 'gemini' | 'template';
   modelUsed?: string;
   tone?: SocialTone;
+  pillar?: ContentPillar;
+  targetAudience?: string;
+  publishGoal?: string;
+  contentTopic?: string;
   customBrief?: string;
+  approvalStatus?: ApprovalStatus;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  scheduledAt?: string | null;
+  reviewNote?: string | null;
+  guardrailAudit?: GuardrailAuditReport;
+  contentIntelligence?: ContentIntelligencePayload;
   aiScenePrompt?: string;
   aiGeneratedVisuals?: AiGeneratedVisualItem[];
   createdAt: string;
@@ -118,6 +186,8 @@ export interface GeneratedSocialPack {
   };
   youtube: {
     shortsTitle: string;
+    thumbnailText?: string;
+    timestamps?: string;
     seoDescription: string;
     script0_30s: string;
     tags: string[];
@@ -128,6 +198,7 @@ export interface GeneratedSocialPack {
     ctaUrl: string;
     localKeywords: string[];
   };
+  extendedPlatforms?: ExtendedPlatformsContent;
   publishStatus: {
     instagramPost?: { status: 'published' | 'failed' | 'pending'; externalId?: string; message?: string; at?: string };
     instagramStory?: { status: 'published' | 'failed' | 'pending'; externalId?: string; message?: string; at?: string };
@@ -195,7 +266,7 @@ function createDefaultSocialConfig(): SocialMediaConfig {
     },
     youtube: {
       enabled: true,
-      channelHandle: '@pekefe',
+      channelHandle: '@pekefeispir',
       webhookUrl: '',
     },
     googleBusiness: {
@@ -521,7 +592,12 @@ export function buildUtmUrl(baseUrl: string, source: string, medium = 'social', 
 
 export async function updateSocialPackContent(
   packId: string,
-  patch: Partial<Pick<GeneratedSocialPack, 'instagram' | 'facebook' | 'whatsapp' | 'youtube' | 'googleBusiness'>>
+  patch: Partial<
+    Pick<
+      GeneratedSocialPack,
+      'instagram' | 'facebook' | 'whatsapp' | 'youtube' | 'googleBusiness' | 'extendedPlatforms'
+    >
+  >
 ): Promise<GeneratedSocialPack | null> {
   const config = await getSocialMediaConfig();
   const idx = config.packs.findIndex((p) => p.id === packId);
@@ -551,7 +627,19 @@ export async function updateSocialPackContent(
     googleBusiness: patch.googleBusiness
       ? { ...existing.googleBusiness, ...patch.googleBusiness }
       : existing.googleBusiness,
+    extendedPlatforms: patch.extendedPlatforms
+      ? {
+          ...(existing.extendedPlatforms || ({} as any)),
+          ...patch.extendedPlatforms,
+        }
+      : existing.extendedPlatforms,
   };
+
+  const truth = await getProductTruthById(updated.productId).catch(() => null);
+  updated.guardrailAudit = auditSocialPackWithGuardrails(updated, truth);
+  if (!updated.guardrailAudit.passed) {
+    updated.approvalStatus = 'REVISION_REQUIRED';
+  }
 
   const nextPacks = [...config.packs];
   nextPacks[idx] = updated;
@@ -560,83 +648,199 @@ export async function updateSocialPackContent(
 }
 
 const TONE_INSTRUCTIONS: Record<SocialTone, string> = {
-  viral: 'TON: Dikkat çekici, merak uyandıran viral kanca (hook) odaklı, yüksek kaydetme/paylaşma ve satış dönüşümü hedefleyen dinamik dil.',
-  heritage: 'TON: Erzurum İspir yaylalarının 2014\'ten beri süregelen doğal üretim mirasını, güneşin doğal sıcaklığını, katkısızlığı ve güveni öne çıkaran sıcak hikaye anlatımı.',
-  promo: 'TON: Sınırlı taze hasat, fırsat ve aciliyet hissi oluşturan, net aksiyon çağrılı (CTA) kampanya ve satış odaklı dil.',
-  luxury: 'TON: Gurme, rafine, seçkin sofra kültürü ve hediyelik değerini vurgulayan premium lüks marka dili.',
-  ugc: 'TON: Gerçek bir müşteri/deneyim paylaşımı gibi samimi, doğal, abartısız ve doğrudan sohbet havasında UGC dili.',
+  viral: 'TON: Dikkat çekici, merak uyandıran, akışı durduran kanca (hook) odaklı, yüksek kaydetme/paylaşma hedefleyen vakur ve etkileyici dil.',
+  heritage: 'TON: Erzurum İspir ve Çoruh Vadisi\'nin 2014\'ten beri süregelen geleneksel üretim kültürünü, coğrafi mirası, ustalığı ve güveni öne çıkaran sıcak hikâye anlatımı.',
+  promo: 'TON: Yeni mahsul, sezonluk hasat veya özel gün vurgusunu PEKEFE\'nin premium ve zarif marka diliyle (fiyat yazmadan, pazaryeri indirim diline düşmeden) sunan kampanya dili.',
+  luxury: 'TON: Gurme, rafine, seçkin sofra kültürü ve hediyelik değerini vurgulayan premium artisan marka dili.',
+  ugc: 'TON: Gerçek bir deneyim paylaşımı gibi samimi, doğal, abartısız ve doğrudan sohbet havasında UGC dili.',
 };
 
+const PILLAR_INSTRUCTIONS: Record<ContentPillar, string> = {
+  brand_story:
+    'İÇERİK STRATEJİSİ (A — MARKA HİKÂYESİ): İspir coğrafyası, Çoruh Vadisi, dut ağaçları, geleneksel üretim kültürü, İlhan Efe ve Okan Efe\'nin gerçek anlatımları ve İspir gastronomi mirası odaklı anlatım.',
+  product_spotlight:
+    'İÇERİK STRATEJİSİ (B — ÜRÜN TANITIMI): Yalnızca Product Truth kartında doğrulanmış ürün özellikleri, hammadde, üretim yöntemi, doku, servis ve tüketim önerileri odaklı anlatım.',
+  educational:
+    'İÇERİK STRATEJİSİ (C — BİLGİLENDİRİCİ İÇERİK): Geleneksel üretim teknikleri, Brix/HMF kavramları (doğrulanmamış sayısal değer uydurmadan), pestil/köme kültürü, İspir şeker fasulyesi özellikleri ve doğru saklama koşulları odaklı bilimsel/kültürel anlatım.',
+  campaign_sales:
+    'İÇERİK STRATEJİSİ (D — KAMPANYA VE SATIŞ): Yeni ürün, sezonluk hasat, özel günler ve seçkin hediye paketleri için fiyat yazmadan, premium marka dilini koruyarak pekefe.com\'a yönlendiren anlatım.',
+};
+
+function buildFallbackContentIntelligence(
+  fallback: Omit<GeneratedSocialPack, 'id' | 'createdAt' | 'publishStatus'>,
+  pillar: ContentPillar,
+  truth: ProductTruthRecord | null,
+  brandBrainSources: string[]
+): ContentIntelligencePayload {
+  const hook = fallback.instagram.post.hook;
+  const story =
+    truth?.verifiedBrandStory ||
+    `Erzurum İspir ve Çoruh Vadisi'nin geleneksel mutfak mirasından sofralara ulaşan ${fallback.productName}.`;
+  const proof = truth
+    ? `Coğrafi Köken: ${truth.geographicalOrigin}. ${truth.technicalSpecs.filter((x) => !/NEEDS_VERIFICATION/i.test(x)).join(' · ')}.`
+    : `%100 katkısız, Erzurum İspir geleneksel PEKEFE üretimi.`;
+  const value =
+    truth?.servingSuggestions?.filter((s) => !/NEEDS_VERIFICATION/i.test(s)).slice(0, 2).join(' ') ||
+    `Doğal aromasını korumak için serin ve kuru ortamda muhafaza ediniz.`;
+  const cta = fallback.instagram.post.cta;
+
+  return {
+    pillar,
+    title: `${fallback.productName} — ${pillar === 'educational' ? 'Geleneksel Üretim & Bilgi Rehberi' : pillar === 'brand_story' ? 'İspir\'den Gelen Gelenek' : 'Gerçek İspir Farkı'}`,
+    hook,
+    story,
+    proof,
+    value,
+    mainCopy: [hook, '', story, '', proof, '', value, '', cta].join('\n'),
+    cta,
+    seoKeywords: [
+      'PEKEFE',
+      'İspir yöresel ürünler',
+      fallback.productName,
+      truth?.geographicalOrigin || 'Erzurum İspir',
+      'geleneksel üretim',
+    ],
+    visualBrief: `Keten Kremi (#F2EBDD) ve Kestane Kahvesi (#493326) tonlarında, Güneş Kehribarı (#C58B32) ince vurgulu, doğal gün ışığında gerçek ${fallback.productName} fotoğrafı merkezli editoryal kompozisyon. Sıfır fiyat, sıfır stok hissi.`,
+    videoBrief: `0-3sn: Yakın plan ürün dokusu + "${hook}" kancası. 3-15sn: İspir üretim/servis detayı. 15-25sn: Sofrada sunum + PEKEFE İspir 2014 imzası.`,
+    alternativeCopy: `${hook}\n\n${proof}\n\nDetaylı incelemek için: ${fallback.productUrl}`,
+    publishingRecommendation: 'En yüksek etkileşim için hafta içi 19:30–21:00 veya hafta sonu 10:30–12:00 saat aralığında, Instagram 4:5 Feed + 3 slayt Story eş zamanlı önerilir.',
+    brandBrainSources,
+    productTruthSnapshot: truth
+      ? {
+          productId: truth.productId,
+          productGroup: truth.productGroup,
+          verificationStatus: truth.verificationStatus,
+          needsVerificationFields: truth.needsVerificationFields,
+        }
+      : undefined,
+  };
+}
+
 /**
- * Google Gemini 2.5 Flash (otomatik yedekli) ile 5 platform
- * (Instagram Post/Story/Reels, Facebook, WhatsApp, YouTube Shorts, Google Business)
- * icin kanca yontemli, SEO uyumlu, etkilesim odakli icerik paketi ve AI gorsel sahne promptu uretir.
+ * PEKEFE CONTENT INTELLIGENCE ENGINE (Phase 4)
+ * Brand Brain + Product Truth Database + 4 İçerik Stratejisi + 5 Aşamalı Metin Mimarisi
+ * + AI Brand Guardrails ile denetlenen çoklu platform içerik paketi üretir.
  */
 export async function generateSocialPackForProduct(
   product: SocialProductInput,
-  options?: { tone?: SocialTone; customBrief?: string }
+  options?: {
+    tone?: SocialTone;
+    pillar?: ContentPillar;
+    targetAudience?: string;
+    publishGoal?: string;
+    contentTopic?: string;
+    customBrief?: string;
+  }
 ): Promise<GeneratedSocialPack> {
   const tone: SocialTone = options?.tone || 'viral';
+  const pillar: ContentPillar = options?.pillar || 'product_spotlight';
+  const targetAudience = String(options?.targetAudience || '').trim().slice(0, 160);
+  const publishGoal = String(options?.publishGoal || '').trim().slice(0, 160);
+  const contentTopic = String(options?.contentTopic || '').trim().slice(0, 200);
   const customBrief = String(options?.customBrief || '').trim().slice(0, 300);
-  const fallback = buildTemplatePack(product);
+
+  // 1. Product ID bazlı tek doğruluk kaynağı (Product Truth) ve seçici Brand Brain bağlamı
+  const productTruth = await getProductTruthById(String(product.id)).catch(() => null);
+  const boundProduct: SocialProductInput = productTruth
+    ? {
+        ...product,
+        id: productTruth.productId,
+        name: productTruth.productName,
+        slug: productTruth.productSlug,
+        category: productTruth.productCategory,
+        image: productTruth.productImages[0] || product.image,
+        shortDesc: productTruth.shortDescription,
+        desc: productTruth.longDescription,
+      }
+    : product;
+
+  const fallback = buildTemplatePack(boundProduct);
+  const brandBrain = retrieveBrandContext({
+    taskType: 'copy',
+    productName: boundProduct.name,
+    productCategory: fallback.productCategory,
+    platforms: ['instagram', 'facebook', 'whatsapp', 'youtube', 'googleBusiness', 'tiktok', 'x', 'threads', 'pinterest', 'linkedin'],
+  });
+
+  const fallbackIntelligence = buildFallbackContentIntelligence(
+    fallback,
+    pillar,
+    productTruth,
+    brandBrain.sourcesUsed
+  );
+
+  const fallbackExtended = buildFallbackExtendedPlatforms({
+    productName: boundProduct.name,
+    productUrl: fallback.productUrl,
+    hook: fallback.instagram.post.hook,
+    truth: productTruth,
+  });
+
   const apiKey = process.env.GEMINI_API_KEY || '';
 
   let finalCore: Omit<GeneratedSocialPack, 'id' | 'createdAt' | 'publishStatus'> = {
     ...fallback,
+    youtube: {
+      ...fallback.youtube,
+      thumbnailText: enforceYoutubeThumbnailWordLimit(fallback.instagram.post.hook, 4),
+      timestamps: buildDefaultYoutubeTimestamps(boundProduct.name),
+    },
+    extendedPlatforms: fallbackExtended,
     tone,
+    pillar,
+    targetAudience: targetAudience || undefined,
+    publishGoal: publishGoal || undefined,
+    contentTopic: contentTopic || undefined,
     customBrief: customBrief || undefined,
-    aiScenePrompt: `Editorial luxury Turkish gourmet food photography of ${product.name}, warm sunlit Anatolian walnut wood table, natural morning sunbeams, soft golden bokeh, shallow depth of field, 8k commercial studio lighting, ultra detailed, no text, no watermark`,
+    contentIntelligence: fallbackIntelligence,
+    aiScenePrompt: `Editorial luxury Anatolian food photography of ${boundProduct.name}, warm natural linen cream (#F2EBDD) and aged walnut wood table, golden hour sunlight, shallow depth of field, authentic artisan culinary documentary aesthetic, 8k, strictly no text, no watermark, no price tags`,
   };
 
   if (apiKey) {
-    const lowerCheck = `${product.name} ${fallback.productCategory} ${product.shortDesc || ''} ${product.desc || ''}`.toLocaleLowerCase('tr-TR');
-    const isHoris = /(horis|hores|peynir helva)/i.test(lowerCheck);
-    const isDairy = !isHoris && /(kaymak|tereyağ|tereyag|peynir|süt\b|sut\b)/i.test(lowerCheck);
-    const isHerb = /(reyhan|kekik|nane|baharat|çay\b|cay\b)/i.test(lowerCheck);
-    const isLegume = /(fasulye|bakliyat)/i.test(lowerCheck);
-    const isDriedFruit = /(aşma|asma|kayısı|kayisi|kuru dut|dut kurusu|kurusu)/i.test(lowerCheck);
+    const productTruthBlock = productTruth
+      ? buildProductTruthPromptBlock(productTruth)
+      : `Ürün Adı: ${boundProduct.name}\nKategori: ${fallback.productCategory}\nAçıklama: ${stripHtml(boundProduct.shortDesc || boundProduct.desc || '').slice(0, 450)}`;
 
-    const productSpecialGuidance = isHoris
-      ? `KRİTİK ÜRÜN KURALI (HORİS / İSPİR PEYNİR HELVASI):
-- Horis ASLA tatlı değildir! Metinlerin HİÇBİRİNDE "tatlı", "tatlısı", "şerbetli" veya "çay yanı tatlısı" DEME!
-- Horis: Civil peyniri, süt kaymağı, un ve tuz ile hazırlanan; HAFİF TUZLU, yoğun süt ve peynir aromalı, hafif ısıtıldığında LİF LİF UZAYAN geleneksel İspir KAHVALTILIĞIDIR. ("Her helva tatlı değildir!")
-- Tüketim: Kahvaltıda sıcak ekmek veya kete ile, hafif ısıtılarak servis edilir.
-- Alerjen: Süt ve gluten içerir.
-- PEKEFE Horis ürününü otomatik olarak "resmî coğrafi işaretli" olarak etiketleme.`
-      : isDairy
-        ? `ÜRÜN KURALI (SÜT / KURU KAYMAK): Yayla sütünden geleneksel kurutma ile hazırlanır; "dut şırası" veya "güneşte yoğunlaştırma" ifadelerini KULLANMA!`
-        : isHerb
-          ? `ÜRÜN KURALI (DAĞ REYHANI / BAHARAT): Gölgede doğal kurutma yapılır, yüksek rakım aroması korunur; "dut şırası" veya "tatlı" ifadelerini KULLANMA!`
-          : isLegume
-            ? `ÜRÜN KURALI (İSPİR FASULYESİ): Coğrafi İşaretli İspir şeker fasulyesi, ince kabuklu, kabuk atmayan, kolay pişen bakliyat; "dut şırası" veya "tatlı" ifadelerini KULLANMA!`
-            : isDriedFruit
-              ? `ÜRÜN KURALI (EKŞİ/TATLI AŞMA / KURU MEYVE): Kükürtsüz, ilave şekersiz, İspir güneşinde doğal kurutulmuş kuru meyve; komposto, hoşaf veya sağlıklı atıştırmalık olarak sunulur.`
-              : `ÜRÜN KURALI: Ürünün kendi kategorisine ve gerçek içeriğine %100 sadık kal. Pekmezler yüksek ateşte kaynatılmadan güneşin doğal sıcaklığında yoğunlaştırılır (Gün Pekmezi).`;
+    const prompt = `Sen PEKEFE Geleneksel Ürünler'in kıdemli Marka Stratejisti, Kreatif Direktörü ve Sosyal Medya İçerik Mimarısın.
 
-    const prompt = `Sen Türkiye'nin en iyi D2C e-ticaret sosyal medya, görsel yönetmen ve SEO stratejistisin.
-Marka: PEKEFE İspir Yöresel Ürünler (Erzurum İspir, 2014'ten beri %100 doğal, katkısız geleneksel İspir lezzetleri: dut gün pekmezi, yaprak pestil, cevizli köme, Coğrafi İşaretli İspir şeker fasulyesi, kuru kaymak, İspir peynir helvası/Horis, mor dağ reyhanı, güneş kurusu aşma, ham bal).
+${brandBrain.contextBlock}
 
-MARKA ANAYASASI (KESİN YASAKLAR):
-- ASLA "odun ateşi", "meşe odunu", "bakır kazan", "arı körüğü", "vakumlu düşük ısı", "şifa", "dut sirkesi" ifadelerini kullanma!
-- ASLA FİYAT YAZMA: Hiçbir gönderide, başlıkta, kancada, hikaye slaytında, Reels senaryosunda, WhatsApp mesajında veya Google İşletme özetinde fiyat, "TL", "₺", "sadece X TL" veya rakamsal ücret bilgisi YER ALMASIN! Amacımız fiyatla değil, merak ve kalite algısıyla kullanıcıyı pekefe.com'a çekmek.
+${productTruthBlock}
 
-KANCA TAKTİĞİ (SCROLL-STOPPING HOOK KURALI):
-- Her platformun ilk cümlesi (hook) kullanıcıyı akışta anında durduran keskin bir MERAK, ZITLIK, EZBER BOZMA veya SORU kancası olmalı.
-- "Geleneksel lezzetlerin en seçkin hali", "Yeni ürünümüz stoklarımızda", "Harika bir lezzet" gibi sıkıcı, jenerik girişleri ASLA KULLANMA!
-- Kancalar (instagram.post.hook, facebook.hook, story.slides[0].headline) doğrudan tasarım görselinin ana başlığına basılacağı için 6-11 kelimelik, vurucu, merak ettiren ve tek bakışta okunan cümleler olsun.
-${productSpecialGuidance}
-
-Ürün Adı: ${product.name}
-Kategori: ${fallback.productCategory}
-Ürün URL: ${fallback.productUrl}
-Açıklama: ${stripHtml(product.shortDesc || product.desc || '').slice(0, 450)}
+${PILLAR_INSTRUCTIONS[pillar]}
 ${TONE_INSTRUCTIONS[tone]}
-${customBrief ? `ÖZEL KAMPANYA VURGUSU / NOT: ${customBrief}` : ''}
+${contentTopic ? `İÇERİK KONUSU: ${contentTopic}` : ''}
+${targetAudience ? `HEDEF KİTLE: ${targetAudience}` : ''}
+${publishGoal ? `YAYIN AMACI: ${publishGoal}` : ''}
+${customBrief ? `ÖZEL KAMPANYA / NOT: ${customBrief}` : ''}
 
-Bu ürün için 5 platforma özel, HER PLATFORMUN KENDİ KURALLARINA VE SEO YAPISINA UYGUN, FİYATSIZ, GÜÇLÜ KANCA (HOOK) YÖNTEMLİ Türkçe içerik paketi ve İngilizce 1 adet fotogerçekçi reklam fotoğrafı arka plan sahne promptu ("aiScenePrompt", kesinlikle metin/yazı içermesin) üret.
+ÜRÜN URL: ${fallback.productUrl}
+
+ZORUNLU 5 AŞAMALI METİN MİMARİSİ:
+1. HOOK: İlk 1–2 cümlede akışı durduran merak, zıtlık veya soru kancası (6–11 kelimelik vurucu başlık). Jenerik reklam girişi YASAK.
+2. STORY: İspir, Çoruh Vadisi, coğrafya veya geleneksel ustalık hikâyesi.
+3. PROOF: Yalnızca yukarıdaki PRODUCT TRUTH kartındaki doğrulanmış bilgiler (DOĞRULANMADI yazan hiçbir Brix/HMF/besin değerini UYDURMA!).
+4. VALUE: Tüketim, servis veya saklama önerisi.
+5. CTA + BRAND SIGNATURE: Fiyat yazmadan (TL/₺ KESİNLİKLE YASAK) pekefe.com'a zarif yönlendirme.
+
+ÖNEMLİ: Her platform için AYRI, o platformun kullanıcı davranışına uygun özgün metin üret; aynı açıklamayı platformlar arasında kopyalama!
 Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
 {
-  "aiScenePrompt": "Photorealistic luxury editorial food photography background scene in English, no text, no logos...",
+  "aiScenePrompt": "Photorealistic editorial Anatolian food photography background scene in English, chestnut brown and warm linen cream natural tones, golden hour sunlight, no text, no logos, no price tags...",
+  "contentIntelligence": {
+    "title": "...",
+    "hook": "...",
+    "story": "...",
+    "proof": "...",
+    "value": "...",
+    "mainCopy": "...",
+    "cta": "...",
+    "seoKeywords": ["..."],
+    "visualBrief": "...",
+    "videoBrief": "...",
+    "alternativeCopy": "...",
+    "publishingRecommendation": "..."
+  },
   "instagram": {
     "post": { "hook": "...", "caption": "...", "hashtags": ["#..."], "cta": "..." },
     "story": { "slides": [
@@ -648,8 +852,15 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
   },
   "facebook": { "hook": "...", "postText": "...", "questionForEngagement": "...", "hashtags": ["#..."], "linkUrl": "${fallback.productUrl}" },
   "whatsapp": { "broadcastText": "...", "statusCaption": "..." },
-  "youtube": { "shortsTitle": "...", "seoDescription": "...", "script0_30s": "...", "tags": ["..."] },
-  "googleBusiness": { "summary": "...", "ctaType": "LEARN_MORE", "ctaUrl": "${fallback.productUrl}", "localKeywords": ["..."] }
+  "youtube": { "shortsTitle": "...", "thumbnailText": "Maks 3-4 kelime, clickbait yok", "timestamps": "00:00 ...\\n00:30 ...", "seoDescription": "...", "script0_30s": "...", "tags": ["..."] },
+  "googleBusiness": { "summary": "...", "ctaType": "LEARN_MORE", "ctaUrl": "${fallback.productUrl}", "localKeywords": ["..."] },
+  "extendedPlatforms": {
+    "tiktok": { "hook0_2s": "...", "asmrAndVisualFlow": "...", "voiceoverScript": "...", "caption": "...", "hashtags": ["#..."] },
+    "x": { "singlePost": "Maks 280 karakter", "thread": ["1/3 ...", "2/3 ...", "3/3 ..."] },
+    "threads": { "postText": "Samimi kısa sohbet, hashtag spam yok", "conversationPrompt": "..." },
+    "pinterest": { "pinTitle": "...", "pinDescription": "...", "boardSuggestion": "...", "keywords": ["..."], "linkUrl": "${fallback.productUrl}" },
+    "linkedin": { "headline": "...", "postText": "Kurumsal marka ve üretim hikâyesi", "hashtags": ["#..."] }
+  }
 }`;
 
     const candidateModels = [
@@ -668,7 +879,7 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
               generationConfig: {
-                temperature: 0.78,
+                temperature: 0.72,
                 responseMimeType: 'application/json',
               },
             }),
@@ -683,6 +894,7 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
         const parsed = JSON.parse(cleaned);
         if (parsed?.instagram?.post && parsed?.facebook && parsed?.youtube && parsed?.googleBusiness) {
           const cleanWaBroadcast = stripPriceMentions(parsed.whatsapp?.broadcastText || fallback.whatsapp.broadcastText);
+          const parsedCi = parsed.contentIntelligence || {};
           finalCore = {
             ...finalCore,
             generatedBy: 'gemini',
@@ -691,6 +903,25 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
               typeof parsed.aiScenePrompt === 'string' && parsed.aiScenePrompt.trim().length > 20
                 ? parsed.aiScenePrompt.trim()
                 : finalCore.aiScenePrompt,
+            contentIntelligence: {
+              ...fallbackIntelligence,
+              title: stripPriceMentions(parsedCi.title || fallbackIntelligence.title),
+              hook: stripPriceMentions(parsedCi.hook || parsed.instagram.post.hook || fallbackIntelligence.hook),
+              story: stripPriceMentions(parsedCi.story || fallbackIntelligence.story),
+              proof: stripPriceMentions(parsedCi.proof || fallbackIntelligence.proof),
+              value: stripPriceMentions(parsedCi.value || fallbackIntelligence.value),
+              mainCopy: stripPriceMentions(parsedCi.mainCopy || fallbackIntelligence.mainCopy),
+              cta: stripPriceMentions(parsedCi.cta || fallbackIntelligence.cta),
+              seoKeywords: Array.isArray(parsedCi.seoKeywords) && parsedCi.seoKeywords.length
+                ? parsedCi.seoKeywords.map((k: any) => String(k))
+                : fallbackIntelligence.seoKeywords,
+              visualBrief: stripPriceMentions(parsedCi.visualBrief || fallbackIntelligence.visualBrief),
+              videoBrief: stripPriceMentions(parsedCi.videoBrief || fallbackIntelligence.videoBrief),
+              alternativeCopy: stripPriceMentions(parsedCi.alternativeCopy || fallbackIntelligence.alternativeCopy),
+              publishingRecommendation: stripPriceMentions(
+                parsedCi.publishingRecommendation || fallbackIntelligence.publishingRecommendation
+              ),
+            },
             instagram: {
               post: {
                 ...fallback.instagram.post,
@@ -736,6 +967,13 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
               ...fallback.youtube,
               ...parsed.youtube,
               shortsTitle: stripPriceMentions(parsed.youtube.shortsTitle || fallback.youtube.shortsTitle),
+              thumbnailText: enforceYoutubeThumbnailWordLimit(
+                stripPriceMentions(parsed.youtube.thumbnailText || parsed.instagram.post.hook || fallback.instagram.post.hook),
+                4
+              ),
+              timestamps: stripPriceMentions(
+                parsed.youtube.timestamps || buildDefaultYoutubeTimestamps(boundProduct.name)
+              ),
               seoDescription: stripPriceMentions(parsed.youtube.seoDescription || fallback.youtube.seoDescription),
               script0_30s: stripPriceMentions(parsed.youtube.script0_30s || fallback.youtube.script0_30s),
             },
@@ -745,6 +983,11 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
               summary: stripPriceMentions(parsed.googleBusiness.summary || fallback.googleBusiness.summary),
               ctaUrl: fallback.productUrl,
             },
+            extendedPlatforms: normalizeExtendedPlatforms(
+              parsed.extendedPlatforms,
+              fallbackExtended,
+              stripPriceMentions
+            ),
           };
           break;
         }
@@ -754,13 +997,19 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
     }
   }
 
+  // 2. Yayın öncesi otomatik AI Brand Guardrails denetimi
+  const guardrailAudit = auditSocialPackWithGuardrails(finalCore, productTruth);
+  const approvalStatus: ApprovalStatus = guardrailAudit.passed ? 'AI_GENERATED' : 'REVISION_REQUIRED';
+
   const config = await getSocialMediaConfig();
-  const existingForProduct = config.packs.find((p) => p.productId === String(product.id));
+  const existingForProduct = config.packs.find((p) => p.productId === String(boundProduct.id));
 
   const packId = `soc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const pack: GeneratedSocialPack = {
     ...finalCore,
     id: packId,
+    approvalStatus,
+    guardrailAudit,
     createdAt: new Date().toISOString(),
     visuals: buildSocialVisualUrls(packId, false),
     aiGeneratedVisuals: existingForProduct?.aiGeneratedVisuals || [],
@@ -773,8 +1022,55 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
   return pack;
 }
 
+export async function updatePackWorkflow(
+  packId: string,
+  params: {
+    approvalStatus?: ApprovalStatus;
+    scheduledAt?: string | null;
+    reviewNote?: string | null;
+    actorEmail?: string | null;
+  }
+): Promise<GeneratedSocialPack | null> {
+  const config = await getSocialMediaConfig();
+  const idx = config.packs.findIndex((p) => p.id === packId);
+  if (idx === -1) return null;
+
+  const existing = config.packs[idx];
+  const truth = await getProductTruthById(existing.productId).catch(() => null);
+  const audit = auditSocialPackWithGuardrails(existing, truth);
+
+  const requestedStatus = params.approvalStatus || existing.approvalStatus || 'AI_GENERATED';
+  if ((requestedStatus === 'APPROVED' || requestedStatus === 'SCHEDULED') && !audit.passed) {
+    const firstBlock = audit.violations.find((v) => v.severity === 'BLOCK');
+    throw new Error(
+      `Guardrail engeli nedeniyle onaylanamaz: ${firstBlock?.message || 'Yasaklı ifade tespit edildi.'}`
+    );
+  }
+
+  const nowIso = new Date().toISOString();
+  const updated: GeneratedSocialPack = {
+    ...existing,
+    approvalStatus: requestedStatus,
+    guardrailAudit: audit,
+    scheduledAt: params.scheduledAt !== undefined ? params.scheduledAt : existing.scheduledAt,
+    reviewNote: params.reviewNote !== undefined ? params.reviewNote : existing.reviewNote,
+    ...(requestedStatus === 'APPROVED' || requestedStatus === 'SCHEDULED'
+      ? {
+          approvedBy: params.actorEmail || existing.approvedBy || 'admin',
+          approvedAt: nowIso,
+        }
+      : {}),
+  };
+
+  const nextPacks = [...config.packs];
+  nextPacks[idx] = updated;
+  await persistSocialConfig({ ...config, packs: nextPacks });
+  return updated;
+}
+
 /**
  * Bir icerik paketini secili platforma (veya 'all' ile bagli tum platformlara) otomatik yayinlar.
+ * MARKA ANAYASASI (Bölüm 13/14): Yayın öncesi yönetici onayı (APPROVED / SCHEDULED) ve Guardrail geçişi zorunludur.
  */
 export async function publishSocialPack(
   packId: string,
@@ -785,6 +1081,28 @@ export async function publishSocialPack(
   if (idx < 0) throw new Error('İçerik paketi bulunamadı.');
 
   const pack = { ...config.packs[idx], publishStatus: { ...(config.packs[idx].publishStatus || {}) } };
+
+  const currentApproval = pack.approvalStatus || 'AI_GENERATED';
+  if (!['APPROVED', 'SCHEDULED', 'PUBLISHED', 'FAILED'].includes(currentApproval)) {
+    throw new Error(
+      'Yayın öncesi yönetici onayı zorunludur. Lütfen önce "Onay Merkezi"nden içeriği ONAYLA (APPROVED) durumuna alın.'
+    );
+  }
+
+  const productTruth = await getProductTruthById(pack.productId).catch(() => null);
+  const prePublishAudit = auditSocialPackWithGuardrails(pack, productTruth);
+  pack.guardrailAudit = prePublishAudit;
+  if (!prePublishAudit.passed) {
+    pack.approvalStatus = 'REVISION_REQUIRED';
+    const nextPacks = [...config.packs];
+    nextPacks[idx] = pack;
+    await saveSocialMediaConfig({ packs: nextPacks });
+    const firstBlock = prePublishAudit.violations.find((v) => v.severity === 'BLOCK');
+    throw new Error(
+      `Marka Anayasası (Guardrail) yayın kilidi: ${firstBlock?.message || 'Yasaklı ifade tespit edildi.'}${firstBlock?.matchedText ? ` ("${firstBlock.matchedText}")` : ''}`
+    );
+  }
+
   const absVisuals = buildSocialVisualUrls(pack.id, true);
   const results: Record<string, any> = {};
   const nowIso = new Date().toISOString();
@@ -1030,6 +1348,29 @@ export async function publishSocialPack(
     });
   }
 
+  // Her denenen platform sonucunu kalıcı IntegrationLog tablosuna yaz (Hata / Başarı Denetim Logu)
+  for (const [platKey, resObj] of Object.entries(results)) {
+    const ok = Boolean((resObj as any)?.ok);
+    const msg = ok
+      ? `${pack.productName} başarıyla yayınlandı.`
+      : String((resObj as any)?.error || 'Yayınlama hatası');
+    await recordPublishLog({
+      packId: pack.id,
+      platform: platKey,
+      status: ok ? 'published' : 'failed',
+      message: msg,
+    });
+  }
+
+  const resultValues = Object.values(results);
+  const anyPublished = resultValues.some((r: any) => r?.ok);
+  const anyFailed = resultValues.some((r: any) => r && r.ok === false);
+  if (anyPublished) {
+    pack.approvalStatus = 'PUBLISHED';
+  } else if (anyFailed && resultValues.length > 0) {
+    pack.approvalStatus = 'FAILED';
+  }
+
   const nextPacks = [...config.packs];
   nextPacks[idx] = pack;
   await saveSocialMediaConfig({ packs: nextPacks });
@@ -1039,7 +1380,8 @@ export async function publishSocialPack(
 
 /**
  * Yeni urun eklendiginde (POST /api/products) arka planda cagrilir:
- * 5 platformluk kanca yontemli icerik paketini uretir ve bagli platformlara otomatik yayinlar.
+ * 5 platformluk kanca yontemli icerik paketini AI_GENERATED / IN_REVIEW olarak hazirlar.
+ * MARKA ANAYASASI (Bölüm 13/14): Yönetici onayı (APPROVED) olmadan canlı hesaplara otomatik yayın YAPILMAZ.
  */
 export async function handleNewProductSocialAutomation(
   product: SocialProductInput
@@ -1049,12 +1391,10 @@ export async function handleNewProductSocialAutomation(
     if (!config.enabled || !config.autoGenerateOnNewProduct) {
       return { generated: false };
     }
-    const pack = await generateSocialPackForProduct(product);
-    if (config.autoPublishOnNewProduct) {
-      await publishSocialPack(pack.id, 'all').catch((e) =>
-        console.warn('[SOCIAL AUTO-PUBLISH WARN]', e?.message)
-      );
-    }
+    const pack = await generateSocialPackForProduct(product, {
+      tone: 'heritage',
+      pillar: 'product_spotlight',
+    });
     return { generated: true, packId: pack.id };
   } catch (err: any) {
     console.warn('[SOCIAL AUTOMATION ERROR]', err?.message);

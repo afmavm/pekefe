@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma, withTimeout } from '@/lib/prisma';
 import { generateUBLXML, InvoiceData } from '@/modules/accounting/server/ubl-generator';
+import { parseOrderSummaryBackend } from '@/modules/orders/server/orderActions';
 import { v4 as uuidv4 } from 'uuid';
 import { requireAdmin } from '@/lib/auth-helpers';
 import { readLocalOrders } from '@/lib/jsonOrderDb';
@@ -112,6 +113,55 @@ export async function POST(request: Request) {
       }
     } catch (e) {}
 
+    const localMatch = readLocalOrders().find(
+      (o) => o.id === order.id || o.orderNumber === order.id
+    );
+    const orderTotalNum = typeof order.total?.toNumber === 'function' ? order.total.toNumber() : Number(order.total || 0);
+    const orderShippingNum = Math.max(
+      0,
+      typeof order.shippingFee?.toNumber === 'function'
+        ? order.shippingFee.toNumber()
+        : Number(order.shippingFee ?? localMatch?.shippingFee ?? 0)
+    );
+    const parsedOrderItems = await parseOrderSummaryBackend(
+      order.summary || localMatch?.summary || '',
+      orderTotalNum,
+      (localMatch as any)?.items,
+      orderShippingNum
+    );
+    const ublItems =
+      parsedOrderItems.length > 0
+        ? parsedOrderItems.map((it) => ({
+            name: it.name,
+            quantity: it.quantity,
+            unitCode: 'C62',
+            price: it.price,
+            taxRate: it.taxRate,
+          }))
+        : [
+            {
+              name: order.summary || 'PEKEFE Sipariş İçeriği',
+              quantity: 1,
+              unitCode: 'C62',
+              price: Math.round((Math.max(0, orderTotalNum - orderShippingNum) / 1.01) * 100) / 100,
+              taxRate: 1,
+            },
+            ...(orderShippingNum > 0
+              ? [
+                  {
+                    name: 'Kargo / Sevkiyat Bedeli',
+                    quantity: 1,
+                    unitCode: 'C62',
+                    price: Math.round((orderShippingNum / 1.20) * 100) / 100,
+                    taxRate: 20,
+                  },
+                ]
+              : []),
+          ];
+    const computedTaxAmount = Math.round(
+      ublItems.reduce((sum, it) => sum + it.price * it.quantity * (it.taxRate / 100), 0) * 100
+    ) / 100;
+
     const invoiceData: InvoiceData = {
       id: invoiceId,
       uuid: invoiceUuid,
@@ -137,15 +187,7 @@ export async function POST(request: Request) {
         city: "İstanbul",
         country: "Türkiye"
       },
-      items: [
-        {
-          name: order.summary || "PEKEFE Sipariş İçeriği",
-          quantity: 1,
-          unitCode: "C62",
-          price: Math.round((order.total.toNumber() / 1.01) * 100) / 100,
-          taxRate: 1
-        }
-      ]
+      items: ublItems
     };
 
     // 3. Generate XML
@@ -161,7 +203,7 @@ export async function POST(request: Request) {
           date: new Date(),
           dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
           totalAmount: order.total,
-          taxAmount: Math.round((order.total.toNumber() - (order.total.toNumber() / 1.01)) * 100) / 100,
+          taxAmount: computedTaxAmount,
           status: "Gönderildi",
           type: docType,
           externalLink: `/api/invoices/download/${invoiceId}`,

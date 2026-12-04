@@ -7,6 +7,29 @@ import { emailNotificationService } from '@/lib/email-notification-service';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { readLocalOrders } from '@/lib/jsonOrderDb';
 import { jsonNoCache } from '@/lib/noCacheResponse';
+import fs from 'fs';
+import path from 'path';
+
+function readPendingPaytrOrdersMap(): Map<string, any> {
+  const m = new Map<string, any>();
+  try {
+    const p = path.join(process.cwd(), 'data', 'paytr_pending_orders.json');
+    if (fs.existsSync(p)) {
+      const list = JSON.parse(fs.readFileSync(p, 'utf-8'));
+      if (Array.isArray(list)) {
+        for (const item of list) {
+          for (const rawKey of [item?.orderId, item?.merchantOid]) {
+            if (rawKey) {
+              const norm = String(rawKey).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+              if (norm) m.set(norm, item);
+            }
+          }
+        }
+      }
+    }
+  } catch {}
+  return m;
+}
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -53,8 +76,9 @@ export const GET = withAuth<any>(
         console.warn("[ORDERS API WARNING] Remote DB error, fallback to local disk DB:", dbErr);
       }
 
-      // Merge local orders from JSON disk DB
+      // Merge local orders from JSON disk DB + PayTR pending items backup
       const localOrders = readLocalOrders();
+      const pendingPaytrMap = readPendingPaytrOrdersMap();
       const map = new Map<string, any>();
       const aliasToKey = new Map<string, string>();
 
@@ -87,11 +111,24 @@ export const GET = withAuth<any>(
         const normKey = aliasToKey.get(rawNorm) || rawNorm;
         if (normKey) {
           const existing = map.get(normKey);
+          const pendingMatch = pendingPaytrMap.get(normKey) || pendingPaytrMap.get(rawNorm);
+          const resolvedItems =
+            Array.isArray(lo.items) && lo.items.length > 0
+              ? lo.items
+              : Array.isArray(existing?.items) && existing.items.length > 0
+                ? existing.items
+                : Array.isArray(pendingMatch?.items) && pendingMatch.items.length > 0
+                  ? pendingMatch.items
+                  : [];
+          const resolvedShipping = Number(
+            lo.shippingFee ?? existing?.shippingFee ?? pendingMatch?.shippingFee ?? 0
+          );
           map.set(normKey, {
             ...existing,
             id: existing?.id || lo.id,
             total: lo.amount ?? lo.total ?? existing?.total ?? 0,
-            shippingFee: lo.shippingFee ?? existing?.shippingFee ?? 0,
+            shippingFee: resolvedShipping,
+            items: resolvedItems,
             status: (() => {
               const exStatus = String(existing?.status || '');
               const loStatus = String(lo.status || '');
@@ -170,6 +207,12 @@ export const GET = withAuth<any>(
           totalAmount: Number(order.total),
           amount: Number(order.total),
           shippingFee: Number(order.shippingFee || 0),
+          items: (() => {
+            if (Array.isArray(order.items) && order.items.length > 0) return order.items;
+            const norm = String(order.id || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const pendingMatch = pendingPaytrMap.get(norm);
+            return Array.isArray(pendingMatch?.items) ? pendingMatch.items : [];
+          })(),
           method: order.method || "Belirtilmedi",
           date: order.date
             ? new Date(order.date).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })

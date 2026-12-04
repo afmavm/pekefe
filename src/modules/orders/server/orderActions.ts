@@ -312,9 +312,10 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
           continue;
         }
         
-        // Calculate items subtotal and tax amounts (Temel gıda KDV %1)
+        // Calculate items subtotal and tax amounts (Temel gıda KDV %1 · Kargo > 0 ise ayrı %20 satırı)
         let totalAmount = typeof order.total?.toNumber === "function" ? order.total.toNumber() : Number(order.total || order.amount || 0);
-        const parsed = await parseOrderSummaryBackend(order.summary || "", totalAmount, (order as any).items);
+        const orderShippingFee = Math.max(0, typeof order.shippingFee?.toNumber === "function" ? order.shippingFee.toNumber() : Number(order.shippingFee || 0));
+        const parsed = await parseOrderSummaryBackend(order.summary || "", totalAmount, (order as any).items, orderShippingFee);
         let taxAmount = parsed.reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
         if (taxAmount <= 0 && totalAmount > 0) {
           taxAmount = Math.round((totalAmount - (totalAmount / 1.01)) * 100) / 100;
@@ -373,8 +374,21 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
 /**
  * Backend Helper: Parses Order summary into individual item lists
  */
-export async function parseOrderSummaryBackend(summaryText: string, orderTotal?: number, rawItems?: any[]) {
-  // Öncelik 1: Gerçek sipariş kalemleri (gerçek birim fiyat, ölçü/varyant ve %1 gıda KDV)
+export async function parseOrderSummaryBackend(summaryText: string, orderTotal?: number, rawItems?: any[], shippingFee?: number) {
+  const safeShipping = Math.max(0, Number(shippingFee || 0));
+  const withShipping = (list: Array<{ name: string; quantity: number; price: number; taxRate: number }>) => {
+    if (safeShipping > 0 && !list.some((x) => /kargo|sevkiyat/i.test(x.name))) {
+      list.push({
+        name: "Kargo / Sevkiyat Bedeli",
+        quantity: 1,
+        price: Math.round((safeShipping / 1.20) * 100) / 100,
+        taxRate: 20,
+      });
+    }
+    return list;
+  };
+
+  // Öncelik 1: Gerçek sipariş kalemleri (gerçek birim fiyat, ölçü/varyant ve %1 gıda KDV; kargo ayrı satır)
   if (Array.isArray(rawItems) && rawItems.length > 0) {
     const mapped = rawItems
       .filter((it) => it && (it.name || it.productName))
@@ -391,11 +405,11 @@ export async function parseOrderSummaryBackend(summaryText: string, orderTotal?:
         return { name: fullName, quantity, price: netUnit, taxRate };
       });
     if (mapped.length > 0 && mapped.some((m) => m.price > 0)) {
-      return mapped;
+      return withShipping(mapped);
     }
   }
 
-  if (!summaryText) return [];
+  if (!summaryText) return withShipping([]);
 
   const cleanSummary = summaryText.replace(/^\[[^\]]+\]\s*/, "");
   let processedSummary = cleanSummary;
@@ -438,9 +452,10 @@ export async function parseOrderSummaryBackend(summaryText: string, orderTotal?:
     });
   }
 
-  if (orderTotal !== undefined && orderTotal > 0 && items.length > 0) {
+  const productGrossTotal = Math.max(0, Number(orderTotal || 0) - safeShipping);
+  if (productGrossTotal > 0 && items.length > 0) {
     const avgTaxRate = items[0]?.taxRate ?? 1;
-    const targetSubtotal = Math.round((orderTotal / (1 + avgTaxRate / 100)) * 100) / 100;
+    const targetSubtotal = Math.round((productGrossTotal / (1 + avgTaxRate / 100)) * 100) / 100;
     const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
 
     if (totalQty > 0) {
@@ -458,7 +473,7 @@ export async function parseOrderSummaryBackend(summaryText: string, orderTotal?:
     }
   }
 
-  return items;
+  return withShipping(items);
 }
 
 /**

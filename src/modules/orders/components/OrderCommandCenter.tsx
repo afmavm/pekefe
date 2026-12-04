@@ -181,9 +181,33 @@ export default function OrderCommandCenter() {
     return { cleanName: rawName.trim(), measure: "Standart Paket" };
   };
 
-  // Parsing Summary to Receipts Helper (Öncelik 1: Gerçek order.items, Öncelik 2: summary metni · Gıda KDV %1)
-  const parseOrderSummary = (summaryText: string, orderTotal?: number, rawItems?: any[]) => {
-    // 1. Siparişin gerçek items dizisi varsa birebir gerçek birim fiyat ve ölçü/varyant kullan
+  // Parsing Summary to Receipts Helper (Öncelik 1: Gerçek order.items · Kargo asla ürün fiyatına oranlanmaz!)
+  const parseOrderSummary = (
+    summaryText: string,
+    orderTotal?: number,
+    rawItems?: any[],
+    shippingFee?: number,
+    cargoCompany?: string
+  ) => {
+    const safeShipping = Math.max(0, Number(shippingFee || 0));
+    const appendShippingLine = (
+      list: Array<{ name: string; measure: string; quantity: number; price: number; taxRate: number; isShipping?: boolean }>
+    ) => {
+      if (safeShipping > 0 && !list.some((x) => x.isShipping || /kargo|sevkiyat/i.test(x.name))) {
+        const netShip = Math.round((safeShipping / 1.20) * 100) / 100;
+        list.push({
+          name: cargoCompany ? `Kargo / Sevkiyat Bedeli (${cargoCompany})` : "Kargo / Sevkiyat Bedeli",
+          measure: "Hizmet",
+          quantity: 1,
+          price: netShip,
+          taxRate: 20,
+          isShipping: true,
+        });
+      }
+      return list;
+    };
+
+    // 1. Siparişin gerçek items dizisi varsa sitedeki birebir gerçek birim fiyat ve ölçü/varyant kullan
     if (Array.isArray(rawItems) && rawItems.length > 0) {
       const mapped = rawItems
         .filter((it) => it && (it.name || it.productName))
@@ -202,14 +226,15 @@ export default function OrderCommandCenter() {
             quantity,
             price: netUnit,
             taxRate,
+            isShipping: isCargo,
           };
         });
       if (mapped.length > 0 && mapped.some((m) => m.price > 0)) {
-        return mapped;
+        return appendShippingLine(mapped);
       }
     }
 
-    if (!summaryText) return [];
+    if (!summaryText) return appendShippingLine([]);
 
     const cleanSummary = summaryText.replace(/^\[[^\]]+\]\s*/, "");
     let processedSummary = cleanSummary;
@@ -219,7 +244,7 @@ export default function OrderCommandCenter() {
     }
 
     const parts = processedSummary.split(/,\s*/);
-    const items: Array<{ name: string; measure: string; quantity: number; price: number; taxRate: number }> = [];
+    const items: Array<{ name: string; measure: string; quantity: number; price: number; taxRate: number; isShipping?: boolean }> = [];
 
     for (const part of parts) {
       const trimmedPart = part.trim();
@@ -251,12 +276,15 @@ export default function OrderCommandCenter() {
         quantity,
         price: 100,
         taxRate: isCargo ? 20 : 1,
+        isShipping: isCargo,
       });
     }
 
-    if (orderTotal !== undefined && orderTotal > 0 && items.length > 0) {
+    // Kargo bedelini kesinlikle ürün tutarından düş; kargo ürün birim fiyatlarına oranlanmasın!
+    const productGrossTotal = Math.max(0, Number(orderTotal || 0) - safeShipping);
+    if (productGrossTotal > 0 && items.length > 0) {
       const avgTaxRate = items[0]?.taxRate ?? 1;
-      const targetSubtotal = Math.round((orderTotal / (1 + avgTaxRate / 100)) * 100) / 100;
+      const targetSubtotal = Math.round((productGrossTotal / (1 + avgTaxRate / 100)) * 100) / 100;
       const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
 
       if (totalQty > 0) {
@@ -274,7 +302,7 @@ export default function OrderCommandCenter() {
       }
     }
 
-    return items;
+    return appendShippingLine(items);
   };
 
   const calculateLogisticDetails = (summaryText: string, parsedItems?: { name: string; quantity: number }[]) => {
@@ -661,16 +689,31 @@ export default function OrderCommandCenter() {
 
     const invoicesHtml = selectedOrders.map(order => {
       const clientAcc = findClientAccount(order.client);
-      let receiptItems = parseOrderSummary(order.summary, order.amount, (order as any).items);
+      const orderShipping = Math.max(0, Number((order as any).shippingFee || 0));
+      let receiptItems = parseOrderSummary(
+        order.summary,
+        order.amount,
+        (order as any).items,
+        orderShipping,
+        (order as any).cargoCompany
+      );
       if (!receiptItems || receiptItems.length === 0) {
         const netFallback = Math.round(((order.amount || 0) / 1.01) * 100) / 100;
         receiptItems = [{ name: order.summary || "PEKEFE Geleneksel Ürün", measure: "Standart Paket", quantity: 1, price: netFallback, taxRate: 1 }];
       }
 
       const subtotal = receiptItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const vat = receiptItems.reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
-      const grandTotal = order.amount && order.amount > 0 ? order.amount : subtotal + vat;
-      const primaryVatRate = receiptItems[0]?.taxRate ?? 1;
+      const vat1 = receiptItems
+        .filter((i) => (i.taxRate ?? 1) === 1)
+        .reduce((sum, item) => sum + (item.price * item.quantity * 0.01), 0);
+      const vat20 = receiptItems
+        .filter((i) => (i.taxRate ?? 1) === 20)
+        .reduce((sum, item) => sum + (item.price * item.quantity * 0.20), 0);
+      const vatOther = receiptItems
+        .filter((i) => (i.taxRate ?? 1) !== 1 && (i.taxRate ?? 1) !== 20)
+        .reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
+      const totalVat = vat1 + vat20 + vatOther;
+      const grandTotal = order.amount && order.amount > 0 ? order.amount : subtotal + totalVat;
 
       const itemsRowsHtml = receiptItems.map((item, idx) => `
         <tr style="border-bottom: 1px solid #f1f5f9; background-color: ${idx % 2 === 0 ? '#f8fafc' : '#ffffff'};">
@@ -749,9 +792,14 @@ export default function OrderCommandCenter() {
                 <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(subtotal)}</span>
               </div>
               <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                <span>KDV (%${primaryVatRate}):</span>
-                <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat)}</span>
+                <span>KDV (%1 — Gıda):</span>
+                <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat1 + vatOther)}</span>
               </div>
+              ${vat20 > 0 ? `
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
+                <span>KDV (%20 — Kargo):</span>
+                <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat20)}</span>
+              </div>` : ""}
               <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; color: ${primaryColor}; margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
                 <span>Genel Toplam:</span>
                 <span>₺${fmtTry(grandTotal)}</span>
@@ -1238,13 +1286,28 @@ export default function OrderCommandCenter() {
   // Single PDF print receipt handler
   const handlePrintSingleReceipt = (order: Order) => {
     const clientAcc = findClientAccount(order.client);
-    const receiptItems = parseOrderSummary(order.summary, order.amount, (order as any).items);
+    const orderShipping = Math.max(0, Number((order as any).shippingFee || 0));
+    const receiptItems = parseOrderSummary(
+      order.summary,
+      order.amount,
+      (order as any).items,
+      orderShipping,
+      (order as any).cargoCompany
+    );
     const fmtTry = (v: number) => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     const subtotal = receiptItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const vat = receiptItems.reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
-    const grandTotal = order.amount && order.amount > 0 ? order.amount : subtotal + vat;
-    const primaryVatRate = receiptItems[0]?.taxRate ?? 1;
+    const vat1 = receiptItems
+      .filter((i) => (i.taxRate ?? 1) === 1)
+      .reduce((sum, item) => sum + (item.price * item.quantity * 0.01), 0);
+    const vat20 = receiptItems
+      .filter((i) => (i.taxRate ?? 1) === 20)
+      .reduce((sum, item) => sum + (item.price * item.quantity * 0.20), 0);
+    const vatOther = receiptItems
+      .filter((i) => (i.taxRate ?? 1) !== 1 && (i.taxRate ?? 1) !== 20)
+      .reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
+    const totalVat = vat1 + vat20 + vatOther;
+    const grandTotal = order.amount && order.amount > 0 ? order.amount : subtotal + totalVat;
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
@@ -1347,9 +1410,14 @@ export default function OrderCommandCenter() {
                   <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(subtotal)}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                  <span>KDV (%${primaryVatRate}):</span>
-                  <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat)}</span>
+                  <span>KDV (%1 — Gıda):</span>
+                  <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat1 + vatOther)}</span>
                 </div>
+                ${vat20 > 0 ? `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
+                  <span>KDV (%20 — Kargo):</span>
+                  <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat20)}</span>
+                </div>` : ""}
                 <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; color: ${primaryColor}; margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
                   <span>Genel Toplam:</span>
                   <span>₺${fmtTry(grandTotal)}</span>

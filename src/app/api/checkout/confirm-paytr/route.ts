@@ -86,7 +86,15 @@ export async function POST(request: NextRequest) {
       pending?.summary ||
       `${cargoCompany ? `[${cargoCompany}] ` : ''}` +
         (items.length > 0
-          ? items.map((it: any) => `${it.name} (${it.quantity || 1})`).join(', ')
+          ? items
+              .map((it: any) => {
+                const baseName = String(it.name || '').trim();
+                const vLabel = String(it.variantLabel || it.weight || it.unit || '').trim();
+                const hasLabel = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
+                const displayName = vLabel && !hasLabel ? `${baseName} [${vLabel}]` : baseName;
+                return `${displayName} (${it.quantity || 1})`;
+              })
+              .join(', ')
           : `PayTR 3D Secure Siparişi`);
 
     // 1. Yerel JSON sipariş veritabanına kaydet

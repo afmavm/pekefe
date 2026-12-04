@@ -426,10 +426,11 @@ export default function CargoPage() {
       }).join("");
 
       return `
-        <div style="width: 100mm; height: 150mm; padding: 4.5mm; box-sizing: border-box; background: #fff; page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; border: 2px solid #000; color: #000; position: relative;">
+        <div class="label-sheet">
+        <div class="label-card">
           
           <!-- 1. ÜST BÖLÜM (LOGO & FİRMA BİLGİLERİ) -->
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 2mm; min-height: 16mm; box-sizing: border-box; gap: 3mm;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 2mm; min-height: 15mm; box-sizing: border-box; gap: 3mm;">
             <div style="display: flex; align-items: center; gap: 3mm; flex: 1; min-width: 0;">
               <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 13mm; max-width: 30mm; object-fit: contain;" onerror="this.style.display='none'" />
               <div style="min-width: 0;">
@@ -485,10 +486,10 @@ export default function CargoPage() {
 
           <!-- 4.5 HASSAS GIDA & ÖNCELİKLİ SEVKİYAT KARGO UYARI BANDI -->
           <div style="border: 2px solid #000; margin-top: 1.5mm; box-sizing: border-box; text-align: center;">
-            <div style="background: #000; color: #fff; padding: 1.4mm 1.5mm; font-size: 10.5px; font-weight: 900; letter-spacing: 0.3px; line-height: 1.15;">
+            <div style="background: #000; color: #fff; padding: 1.3mm 1.5mm; font-size: 9.4px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.15; white-space: nowrap;">
               ▲ DİKKAT: HASSAS GIDA &amp; CAM AMBALAJ — KIRILIR ▲
             </div>
-            <div style="background: #fff; color: #000; padding: 1.1mm 1.5mm; font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.3;">
+            <div style="background: #fff; color: #000; padding: 1mm 1.5mm; font-size: 8.2px; font-weight: 900; letter-spacing: 0.15px; line-height: 1.3;">
               ÖNCELİKLİ SEVKİYAT · BEKLETMEYİNİZ<br />ÜSTÜNE AĞIR YÜK KOYMAYINIZ · DİK TAŞIYINIZ
             </div>
           </div>
@@ -543,26 +544,117 @@ export default function CargoPage() {
           </div>
 
         </div>
+        </div>
       `;
     }).join("");
 
     printWindow.document.write(`
-      <html>
+      <html lang="tr">
         <head>
-          <title>Sevkiyat Adres Etiketleri (A6 Termal - 100x150mm)</title>
+          <meta charset="UTF-8" />
+          <title>Sevkiyat Adres Etiketleri — PEKEFE</title>
+          <style id="dynamic-page-style">
+            @page { size: 100mm 150mm; margin: 2mm; }
+          </style>
           <style>
-            @page { size: 100mm 150mm; margin: 0; }
-            body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            * { box-sizing: border-box; }
+            body {
+              margin: 0;
+              padding: 0;
+              background: #f1f5f9;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .print-toolbar {
+              position: sticky;
+              top: 0;
+              z-index: 100;
+              background: #0f172a;
+              color: #fff;
+              padding: 12px 20px;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
+              box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            }
+            .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+            .toolbar-title { font-size: 13px; font-weight: 800; color: #f8fafc; }
+            .size-btn {
+              background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+              padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+            }
+            .size-btn:hover { background: #334155; color: #fff; }
+            .size-btn.active { background: #f97316; color: #fff; border-color: #f97316; }
+            .print-btn {
+              background: #10b981; color: #fff; border: none;
+              padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer;
+            }
+            .print-btn:hover { background: #059669; }
+            .preview-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 24px 16px 40px; }
+            .label-sheet {
+              background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+              display: flex; align-items: stretch; justify-content: center; transition: all 0.2s ease;
+            }
+            .label-card {
+              width: 96mm; height: 146mm; padding: 4mm; background: #fff;
+              display: flex; flex-direction: column; justify-content: space-between;
+              border: 2px solid #000; color: #000; position: relative;
+            }
+            body[data-paper="thermal"] .label-sheet { width: 100mm; height: 150mm; padding: 2mm; }
+            body[data-paper="thermal"] .label-card { width: 96mm; height: 146mm; zoom: 1; }
+            body[data-paper="a6"] .label-sheet { width: 105mm; height: 148mm; padding: 3mm; }
+            body[data-paper="a6"] .label-card { width: 99mm; height: 142mm; zoom: 1; }
+            body[data-paper="a5"] .label-sheet { width: 148mm; height: 210mm; padding: 7mm; }
+            body[data-paper="a5"] .label-card { width: 96mm; height: 140mm; zoom: 1.38; }
+            body[data-paper="a4"] .label-sheet { width: 210mm; height: 297mm; padding: 10mm; }
+            body[data-paper="a4"] .label-card { width: 96mm; height: 140mm; zoom: 1.96; }
             @media print {
-              body { background: #fff; }
-              div { border-color: #000 !important; }
+              body { background: #fff !important; }
+              .print-toolbar { display: none !important; }
+              .preview-stage { padding: 0 !important; gap: 0 !important; display: block !important; }
+              .label-sheet {
+                box-shadow: none !important; width: auto !important; height: auto !important;
+                padding: 0 !important; margin: 0 auto !important; display: flex !important; justify-content: center !important;
+              }
+              .label-sheet:not(:last-child) { page-break-after: always; break-after: page; }
+              .label-card { border-color: #000 !important; }
             }
           </style>
         </head>
-        <body onload="window.print()">
-          <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0px;">
+        <body data-paper="thermal">
+          <div class="print-toolbar">
+            <div class="toolbar-group">
+              <span class="toolbar-title">🖨️ Kağıt Boyutu:</span>
+              <button type="button" class="size-btn active" onclick="setPaper('thermal', this)">100×150 mm (Termal)</button>
+              <button type="button" class="size-btn" onclick="setPaper('a6', this)">A6 (105×148 mm)</button>
+              <button type="button" class="size-btn" onclick="setPaper('a5', this)">A5 (148×210 mm)</button>
+              <button type="button" class="size-btn" onclick="setPaper('a4', this)">A4 (210×297 mm)</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="print-btn" onclick="window.print()">🖨️ Yazdır</button>
+            </div>
+          </div>
+          <div class="preview-stage">
             ${labelsHtml}
           </div>
+          <script>
+            const PAGE_RULES = {
+              thermal: '@page { size: 100mm 150mm; margin: 2mm; }',
+              a6: '@page { size: A6 portrait; margin: 3mm; }',
+              a5: '@page { size: A5 portrait; margin: 7mm; }',
+              a4: '@page { size: A4 portrait; margin: 10mm; }'
+            };
+            function setPaper(mode, btn) {
+              document.body.setAttribute('data-paper', mode);
+              const styleEl = document.getElementById('dynamic-page-style');
+              if (styleEl && PAGE_RULES[mode]) styleEl.textContent = PAGE_RULES[mode];
+              document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+              if (btn) btn.classList.add('active');
+            }
+          </script>
         </body>
       </html>
     `);

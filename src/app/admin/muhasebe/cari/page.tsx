@@ -712,9 +712,9 @@ export default function CariPage() {
     const dateStr = data.date ? new Date(data.date).toLocaleString("tr-TR") : new Date().toLocaleString("tr-TR");
     const amountInWords = sayiyiYaziyaCevir(data.amount);
     
-    const companyName = "Pekefe Geleneksel GIDA TARIM HAYVANCILIK SAN. VE TIC. LTD. STI.";
-    const companyAddress = "Kayseri OSB 1. Cadde No: 5, Kayseri, Turkiye";
-    const companyTax = "Kayseri V.D. - 1234567890";
+    const companyName = "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+    const companyAddress = "Çamlıca Mah. No:00, İspir / ERZURUM";
+    const companyTax = "İspir V.D. - 3250088534";
     
     const clientCode = account.cariKod || "-";
     const clientTax = (account.taxOffice && account.taxNo) ? `${account.taxOffice} - ${account.taxNo}` : (account.taxNo || account.tckn || "-");
@@ -802,20 +802,20 @@ export default function CariPage() {
             <p style="margin: 0; font-weight: 800; color: #475569; text-transform: uppercase;">${isOdeme ? "Teslim Eden (Odeyen)" : "Teslim Eden (Musteri)"}</p>
             <p style="margin: 4px 0 0 0; color: #94a3b8; font-size: 9px;">Ad Soyad / Imza</p>
             <div style="height: 60px;"></div>
-            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? "Pekefe Geleneksel LTD. STI." : data.cariName}</p>
+            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? "PEKEFE İspir Yöresel Ürünler" : data.cariName}</p>
           </div>
           <div>
             <p style="margin: 0; font-weight: 800; color: #475569; text-transform: uppercase;">${isOdeme ? "Teslim Alan (Alici)" : "Teslim Alan (Tahsil Eden)"}</p>
             <p style="margin: 4px 0 0 0; color: #94a3b8; font-size: 9px;">Ad Soyad / Kase / Imza</p>
             <div style="height: 60px;"></div>
-            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? data.cariName : "Pekefe Geleneksel LTD. STI."}</p>
+            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? data.cariName : "PEKEFE İspir Yöresel Ürünler"}</p>
           </div>
         </div>
 
         <!-- Footer Notice -->
         <div style="margin-top: 40px; border-top: 1px solid #cbd5e1; padding-top: 15px; text-align: center; font-size: 9px; color: #94a3b8; line-height: 1.4;">
           <p style="margin: 0; font-weight: 700; color: #64748b;">Bu belge sistem uzerinden dijital olarak olusturulmustur ve mali degeri yoktur.</p>
-          <p style="margin: 3px 0 0 0;">Pekefe Aricilik Gida Tarim Hayvancilik San. ve Tic. Ltd. Sti. | Kayseri, Turkiye</p>
+          <p style="margin: 3px 0 0 0;">PEKEFE İspir Yöresel Ürünler | Çamlıca Mah. No:00 İspir / Erzurum | www.pekefe.com</p>
         </div>
 
       </div>
@@ -878,13 +878,13 @@ export default function CariPage() {
       doc.setFont("Helvetica", "bold");
       doc.setFontSize(11);
       doc.setTextColor(15, 23, 42);
-      doc.text("Pekefe Geleneksel GIDA TARIM HAYVANCILIK LTD. STI.", 14, 21);
+      doc.text("PEKEFE ISPIR YORESEL URUNLER", 14, 21);
 
       doc.setFont("Helvetica", "normal");
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
-      doc.text("Kayseri OSB 1. Cadde No: 5, Kayseri, Turkiye", 14, 25);
-      doc.text("Kayseri V.D. - 1234567890", 14, 29);
+      doc.text("Camlica Mah. No:00, Ispir / ERZURUM", 14, 25);
+      doc.text("Ispir V.D. - 3250088534", 14, 29);
 
       // --- Receipt Badge ---
       doc.setFillColor(isOdeme ? 254 : 254, isOdeme ? 242 : 242, isOdeme ? 242 : 235); // Solid light red or orange background
@@ -1012,8 +1012,8 @@ export default function CariPage() {
       doc.setFont("Helvetica", "bold");
       doc.setFontSize(9);
       doc.setTextColor(15, 23, 42);
-      doc.text(isOdeme ? "Pekefe Geleneksel LTD. STI." : sanitize(data.cariName).substring(0, 38), 30, 174);
-      doc.text(isOdeme ? sanitize(data.cariName).substring(0, 38) : "Pekefe Geleneksel LTD. STI.", 125, 174);
+      doc.text(isOdeme ? "PEKEFE Ispir Yoresel Urunler" : sanitize(data.cariName).substring(0, 38), 30, 174);
+      doc.text(isOdeme ? sanitize(data.cariName).substring(0, 38) : "PEKEFE Ispir Yoresel Urunler", 125, 174);
 
       // --- Footer Notice ---
       doc.setDrawColor(226, 232, 240);
@@ -1023,7 +1023,7 @@ export default function CariPage() {
       doc.setFontSize(7.5);
       doc.setTextColor(100, 116, 139); // Improved contrast from 148, 163, 184
       doc.text("Bu belge sistem uzerinden dijital olarak olusturulmustur ve resmi mali degeri yoktur.", 45, 197);
-      doc.text("Pekefe Aricilik Gida Tarim Hayvancilik San. ve Tic. Ltd. Sti.", 68, 201);
+      doc.text("PEKEFE Ispir Yoresel Urunler | Camlica Mah. No:00 Ispir / Erzurum | www.pekefe.com", 48, 201);
 
       doc.save(isOdeme ? `Odeme_Fisi_${receiptNo}.pdf` : `Tahsilat_Makbuzu_${receiptNo}.pdf`);
       toast.success(isOdeme ? "📥 PDF Fişi indirildi." : "📥 PDF Makbuzu indirildi.");

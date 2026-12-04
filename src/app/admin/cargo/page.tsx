@@ -228,10 +228,11 @@ export default function CargoPage() {
       return;
     }
 
-    const companyName = settings?.companyName ? `PEKEFE · ${settings.companyName}` : "PEKEFE · İLHAN EFE";
+    const rawCompanyName = settings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+    const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
     const companyAddress = settings?.contactAddress || "Çamlıca Mah. No: 00, İspir / ERZURUM";
     const companyPhone = settings?.contactPhone || settings?.companyGsm || "0534 270 91 40";
-    const companyTaxNo = settings?.companyTaxNo || "29353587754";
+    const companyTaxNo = settings?.companyTaxNo || "3250088534";
     const logoUrl = settings?.logoUrl || "/logo.png";
     const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
 
@@ -241,7 +242,21 @@ export default function CargoPage() {
         trackingNumber = o.orderNumber || o.id.slice(-8).toUpperCase();
       }
 
-      const parseOrderItems = (summaryText?: string) => {
+      const parseOrderItems = (summaryText?: string, rawItems?: any[]) => {
+        if (Array.isArray(rawItems) && rawItems.length > 0) {
+          return rawItems
+            .filter((it: any) => !/kargo|sevkiyat/i.test(String(it?.name || "")))
+            .map((it: any) => {
+              const name = String(it?.name || "Ürün").trim();
+              const explicitMeasure = String(it?.variantLabel || it?.weight || it?.measure || "").trim();
+              const weightMatch = name.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|gram))\b/i);
+              return {
+                name,
+                measure: explicitMeasure || (weightMatch ? weightMatch[1] : ""),
+                quantity: Math.max(1, Number(it?.quantity || 1)),
+              };
+            });
+        }
         if (!summaryText) return [];
         const cleanSummary = summaryText.replace(/^\[[^\]]+\]\s*/, "");
         let processedSummary = cleanSummary;
@@ -250,7 +265,7 @@ export default function CargoPage() {
           processedSummary = platformMatch[1];
         }
         const parts = processedSummary.split(/,\s*/);
-        const items: { name: string; quantity: number }[] = [];
+        const items: { name: string; measure?: string; quantity: number }[] = [];
         for (const part of parts) {
           const trimmed = part.trim();
           if (!trimmed) continue;
@@ -269,7 +284,8 @@ export default function CargoPage() {
             name = suffixMatch[1].trim();
             quantity = parseInt(suffixMatch[2], 10);
           }
-          items.push({ name, quantity });
+          const weightMatch = name.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|gram))\b/i);
+          items.push({ name, measure: weightMatch ? weightMatch[1] : "", quantity });
         }
         return items;
       };
@@ -343,7 +359,7 @@ export default function CargoPage() {
         };
       };
 
-      const orderItems = parseOrderItems(o.summary);
+      const orderItems = parseOrderItems(o.summary, (o as any).items);
       const logistics = calculateLogisticDetails(orderItems);
 
       // Gerçek Kargo Taşıyıcı
@@ -351,15 +367,20 @@ export default function CargoPage() {
         (o.summary && o.summary.startsWith("[") ? o.summary.match(/^\[([^\]|]+)/)?.[1]?.trim() : null) || 
         "Yurtiçi Kargo";
 
-      // Tarih / Saat formatlama (gerçek veriden)
+      // Tarih / Saat formatlama (TR DD.MM.YYYY tarihlerini bozmadan koru)
       const formatOrderDate = (dateStr?: string) => {
         if (!dateStr) return new Date().toLocaleDateString("tr-TR");
+        const trimmed = String(dateStr).trim();
+        const trMatch = trimmed.match(/^(\d{2}\.\d{2}\.\d{4})(?:[\s,-]+(\d{2}:\d{2}))?/);
+        if (trMatch) {
+          return trMatch[2] ? `${trMatch[1]} - ${trMatch[2]}` : trMatch[1];
+        }
         try {
-          const d = new Date(dateStr);
-          if (isNaN(d.getTime())) return dateStr;
+          const d = new Date(trimmed);
+          if (isNaN(d.getTime())) return trimmed;
           return `${d.toLocaleDateString("tr-TR")} - ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
         } catch {
-          return dateStr;
+          return trimmed;
         }
       };
 
@@ -377,8 +398,11 @@ export default function CargoPage() {
       const itemsHtml = orderItems.length > 0 
         ? orderItems.slice(0, 5).map(item => `
             <tr style="border-bottom: 1px dotted #ccc;">
-              <td style="padding: 0.8mm 0; font-weight: 700; color: #000; max-width: 65mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</td>
-              <td style="padding: 0.8mm 0; text-align: right; font-weight: 900; color: #000; white-space: nowrap;">${item.quantity} Adet</td>
+              <td style="padding: 0.8mm 0; font-weight: 700; color: #000; max-width: 58mm; overflow: hidden; text-overflow: ellipsis;">
+                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
+                ${item.measure ? `<div style="font-size: 6.8px; font-weight: 800; color: #333; margin-top: 0.3mm;">Ölçü: ${item.measure}</div>` : ""}
+              </td>
+              <td style="padding: 0.8mm 0; text-align: right; font-weight: 900; color: #000; white-space: nowrap; vertical-align: top;">${item.quantity} Adet</td>
             </tr>
           `).join("") + (orderItems.length > 5 ? `<tr><td colspan="2" style="font-size: 7px; font-weight: 800; color: #555; padding-top: 0.5mm;">+ ${orderItems.length - 5} kalem daha...</td></tr>` : "")
         : `<tr><td colspan="2" style="padding: 0.8mm 0; font-weight: 600; color: #333;">${o.summary || 'Standart Sevkiyat Paketi'}</td></tr>`;
@@ -420,7 +444,7 @@ export default function CargoPage() {
             <div style="display: flex; align-items: center; gap: 3mm; flex: 1; min-width: 0;">
               <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 13mm; max-width: 30mm; object-fit: contain;" onerror="this.style.display='none'" />
               <div style="min-width: 0;">
-                <h1 style="margin: 0; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
+                <h1 style="margin: 0; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
                 <div style="font-size: 7px; font-weight: 600; color: #111; line-height: 1.25; margin-top: 0.5mm;">
                   ${companyAddress}<br />
                   Tel: ${companyPhone} · www.pekefe.com${companyTaxNo ? ` · VKN: ${companyTaxNo}` : ""}

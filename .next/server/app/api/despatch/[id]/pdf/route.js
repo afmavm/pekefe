@@ -19,20 +19,18 @@
       padding: 24px;
       position: relative;
     }
-    /* GIB Watermark */
+    /* GIB Watermark (inline, never overlaps signature boxes) */
     .gib-stamp {
-      position: absolute;
-      bottom: 90px;
-      left: 40px;
+      display: inline-block;
       border: 2.5px dashed #e67e22;
       color: #e67e22;
-      padding: 10px 14px;
-      transform: rotate(-10deg);
+      padding: 8px 14px;
+      transform: rotate(-4deg);
       font-weight: 900;
       text-align: center;
       border-radius: 6px;
-      opacity: 0.75;
-      font-size: 11px;
+      opacity: 0.8;
+      font-size: 10px;
       letter-spacing: 1px;
     }
     /* Header */
@@ -247,12 +245,6 @@
 <body>
   <div class="page">
 
-    <!-- GİB Watermark -->
-    <div class="gib-stamp">
-      GİB ONAYLI<br>
-      e-İRSALİYE
-    </div>
-
     <!-- Header -->
     <div class="header">
       <div class="company-logo">
@@ -351,7 +343,11 @@
     </table>
 
     <!-- Total -->
-    <div class="totals-row">
+    <div class="totals-row" style="justify-content: space-between; align-items: center;">
+      <div class="gib-stamp">
+        GİB ONAYLI<br>
+        e-İRSALİYE
+      </div>
       <div class="total-box">
         Toplam Kalem Sayısı: <span>${c.lines.length}</span> &nbsp;|&nbsp;
         Toplam Adet: <span>${c.lines.reduce((a,b)=>a+b.quantity,0)}</span>

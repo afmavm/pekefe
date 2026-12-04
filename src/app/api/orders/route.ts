@@ -6,9 +6,90 @@ import { generateNextOrderId } from '@/lib/b2b-helpers';
 import { emailNotificationService } from '@/lib/email-notification-service';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { readLocalOrders } from '@/lib/jsonOrderDb';
+import { readLocalProducts } from '@/lib/jsonProductDb';
 import { jsonNoCache } from '@/lib/noCacheResponse';
 import fs from 'fs';
 import path from 'path';
+
+function normalizeProductMatchKey(str: string): string {
+  return String(str || '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function resolveVariantLabelFromProduct(product: any, itemPrice: number): string {
+  if (!product) return '';
+  const variants = Array.isArray(product.variants)
+    ? product.variants
+    : Array.isArray(product.attributes?.variants)
+      ? product.attributes.variants
+      : [];
+
+  if (variants.length > 0) {
+    const matched =
+      variants.find((v: any) => {
+        const vp = Number(v?.salePrice ?? v?.price ?? 0);
+        return vp > 0 && itemPrice > 0 && Math.abs(vp - itemPrice) <= 1.5;
+      }) || (variants.length === 1 ? variants[0] : null);
+
+    if (matched) {
+      const label =
+        matched.label ||
+        matched.variantLabel ||
+        matched.name ||
+        [matched.weight || matched.gramaj, matched.option1 || matched.value, matched.option2]
+          .filter(Boolean)
+          .join(' · ');
+      if (label && String(label).trim()) return String(label).trim();
+    }
+  }
+
+  const fallbackAttr =
+    product.attributes?.weight ||
+    product.attributes?.gramaj ||
+    product.attributes?.olcu ||
+    product.attributes?.unit;
+  return fallbackAttr ? String(fallbackAttr).trim() : '';
+}
+
+function hydrateItemsWithCatalogVariants(items: any[], catalogProducts: any[]): any[] {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  if (!Array.isArray(catalogProducts) || catalogProducts.length === 0) return items;
+
+  return items.map((it: any) => {
+    if (!it || typeof it !== 'object') return it;
+    const existingLabel = String(it.variantLabel || it.weight || it.unit || '').trim();
+    if (existingLabel && !/^standart paket$/i.test(existingLabel) && !/^adet$/i.test(existingLabel)) {
+      return it;
+    }
+
+    const itemPrice = Number(it.price ?? it.unitPrice ?? 0);
+    const itemId = String(it.productId || it.id || '').trim();
+    const itemSku = String(it.sku || '').trim();
+    const itemNameNorm = normalizeProductMatchKey(it.name || '');
+
+    const product = catalogProducts.find((p: any) => {
+      if (itemId && String(p.id) === itemId) return true;
+      if (itemSku && p.sku && String(p.sku) === itemSku) return true;
+      if (itemNameNorm) {
+        const pNorm = normalizeProductMatchKey(p.name || '');
+        if (pNorm === itemNameNorm || pNorm.includes(itemNameNorm) || itemNameNorm.includes(pNorm)) {
+          return true;
+        }
+      }
+      return false;
+    });
+
+    const resolvedLabel = resolveVariantLabelFromProduct(product, itemPrice);
+    if (!resolvedLabel) return it;
+
+    return {
+      ...it,
+      variantLabel: resolvedLabel,
+    };
+  });
+}
 
 function readPendingPaytrOrdersMap(): Map<string, any> {
   const m = new Map<string, any>();
@@ -78,6 +159,7 @@ export const GET = withAuth<any>(
 
       // Merge local orders from JSON disk DB + PayTR pending items backup
       const localOrders = readLocalOrders();
+      const catalogProducts = readLocalProducts();
       const pendingPaytrMap = readPendingPaytrOrdersMap();
       const map = new Map<string, any>();
       const aliasToKey = new Map<string, string>();
@@ -208,10 +290,15 @@ export const GET = withAuth<any>(
           amount: Number(order.total),
           shippingFee: Number(order.shippingFee || 0),
           items: (() => {
-            if (Array.isArray(order.items) && order.items.length > 0) return order.items;
-            const norm = String(order.id || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            const pendingMatch = pendingPaytrMap.get(norm);
-            return Array.isArray(pendingMatch?.items) ? pendingMatch.items : [];
+            let rawItems: any[] = [];
+            if (Array.isArray(order.items) && order.items.length > 0) {
+              rawItems = order.items;
+            } else {
+              const norm = String(order.id || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+              const pendingMatch = pendingPaytrMap.get(norm);
+              rawItems = Array.isArray(pendingMatch?.items) ? pendingMatch.items : [];
+            }
+            return hydrateItemsWithCatalogVariants(rawItems, catalogProducts);
           })(),
           method: order.method || "Belirtilmedi",
           date: order.date

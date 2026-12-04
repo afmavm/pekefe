@@ -62,7 +62,8 @@ export async function POST(request: Request) {
         const name = item.description || item.name || "Ürün/Hizmet";
         const quantity = Number(item.quantity ?? 1);
         const unitPrice = Number(item.unitPrice ?? 0);
-        const vatRate = Number(item.taxRate ?? item.vatRate ?? 18);
+        const defaultRate = /kargo|sevkiyat|teslimat/i.test(name) ? 20 : 1;
+        const vatRate = Number(item.taxRate ?? item.vatRate ?? defaultRate);
         const totalAmount = Number(item.totalAmount ?? (quantity * unitPrice));
         return { name, quantity, unitPrice, vatRate, totalAmount };
       }, { maxWait: 10000, timeout: 30000 });

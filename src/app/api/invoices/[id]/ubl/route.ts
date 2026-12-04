@@ -28,10 +28,10 @@ export const GET = withAuth<{ id: string }>(
         items = typeof invoice.items === 'string' ? JSON.parse(invoice.items) : (invoice.items as any);
       } catch (e) {}
 
-      let companyName = "PEKEFE GERÇEK HASAT TİCARET A.Ş.";
-      let companyVkn = "1234567890";
-      let companyTaxOffice = "KAYSERİ";
-      let companyAddress = "Merkez Mah. Apikültür Cad. No:44";
+      let companyName = "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+      let companyVkn = "3250088534";
+      let companyTaxOffice = "İSPİR";
+      let companyAddress = "Çamlıca Mah. No:00 İspir / Erzurum";
 
       try {
         const cmsSettings = await prisma.cMSData.findUnique({
@@ -48,9 +48,15 @@ export const GET = withAuth<{ id: string }>(
           } else if (cmsSettings.companyName) {
             companyName = cmsSettings.companyName;
           } else if (cmsSettings.siteName) {
-            companyName = `${cmsSettings.siteName.toUpperCase()} LİMİTED ŞİRKETİ`;
+            companyName = cmsSettings.siteName.toUpperCase();
           }
 
+          if ((cmsSettings as any).companyTaxNo) {
+            companyVkn = (cmsSettings as any).companyTaxNo;
+          }
+          if ((cmsSettings as any).companyTaxOffice) {
+            companyTaxOffice = (cmsSettings as any).companyTaxOffice;
+          }
           if (cmsSettings.contactAddress) {
             companyAddress = cmsSettings.contactAddress;
           }
@@ -62,7 +68,7 @@ export const GET = withAuth<{ id: string }>(
         taxId: companyVkn,
         taxOffice: companyTaxOffice,
         address: companyAddress,
-        city: "KAYSERİ",
+        city: "ERZURUM",
         country: "TÜRKİYE"
       };
 
@@ -76,13 +82,17 @@ export const GET = withAuth<{ id: string }>(
       };
 
       // Format items
-      const formattedItems = items.map((it: any) => ({
-        name: it.name || "Hizmet/Ürün",
-        quantity: Number(it.quantity || 1),
-        unitCode: "C62",
-        price: Number(it.price || 0),
-        taxRate: Number(it.taxRate || 20)
-      }));
+      const formattedItems = items.map((it: any) => {
+        const itemName = it.name || "Hizmet/Ürün";
+        const defaultRate = /kargo|sevkiyat|teslimat/i.test(itemName) ? 20 : 1;
+        return {
+          name: itemName,
+          quantity: Number(it.quantity || 1),
+          unitCode: "C62",
+          price: Number(it.price ?? it.unitPrice ?? 0),
+          taxRate: Number(it.taxRate ?? it.vatRate ?? defaultRate)
+        };
+      });
 
       // If items are empty, create a dummy item to satisfy schema
       if (formattedItems.length === 0) {
@@ -91,7 +101,7 @@ export const GET = withAuth<{ id: string }>(
           quantity: 1,
           unitCode: "C62",
           price: invoice.totalAmount.toNumber() - invoice.taxAmount.toNumber(),
-          taxRate: invoice.taxAmount.toNumber() > 0 ? 20 : 0
+          taxRate: invoice.taxAmount.toNumber() > 0 ? 1 : 0
         });
       }
 

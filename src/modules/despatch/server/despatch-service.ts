@@ -250,11 +250,11 @@ export class DespatchService {
     }
 
     // CMSData'dan Gönderici (Biz) bilgilerini çek
-    let companyName = "PEKEFE GERÇEK HASAT LİMİTED ŞİRKETİ";
-    let companyVkn = "1234567890";
-    let companyTaxOffice = "Boğaziçi";
-    let companyAddress = "Kayseri OSB 1. Cadde No: 5";
-    let companyCity = "Kayseri";
+    let companyName = "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+    let companyVkn = "3250088534";
+    let companyTaxOffice = "İSPİR";
+    let companyAddress = "Çamlıca Mah. No:00 İspir / Erzurum";
+    let companyCity = "Erzurum";
 
     try {
       const cmsSettings = await prisma.cMSData.findUnique({ where: { id: 'singleton' } });
@@ -268,6 +268,12 @@ export class DespatchService {
           } catch (e) {}
         } else if (cmsSettings.companyName) {
           companyName = cmsSettings.companyName;
+        }
+        if ((cmsSettings as any).companyTaxNo) {
+          companyVkn = (cmsSettings as any).companyTaxNo;
+        }
+        if ((cmsSettings as any).companyTaxOffice) {
+          companyTaxOffice = (cmsSettings as any).companyTaxOffice;
         }
         if (cmsSettings.contactAddress) {
           companyAddress = cmsSettings.contactAddress;

@@ -865,10 +865,11 @@ export default function OrderCommandCenter() {
       return;
     }
 
-    const companyName = cmsSettings?.companyName ? `PEKEFE · ${cmsSettings.companyName}` : "PEKEFE · İLHAN EFE";
+    const rawCompanyName = cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+    const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
     const companyAddress = cmsSettings?.contactAddress || "Çamlıca Mah. No: 00, İspir / ERZURUM";
     const companyPhone = cmsSettings?.contactPhone || cmsSettings?.companyGsm || "0534 270 91 40";
-    const companyTaxNo = cmsSettings?.companyTaxNo || "29353587754";
+    const companyTaxNo = cmsSettings?.companyTaxNo || "3250088534";
     const logoUrl = cmsSettings?.logoUrl || "/logo.png";
     const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
 
@@ -877,14 +878,18 @@ export default function OrderCommandCenter() {
       const clientAddress = o.address || clientAcc?.address || "Açık adres belirtilmemiştir.";
       const clientPhone = o.phone || clientAcc?.phone || "Belirtilmedi";
       
-      const orderItems = parseOrderSummary(o.summary, o.amount);
+      const orderItems = parseOrderSummary(o.summary, o.amount, o.items, o.shippingFee, o.cargoCompany)
+        .filter(it => !it.isShipping);
       const logistics = calculateLogisticDetails(o.summary, orderItems);
 
       const itemsHtml = orderItems.length > 0 
         ? orderItems.slice(0, 5).map(item => `
             <tr style="border-bottom: 1px dotted #ccc;">
-              <td style="padding: 0.8mm 0; font-weight: 700; color: #000; max-width: 65mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</td>
-              <td style="padding: 0.8mm 0; text-align: right; font-weight: 900; color: #000; white-space: nowrap;">${item.quantity} Adet</td>
+              <td style="padding: 0.8mm 0; font-weight: 700; color: #000; max-width: 58mm; overflow: hidden; text-overflow: ellipsis;">
+                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
+                ${item.measure ? `<div style="font-size: 6.8px; font-weight: 800; color: #333; margin-top: 0.3mm;">Ölçü: ${item.measure}</div>` : ""}
+              </td>
+              <td style="padding: 0.8mm 0; text-align: right; font-weight: 900; color: #000; white-space: nowrap; vertical-align: top;">${item.quantity} Adet</td>
             </tr>
           `).join("") + (orderItems.length > 5 ? `<tr><td colspan="2" style="font-size: 7px; font-weight: 800; color: #555; padding-top: 0.5mm;">+ ${orderItems.length - 5} kalem daha...</td></tr>` : "")
         : `<tr><td colspan="2" style="padding: 0.8mm 0; font-weight: 600; color: #333;">${o.summary || 'Standart Sevkiyat Paketi'}</td></tr>`;
@@ -906,15 +911,21 @@ export default function OrderCommandCenter() {
         barcodeData = o.orderNumber || o.id.slice(-8).toUpperCase();
       }
 
-      // Tarih / Saat formatlama (gerçek veriden)
+      // Tarih / Saat formatlama (TR DD.MM.YYYY tarihlerini bozmadan koru)
       const formatOrderDate = (dateStr?: string) => {
         if (!dateStr) return new Date().toLocaleDateString("tr-TR");
+        const trimmed = String(dateStr).trim();
+        // Zaten TR formatında ise (örn. "04.12.2026 15:47") new Date()'e sokma (US MM.DD olarak ters çevirir!)
+        const trMatch = trimmed.match(/^(\d{2}\.\d{2}\.\d{4})(?:[\s,-]+(\d{2}:\d{2}))?/);
+        if (trMatch) {
+          return trMatch[2] ? `${trMatch[1]} - ${trMatch[2]}` : trMatch[1];
+        }
         try {
-          const d = new Date(dateStr);
-          if (isNaN(d.getTime())) return dateStr;
+          const d = new Date(trimmed);
+          if (isNaN(d.getTime())) return trimmed;
           return `${d.toLocaleDateString("tr-TR")} - ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
         } catch {
-          return dateStr;
+          return trimmed;
         }
       };
 
@@ -964,7 +975,7 @@ export default function OrderCommandCenter() {
             <div style="display: flex; align-items: center; gap: 3mm; flex: 1; min-width: 0;">
               <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 13mm; max-width: 30mm; object-fit: contain;" onerror="this.style.display='none'" />
               <div style="min-width: 0;">
-                <h1 style="margin: 0; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
+                <h1 style="margin: 0; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
                 <div style="font-size: 7px; font-weight: 600; color: #111; line-height: 1.25; margin-top: 0.5mm;">
                   ${companyAddress}<br />
                   Tel: ${companyPhone} · www.pekefe.com${companyTaxNo ? ` · VKN: ${companyTaxNo}` : ""}
@@ -1093,18 +1104,23 @@ export default function OrderCommandCenter() {
   // Bulk Picking List
   const handleBulkPrintPickLists = () => {
     const selectedOrders = orders.filter(o => selectedRows.has(o.id));
-    const consolidatedMap: Record<string, { quantity: number; orders: string[] }> = {};
+    const consolidatedMap: Record<string, { name: string; measure: string; quantity: number; orders: string[] }> = {};
     
     selectedOrders.forEach(o => {
-      const items = parseOrderSummary(o.summary);
+      const items = parseOrderSummary(o.summary, o.amount, o.items, o.shippingFee, o.cargoCompany)
+        .filter(it => !it.isShipping);
       items.forEach(item => {
-        if (consolidatedMap[item.name]) {
-          consolidatedMap[item.name].quantity += item.quantity;
-          if (!consolidatedMap[item.name].orders.includes(o.orderNumber)) {
-            consolidatedMap[item.name].orders.push(o.orderNumber);
+        const measure = item.measure || "Standart Paket";
+        const key = `${item.name}|||${measure}`;
+        if (consolidatedMap[key]) {
+          consolidatedMap[key].quantity += item.quantity;
+          if (!consolidatedMap[key].orders.includes(o.orderNumber)) {
+            consolidatedMap[key].orders.push(o.orderNumber);
           }
         } else {
-          consolidatedMap[item.name] = {
+          consolidatedMap[key] = {
+            name: item.name,
+            measure,
             quantity: item.quantity,
             orders: [o.orderNumber]
           };
@@ -1115,16 +1131,18 @@ export default function OrderCommandCenter() {
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
 
-    const companyName = cmsSettings?.companyName ? `PEKEFE · ${cmsSettings.companyName}` : "PEKEFE · İLHAN EFE";
+    const rawCompanyName = cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+    const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
     const companyAddress = cmsSettings?.contactAddress || "Çamlıca Mah. No: 00, İspir / ERZURUM";
     const companyPhone = cmsSettings?.contactPhone || cmsSettings?.companyGsm || "0534 270 91 40";
-    const companyTaxNo = cmsSettings?.companyTaxNo || "29353587754";
+    const companyTaxNo = cmsSettings?.companyTaxNo || "3250088534";
     const logoUrl = cmsSettings?.logoUrl || "/logo.png";
     const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
 
-    const rowsHtml = Object.entries(consolidatedMap).map(([name, data]) => `
+    const rowsHtml = Object.values(consolidatedMap).map((data) => `
       <tr style="border-bottom: 1px solid #e2e8f0;">
-        <td style="padding: 12px; font-weight: bold; color: #1e293b; font-size: 13px;">${name}</td>
+        <td style="padding: 12px; font-weight: bold; color: #1e293b; font-size: 13px;">${data.name}</td>
+        <td style="padding: 12px; text-align: center; font-weight: 700; color: #475569; font-size: 12px;">${data.measure}</td>
         <td style="padding: 12px; text-align: center; font-weight: 900; font-size: 16px; color: ${primaryColor};">${data.quantity} Adet</td>
         <td style="padding: 12px; color: #64748b; font-size: 11px;">${data.orders.join(", ")}</td>
       </tr>
@@ -1159,7 +1177,8 @@ export default function OrderCommandCenter() {
           <table>
             <thead>
               <tr>
-                <th>Ürün Ekipman Adı</th>
+                <th>Ürün Adı</th>
+                <th style="text-align: center;">Ölçü / Gramaj</th>
                 <th style="text-align: center;">Miktar</th>
                 <th>İlgili Sipariş Numaraları</th>
               </tr>
@@ -2551,9 +2570,29 @@ export default function OrderCommandCenter() {
                           {selectedOrder.cargoCompany || "Belirtilmedi"}
                         </span>
                       </div>
+                      {(() => {
+                        const genItems = parseOrderSummary(selectedOrder.summary, selectedOrder.amount, selectedOrder.items, selectedOrder.shippingFee, selectedOrder.cargoCompany);
+                        const shipItem = genItems.find(it => it.isShipping);
+                        const shipGross = shipItem ? Math.round(shipItem.price * shipItem.quantity * (1 + (shipItem.taxRate ?? 20) / 100) * 100) / 100 : 0;
+                        const prodGross = Math.round((selectedOrder.amount - shipGross) * 100) / 100;
+                        return (
+                          <>
+                            <div className="flex justify-between items-center text-slate-600">
+                              <span>Ürünler Toplamı</span>
+                              <span className="font-semibold text-slate-800">₺{prodGross.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-slate-600">
+                              <span>Kargo Ücreti</span>
+                              <span className={`font-semibold ${shipGross > 0 ? "text-slate-800" : "text-emerald-600"}`}>
+                                {shipGross > 0 ? `₺${shipGross.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}` : "Ücretsiz Kargo"}
+                              </span>
+                            </div>
+                          </>
+                        );
+                      })()}
                       <div className="flex justify-between items-center pt-2 border-t border-slate-200/60">
-                        <span className="font-bold text-slate-600">Toplam Tutar</span>
-                        <span className="font-extrabold text-orange-600 text-base">₺{selectedOrder.amount.toLocaleString("tr-TR")}</span>
+                        <span className="font-bold text-slate-600">Genel Toplam</span>
+                        <span className="font-extrabold text-orange-600 text-base">₺{selectedOrder.amount.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   </div>
@@ -2634,26 +2673,79 @@ export default function OrderCommandCenter() {
               )}
 
               {/* TAB: ITEMS */}
-              {activeDrawerTab === "items" && (
+              {activeDrawerTab === "items" && (() => {
+                const drawerItems = parseOrderSummary(
+                  selectedOrder.summary,
+                  selectedOrder.amount,
+                  selectedOrder.items,
+                  selectedOrder.shippingFee,
+                  selectedOrder.cargoCompany
+                );
+                const subtotalNet = Math.round(drawerItems.reduce((s, it) => s + it.price * it.quantity, 0) * 100) / 100;
+                const foodVat = Math.round(drawerItems.filter(it => !it.isShipping).reduce((s, it) => s + (it.price * it.quantity * (it.taxRate ?? 1)) / 100, 0) * 100) / 100;
+                const shipVat = Math.round(drawerItems.filter(it => it.isShipping).reduce((s, it) => s + (it.price * it.quantity * (it.taxRate ?? 20)) / 100, 0) * 100) / 100;
+                return (
                 <div className="space-y-4 animate-in fade-in duration-200">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Sipariş Kalemleri (BOM & Ürünler)</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">Sipariş Kalemleri &amp; KDV Dökümü</p>
                   
                   <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    {parseOrderSummary(selectedOrder.summary, selectedOrder.amount).map((item, idx) => (
-                      <div key={idx} className="p-4 flex justify-between items-center text-xs">
-                        <div>
+                    {drawerItems.map((item, idx) => {
+                      const rate = item.taxRate ?? (item.isShipping ? 20 : 1);
+                      const unitGross = Math.round(item.price * (1 + rate / 100) * 100) / 100;
+                      const lineGross = Math.round(unitGross * item.quantity * 100) / 100;
+                      return (
+                      <div key={idx} className={`p-4 flex justify-between items-center gap-3 text-xs ${item.isShipping ? "bg-slate-50/80" : ""}`}>
+                        <div className="min-w-0">
                           <p className="font-bold text-slate-800">{item.name}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">Miktar: {item.quantity} Adet</p>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            {item.measure && (
+                              <span className="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded text-[10px] font-semibold">
+                                {item.measure}
+                              </span>
+                            )}
+                            <span className="text-[10px] text-slate-500 font-medium">Miktar: {item.quantity} Adet</span>
+                            <span className="px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-semibold">
+                              KDV %{rate}
+                            </span>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-bold text-slate-900">₺{(item.price * item.quantity).toLocaleString("tr-TR")}</p>
-                          <p className="text-[9px] text-slate-400 mt-0.5">₺{item.price.toLocaleString("tr-TR")} / adet</p>
+                        <div className="text-right shrink-0">
+                          <p className="font-bold text-slate-900">₺{lineGross.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</p>
+                          <p className="text-[9px] text-slate-400 mt-0.5">
+                            ₺{unitGross.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} / adet (KDV Dahil)
+                          </p>
+                          <p className="text-[9px] text-slate-400">
+                            Net: ₺{item.price.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}
+                          </p>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
+                  </div>
+
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-xs">
+                    <div className="flex justify-between text-slate-600">
+                      <span>Ara Toplam (KDV Hariç)</span>
+                      <span className="font-semibold">₺{subtotalNet.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>KDV (%1 — Gıda)</span>
+                      <span className="font-semibold">₺{foodVat.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    {shipVat > 0 && (
+                      <div className="flex justify-between text-slate-600">
+                        <span>KDV (%20 — Kargo)</span>
+                        <span className="font-semibold">₺{shipVat.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between pt-2 border-t border-slate-200 font-extrabold text-sm text-orange-600">
+                      <span>Genel Toplam</span>
+                      <span>₺{selectedOrder.amount.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span>
+                    </div>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {/* TAB: CLIENT */}
               {activeDrawerTab === "client" && (

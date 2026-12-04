@@ -3,9 +3,44 @@ import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
 import { parseOrderSummaryBackend } from "@/modules/orders/server/orderActions";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
+import { readLocalProducts } from "@/lib/jsonProductDb";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+
+function resolveMeasureFromItem(name: string, variantLabel?: string, isShipping?: boolean): string {
+  if (isShipping || /kargo|sevkiyat|teslimat/i.test(name)) return "Hizmet";
+  const v = String(variantLabel || "").trim();
+  if (v && !/^standart paket$/i.test(v)) return v;
+  const m = String(name || "").match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|litre|gram|adet|paket))\b/i);
+  return m ? m[1] : "Adet";
+}
+
+function hydrateLegacyVariant(item: any, catalogProducts: any[]): string {
+  const existing = String(item?.variantLabel || item?.measure || item?.weight || "").trim();
+  if (existing && !/^standart paket$/i.test(existing) && !/^adet$/i.test(existing)) return existing;
+  const norm = (s: string) => String(s || "").toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const target = norm(item?.name || "");
+  const itemPrice = Number(item?.price ?? item?.unitPrice ?? 0);
+  const prod = catalogProducts.find((p: any) => {
+    if (item?.productId && String(p.id) === String(item.productId)) return true;
+    const pn = norm(p.name || "");
+    return target && pn && (pn === target || pn.includes(target) || target.includes(pn));
+  });
+  if (!prod) return "";
+  const variants = Array.isArray(prod.variants) ? prod.variants : (Array.isArray(prod.attributes?.variants) ? prod.attributes.variants : []);
+  if (variants.length > 0) {
+    const matched = variants.find((v: any) => {
+      const vp = Number(v?.salePrice ?? v?.price ?? 0);
+      return vp > 0 && itemPrice > 0 && Math.abs(vp - itemPrice) <= 1.5;
+    }) || (variants.length === 1 ? variants[0] : null);
+    if (matched) {
+      const lbl = matched.label || matched.variantLabel || matched.name || [matched.weight || matched.gramaj, matched.option1 || matched.value, matched.option2].filter(Boolean).join(" · ");
+      if (lbl) return String(lbl).trim();
+    }
+  }
+  return String(prod.attributes?.weight || prod.attributes?.gramaj || "").trim();
+}
 
 function readCmsFallback(): any {
   try {
@@ -53,24 +88,49 @@ export async function GET(request: NextRequest) {
 
     const banks = await prisma.bank.findMany().catch(() => []);
 
-    // Bağlı siparişi bul (notes içindeki sipariş no veya cari hesap üzerinden)
+    // Bağlı siparişi bul (notes içindeki sipariş no veya cari hesap + tutar eşleşmesi üzerinden)
     const orderIdFromNotes =
       invoice.notes?.match(/\[Sipariş:\s*([^\]]+)\]/)?.[1] ||
       invoice.notes?.match(/#?([A-Z]{2,4}-\d{4}-\d+)/i)?.[1] ||
       null;
 
+    const localOrders = readLocalOrders();
+    const catalogProducts = readLocalProducts();
     let linkedOrder: any = null;
     if (orderIdFromNotes) {
       linkedOrder = await prisma.order.findFirst({
         where: { id: orderIdFromNotes },
       }).catch(() => null);
-      if (!linkedOrder) {
-        const localOrders = readLocalOrders();
-        linkedOrder = localOrders.find(
-          (o) =>
-            String(o.id).toUpperCase() === orderIdFromNotes.toUpperCase() ||
-            String(o.orderNumber || "").toUpperCase() === orderIdFromNotes.toUpperCase()
-        ) || null;
+      const localMatch = localOrders.find(
+        (o) =>
+          String(o.id).toUpperCase() === orderIdFromNotes.toUpperCase() ||
+          String(o.orderNumber || "").toUpperCase() === orderIdFromNotes.toUpperCase()
+      ) || null;
+      if (localMatch) {
+        linkedOrder = { ...(linkedOrder || {}), ...localMatch };
+      }
+    }
+    if (!linkedOrder) {
+      // Fallback: aynı cari hesap / e-posta ve aynı toplam tutardaki en yakın siparişi eşleştir
+      const invTotal = Math.round(invoice.totalAmount.toNumber() * 100) / 100;
+      const accEmail = (invoice.currentAccount?.email || "").toLowerCase().trim();
+      const accName = (invoice.currentAccount?.name || "").toLowerCase().trim();
+      const localByMatch = localOrders.find((o) => {
+        const oTotal = Math.round(Number(o.amount ?? o.total ?? 0) * 100) / 100;
+        if (Math.abs(oTotal - invTotal) > 1) return false;
+        const oEmail = (o.email || "").toLowerCase().trim();
+        const oClient = (o.client || o.customerName || "").toLowerCase().trim();
+        return (accEmail && oEmail === accEmail) || (accName && oClient === accName);
+      });
+      if (localByMatch) {
+        linkedOrder = localByMatch;
+      } else if (invoice.currentAccountId) {
+        const dbOrders = await prisma.order.findMany({
+          where: { currentAccountId: invoice.currentAccountId },
+          orderBy: { date: "desc" },
+          take: 5,
+        }).catch(() => []);
+        linkedOrder = dbOrders.find((o) => Math.abs(Number(o.total) - invTotal) <= 1) || null;
       }
     }
 
@@ -99,8 +159,13 @@ export async function GET(request: NextRequest) {
     const odemeSekliLabel: Record<string,string> = { NAKIT: "Nakit", KREDIKARTI: "Kredi Kartı", EFT: "EFT/Havale", CEK: "Çek", SENET: "Senet", KAPIDAODEME: "Kapıda Ödeme", DIGER: "Diğer" };
     const tasiyiciLabel: Record<string,string> = { ARAS: "Aras Kargo", MNG: "MNG Kargo", YURTICI: "Yurt İçi Kargo", PTT: "PTT Kargo", UPS: "UPS Kargo", DHL: "DHL Express", FEDEX: "FedEx", TRENDYOL: "Trendyol Express", DIGER: "Diğer" };
 
-    // Payment method from notes or linked order
-    const paymentCode = invoice.notes?.match(/\[Ödeme:\s*([^\]]+)\]/)?.[1] || (linkedOrder?.method ? linkedOrder.method : "CARI_HESAP");
+    // Payment method from notes or linked order (prefer real linked order method over default CARI_HESAP)
+    const notePaymentCode = invoice.notes?.match(/\[Ödeme:\s*([^\]]+)\]/)?.[1];
+    const paymentCode =
+      (notePaymentCode && notePaymentCode !== "CARI_HESAP" ? notePaymentCode : null) ||
+      linkedOrder?.method ||
+      notePaymentCode ||
+      "CARI_HESAP";
     const paymentMethodMap: Record<string,string> = { CARI_HESAP: "Cari Hesap (Vadeli)", HAVALE_EFT: "Banka Havalesi/EFT", KREDI_KARTI: "Kredi Kartı", NAKIT: "Nakit" };
     const paymentMethodLabel = paymentMethodMap[paymentCode] || paymentCode;
 
@@ -148,21 +213,73 @@ export async function GET(request: NextRequest) {
     let grossTotal = 0;
     let totalDiscount = 0;
 
-    let dbItems = invoice.invoiceItems || [];
-    if (dbItems.length === 0) {
-      const itemsString = typeof invoice.items === "string" 
-        ? invoice.items 
-        : (invoice.items ? JSON.stringify(invoice.items) : "");
-      const parsedList = await parseOrderSummaryBackend(itemsString, invoice.totalAmount.toNumber());
-      dbItems = parsedList.map((item, idx) => ({
-        id: `fallback-${idx}`,
-        invoiceId: invoice.id,
-        name: item.name,
-        quantity: item.quantity,
-        unitPrice: { toNumber: () => item.price },
-        vatRate: item.taxRate ?? 1,
-        totalAmount: { toNumber: () => item.price * item.quantity }
-      })) as any;
+    let dbItems: any[] = invoice.invoiceItems || [];
+    // Eğer bağlı siparişin gerçek ürün kalemleri varsa ve DB'deki invoiceItems eski hatalı %20 KDV / eşitlenmiş fiyatla kaydedilmişse, gerçek kalemlerle düzelt
+    const isStaleLegacyFoodInvoice =
+      linkedOrder &&
+      Array.isArray(linkedOrder.items) &&
+      linkedOrder.items.length > 0 &&
+      dbItems.length > 0 &&
+      dbItems.every((it: any) => Number(it.vatRate) === 20 && !/kargo|sevkiyat/i.test(String(it.name || "")));
+
+    if (dbItems.length === 0 || isStaleLegacyFoodInvoice) {
+      if (linkedOrder && Array.isArray(linkedOrder.items) && linkedOrder.items.length > 0) {
+        const builtItems: any[] = [];
+        let productsGross = 0;
+        for (let idx = 0; idx < linkedOrder.items.length; idx++) {
+          const it = linkedOrder.items[idx];
+          const qty = Math.max(1, Number(it.quantity || 1));
+          const grossUnit = Number(it.price || 0);
+          productsGross += grossUnit * qty;
+          const netUnit = Math.round((grossUnit / 1.01) * 100) / 100;
+          const variantLbl = hydrateLegacyVariant(it, catalogProducts);
+          builtItems.push({
+            id: `linked-${idx}`,
+            invoiceId: invoice.id,
+            name: it.name || "Ürün",
+            measure: resolveMeasureFromItem(it.name || "", variantLbl, false),
+            quantity: qty,
+            unitPrice: { toNumber: () => netUnit },
+            vatRate: 1,
+            isShipping: false,
+            totalAmount: { toNumber: () => Math.round(netUnit * qty * 100) / 100 }
+          });
+        }
+        const invGrand = Math.round(invoice.totalAmount.toNumber() * 100) / 100;
+        const explicitShip = Number(linkedOrder.shippingFee || 0);
+        const inferredShip = explicitShip > 0 ? explicitShip : (invGrand - productsGross > 1 ? Math.round((invGrand - productsGross) * 100) / 100 : 0);
+        if (inferredShip > 0) {
+          const shipNet = Math.round((inferredShip / 1.2) * 100) / 100;
+          builtItems.push({
+            id: "linked-shipping",
+            invoiceId: invoice.id,
+            name: resolvedCarrier ? `Kargo / Sevkiyat Bedeli (${resolvedCarrier})` : "Kargo / Sevkiyat Bedeli",
+            measure: "Hizmet",
+            quantity: 1,
+            unitPrice: { toNumber: () => shipNet },
+            vatRate: 20,
+            isShipping: true,
+            totalAmount: { toNumber: () => shipNet }
+          });
+        }
+        dbItems = builtItems;
+      } else {
+        const itemsString = typeof invoice.items === "string" 
+          ? invoice.items 
+          : (invoice.items ? JSON.stringify(invoice.items) : "");
+        const parsedList = await parseOrderSummaryBackend(itemsString, invoice.totalAmount.toNumber());
+        dbItems = parsedList.map((item, idx) => ({
+          id: `fallback-${idx}`,
+          invoiceId: invoice.id,
+          name: item.name,
+          measure: resolveMeasureFromItem(item.name, (item as any).measure, /kargo|sevkiyat/i.test(item.name)),
+          quantity: item.quantity,
+          unitPrice: { toNumber: () => item.price },
+          vatRate: item.taxRate ?? 1,
+          isShipping: /kargo|sevkiyat/i.test(item.name),
+          totalAmount: { toNumber: () => item.price * item.quantity }
+        })) as any;
+      }
     }
 
     const parsedItems = dbItems.map((item) => {
@@ -372,17 +489,16 @@ export async function GET(request: NextRequest) {
       text-align: right;
     }
     .stamp-container {
-      position: absolute;
-      bottom: 80px;
-      left: 50px;
+      display: inline-block;
+      margin-top: 12px;
       border: 2px dashed #3498db;
       color: #3498db;
-      padding: 10px;
-      transform: rotate(-10deg);
+      padding: 8px 14px;
+      transform: rotate(-4deg);
       font-weight: bold;
       text-align: center;
       border-radius: 5px;
-      opacity: 0.8;
+      opacity: 0.85;
       font-size: 10px;
     }
     @media print {
@@ -396,12 +512,6 @@ export async function GET(request: NextRequest) {
 <body>
 
   <div class="invoice-box">
-    <!-- GİB Stamp (text watermark for e-Fatura, real image for e-Arşiv) -->
-    ${resolvedType === "EARSIV" && cmsData?.companyStampUrl
-      ? `<div style="position:absolute; bottom:80px; left:40px; opacity:0.85;"><img src="${cmsData.companyStampUrl}" alt="Firma Kaşesi" style="max-width:140px; max-height:100px; transform:rotate(-8deg);" /></div>`
-      : `<div class="stamp-container">GİB ONAYLI<br>E-FATURA SİSTEMİ</div>`
-    }
-
     <!-- Header Section -->
     <table class="header-table">
       <tr>
@@ -496,16 +606,17 @@ export async function GET(request: NextRequest) {
       <thead>
         <tr>
           <th style="width: 5%;">No</th>
-          <th style="width: 45%;">Ürün / Hizmet Açıklaması</th>
-          <th style="width: 10%; text-align: right;">Miktar</th>
-          <th style="width: 10%;">Birim</th>
-          <th style="width: 10%; text-align: right;">Birim Fiyat</th>
+          <th style="width: 41%;">Ürün / Hizmet Açıklaması</th>
+          <th style="width: 14%;">Ölçü / Birim</th>
+          <th style="width: 8%; text-align: right;">Miktar</th>
+          <th style="width: 11%; text-align: right;">Birim Fiyat</th>
           <th style="width: 8%; text-align: center;">KDV %</th>
-          <th style="width: 12%; text-align: right;">Toplam Tutar</th>
+          <th style="width: 13%; text-align: right;">Toplam Tutar</th>
         </tr>
       </thead>
       <tbody>
         ${parsedItems.map((item, idx) => {
+          const itemMeasure = item.measure || resolveMeasureFromItem(item.cleanName, hydrateLegacyVariant({ name: item.cleanName, price: Math.round(item.netUnitPrice * (1 + item.vatRate / 100) * 100) / 100 }, catalogProducts), item.isShipping);
           return `
             <tr>
               <td style="text-align: center;">${idx + 1}</td>
@@ -513,8 +624,8 @@ export async function GET(request: NextRequest) {
                 <div style="font-weight: bold;">${item.cleanName}</div>
                 ${item.rowDiscountAmount > 0 ? `<div style="font-size: 9px; color: #777; margin-top: 2px;">Brüt Birim Fiyat: ${formatCurrency(item.grossUnitPrice, currency)} | İskonto: ${item.discountType === "PERCENT" ? `%${item.discountValue}` : formatCurrency(item.rowDiscountAmount, currency)}</div>` : ""}
               </td>
-              <td style="text-align: right;">${item.quantity}</td>
-              <td>Adet</td>
+              <td>${itemMeasure}</td>
+              <td style="text-align: right;">${item.quantity} Adet</td>
               <td style="text-align: right;">${formatCurrency(item.netUnitPrice, currency)}</td>
               <td style="text-align: center;">%${item.vatRate}</td>
               <td style="text-align: right; font-weight: bold;">${formatCurrency(item.netRowTotal + (item.netRowTotal * item.vatRate / 100), currency)}</td>
@@ -527,26 +638,50 @@ export async function GET(request: NextRequest) {
     <!-- Totals Area (Matematiksel olarak %100 tutarlı Matrah + KDV = Ödenecek Toplam) -->
     ${(() => {
       const netMatrah = Math.round((grossTotal - totalDiscount) * 100) / 100;
-      const calculatedVat = Math.round(parsedItems.reduce((s, it) => s + (it.netRowTotal * it.vatRate / 100), 0) * 100) / 100;
+      const vatByRate = new Map<number, number>();
+      for (const it of parsedItems) {
+        const rate = Number(it.vatRate ?? 1);
+        const rowVat = Math.round((it.netRowTotal * rate / 100) * 100) / 100;
+        vatByRate.set(rate, Math.round(((vatByRate.get(rate) || 0) + rowVat) * 100) / 100);
+      }
+      const calculatedVat = Math.round(Array.from(vatByRate.values()).reduce((a, b) => a + b, 0) * 100) / 100;
       const dbTax = Math.round(invoice.taxAmount.toNumber() * 100) / 100;
       const dbTotal = Math.round(invoice.totalAmount.toNumber() * 100) / 100;
-      const resolvedVat = dbTax > 0 ? dbTax : calculatedVat;
+      const resolvedVat = (isStaleLegacyFoodInvoice || calculatedVat > 0) ? calculatedVat : dbTax;
       const expectedGrand = Math.round((netMatrah + resolvedVat) * 100) / 100;
-      // Eğer DB'deki totalAmount sadece KDV hariç matrah olarak kaydedilmişse (dbTotal <= netMatrah), KDV dahil gerçek toplamı göster
-      const resolvedGrandTotal = dbTotal > netMatrah ? dbTotal : expectedGrand;
+      const resolvedGrandTotal = dbTotal > netMatrah && Math.abs(dbTotal - expectedGrand) <= 1 ? dbTotal : expectedGrand;
+      const vatBreakdownRows = vatByRate.size > 1
+        ? Array.from(vatByRate.entries())
+            .sort((a, b) => a[0] - b[0])
+            .map(([rate, amt]) => `
+            <tr>
+              <td class="lbl">Hesaplanan KDV (%${rate}${rate === 1 ? " — Gıda" : rate === 20 ? " — Kargo/Hizmet" : ""}):</td>
+              <td class="val">${formatCurrency(amt, currency)}</td>
+            </tr>`)
+            .join("")
+        : `
+            <tr>
+              <td class="lbl">Hesaplanan KDV (%${parsedItems[0]?.vatRate ?? 1}):</td>
+              <td class="val">${formatCurrency(resolvedVat, currency)}</td>
+            </tr>`;
       return `
     <table style="width: 100%;">
       <tr>
-        <td style="vertical-align: top; width: 60%;">
+        <td style="vertical-align: top; width: 58%;">
           <div class="company-details" style="font-style: italic;">
             <strong>Yazıyla:</strong> # ${convertToText(resolvedGrandTotal, currency)} #
           </div>
-          <div class="barcode">
-            <svg style="height: 40px; width: 160px;"></svg>
-            <div style="font-size: 8px; text-align: right; padding-right: 25px; color: #555;">${uuid.substring(0, 18).toUpperCase()}</div>
+          <div style="margin-top: 10px; display: flex; align-items: center; gap: 18px;">
+            ${resolvedType === "EARSIV" && cmsData?.companyStampUrl
+              ? `<div><img src="${cmsData.companyStampUrl}" alt="Firma Kaşesi" style="max-width:130px; max-height:85px; opacity:0.88; transform:rotate(-4deg);" /></div>`
+              : `<div class="stamp-container">GİB ONAYLI<br>E-FATURA SİSTEMİ</div>`
+            }
+            <div style="font-size: 8px; color: #555; font-family: monospace;">
+              ETTN: ${uuid.substring(0, 18).toUpperCase()}
+            </div>
           </div>
         </td>
-        <td style="vertical-align: top; width: 40%;">
+        <td style="vertical-align: top; width: 42%;">
           <table class="totals-table">
             <tr>
               <td class="lbl">Mal Hizmet Toplamı:</td>
@@ -562,10 +697,7 @@ export async function GET(request: NextRequest) {
               <td class="val">${formatCurrency(netMatrah, currency)}</td>
             </tr>
             ` : ""}
-            <tr>
-              <td class="lbl">Hesaplanan KDV:</td>
-              <td class="val">${formatCurrency(resolvedVat, currency)}</td>
-            </tr>
+            ${vatBreakdownRows}
             <tr class="grand-total">
               <td class="lbl" style="font-size: 11px;">Ödenecek Toplam Tutar:</td>
               <td class="val" style="font-size: 12px;">${formatCurrency(resolvedGrandTotal, currency)}</td>

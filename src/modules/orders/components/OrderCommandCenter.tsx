@@ -1049,11 +1049,11 @@ export default function OrderCommandCenter() {
 
           <!-- 4.5 HASSAS GIDA & ÖNCELİKLİ SEVKİYAT KARGO UYARI BANDI -->
           <div style="border: 2px solid #000; margin-top: 1.5mm; box-sizing: border-box; text-align: center;">
-            <div style="background: #000; color: #fff; padding: 1mm 1.5mm; font-size: 9px; font-weight: 900; letter-spacing: 0.4px; line-height: 1.15;">
+            <div style="background: #000; color: #fff; padding: 1.4mm 1.5mm; font-size: 10.5px; font-weight: 900; letter-spacing: 0.3px; line-height: 1.15;">
               ▲ DİKKAT: HASSAS GIDA &amp; CAM AMBALAJ — KIRILIR ▲
             </div>
-            <div style="background: #fff; color: #000; padding: 0.8mm 1.5mm; font-size: 6.8px; font-weight: 900; letter-spacing: 0.25px; line-height: 1.2;">
-              ÖNCELİKLİ SEVKİYAT · BEKLETMEYİNİZ · ÜSTÜNE AĞIR YÜK KOYMAYINIZ · DİK TAŞIYINIZ
+            <div style="background: #fff; color: #000; padding: 1.1mm 1.5mm; font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.3;">
+              ÖNCELİKLİ SEVKİYAT · BEKLETMEYİNİZ<br />ÜSTÜNE AĞIR YÜK KOYMAYINIZ · DİK TAŞIYINIZ
             </div>
           </div>
 

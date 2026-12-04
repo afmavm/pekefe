@@ -292,9 +292,10 @@ export default function CargoPage() {
 
       const calculateLogisticDetails = (items: { name: string; measure?: string; quantity: number }[]) => {
         if (!items || items.length === 0) {
-          return { koli: 1, weight: 1.0, desi: 1.0, totalPieces: 1 };
+          return { koli: 1, netWeight: 0.5, weight: 1.0, desi: 1.0, totalPieces: 1 };
         }
 
+        let totalNetWeight = 0;
         let totalWeight = 0;
         let totalVolumeDesi = 0;
         let totalPieces = 0;
@@ -329,6 +330,7 @@ export default function CargoPage() {
           const itemWeight = netKg + tareKg;
           const itemDesi = isGlassJar ? Math.max(0.6, itemWeight * 1.05) : Math.max(0.4, itemWeight * 0.9);
 
+          totalNetWeight += netKg * q;
           totalWeight += itemWeight * q;
           totalVolumeDesi += itemDesi * q;
         }
@@ -339,6 +341,7 @@ export default function CargoPage() {
 
         return {
           koli,
+          netWeight: Math.max(0.1, Math.round(totalNetWeight * 100) / 100),
           weight: Math.max(0.5, Math.round(totalWeight * 10) / 10),
           desi: Math.max(0.5, Math.round(effectiveDesi * 10) / 10),
           totalPieces: Math.max(1, totalPieces)
@@ -486,11 +489,11 @@ export default function CargoPage() {
               ${o.type === "B2B" ? `
                 <div>Cari Kodu: ${o.taxId ? `VKN: ${o.taxId}` : `#CR-${o.client.replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toUpperCase() || "B2B"}`}</div>
                 <div>Ödeme / Vade: ${o.method || "Cari Hesap / Vadesiz"}</div>
-                <div>Lojistik: ${logistics.koli} Koli | ${logistics.desi} Desi | ${logistics.weight} kg</div>
+                <div>Lojistik: ${logistics.koli} Koli | Net: ${logistics.netWeight} kg | Brüt: ${logistics.weight} kg | ${logistics.desi} Desi</div>
                 <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${o.status || 'Hazırlanıyor'} (${logistics.totalPieces} Adet Ürün)</div>
               ` : `
                 <div>Sipariş Tipi: ${orderTypeLabel}</div>
-                <div>Lojistik: ${logistics.koli} Koli | ${logistics.desi} Desi | ${logistics.weight} kg</div>
+                <div>Lojistik: ${logistics.koli} Koli | Net: ${logistics.netWeight} kg | Brüt: ${logistics.weight} kg | ${logistics.desi} Desi</div>
                 <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${o.status || 'Hazırlanıyor'} (${logistics.totalPieces} Adet Ürün)</div>
               `}
             </div>

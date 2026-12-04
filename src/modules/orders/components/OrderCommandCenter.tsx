@@ -348,9 +348,10 @@ export default function OrderCommandCenter() {
   const calculateLogisticDetails = (summaryText: string, parsedItems?: { name: string; measure?: string; quantity: number }[]) => {
     const items = parsedItems && parsedItems.length > 0 ? parsedItems : parseOrderSummary(summaryText);
     if (!items || items.length === 0) {
-      return { koli: 1, weight: 1.0, desi: 1.0, totalPieces: 1 };
+      return { koli: 1, netWeight: 0.5, weight: 1.0, desi: 1.0, totalPieces: 1 };
     }
 
+    let totalNetWeight = 0;
     let totalWeight = 0;
     let totalVolumeDesi = 0;
     let totalPieces = 0;
@@ -385,9 +386,10 @@ export default function OrderCommandCenter() {
       // Gerçekçi brüt ağırlık: net gramaj + ambalaj darası (cam kavanoz + koruyucu patpat ~0.30kg, vakum/kutu ~0.08kg)
       const tareKg = isGlassJar ? (netKg >= 2 ? 0.45 : 0.30) : (netKg >= 2 ? 0.20 : 0.08);
       const itemWeight = netKg + tareKg;
-      // Hacimsel desi: cam kavanoz koruyucu ambalajla ~1.1x, kuru gıda kutusu ~0.95x
+      // Hacimsel desi: cam kavanoz koruyucu ambalajla ~1.05x, kuru gıda kutusu ~0.9x
       const itemDesi = isGlassJar ? Math.max(0.6, itemWeight * 1.05) : Math.max(0.4, itemWeight * 0.9);
 
+      totalNetWeight += netKg * q;
       totalWeight += itemWeight * q;
       totalVolumeDesi += itemDesi * q;
     }
@@ -400,6 +402,7 @@ export default function OrderCommandCenter() {
 
     return {
       koli,
+      netWeight: Math.max(0.1, Math.round(totalNetWeight * 100) / 100),
       weight: Math.max(0.5, Math.round(totalWeight * 10) / 10),
       desi: Math.max(0.5, Math.round(effectiveDesi * 10) / 10),
       totalPieces: Math.max(1, totalPieces)
@@ -1050,11 +1053,11 @@ export default function OrderCommandCenter() {
               ${o.type === "B2B" ? `
                 <div>Cari Kodu: ${(clientAcc as any)?.code || clientAcc?.id || (o.taxId ? `VKN: ${o.taxId}` : `#CR-${o.client.slice(0, 3).toUpperCase()}`)}</div>
                 <div>Vade / Koşul: ${clientAcc?.vadeGun ? `${clientAcc.vadeGun} Gün Vade` : (o.method || "Cari Hesap")}</div>
-                <div>Lojistik: ${logistics.koli} Koli | ${logistics.desi} Desi | ${logistics.weight} kg</div>
+                <div>Lojistik: ${logistics.koli} Koli | Net: ${logistics.netWeight} kg | Brüt: ${logistics.weight} kg | ${logistics.desi} Desi</div>
                 <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${o.status || 'Hazırlanıyor'} (${logistics.totalPieces} Adet Ürün)</div>
               ` : `
                 <div>Sipariş Tipi: ${orderTypeLabel}</div>
-                <div>Lojistik: ${logistics.koli} Koli | ${logistics.desi} Desi | ${logistics.weight} kg</div>
+                <div>Lojistik: ${logistics.koli} Koli | Net: ${logistics.netWeight} kg | Brüt: ${logistics.weight} kg | ${logistics.desi} Desi</div>
                 <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${o.status || 'Hazırlanıyor'} (${logistics.totalPieces} Adet Ürün)</div>
               `}
             </div>

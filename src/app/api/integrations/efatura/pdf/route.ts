@@ -611,19 +611,30 @@ export async function GET(request: NextRequest) {
 
     <!-- Totals Area (Matematiksel olarak %100 tutarlı Matrah + KDV = Ödenecek Toplam) -->
     ${(() => {
-      const netMatrah = Math.round((grossTotal - totalDiscount) * 100) / 100;
+      const r2 = (n: number) => Math.round(n * 100) / 100;
+      const netMatrah = r2(grossTotal - totalDiscount);
       const vatByRate = new Map<number, number>();
       for (const it of parsedItems) {
         const rate = Number(it.vatRate ?? 1);
-        const rowVat = Math.round((it.netRowTotal * rate / 100) * 100) / 100;
-        vatByRate.set(rate, Math.round(((vatByRate.get(rate) || 0) + rowVat) * 100) / 100);
+        const rowVat = r2(it.netRowTotal * rate / 100);
+        vatByRate.set(rate, r2((vatByRate.get(rate) || 0) + rowVat));
       }
-      const calculatedVat = Math.round(Array.from(vatByRate.values()).reduce((a, b) => a + b, 0) * 100) / 100;
-      const dbTax = Math.round(invoice.taxAmount.toNumber() * 100) / 100;
-      const dbTotal = Math.round(invoice.totalAmount.toNumber() * 100) / 100;
-      const resolvedVat = (isStaleLegacyFoodInvoice || calculatedVat > 0) ? calculatedVat : dbTax;
-      const expectedGrand = Math.round((netMatrah + resolvedVat) * 100) / 100;
+      let calculatedVat = r2(Array.from(vatByRate.values()).reduce((a, b) => a + b, 0));
+      const dbTax = r2(invoice.taxAmount.toNumber());
+      const dbTotal = r2(invoice.totalAmount.toNumber());
+      let resolvedVat = (isStaleLegacyFoodInvoice || calculatedVat > 0) ? calculatedVat : dbTax;
+      const expectedGrand = r2(netMatrah + resolvedVat);
       const resolvedGrandTotal = dbTotal > netMatrah && Math.abs(dbTotal - expectedGrand) <= 1 ? dbTotal : expectedGrand;
+      // 1 kuruşluk yuvarlama farkı varsa KDV (%1) kaleminde dengele (Matrah + KDV === Ödenecek Toplam)
+      const drift = r2(resolvedGrandTotal - r2(netMatrah + resolvedVat));
+      if (Math.abs(drift) > 0 && Math.abs(drift) <= 0.05) {
+        const targetRate = vatByRate.has(1) ? 1 : (Array.from(vatByRate.keys())[0] ?? 1);
+        if (vatByRate.has(targetRate)) {
+          vatByRate.set(targetRate, r2((vatByRate.get(targetRate) || 0) + drift));
+          calculatedVat = r2(Array.from(vatByRate.values()).reduce((a, b) => a + b, 0));
+          resolvedVat = calculatedVat;
+        }
+      }
       const vatBreakdownRows = vatByRate.size > 1
         ? Array.from(vatByRate.entries())
             .sort((a, b) => a[0] - b[0])

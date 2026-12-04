@@ -191,7 +191,7 @@ export default function OrderCommandCenter() {
   ) => {
     const safeShipping = Math.max(0, Number(shippingFee || 0));
     const appendShippingLine = (
-      list: Array<{ name: string; measure: string; quantity: number; price: number; taxRate: number; isShipping?: boolean }>
+      list: Array<{ name: string; measure: string; quantity: number; price: number; grossUnit?: number; taxRate: number; isShipping?: boolean }>
     ) => {
       if (safeShipping > 0 && !list.some((x) => x.isShipping || /kargo|sevkiyat/i.test(x.name))) {
         const netShip = Math.round((safeShipping / 1.20) * 100) / 100;
@@ -200,6 +200,7 @@ export default function OrderCommandCenter() {
           measure: "Hizmet",
           quantity: 1,
           price: netShip,
+          grossUnit: safeShipping,
           taxRate: 20,
           isShipping: true,
         });
@@ -225,6 +226,7 @@ export default function OrderCommandCenter() {
             measure,
             quantity,
             price: netUnit,
+            grossUnit,
             taxRate,
             isShipping: isCargo,
           };
@@ -305,73 +307,101 @@ export default function OrderCommandCenter() {
     return appendShippingLine(items);
   };
 
-  const calculateLogisticDetails = (summaryText: string, parsedItems?: { name: string; quantity: number }[]) => {
+  // Kuruşu kuruşuna tutarlı Ara Toplam + KDV = Genel Toplam hesaplayıcı
+  const calculateTaxBreakdown = (
+    items: Array<{ price: number; grossUnit?: number; quantity: number; taxRate?: number; isShipping?: boolean }>,
+    orderAmount?: number
+  ) => {
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    const subtotal = r2(items.reduce((s, it) => s + r2(it.price * it.quantity), 0));
+
+    const calcRateVat = (filterFn: (rate: number) => boolean) => {
+      const group = items.filter((it) => filterFn(it.taxRate ?? (it.isShipping ? 20 : 1)));
+      if (group.length === 0) return 0;
+      const groupNet = r2(group.reduce((s, it) => s + r2(it.price * it.quantity), 0));
+      const hasGross = group.every((it) => typeof it.grossUnit === "number" && it.grossUnit > 0);
+      if (hasGross) {
+        const groupGross = r2(group.reduce((s, it) => s + r2((it.grossUnit || 0) * it.quantity), 0));
+        return r2(Math.max(0, groupGross - groupNet));
+      }
+      return r2(group.reduce((s, it) => s + (r2(it.price * it.quantity) * (it.taxRate ?? 1)) / 100, 0));
+    };
+
+    let vat1 = calcRateVat((r) => r === 1);
+    const vat20 = calcRateVat((r) => r === 20);
+    const vatOther = calcRateVat((r) => r !== 1 && r !== 20);
+    let totalVat = r2(vat1 + vat20 + vatOther);
+    const grandTotal = orderAmount && orderAmount > 0 ? r2(orderAmount) : r2(subtotal + totalVat);
+
+    // 1 kuruşluk yuvarlama farkı kalırsa KDV (%1) kaleminde dengele (Ara Toplam + KDV === Genel Toplam)
+    const drift = r2(grandTotal - r2(subtotal + totalVat));
+    if (Math.abs(drift) > 0 && Math.abs(drift) <= 0.05) {
+      if (vat1 > 0) {
+        vat1 = r2(vat1 + drift);
+        totalVat = r2(vat1 + vat20 + vatOther);
+      }
+    }
+
+    return { subtotal, vat1, vat20, vatOther, totalVat, grandTotal };
+  };
+
+  const calculateLogisticDetails = (summaryText: string, parsedItems?: { name: string; measure?: string; quantity: number }[]) => {
     const items = parsedItems && parsedItems.length > 0 ? parsedItems : parseOrderSummary(summaryText);
     if (!items || items.length === 0) {
-      return { koli: 1, weight: 1.0, desi: 0.8, totalPieces: 1 };
+      return { koli: 1, weight: 1.0, desi: 1.0, totalPieces: 1 };
     }
 
     let totalWeight = 0;
-    let totalDesi = 0;
+    let totalVolumeDesi = 0;
     let totalPieces = 0;
 
     for (const item of items) {
       const q = item.quantity || 1;
       totalPieces += q;
-      const name = (item.name || "").toLowerCase();
+      const combined = `${item.name || ""} ${item.measure || ""}`.toLowerCase();
+      const isGlassJar = /cam|kavanoz|şişe|sise|pekmez|bal|reçel|recel/.test(combined);
 
-      // Akıllı Gramaj ve Ağırlık Tespiti (Örn: 500 Gr, 850 Gr, 1000 Gr, 1 Kg, 5 Kg)
-      const kgMatch = name.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
-      const grMatch = name.match(/(\d+)\s*(?:gr|gram)/i);
+      // Akıllı Gramaj ve Ağırlık Tespiti (Ürün adı + Ölçü/Varyant birlikte: 500 Gr, 850g, 1 Kg, 700ml)
+      const kgMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
+      const grMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*(?:gr|gram|g)\b/i);
+      const ltMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*(?:lt|litre)\b/i);
+      const mlMatch = combined.match(/(\d+)\s*ml\b/i);
 
-      let itemWeight = 1.0;
-      let itemDesi = 0.8;
-
+      let netKg = 0.6;
       if (kgMatch) {
-        const kg = parseFloat(kgMatch[1].replace(",", "."));
-        itemWeight = kg + (kg >= 5 ? 0.6 : 0.25);
-        itemDesi = Math.max(0.6, Math.round(itemWeight * 0.85 * 10) / 10);
+        netKg = parseFloat(kgMatch[1].replace(",", "."));
       } else if (grMatch) {
-        const gr = parseInt(grMatch[1], 10);
-        const kg = gr / 1000;
-        itemWeight = Math.round((kg + (kg >= 0.8 ? 0.35 : 0.25)) * 10) / 10;
-        itemDesi = Math.max(0.4, Math.round(itemWeight * 0.7 * 10) / 10);
-      } else if (name.includes("kovan")) {
-        itemWeight = 12.0;
-        itemDesi = 8.0;
-      } else if (name.includes("körük") || name.includes("koruk")) {
-        itemWeight = 1.8;
-        itemDesi = 1.5;
-      } else if (name.includes("maske")) {
-        itemWeight = 0.4;
-        itemDesi = 0.5;
-      } else if (name.includes("demir")) {
-        itemWeight = 0.8;
-        itemDesi = 0.3;
-      } else if (name.includes("tel")) {
-        itemWeight = 4.5;
-        itemDesi = 1.2;
-      } else if (name.includes("süzme") || name.includes("suzme")) {
-        itemWeight = 2.0;
-        itemDesi = 1.4;
-      } else if (name.includes("bal") || name.includes("pekmez")) {
-        itemWeight = 1.4;
-        itemDesi = 1.0;
-      } else if (name.includes("pestil") || name.includes("köme")) {
-        itemWeight = 0.6;
-        itemDesi = 0.5;
+        netKg = parseFloat(grMatch[1].replace(",", ".")) / 1000;
+      } else if (ltMatch) {
+        netKg = parseFloat(ltMatch[1].replace(",", ".")) * 1.15;
+      } else if (mlMatch) {
+        netKg = (parseInt(mlMatch[1], 10) / 1000) * 1.15;
+      } else if (combined.includes("pekmez") || combined.includes("bal")) {
+        netKg = 0.85;
+      } else if (combined.includes("pestil") || combined.includes("köme") || combined.includes("kome")) {
+        netKg = 0.5;
       }
 
+      // Gerçekçi brüt ağırlık: net gramaj + ambalaj darası (cam kavanoz + koruyucu patpat ~0.30kg, vakum/kutu ~0.08kg)
+      const tareKg = isGlassJar ? (netKg >= 2 ? 0.45 : 0.30) : (netKg >= 2 ? 0.20 : 0.08);
+      const itemWeight = netKg + tareKg;
+      // Hacimsel desi: cam kavanoz koruyucu ambalajla ~1.1x, kuru gıda kutusu ~0.95x
+      const itemDesi = isGlassJar ? Math.max(0.6, itemWeight * 1.05) : Math.max(0.4, itemWeight * 0.9);
+
       totalWeight += itemWeight * q;
-      totalDesi += itemDesi * q;
+      totalVolumeDesi += itemDesi * q;
     }
 
-    const koli = (totalDesi > 15 || totalWeight > 20) ? Math.ceil(Math.max(totalDesi / 15, totalWeight / 20)) : 1;
+    // Dış oluklu kargo kolisi + koruyucu dolgu darası (+0.25 kg)
+    totalWeight += 0.25;
+    // Türkiye kargo standartlarında faturalandırılan desi = max(hacimsel desi, brüt ağırlık kg)
+    const effectiveDesi = Math.max(totalVolumeDesi, totalWeight);
+    const koli = (effectiveDesi > 15 || totalWeight > 20) ? Math.ceil(Math.max(effectiveDesi / 15, totalWeight / 20)) : 1;
 
     return {
       koli,
       weight: Math.max(0.5, Math.round(totalWeight * 10) / 10),
-      desi: Math.max(0.5, Math.round(totalDesi * 10) / 10),
+      desi: Math.max(0.5, Math.round(effectiveDesi * 10) / 10),
       totalPieces: Math.max(1, totalPieces)
     };
   };
@@ -702,18 +732,7 @@ export default function OrderCommandCenter() {
         receiptItems = [{ name: order.summary || "PEKEFE Geleneksel Ürün", measure: "Standart Paket", quantity: 1, price: netFallback, taxRate: 1 }];
       }
 
-      const subtotal = receiptItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const vat1 = receiptItems
-        .filter((i) => (i.taxRate ?? 1) === 1)
-        .reduce((sum, item) => sum + (item.price * item.quantity * 0.01), 0);
-      const vat20 = receiptItems
-        .filter((i) => (i.taxRate ?? 1) === 20)
-        .reduce((sum, item) => sum + (item.price * item.quantity * 0.20), 0);
-      const vatOther = receiptItems
-        .filter((i) => (i.taxRate ?? 1) !== 1 && (i.taxRate ?? 1) !== 20)
-        .reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
-      const totalVat = vat1 + vat20 + vatOther;
-      const grandTotal = order.amount && order.amount > 0 ? order.amount : subtotal + totalVat;
+      const { subtotal, vat1, vat20, vatOther, totalVat, grandTotal } = calculateTaxBreakdown(receiptItems, order.amount);
 
       const itemsRowsHtml = receiptItems.map((item, idx) => `
         <tr style="border-bottom: 1px solid #f1f5f9; background-color: ${idx % 2 === 0 ? '#f8fafc' : '#ffffff'};">
@@ -1315,18 +1334,7 @@ export default function OrderCommandCenter() {
     );
     const fmtTry = (v: number) => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const subtotal = receiptItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const vat1 = receiptItems
-      .filter((i) => (i.taxRate ?? 1) === 1)
-      .reduce((sum, item) => sum + (item.price * item.quantity * 0.01), 0);
-    const vat20 = receiptItems
-      .filter((i) => (i.taxRate ?? 1) === 20)
-      .reduce((sum, item) => sum + (item.price * item.quantity * 0.20), 0);
-    const vatOther = receiptItems
-      .filter((i) => (i.taxRate ?? 1) !== 1 && (i.taxRate ?? 1) !== 20)
-      .reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
-    const totalVat = vat1 + vat20 + vatOther;
-    const grandTotal = order.amount && order.amount > 0 ? order.amount : subtotal + totalVat;
+    const { subtotal, vat1, vat20, vatOther, totalVat, grandTotal } = calculateTaxBreakdown(receiptItems, order.amount);
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
@@ -2681,9 +2689,7 @@ export default function OrderCommandCenter() {
                   selectedOrder.shippingFee,
                   selectedOrder.cargoCompany
                 );
-                const subtotalNet = Math.round(drawerItems.reduce((s, it) => s + it.price * it.quantity, 0) * 100) / 100;
-                const foodVat = Math.round(drawerItems.filter(it => !it.isShipping).reduce((s, it) => s + (it.price * it.quantity * (it.taxRate ?? 1)) / 100, 0) * 100) / 100;
-                const shipVat = Math.round(drawerItems.filter(it => it.isShipping).reduce((s, it) => s + (it.price * it.quantity * (it.taxRate ?? 20)) / 100, 0) * 100) / 100;
+                const { subtotal: subtotalNet, vat1: foodVat, vat20: shipVat } = calculateTaxBreakdown(drawerItems, selectedOrder.amount);
                 return (
                 <div className="space-y-4 animate-in fade-in duration-200">
                   <p className="text-[10px] font-bold text-slate-400 uppercase">Sipariş Kalemleri &amp; KDV Dökümü</p>

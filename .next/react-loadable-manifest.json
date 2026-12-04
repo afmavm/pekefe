@@ -46,7 +46,7 @@
       "static/chunks/4233-0e26f2761d4498e2.js",
       "static/chunks/3280-154515182f185cfe.js",
       "static/chunks/6827.425d9e2b482afeb4.js",
-      "static/chunks/2336.d420d9b9d12fd9cd.js"
+      "static/chunks/2336.3598114377827507.js"
     ]
   },
   "app\\admin\\orders\\page.tsx -> @/modules/orders/components/OrderCommandCenter": {
@@ -59,7 +59,7 @@
       "static/chunks/4233-0e26f2761d4498e2.js",
       "static/chunks/3280-154515182f185cfe.js",
       "static/chunks/6827.425d9e2b482afeb4.js",
-      "static/chunks/2336.d420d9b9d12fd9cd.js"
+      "static/chunks/2336.3598114377827507.js"
     ]
   },
   "app\\admin\\stock\\form\\page.tsx -> jspdf": {

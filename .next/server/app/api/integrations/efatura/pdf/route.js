@@ -288,20 +288,20 @@
     </table>
 
     <!-- Totals Area (Matematiksel olarak %100 tutarlı Matrah + KDV = \xd6denecek Toplam) -->
-    ${(()=>{let a=Math.round(($-_)*100)/100,b=new Map;for(let a of ac){let c=Number(a.vatRate??1),d=Math.round(a.netRowTotal*c/100*100)/100;b.set(c,Math.round(((b.get(c)||0)+d)*100)/100)}let c=Math.round(100*Array.from(b.values()).reduce((a,b)=>a+b,0))/100,d=Math.round(100*f.taxAmount.toNumber())/100,e=Math.round(100*f.totalAmount.toNumber())/100,g=ab||c>0?c:d,i=Math.round((a+g)*100)/100,j=e>a&&1>=Math.abs(e-i)?e:i,k=b.size>1?Array.from(b.entries()).sort((a,b)=>a[0]-b[0]).map(([a,b])=>`
+    ${(()=>{let a=a=>Math.round(100*a)/100,b=a($-_),c=new Map;for(let b of ac){let d=Number(b.vatRate??1),e=a(b.netRowTotal*d/100);c.set(d,a((c.get(d)||0)+e))}let d=a(Array.from(c.values()).reduce((a,b)=>a+b,0)),e=a(f.taxAmount.toNumber()),g=a(f.totalAmount.toNumber()),i=ab||d>0?d:e,j=a(b+i),k=g>b&&1>=Math.abs(g-j)?g:j,l=a(k-a(b+i));if(Math.abs(l)>0&&.05>=Math.abs(l)){let b=c.has(1)?1:Array.from(c.keys())[0]??1;c.has(b)&&(c.set(b,a((c.get(b)||0)+l)),i=d=a(Array.from(c.values()).reduce((a,b)=>a+b,0)))}let m=c.size>1?Array.from(c.entries()).sort((a,b)=>a[0]-b[0]).map(([a,b])=>`
             <tr>
               <td class="lbl">Hesaplanan KDV (%${a}${1===a?" — Gıda":20===a?" — Kargo/Hizmet":""}):</td>
               <td class="val">${x(b,W)}</td>
             </tr>`).join(""):`
             <tr>
               <td class="lbl">Hesaplanan KDV (%${ac[0]?.vatRate??1}):</td>
-              <td class="val">${x(g,W)}</td>
+              <td class="val">${x(i,W)}</td>
             </tr>`;return`
     <table style="width: 100%;">
       <tr>
         <td style="vertical-align: top; width: 58%;">
           <div class="company-details" style="font-style: italic;">
-            <strong>Yazıyla:</strong> # ${function(a,b="TRY"){let c="T\xdcRK LİRASI",d="KURUŞ";"USD"===b?(c="ABD DOLARI",d="SENT"):"EUR"===b&&(c="AVRO",d="SENT");let e=["","BİR","İKİ","\xdc\xc7","D\xd6RT","BEŞ","ALTI","YEDİ","SEKİZ","DOKUZ"],f=["","ON","YİRMİ","OTUZ","KIRK","ELLİ","ALTMIŞ","YETMİŞ","SEKSEN","DOKSAN"],g=["","BİN","MİLYON","MİLYAR","TRİLYON"],h=a.toFixed(2).split("."),i=parseInt(h[0]),j=parseInt(h[1]),k=a=>{let b="",c=Math.floor(a%100/10),d=Math.floor(a/100);return d>0&&(1===d?b+="Y\xdcZ":b+=e[d]+"Y\xdcZ"),b+=f[c]+e[a%10]},l=a=>{if(0===a)return"SIFIR";let b="",c=0;for(;a>0;){let d=a%1e3;if(d>0){let a=k(d);1===c&&"BİR"===a&&(a=""),b=a+g[c]+b}a=Math.floor(a/1e3),c++}return b},m=l(i),n=j>0?l(j):"";return n?`${m} ${c} ${n} ${d}`:`${m} ${c}`}(j,W)} #
+            <strong>Yazıyla:</strong> # ${function(a,b="TRY"){let c="T\xdcRK LİRASI",d="KURUŞ";"USD"===b?(c="ABD DOLARI",d="SENT"):"EUR"===b&&(c="AVRO",d="SENT");let e=["","BİR","İKİ","\xdc\xc7","D\xd6RT","BEŞ","ALTI","YEDİ","SEKİZ","DOKUZ"],f=["","ON","YİRMİ","OTUZ","KIRK","ELLİ","ALTMIŞ","YETMİŞ","SEKSEN","DOKSAN"],g=["","BİN","MİLYON","MİLYAR","TRİLYON"],h=a.toFixed(2).split("."),i=parseInt(h[0]),j=parseInt(h[1]),k=a=>{let b="",c=Math.floor(a%100/10),d=Math.floor(a/100);return d>0&&(1===d?b+="Y\xdcZ":b+=e[d]+"Y\xdcZ"),b+=f[c]+e[a%10]},l=a=>{if(0===a)return"SIFIR";let b="",c=0;for(;a>0;){let d=a%1e3;if(d>0){let a=k(d);1===c&&"BİR"===a&&(a=""),b=a+g[c]+b}a=Math.floor(a/1e3),c++}return b},m=l(i),n=j>0?l(j):"";return n?`${m} ${c} ${n} ${d}`:`${m} ${c}`}(k,W)} #
           </div>
           <div style="margin-top: 10px; display: flex; align-items: center; gap: 18px;">
             ${"EARSIV"===p&&h?.companyStampUrl?`<div><img src="${h.companyStampUrl}" alt="Firma Kaşesi" style="max-width:130px; max-height:85px; opacity:0.88; transform:rotate(-4deg);" /></div>`:'<div class="stamp-container">GİB ONAYLI<br>E-FATURA SİSTEMİ</div>'}
@@ -323,13 +323,13 @@
             </tr>
             <tr>
               <td class="lbl">KDV Matrahı:</td>
-              <td class="val">${x(a,W)}</td>
+              <td class="val">${x(b,W)}</td>
             </tr>
             `:""}
-            ${k}
+            ${m}
             <tr class="grand-total">
               <td class="lbl" style="font-size: 11px;">\xd6denecek Toplam Tutar:</td>
-              <td class="val" style="font-size: 12px;">${x(j,W)}</td>
+              <td class="val" style="font-size: 12px;">${x(k,W)}</td>
             </tr>
           </table>
         </td>

@@ -290,71 +290,57 @@ export default function CargoPage() {
         return items;
       };
 
-      const calculateLogisticDetails = (items: { name: string; quantity: number }[]) => {
+      const calculateLogisticDetails = (items: { name: string; measure?: string; quantity: number }[]) => {
         if (!items || items.length === 0) {
-          return { koli: 1, weight: 1.0, desi: 0.8, totalPieces: 1 };
+          return { koli: 1, weight: 1.0, desi: 1.0, totalPieces: 1 };
         }
 
         let totalWeight = 0;
-        let totalDesi = 0;
+        let totalVolumeDesi = 0;
         let totalPieces = 0;
 
         for (const item of items) {
           const q = item.quantity || 1;
           totalPieces += q;
-          const name = (item.name || "").toLowerCase();
+          const combined = `${item.name || ""} ${item.measure || ""}`.toLowerCase();
+          const isGlassJar = /cam|kavanoz|şişe|sise|pekmez|bal|reçel|recel/.test(combined);
 
-          const kgMatch = name.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
-          const grMatch = name.match(/(\d+)\s*(?:gr|gram)/i);
+          const kgMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
+          const grMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*(?:gr|gram|g)\b/i);
+          const ltMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*(?:lt|litre)\b/i);
+          const mlMatch = combined.match(/(\d+)\s*ml\b/i);
 
-          let itemWeight = 1.0;
-          let itemDesi = 0.8;
-
+          let netKg = 0.6;
           if (kgMatch) {
-            const kg = parseFloat(kgMatch[1].replace(",", "."));
-            itemWeight = kg + (kg >= 5 ? 0.6 : 0.25);
-            itemDesi = Math.max(0.6, Math.round(itemWeight * 0.85 * 10) / 10);
+            netKg = parseFloat(kgMatch[1].replace(",", "."));
           } else if (grMatch) {
-            const gr = parseInt(grMatch[1], 10);
-            const kg = gr / 1000;
-            itemWeight = Math.round((kg + (kg >= 0.8 ? 0.35 : 0.25)) * 10) / 10;
-            itemDesi = Math.max(0.4, Math.round(itemWeight * 0.7 * 10) / 10);
-          } else if (name.includes("kovan")) {
-            itemWeight = 12.0;
-            itemDesi = 8.0;
-          } else if (name.includes("körük") || name.includes("koruk")) {
-            itemWeight = 1.8;
-            itemDesi = 1.5;
-          } else if (name.includes("maske")) {
-            itemWeight = 0.4;
-            itemDesi = 0.5;
-          } else if (name.includes("demir")) {
-            itemWeight = 0.8;
-            itemDesi = 0.3;
-          } else if (name.includes("tel")) {
-            itemWeight = 4.5;
-            itemDesi = 1.2;
-          } else if (name.includes("süzme") || name.includes("suzme")) {
-            itemWeight = 2.0;
-            itemDesi = 1.4;
-          } else if (name.includes("bal") || name.includes("pekmez")) {
-            itemWeight = 1.4;
-            itemDesi = 1.0;
-          } else if (name.includes("pestil") || name.includes("köme")) {
-            itemWeight = 0.6;
-            itemDesi = 0.5;
+            netKg = parseFloat(grMatch[1].replace(",", ".")) / 1000;
+          } else if (ltMatch) {
+            netKg = parseFloat(ltMatch[1].replace(",", ".")) * 1.15;
+          } else if (mlMatch) {
+            netKg = (parseInt(mlMatch[1], 10) / 1000) * 1.15;
+          } else if (combined.includes("pekmez") || combined.includes("bal")) {
+            netKg = 0.85;
+          } else if (combined.includes("pestil") || combined.includes("köme") || combined.includes("kome")) {
+            netKg = 0.5;
           }
 
+          const tareKg = isGlassJar ? (netKg >= 2 ? 0.45 : 0.30) : (netKg >= 2 ? 0.20 : 0.08);
+          const itemWeight = netKg + tareKg;
+          const itemDesi = isGlassJar ? Math.max(0.6, itemWeight * 1.05) : Math.max(0.4, itemWeight * 0.9);
+
           totalWeight += itemWeight * q;
-          totalDesi += itemDesi * q;
+          totalVolumeDesi += itemDesi * q;
         }
 
-        const koli = (totalDesi > 15 || totalWeight > 20) ? Math.ceil(Math.max(totalDesi / 15, totalWeight / 20)) : 1;
+        totalWeight += 0.25;
+        const effectiveDesi = Math.max(totalVolumeDesi, totalWeight);
+        const koli = (effectiveDesi > 15 || totalWeight > 20) ? Math.ceil(Math.max(effectiveDesi / 15, totalWeight / 20)) : 1;
 
         return {
           koli,
           weight: Math.max(0.5, Math.round(totalWeight * 10) / 10),
-          desi: Math.max(0.5, Math.round(totalDesi * 10) / 10),
+          desi: Math.max(0.5, Math.round(effectiveDesi * 10) / 10),
           totalPieces: Math.max(1, totalPieces)
         };
       };

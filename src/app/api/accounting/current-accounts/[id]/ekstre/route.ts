@@ -290,25 +290,37 @@ export async function GET(
       });
     });
 
-    // Fatura kayıtlarını ekle (Transaction'a dönüşmemiş olanlar)
+    // Fatura kayıtlarını ekle (İptal olmayanlar) ve faturalanan siparişleri mükerrer borçtan düş
     dbInvoices.forEach(inv => {
+      const invStatusUpper = String(inv.status || "").toUpperCase();
+      if (invStatusUpper === "IPTAL" || invStatusUpper === "İPTAL") return;
+
       const invTypeUpper = String(inv.type || "").toUpperCase();
       let debit = 0;
       let credit = 0;
       const amt = Math.abs(Number(inv.totalAmount || 0));
 
-      if (invTypeUpper.includes("ALIS")) {
+      if (invTypeUpper.includes("ALIS") || invTypeUpper.includes("ALIŞ")) {
         credit = amt;
       } else {
         debit = amt;
+        // Bu fatura bir siparişe bağlıysa, aynı siparişin ayrıca ORDER satırı olarak 2. kez borç yazılmasını engelle
+        if (inv.orderId) {
+          processedOrderIds.add(normalizeOrdKey(inv.orderId));
+        }
+        const noteOrdMatch = String(inv.notes || "").match(/(PKF-?[A-Z0-9-]+|B2B-?[A-Z0-9-]+|ORD-?[A-Z0-9-]+)/i);
+        if (noteOrdMatch) {
+          processedOrderIds.add(normalizeOrdKey(noteOrdMatch[1]));
+        }
       }
 
+      const linkedOrdLabel = inv.orderId ? ` (Sipariş #${inv.orderId})` : "";
       allRows.push({
         id: inv.id,
         date: inv.date || new Date().toISOString(),
         type: inv.type || "FATURA",
         source: "INVOICE",
-        description: `Fatura #${inv.id}`,
+        description: `Fatura #${inv.id}${linkedOrdLabel}`,
         debit,
         credit,
         runningBalance: 0,
@@ -318,8 +330,13 @@ export async function GET(
     // Sipariş kayıtlarını ekle (Transaction'a veya faturaya konu olmamış olanlar)
     dbOrders.forEach(o => {
       const ordKey = normalizeOrdKey(o.orderNumber || o.id);
-      if (processedOrderIds.has(ordKey)) {
-        return; // Zaten borç Transaction'ı olarak işlendiği için mükerrer gösterme
+      const idKey = normalizeOrdKey(o.id);
+      if (processedOrderIds.has(ordKey) || processedOrderIds.has(idKey)) {
+        return; // Zaten borç Transaction'ı veya Fatura olarak işlendiği için mükerrer borç yazma
+      }
+      const stLower = String(o.status || "").toLowerCase();
+      if (stLower.includes("iptal") || stLower.includes("iade")) {
+        return; // İptal/iade edilen faturasız siparişi aktif borç sayma
       }
 
       const totalAmt = Number(o.total || o.amount || 0);

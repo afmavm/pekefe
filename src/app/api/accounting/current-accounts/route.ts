@@ -256,11 +256,11 @@ export async function GET(request: Request) {
           }),
           prisma.order.findMany({
             where: { currentAccountId: { in: accountIds }, isDeleted: false },
-            select: { id: true, currentAccountId: true, total: true, date: true },
+            select: { id: true, currentAccountId: true, total: true, status: true, date: true },
           }),
           prisma.invoice.findMany({
             where: { currentAccountId: { in: accountIds }, isDeleted: false },
-            select: { id: true, currentAccountId: true, type: true, totalAmount: true, date: true },
+            select: { id: true, orderId: true, notes: true, status: true, currentAccountId: true, type: true, totalAmount: true, date: true },
           }),
         ]);
 
@@ -311,18 +311,30 @@ export async function GET(request: Request) {
           }
 
           for (const inv of accInvs) {
+            const invStatusUpper = String(inv.status || "").toUpperCase();
+            if (invStatusUpper === "IPTAL" || invStatusUpper === "İPTAL") continue;
+
             const invTypeUpper = String(inv.type || "").toUpperCase();
             const amt = Math.abs(Number(inv.totalAmount || 0));
-            if (invTypeUpper.includes("ALIS")) {
+            if (invTypeUpper.includes("ALIS") || invTypeUpper.includes("ALIŞ")) {
               totalCredit += amt;
             } else {
               totalDebit += amt;
+              if (inv.orderId) {
+                processedOrderIds.add(normalizeOrdKey(inv.orderId));
+              }
+              const noteOrdMatch = String(inv.notes || "").match(/(PKF-?[A-Z0-9-]+|B2B-?[A-Z0-9-]+|ORD-?[A-Z0-9-]+)/i);
+              if (noteOrdMatch) {
+                processedOrderIds.add(normalizeOrdKey(noteOrdMatch[1]));
+              }
             }
           }
 
           for (const o of accOrds) {
             const ordKey = normalizeOrdKey(o.id);
             if (processedOrderIds.has(ordKey)) continue;
+            const stLower = String(o.status || "").toLowerCase();
+            if (stLower.includes("iptal") || stLower.includes("iade")) continue;
             totalDebit += Number(o.total || 0);
           }
 

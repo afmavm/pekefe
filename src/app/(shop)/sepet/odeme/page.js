@@ -618,8 +618,12 @@ export default function Odeme() {
       date: new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }),
       items: cartItems.map((item) => ({
         id: item.id,
+        productId: item.productId || item.id,
+        variantId: item.variantId || null,
+        variantLabel: item.variantLabel || "",
+        weight: item.weight || "",
         name: item.name,
-        desc: item.desc || item.shortDesc || `${item.quantity} Adet`,
+        desc: item.variantLabel || item.desc || item.shortDesc || `${item.quantity} Adet`,
         price: Number(item.price),
         quantity: Number(item.quantity),
         img: item.img || item.image || "/premium-pekefe-kavanoz.png"
@@ -665,6 +669,10 @@ export default function Odeme() {
           district: formData.district || "",
           cart: cartItems.map((item) => ({
             id: String(item.id),
+            productId: String(item.productId || item.id),
+            variantId: item.variantId ? String(item.variantId) : undefined,
+            variantLabel: item.variantLabel || "",
+            weight: item.weight || "",
             sku: item.sku || item.id,
             name: item.name,
             price: Number(item.price),
@@ -714,8 +722,12 @@ export default function Odeme() {
           date: new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }),
           items: cartItems.map((item) => ({
             id: item.id,
+            productId: item.productId || item.id,
+            variantId: item.variantId || null,
+            variantLabel: item.variantLabel || "",
+            weight: item.weight || "",
             name: item.name,
-            desc: item.desc || item.shortDesc || `${item.quantity} Adet`,
+            desc: item.variantLabel || item.desc || item.shortDesc || `${item.quantity} Adet`,
             price: Number(item.price),
             quantity: Number(item.quantity),
             img: item.img || item.image || "/pekefe-dut-pekmezi-kavanoz.jpg"
@@ -756,6 +768,10 @@ export default function Odeme() {
       const payload = {
         cart: cartItems.map((item) => ({
           id: String(item.id),
+          productId: String(item.productId || item.id),
+          variantId: item.variantId ? String(item.variantId) : undefined,
+          variantLabel: item.variantLabel || "",
+          weight: item.weight || "",
           sku: item.sku || item.id,
           name: item.name,
           price: Number(item.price),

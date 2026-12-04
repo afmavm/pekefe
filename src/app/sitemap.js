@@ -29,18 +29,13 @@ function generateSlug(text) {
 const BASE_URL = 'https://www.pekefe.com';
 
 const FALLBACK_PRODUCT_SLUGS = [
-  'pekefe-geleneksel-ispir-dut-gun-pekmezi',
-  'pekefe-geleneksel-ispir-cevizli-kome-cevizli-sucuk',
-  'pekefe-hakiki-yaprak-dut-pestili',
-  'pekefe-dogal-fermantasyon-ispir-dut-sirkesi',
+  'pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz',
+  'pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz',
+  'pekefe-sade-dut-pestili',
 ];
 
-const BLOG_SLUGS = [
+const FALLBACK_BLOG_SLUGS = [
   'pekmezli-kurabiye',
-  'geleneksel-ispir-dut-pekmezi-nasil-uretilir',
-  'pestil-ve-kome-hazirlamanin-incelikleri',
-  'dut-pekmezinin-sagliga-faydalari',
-  'ispir-yaylalarinin-2200m-rakimli-flora-zenginligi',
 ];
 
 export default async function sitemap() {
@@ -115,16 +110,8 @@ export default async function sitemap() {
     }));
   }
 
-  // Aktif Blog Yazıları (Canlı MySQL + Varsayılanlar)
+  // Aktif Blog Yazıları (Yalnızca canlı DB'deki aktif yazılar; DB boşsa fallback)
   const blogMap = new Map();
-  for (const slug of BLOG_SLUGS) {
-    blogMap.set(`${BASE_URL}/blog/${slug}`, {
-      url: `${BASE_URL}/blog/${slug}`,
-      lastModified: new Date('2026-08-30'),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    });
-  }
   try {
     const dbBlogs = await withTimeout(
       prisma.blogPost.findMany({
@@ -148,6 +135,16 @@ export default async function sitemap() {
     }
   } catch (e) {
     console.warn('[SITEMAP WARN] Blog DB query skipped:', e);
+  }
+  if (blogMap.size === 0) {
+    for (const slug of FALLBACK_BLOG_SLUGS) {
+      blogMap.set(`${BASE_URL}/blog/${slug}`, {
+        url: `${BASE_URL}/blog/${slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly',
+        priority: 0.7,
+      });
+    }
   }
   const blogPages = Array.from(blogMap.values());
 

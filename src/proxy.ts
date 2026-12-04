@@ -17,7 +17,15 @@ function matchesAny(pathname: string, routes: string[]): boolean {
 const intlMiddleware = createMiddleware(routing);
 
 export default async function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
+
+  // Canonical domain 301 yönlendirmesi: pekefe.com -> www.pekefe.com (GET/HEAD istekleri için)
+  const rawHost = (req.headers.get('x-forwarded-host') || req.headers.get('host') || req.nextUrl.hostname || '').toLowerCase();
+  const hostname = rawHost.split(':')[0];
+  if (hostname === 'pekefe.com' && (req.method === 'GET' || req.method === 'HEAD')) {
+    return NextResponse.redirect(`https://www.pekefe.com${pathname}${search}`, 301);
+  }
+
   const isProtected = matchesAny(pathname, AUTH_ROUTES) || matchesAny(pathname, ADMIN_ROUTES);
 
   if (isProtected) {

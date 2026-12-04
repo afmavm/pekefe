@@ -1,4 +1,5 @@
 import React from "react";
+import { permanentRedirect, notFound } from "next/navigation";
 import ProductDetailClient from "@/components/product/ProductDetailClient";
 import { prisma, withTimeout } from "@/lib/prisma";
 import {
@@ -118,6 +119,16 @@ export default async function UrunDetayPage({ params }) {
       []
     ).catch(() => []),
   ]);
+
+  if (!product) {
+    notFound();
+  }
+
+  const requestedSlug = decodeURIComponent(String(resolvedParams?.slug || "")).trim();
+  const canonicalSlugCheck = product.slug || slugifyTr(product.name) || product.id;
+  if (requestedSlug && canonicalSlugCheck && requestedSlug.toLowerCase() !== canonicalSlugCheck.toLowerCase()) {
+    permanentRedirect(`/urun/${canonicalSlugCheck}`);
+  }
 
   let productJsonLd = null;
   let breadcrumbJsonLd = null;

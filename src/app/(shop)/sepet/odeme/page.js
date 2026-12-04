@@ -1620,7 +1620,9 @@ export default function Odeme() {
               </div>
 
               <div className="p-2.5 rounded-xl bg-surface-container-lowest text-[10px] text-on-surface-variant text-center font-semibold border border-outline-variant/30/80">
-                Tüm Fiyatlara %{siteSettings?.companyDefaultKdv ?? 10} Gıda KDV'si Dâhildir
+                {shippingCost > 0
+                  ? `Ürünlerde %${siteSettings?.companyDefaultKdv ?? 1} Gıda KDV'si, Kargoda %20 KDV Dâhildir`
+                  : `Tüm Fiyatlara %${siteSettings?.companyDefaultKdv ?? 1} Gıda KDV'si Dâhildir`}
               </div>
             </div>
 

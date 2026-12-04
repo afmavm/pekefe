@@ -31,7 +31,7 @@ export function ProductRecommendations({
 
           return (
             <div key={rec.id} className="group">
-              <div className="bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 relative aspect-[3/4] p-4 flex items-center justify-center">
+              <div className="bg-white rounded-xl overflow-hidden border border-outline-variant/15 relative aspect-square p-2 flex items-center justify-center shadow-2xs">
                 <Link href={productHref} className="absolute inset-0 z-0" aria-label={rec.name}>
                   {failedImages[rec.id] ? (
                     <div className="absolute inset-0 bg-primary/5 flex flex-col items-center justify-center text-primary">
@@ -39,7 +39,7 @@ export function ProductRecommendations({
                     </div>
                   ) : (
                     <Image
-                      className="object-contain p-4 group-hover:scale-105 transition-transform duration-700"
+                      className="object-contain p-2 sm:p-3 group-hover:scale-105 transition-transform duration-700"
                       src={rec.image}
                       alt={rec.name}
                       fill
@@ -86,10 +86,10 @@ export function ProductRecommendations({
                       setToastOpen(true);
                     }
                   }}
-                  className={`absolute bottom-4 right-4 p-3.5 rounded-lg shadow-sm border transition-all flex items-center justify-center z-10 ${
+                  className={`absolute top-2 right-2 p-2 sm:p-2.5 rounded-lg shadow-sm border transition-all flex items-center justify-center z-10 ${
                     isOutOfStock
                       ? "bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed"
-                      : "bg-surface hover:bg-primary text-primary hover:text-white border-outline-variant/20 cursor-pointer"
+                      : "bg-white/95 hover:bg-primary text-primary hover:text-white border-outline-variant/25 cursor-pointer"
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">

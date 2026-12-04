@@ -38,7 +38,7 @@ export function ProductGallery({
         onClick={() => {
           if (!isVideo) onImageClick?.();
         }}
-        className="bg-surface-container-low rounded-2xl overflow-hidden border border-outline-variant/15 aspect-[4/5] md:aspect-square max-h-[650px] w-full relative shadow-md group cursor-zoom-in"
+        className="bg-white rounded-2xl overflow-hidden border border-outline-variant/15 aspect-square max-h-[650px] w-full relative shadow-md group cursor-zoom-in"
         title="Görseli büyütmek için tıklayın"
       >
         {/* Top Left: Badges (Badge 1 & Badge 2 & Tag) */}
@@ -74,7 +74,7 @@ export function ProductGallery({
         ) : (
           <>
             <Image
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              className="object-contain p-2 sm:p-3 transition-transform duration-700 ease-out group-hover:scale-105"
               src={selectedMedia?.url || mainImage || "/premium-pekefe-kavanoz.png"}
               alt={product?.name || "Ürün Görseli"}
               fill

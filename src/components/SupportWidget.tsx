@@ -55,10 +55,10 @@ export default function SupportWidget() {
 
   return (
     <>
-      <div className="fixed bottom-6 md:bottom-8 right-5 md:right-8 z-40 flex flex-col items-end">
+      <div className="fixed bottom-[88px] right-3 lg:bottom-8 lg:right-8 z-40 flex flex-col items-end">
         {/* Floating Menu / Chatbot Window */}
         <div
-          className={`absolute bottom-20 right-0 w-[350px] sm:w-[380px] bg-surface-container-lowest/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-outline-variant/20 transition-all duration-300 origin-bottom-right overflow-hidden flex flex-col ${
+          className={`absolute bottom-16 lg:bottom-20 right-0 w-[calc(100vw-24px)] max-w-[360px] sm:w-[380px] bg-surface-container-lowest/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-outline-variant/20 transition-all duration-300 origin-bottom-right overflow-hidden flex flex-col ${
             isOpen ? "scale-100 opacity-100 pointer-events-auto" : "scale-0 opacity-0 pointer-events-none"
           }`}
           style={{ maxHeight: "540px" }}
@@ -148,13 +148,13 @@ export default function SupportWidget() {
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 relative border border-white/20 cursor-pointer"
+            className="w-12 h-12 lg:w-14 lg:h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 relative border border-white/20 cursor-pointer"
             aria-label="Pekefe Destek Merkezi"
           >
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-md">
+            <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 lg:w-4 lg:h-4 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-md">
               <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
             </span>
-            {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
+            {isOpen ? <X className="w-5 h-5 lg:w-6 lg:h-6" /> : <MessageCircle className="w-5 h-5 lg:w-6 lg:h-6" />}
           </button>
         </div>
       </div>

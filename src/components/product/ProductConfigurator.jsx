@@ -322,10 +322,10 @@ export function ProductConfigurator({
           )}
         </div>
 
-        <div className="flex gap-3 pt-1">
+        <div className="flex gap-2.5 sm:gap-3 pt-1">
           <Button
             variant={isFavorite ? "default" : "outline"}
-            className={`flex-1 h-11 rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all font-bold text-xs uppercase tracking-wider ${
+            className={`flex-1 h-11 px-2.5 sm:px-4 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 transition-all font-bold text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap ${
               isFavorite
                 ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-600 shadow-md shadow-rose-600/20"
                 : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-rose-300 hover:text-rose-600 text-slate-700 dark:text-slate-200"
@@ -333,7 +333,7 @@ export function ProductConfigurator({
             onClick={handleFavoriteToggle}
           >
             <span
-              className={`material-symbols-outlined text-lg ${isFavorite ? "text-white" : "text-rose-500"}`}
+              className={`material-symbols-outlined text-base sm:text-lg shrink-0 ${isFavorite ? "text-white" : "text-rose-500"}`}
               style={{ fontVariationSettings: isFavorite ? "'FILL' 1" : "'FILL' 0" }}
             >
               favorite
@@ -342,10 +342,10 @@ export function ProductConfigurator({
           </Button>
           <Button
             variant="outline"
-            className="flex-1 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-pointer flex items-center justify-center gap-2 hover:border-secondary hover:text-secondary transition text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider"
+            className="flex-1 h-11 px-2.5 sm:px-4 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 hover:border-secondary hover:text-secondary transition text-slate-700 dark:text-slate-200 font-bold text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap"
             onClick={handleShareClick}
           >
-            <span className="material-symbols-outlined text-base">share</span>
+            <span className="material-symbols-outlined text-base shrink-0">share</span>
             Paylaş
           </Button>
         </div>

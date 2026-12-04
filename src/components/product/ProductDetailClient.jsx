@@ -218,7 +218,7 @@ export default function UrunDetay({ params }) {
         const outOfStock = activeStock <= 0;
         const vLabel = state.selectedVariant ? getVariantLabel(state.selectedVariant) : "";
         return (
-          <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
+          <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
                 {state.product.name}

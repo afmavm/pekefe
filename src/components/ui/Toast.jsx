@@ -21,9 +21,9 @@ export function Toast({
   if (!isOpen) return null;
 
   const bgClasses = {
-    success: "bg-green-50 border-green-200 text-green-800",
-    error: "bg-error/5 border-error/20 text-error",
-    info: "bg-surface-container-high border-outline-variant/30 text-on-surface"
+    success: "bg-emerald-50 border-emerald-200 text-emerald-900",
+    error: "bg-rose-50 border-rose-200 text-rose-900",
+    info: "bg-white border-slate-200 text-slate-900"
   };
 
   const iconNames = {
@@ -33,9 +33,9 @@ export function Toast({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 animate-slide-in-right">
+    <div className="fixed top-20 inset-x-4 md:inset-x-auto md:top-auto md:bottom-6 md:right-6 z-[60] animate-slide-in-right">
       <div
-        className={`flex items-center gap-3 px-5 py-4 rounded-xl border shadow-lg font-body-md text-xs font-semibold ${bgClasses[type]}`}
+        className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-xl font-body-md text-xs font-semibold ${bgClasses[type]}`}
         role="status"
         aria-live="polite"
       >

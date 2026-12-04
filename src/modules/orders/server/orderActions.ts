@@ -312,18 +312,19 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
           continue;
         }
         
-        // Calculate items subtotal and tax amounts
+        // Calculate items subtotal and tax amounts (Temel gıda KDV %1)
         let totalAmount = typeof order.total?.toNumber === "function" ? order.total.toNumber() : Number(order.total || order.amount || 0);
-        let taxAmount = totalAmount - (totalAmount / 1.20);
-        
-        // Parse items from summary
-        const parsed = await parseOrderSummaryBackend(order.summary || "", totalAmount);
+        const parsed = await parseOrderSummaryBackend(order.summary || "", totalAmount, (order as any).items);
+        let taxAmount = parsed.reduce((sum, item) => sum + (item.price * item.quantity * ((item.taxRate ?? 1) / 100)), 0);
+        if (taxAmount <= 0 && totalAmount > 0) {
+          taxAmount = Math.round((totalAmount - (totalAmount / 1.01)) * 100) / 100;
+        }
         const invItemsData = parsed.map(item => ({
           name: item.name,
           quantity: item.quantity,
           unitPrice: item.price,
-          totalAmount: item.price * item.quantity,
-          vatRate: item.taxRate || 20
+          totalAmount: Math.round(item.price * item.quantity * 100) / 100,
+          vatRate: item.taxRate ?? 1
         }));
 
         // Try creating in DB if available
@@ -372,27 +373,48 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
 /**
  * Backend Helper: Parses Order summary into individual item lists
  */
-export async function parseOrderSummaryBackend(summaryText: string, orderTotal?: number) {
+export async function parseOrderSummaryBackend(summaryText: string, orderTotal?: number, rawItems?: any[]) {
+  // Öncelik 1: Gerçek sipariş kalemleri (gerçek birim fiyat, ölçü/varyant ve %1 gıda KDV)
+  if (Array.isArray(rawItems) && rawItems.length > 0) {
+    const mapped = rawItems
+      .filter((it) => it && (it.name || it.productName))
+      .map((it) => {
+        const quantity = Math.max(1, Number(it.quantity || 1));
+        const baseName = String(it.name || it.productName || "PEKEFE Ürün").trim();
+        const vLabel = String(it.variantLabel || it.weight || it.unit || "").trim();
+        const hasLabel = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
+        const fullName = vLabel && !hasLabel ? `${baseName} [${vLabel}]` : baseName;
+        const isCargo = /kargo|sevkiyat|hizmet/i.test(fullName);
+        const taxRate = Number(it.vatRate ?? it.taxRate ?? (isCargo ? 20 : 1));
+        const grossUnit = Number(it.price ?? it.unitPrice ?? 0);
+        const netUnit = grossUnit > 0 ? Math.round((grossUnit / (1 + taxRate / 100)) * 100) / 100 : 0;
+        return { name: fullName, quantity, price: netUnit, taxRate };
+      });
+    if (mapped.length > 0 && mapped.some((m) => m.price > 0)) {
+      return mapped;
+    }
+  }
+
   if (!summaryText) return [];
-  
+
   const cleanSummary = summaryText.replace(/^\[[^\]]+\]\s*/, "");
   let processedSummary = cleanSummary;
   const platformMatch = cleanSummary.match(/^(?:\d+\s*-\s*)(.*)/);
   if (platformMatch) {
     processedSummary = platformMatch[1];
   }
-  
+
   const parts = processedSummary.split(/,\s*/);
-  const items = [];
-  
+  const items: Array<{ name: string; quantity: number; price: number; taxRate: number }> = [];
+
   for (const part of parts) {
     const trimmedPart = part.trim();
     if (!trimmedPart) continue;
 
     let name = trimmedPart;
     let quantity = 1;
-    
-    const parentheseMatch = trimmedPart.match(/(.+)\s*\((\d+)\)/);
+
+    const parentheseMatch = trimmedPart.match(/(.+)\s*\((\d+)\)$/);
     const prefixMatch = trimmedPart.match(/^(\d+)\s*[xX*]\s*(.+)/);
     const suffixMatch = trimmedPart.match(/(.+?)\s*[xX*]\s*(\d+)$/);
 
@@ -407,38 +429,29 @@ export async function parseOrderSummaryBackend(summaryText: string, orderTotal?:
       quantity = parseInt(suffixMatch[2], 10);
     }
 
-    let basePrice = 250;
-    if (name.includes("Körük")) basePrice = 450;
-    else if (name.includes("Kovan")) basePrice = 1200;
-    else if (name.includes("Maske")) basePrice = 180;
-    else if (name.includes("Demir")) basePrice = 90;
-    else if (name.includes("Tel")) basePrice = 120;
-    else if (name.includes("Süzme")) basePrice = 3500;
-    else if (name.includes("Bal")) basePrice = 150;
-
+    const isCargo = /kargo|sevkiyat|hizmet/i.test(name);
     items.push({
       name,
       quantity,
-      price: basePrice,
-      taxRate: 20
+      price: 100,
+      taxRate: isCargo ? 20 : 1
     });
   }
 
   if (orderTotal !== undefined && orderTotal > 0 && items.length > 0) {
-    const targetSubtotal = orderTotal / 1.20;
-    const estimatedTotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const avgTaxRate = items[0]?.taxRate ?? 1;
+    const targetSubtotal = Math.round((orderTotal / (1 + avgTaxRate / 100)) * 100) / 100;
+    const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
 
-    if (estimatedTotal > 0) {
-      const factor = targetSubtotal / estimatedTotal;
+    if (totalQty > 0) {
       let calculatedSubtotal = 0;
-
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         if (i === items.length - 1) {
-          const remainingSubtotal = targetSubtotal - calculatedSubtotal;
-          item.price = remainingSubtotal / item.quantity;
+          const remainingSubtotal = Math.max(0, targetSubtotal - calculatedSubtotal);
+          item.price = Math.round((remainingSubtotal / item.quantity) * 100) / 100;
         } else {
-          item.price = Math.round((item.price * factor) * 100) / 100;
+          item.price = Math.round((targetSubtotal / totalQty) * 100) / 100;
           calculatedSubtotal += item.price * item.quantity;
         }
       }

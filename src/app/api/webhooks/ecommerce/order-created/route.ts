@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
       const lineTotalVatIncluded = (item.price * item.quantity) - itemDiscount;
       const unitPriceVatIncluded = lineTotalVatIncluded / item.quantity;
       
-      const vatRate = item.vat_rate || 20; 
+      const vatRate = item.vat_rate ?? 1; 
       const unitPriceVatExcluded = unitPriceVatIncluded / (1 + vatRate / 100);
       const lineTotalVatExcluded = unitPriceVatExcluded * item.quantity;
       const lineTaxAmount = lineTotalVatIncluded - lineTotalVatExcluded;

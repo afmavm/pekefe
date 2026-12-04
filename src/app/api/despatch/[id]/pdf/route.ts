@@ -291,12 +291,12 @@ export async function GET(
     <!-- Header -->
     <div class="header">
       <div class="company-logo">
-        ${cmsData?.logoUrl ? `<img src="${cmsData.logoUrl}" alt="${cmsData.siteName || 'Logo'}" />` : ""}
-        <div class="company-name">${cmsData?.companyName || "PEKEFE B2B E-TİCARET A.Ş."}</div>
+        ${cmsData?.logoUrl ? `<img src="${cmsData.logoUrl}" alt="${cmsData.siteName || 'PEKEFE'}" />` : ""}
+        <div class="company-name">${cmsData?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER"}</div>
         <div class="company-info">
-          ${cmsData?.contactAddress?.replace(/\n/g, "<br>") || "Merkez Mah. İstiklal Cad. No:45/A<br>Şişli / İSTANBUL"}<br>
-          Tel: ${cmsData?.contactPhone || "+90 (212) 555 12 34"} | E-Posta: ${cmsData?.contactEmail || "info@atakb2b.com"}<br>
-          VKN: 1234567890 | Ticaret Sicil: 987654
+          ${cmsData?.contactAddress?.replace(/\n/g, "<br>") || "Çamlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          Tel: ${cmsData?.contactPhone || "+90 534 270 91 40"} | E-Posta: ${cmsData?.contactEmail || "info@pekefe.com"}<br>
+          VKN: ${cmsData?.companyTaxNo || "3250088534"}
         </div>
       </div>
 
@@ -317,11 +317,11 @@ export async function GET(
     <div class="parties">
       <div class="party-box">
         <div class="party-title">📦 Gönderen (Satıcı)</div>
-        <div class="party-name">${cmsData?.companyName || "PEKEFE B2B E-TİCARET A.Ş."}</div>
+        <div class="party-name">${cmsData?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER"}</div>
         <div class="party-detail">
-          ${cmsData?.contactAddress?.replace(/\n/g, "<br>") || "Merkez Mah. İstiklal Cad. No:45/A<br>Şişli / İSTANBUL"}<br>
-          VKN: 1234567890<br>
-          Tel: ${cmsData?.contactPhone || "+90 (212) 555 12 34"}
+          ${cmsData?.contactAddress?.replace(/\n/g, "<br>") || "Çamlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          VKN: ${cmsData?.companyTaxNo || "3250088534"}<br>
+          Tel: ${cmsData?.contactPhone || "+90 534 270 91 40"}
         </div>
       </div>
       <div class="party-box">
@@ -366,22 +366,28 @@ export async function GET(
       <thead>
         <tr>
           <th style="width:5%">No</th>
-          <th style="width:50%">Ürün / Hizmet Açıklaması</th>
+          <th style="width:45%">Ürün / Hizmet Açıklaması</th>
           <th style="width:15%">Ürün Kodu</th>
-          <th style="width:10%">Birim</th>
+          <th style="width:15%">Ölçü / Birim</th>
           <th class="right" style="width:20%">Miktar</th>
         </tr>
       </thead>
       <tbody>
-        ${despatch.lines.map((line, idx) => `
+        ${despatch.lines.map((line, idx) => {
+          const pName = line.product?.name || "—";
+          const attrs = (line.product?.attributes && typeof line.product.attributes === "object") ? (line.product.attributes as any) : {};
+          const weightMatch = pName.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt))\b/i);
+          const unitDisplay = attrs?.weight || attrs?.gramaj || attrs?.unit || (weightMatch ? weightMatch[1] : "Adet");
+          return `
         <tr>
           <td style="text-align:center;color:#888">${idx + 1}</td>
-          <td style="font-weight:bold">${line.product?.name || "—"}</td>
+          <td style="font-weight:bold">${pName}</td>
           <td style="font-family:monospace;font-size:10px;color:#555">${line.product?.sku || line.productId.substring(0, 10)}</td>
-          <td>Adet</td>
+          <td>${unitDisplay}</td>
           <td class="right"><span class="qty-badge">${line.quantity}</span></td>
         </tr>
-        `).join("")}
+        `;
+        }).join("")}
       </tbody>
     </table>
 

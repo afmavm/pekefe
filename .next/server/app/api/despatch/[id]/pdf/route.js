@@ -256,12 +256,12 @@
     <!-- Header -->
     <div class="header">
       <div class="company-logo">
-        ${d?.logoUrl?`<img src="${d.logoUrl}" alt="${d.siteName||"Logo"}" />`:""}
-        <div class="company-name">${d?.companyName||"PEKEFE B2B E-TİCARET A.Ş."}</div>
+        ${d?.logoUrl?`<img src="${d.logoUrl}" alt="${d.siteName||"PEKEFE"}" />`:""}
+        <div class="company-name">${d?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
         <div class="company-info">
-          ${d?.contactAddress?.replace(/\n/g,"<br>")||"Merkez Mah. İstiklal Cad. No:45/A<br>Şişli / İSTANBUL"}<br>
-          Tel: ${d?.contactPhone||"+90 (212) 555 12 34"} | E-Posta: ${d?.contactEmail||"info@atakb2b.com"}<br>
-          VKN: 1234567890 | Ticaret Sicil: 987654
+          ${d?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          Tel: ${d?.contactPhone||"+90 534 270 91 40"} | E-Posta: ${d?.contactEmail||"info@pekefe.com"}<br>
+          VKN: ${d?.companyTaxNo||"3250088534"}
         </div>
       </div>
 
@@ -282,11 +282,11 @@
     <div class="parties">
       <div class="party-box">
         <div class="party-title">📦 G\xf6nderen (Satıcı)</div>
-        <div class="party-name">${d?.companyName||"PEKEFE B2B E-TİCARET A.Ş."}</div>
+        <div class="party-name">${d?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
         <div class="party-detail">
-          ${d?.contactAddress?.replace(/\n/g,"<br>")||"Merkez Mah. İstiklal Cad. No:45/A<br>Şişli / İSTANBUL"}<br>
-          VKN: 1234567890<br>
-          Tel: ${d?.contactPhone||"+90 (212) 555 12 34"}
+          ${d?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          VKN: ${d?.companyTaxNo||"3250088534"}<br>
+          Tel: ${d?.contactPhone||"+90 534 270 91 40"}
         </div>
       </div>
       <div class="party-box">
@@ -331,22 +331,22 @@
       <thead>
         <tr>
           <th style="width:5%">No</th>
-          <th style="width:50%">\xdcr\xfcn / Hizmet A\xe7ıklaması</th>
+          <th style="width:45%">\xdcr\xfcn / Hizmet A\xe7ıklaması</th>
           <th style="width:15%">\xdcr\xfcn Kodu</th>
-          <th style="width:10%">Birim</th>
+          <th style="width:15%">\xd6l\xe7\xfc / Birim</th>
           <th class="right" style="width:20%">Miktar</th>
         </tr>
       </thead>
       <tbody>
-        ${c.lines.map((a,b)=>`
+        ${c.lines.map((a,b)=>{let c=a.product?.name||"—",d=a.product?.attributes&&"object"==typeof a.product.attributes?a.product.attributes:{},e=c.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt))\b/i),f=d?.weight||d?.gramaj||d?.unit||(e?e[1]:"Adet");return`
         <tr>
           <td style="text-align:center;color:#888">${b+1}</td>
-          <td style="font-weight:bold">${a.product?.name||"—"}</td>
+          <td style="font-weight:bold">${c}</td>
           <td style="font-family:monospace;font-size:10px;color:#555">${a.product?.sku||a.productId.substring(0,10)}</td>
-          <td>Adet</td>
+          <td>${f}</td>
           <td class="right"><span class="qty-badge">${a.quantity}</span></td>
         </tr>
-        `).join("")}
+        `}).join("")}
       </tbody>
     </table>
 

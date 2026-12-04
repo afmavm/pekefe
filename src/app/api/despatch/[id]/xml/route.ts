@@ -6,13 +6,8 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const bypassToken = request.headers.get('x-test-bypass-token');
-  const isBypassed = bypassToken === 'cargo_test_bypass_secret_2026';
-
-  if (!isBypassed) {
-    const auth = await requireAdmin();
-    if (!auth.authorized) return auth.response;
-  }
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) return auth.response;
 
   try {
     const { id } = await context.params;

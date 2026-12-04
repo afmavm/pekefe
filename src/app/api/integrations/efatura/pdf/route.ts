@@ -160,7 +160,7 @@ export async function GET(request: NextRequest) {
         name: item.name,
         quantity: item.quantity,
         unitPrice: { toNumber: () => item.price },
-        vatRate: item.taxRate || 20,
+        vatRate: item.taxRate ?? 1,
         totalAmount: { toNumber: () => item.price * item.quantity }
       })) as any;
     }

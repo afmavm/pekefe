@@ -66,7 +66,7 @@ export function generateUBLXML(data: InvoiceData): string {
     
     <cac:AccountingSupplierParty>
         <cac:Party>
-            <cbc:WebsiteURI>https://nexab2b.com</cbc:WebsiteURI>
+            <cbc:WebsiteURI>https://www.pekefe.com</cbc:WebsiteURI>
             <cac:PartyIdentification>
                 <cbc:ID schemeID="VKN">${data.supplier.taxId}</cbc:ID>
             </cac:PartyIdentification>

@@ -262,7 +262,15 @@ export async function POST(request: NextRequest) {
 
     const orderSummary =
       `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` +
-      cart.map((item: any) => `${item.name} (${item.quantity})`).join(', ');
+      cart
+        .map((item: any) => {
+          const baseName = String(item.name || '').trim();
+          const vLabel = String(item.variantLabel || item.weight || item.unit || '').trim();
+          const hasLabelInName = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
+          const displayName = vLabel && !hasLabelInName ? `${baseName} [${vLabel}]` : baseName;
+          return `${displayName} (${item.quantity})`;
+        })
+        .join(', ');
 
     savePendingPayTROrder({
       merchantOid: paytrMerchantOid,

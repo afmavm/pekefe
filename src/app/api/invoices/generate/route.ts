@@ -83,10 +83,10 @@ export async function POST(request: Request) {
     const invoiceId = `NEX${new Date().getFullYear()}${Math.floor(Math.random() * 900000000 + 100000000)}`;
     
     // Query dynamic CMS site name for supplier company branding
-    let companyName = "PEKEFE GERÇEK HASAT LİMİTED ŞİRKETİ";
-    let companyVkn = "1234567890";
-    let companyTaxOffice = "Boğaziçi";
-    let companyAddress = "Kayseri OSB 1. Cadde No: 5";
+    let companyName = "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+    let companyVkn = "3250088534";
+    let companyTaxOffice = "İspir Vergi Dairesi";
+    let companyAddress = "Çamlıca Mah. No:00 İspir / Erzurum";
 
     try {
       const cmsSettings = await prisma.cMSData.findUnique({
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
         taxId: companyVkn,
         taxOffice: companyTaxOffice,
         address: companyAddress,
-        city: "Kayseri",
+        city: "Erzurum",
         country: "Türkiye"
       },
       customer: {
@@ -139,11 +139,11 @@ export async function POST(request: Request) {
       },
       items: [
         {
-          name: order.summary || "B2B Sipariş İçeriği",
+          name: order.summary || "PEKEFE Sipariş İçeriği",
           quantity: 1,
           unitCode: "C62",
-          price: order.total.toNumber() / 1.20,
-          taxRate: 20
+          price: Math.round((order.total.toNumber() / 1.01) * 100) / 100,
+          taxRate: 1
         }
       ]
     };
@@ -161,7 +161,7 @@ export async function POST(request: Request) {
           date: new Date(),
           dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
           totalAmount: order.total,
-          taxAmount: order.total.toNumber() - (order.total.toNumber() / 1.20),
+          taxAmount: Math.round((order.total.toNumber() - (order.total.toNumber() / 1.01)) * 100) / 100,
           status: "Gönderildi",
           type: docType,
           externalLink: `/api/invoices/download/${invoiceId}`,

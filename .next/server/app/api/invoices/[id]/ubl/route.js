@@ -20,7 +20,7 @@
     
     <cac:AccountingSupplierParty>
         <cac:Party>
-            <cbc:WebsiteURI>https://nexab2b.com</cbc:WebsiteURI>
+            <cbc:WebsiteURI>https://www.pekefe.com</cbc:WebsiteURI>
             <cac:PartyIdentification>
                 <cbc:ID schemeID="VKN">${a.supplier.taxId}</cbc:ID>
             </cac:PartyIdentification>

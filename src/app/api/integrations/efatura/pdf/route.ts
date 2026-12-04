@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
 import { parseOrderSummaryBackend } from "@/modules/orders/server/orderActions";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
-import { readLocalProducts } from "@/lib/jsonProductDb";
+import { loadCatalogProductsForHydration, resolveVariantLabelForItem } from "@/lib/variant-hydrator";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
@@ -14,32 +14,6 @@ function resolveMeasureFromItem(name: string, variantLabel?: string, isShipping?
   if (v && !/^standart paket$/i.test(v)) return v;
   const m = String(name || "").match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|litre|gram|adet|paket))\b/i);
   return m ? m[1] : "Adet";
-}
-
-function hydrateLegacyVariant(item: any, catalogProducts: any[]): string {
-  const existing = String(item?.variantLabel || item?.measure || item?.weight || "").trim();
-  if (existing && !/^standart paket$/i.test(existing) && !/^adet$/i.test(existing)) return existing;
-  const norm = (s: string) => String(s || "").toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const target = norm(item?.name || "");
-  const itemPrice = Number(item?.price ?? item?.unitPrice ?? 0);
-  const prod = catalogProducts.find((p: any) => {
-    if (item?.productId && String(p.id) === String(item.productId)) return true;
-    const pn = norm(p.name || "");
-    return target && pn && (pn === target || pn.includes(target) || target.includes(pn));
-  });
-  if (!prod) return "";
-  const variants = Array.isArray(prod.variants) ? prod.variants : (Array.isArray(prod.attributes?.variants) ? prod.attributes.variants : []);
-  if (variants.length > 0) {
-    const matched = variants.find((v: any) => {
-      const vp = Number(v?.salePrice ?? v?.price ?? 0);
-      return vp > 0 && itemPrice > 0 && Math.abs(vp - itemPrice) <= 1.5;
-    }) || (variants.length === 1 ? variants[0] : null);
-    if (matched) {
-      const lbl = matched.label || matched.variantLabel || matched.name || [matched.weight || matched.gramaj, matched.option1 || matched.value, matched.option2].filter(Boolean).join(" · ");
-      if (lbl) return String(lbl).trim();
-    }
-  }
-  return String(prod.attributes?.weight || prod.attributes?.gramaj || "").trim();
 }
 
 function readCmsFallback(): any {
@@ -95,7 +69,7 @@ export async function GET(request: NextRequest) {
       null;
 
     const localOrders = readLocalOrders();
-    const catalogProducts = readLocalProducts();
+    const catalogProducts = await loadCatalogProductsForHydration();
     let linkedOrder: any = null;
     if (orderIdFromNotes) {
       linkedOrder = await prisma.order.findFirst({
@@ -232,7 +206,7 @@ export async function GET(request: NextRequest) {
           const grossUnit = Number(it.price || 0);
           productsGross += grossUnit * qty;
           const netUnit = Math.round((grossUnit / 1.01) * 100) / 100;
-          const variantLbl = hydrateLegacyVariant(it, catalogProducts);
+          const variantLbl = resolveVariantLabelForItem(it, catalogProducts);
           builtItems.push({
             id: `linked-${idx}`,
             invoiceId: invoice.id,
@@ -616,7 +590,7 @@ export async function GET(request: NextRequest) {
       </thead>
       <tbody>
         ${parsedItems.map((item, idx) => {
-          const itemMeasure = item.measure || resolveMeasureFromItem(item.cleanName, hydrateLegacyVariant({ name: item.cleanName, price: Math.round(item.netUnitPrice * (1 + item.vatRate / 100) * 100) / 100 }, catalogProducts), item.isShipping);
+          const itemMeasure = item.measure || resolveMeasureFromItem(item.cleanName, resolveVariantLabelForItem({ name: item.cleanName, price: Math.round(item.netUnitPrice * (1 + item.vatRate / 100) * 100) / 100 }, catalogProducts), item.isShipping);
           return `
             <tr>
               <td style="text-align: center;">${idx + 1}</td>

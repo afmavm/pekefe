@@ -45,6 +45,14 @@ function formatVariantLabel(variant: any): string {
     }
   }
   if (attrs && typeof attrs === "object" && !Array.isArray(attrs)) {
+    // Storefront ile birebir uyumlu: önce size · color (örn. "850g Cam Kavanoz · Beyaz Dut", "500 Gr · Cevizli")
+    const size = String(attrs.size || "").trim();
+    const color = String(attrs.color || "").trim();
+    if (size && color && size !== color) return `${size} · ${color}`;
+    if (size) return size;
+    if (color) return color;
+    if (attrs.name && String(attrs.name).trim()) return String(attrs.name).trim();
+
     const parts: string[] = [];
     for (const [k, v] of Object.entries(attrs)) {
       if (IGNORED_VARIANT_ATTR_KEYS.has(k.toLowerCase())) continue;
@@ -101,9 +109,9 @@ export async function loadCatalogProductsForHydration(): Promise<any[]> {
           name: true,
           sku: true,
           price: true,
+          oldPrice: true,
           sale_price: true,
           list_price: true,
-          unit: true,
           attributes: true,
           variants: {
             select: {
@@ -115,10 +123,11 @@ export async function loadCatalogProductsForHydration(): Promise<any[]> {
           },
         },
       }),
-      4000,
+      5000,
       []
     );
-  } catch {
+  } catch (err) {
+    console.warn("[variant-hydrator] Prisma product load failed:", err);
     dbProducts = [];
   }
 
@@ -163,11 +172,21 @@ export function resolveVariantLabelForItem(item: any, catalogProducts: any[]): s
 
   if (!product) return "";
 
-  const variants = Array.isArray(product.variants)
-    ? product.variants
-    : Array.isArray(product.attributes?.variants)
-      ? product.attributes.variants
-      : [];
+  let pAttrs: any = product.attributes;
+  if (typeof pAttrs === "string") {
+    try {
+      pAttrs = JSON.parse(pAttrs);
+    } catch {
+      pAttrs = {};
+    }
+  }
+
+  const variants =
+    Array.isArray(product.variants) && product.variants.length > 0
+      ? product.variants
+      : Array.isArray(pAttrs?.variants) && pAttrs.variants.length > 0
+        ? pAttrs.variants
+        : [];
 
   if (variants.length > 0) {
     // 1. Exact variantId or variant SKU match
@@ -203,20 +222,13 @@ export function resolveVariantLabelForItem(item: any, catalogProducts: any[]): s
     }
   }
 
-  let pAttrs: any = product.attributes;
-  if (typeof pAttrs === "string") {
-    try {
-      pAttrs = JSON.parse(pAttrs);
-    } catch {
-      pAttrs = {};
-    }
-  }
   const attrFallback =
+    pAttrs?.specsWeight ||
     pAttrs?.weight ||
     pAttrs?.gramaj ||
     pAttrs?.olcu ||
     pAttrs?.agirlik ||
-    (product.unit && !/^adet$/i.test(String(product.unit)) ? product.unit : "");
+    "";
 
   return attrFallback ? String(attrFallback).trim() : "";
 }

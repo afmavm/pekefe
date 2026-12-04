@@ -21,6 +21,7 @@ export interface Order {
   cargoCompany?: string;
   trackingNo?: string;
   shippingFee?: number;
+  items?: any[];
 }
 
 interface OrderContextType {

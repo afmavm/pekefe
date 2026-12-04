@@ -45,15 +45,15 @@ const FORMAT_SPECS: Record<
 
 const STYLE_PROMPTS: Record<AiStyle, string> = {
   'ispir-sunlight':
-    'sun-drenched Anatolian highland terrace in Ispir Turkey, warm morning golden sunlight filtering through green mulberry leaves, raw stone and aged walnut wood surface, warm linen cream (#F2EBDD) and earth sand (#B69A76) tones, editorial gourmet food photography, shallow depth of field, 8k',
+    'sun-drenched Anatolian highland terrace in Ispir Turkey, warm morning golden sunlight filtering through green mulberry leaves, raw stone and aged walnut wood surface, warm linen cream and earth sand tones, editorial gourmet food photography, shallow depth of field, 8k',
   'marble-studio':
-    'luxury chestnut brown (#493326) and warm linen cream (#F2EBDD) natural stone podium, soft architectural daylight rim lighting, subtle sun amber (#C58B32) highlights, high-end Anatolian artisan food commercial backdrop, ultra clean composition, 8k',
+    'luxury warm chestnut brown and soft linen cream natural travertine stone podium, soft architectural daylight rim lighting, warm sun amber highlights, high-end Anatolian artisan food commercial backdrop, ultra clean composition, 8k',
   'rustic-table':
-    'authentic artisanal Turkish breakfast wooden table made of aged walnut, carved wooden spoon, raw linen napkin (#F2EBDD), natural ceramic bowl, soft window light, cozy heritage culinary magazine photography, rich natural textures, 8k',
+    'authentic artisanal Turkish breakfast wooden table made of aged walnut, carved wooden spoon, raw cream linen napkin, natural ceramic bowl, soft window light, cozy heritage culinary magazine photography, rich natural textures, 8k',
   'golden-cinematic':
-    'cinematic moody dark editorial documentary photography, dramatic warm golden hour sunbeam from the side, deep chestnut brown (#493326) and charcoal (#292A28) shadows, warm sun amber (#C58B32) natural highlights, luxury artisan food backdrop, 8k',
+    'cinematic moody dark editorial documentary photography, dramatic warm golden hour sunbeam from the side, deep chestnut brown and charcoal shadows, warm sun amber natural highlights, luxury artisan food backdrop, 8k',
   'minimal-cream':
-    'ultra-clean modern minimalist warm linen cream (#F2EBDD) and travertine stone studio surface, soft diffused daylight, delicate natural botanical shadow of mulberry branch, Scandinavian-meets-Anatolian artisan food aesthetic, 8k',
+    'ultra-clean modern minimalist warm linen cream and travertine stone studio surface, soft diffused daylight, delicate natural botanical shadow of mulberry branch, Scandinavian-meets-Anatolian artisan food aesthetic, 8k',
 };
 
 function escapeXml(str: string): string {
@@ -146,17 +146,17 @@ async function generateWithGoogleGemini(
   const apiKey = process.env.GEMINI_API_KEY || '';
   if (!apiKey) return null;
 
-  // Live Google Gemini 3.x native image generation models (verified against v1beta/models)
+  // 1. Google Gemini native image generation models
   const imageModels = [
+    'gemini-2.5-flash-image',
+    'gemini-2.0-flash-exp-image-generation',
     'gemini-3.1-flash-image',
-    'gemini-3.1-flash-lite-image',
-    'gemini-3-pro-image',
   ];
 
   for (const modelName of imageModels) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
+      const timer = setTimeout(() => controller.abort(), 25000);
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
@@ -191,6 +191,36 @@ async function generateWithGoogleGemini(
     }
   }
 
+  // 2. Google Imagen 3/4 predict endpoint fallback
+  const imagenModels = ['imagen-3.0-generate-002', 'imagen-4.0-fast-generate-001'];
+  for (const imagenModel of imagenModels) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${imagenModel}:predict?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            instances: [{ prompt }],
+            parameters: { sampleCount: 1 },
+          }),
+        }
+      );
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const json = await res.json();
+      const b64 = json?.predictions?.[0]?.bytesBase64Encoded;
+      if (b64) {
+        return { buffer: Buffer.from(b64, 'base64'), provider: 'google-imagen' };
+      }
+    } catch {
+      // try next
+    }
+  }
+
   return null;
 }
 
@@ -199,14 +229,21 @@ async function generateWithFreeFlux(
   width: number,
   height: number
 ): Promise<Buffer | null> {
-  const shortPrompt = prompt.slice(0, 280);
+  // Strip # hex codes, slashes and parentheses so URL path encoding never breaks pollinations.ai
+  const cleanPrompt = String(prompt || '')
+    .replace(/#[0-9a-fA-F]{3,8}/g, '')
+    .replace(/[()\/\\#?%]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 210);
   const seed = Math.floor(Math.random() * 9999999);
   const safeW = Math.min(768, width);
   const safeH = Math.min(960, height);
 
   const candidateUrls = [
-    `https://image.pollinations.ai/prompt/${encodeURIComponent(shortPrompt)}?width=${safeW}&height=${safeH}&nologo=true&seed=${seed}`,
-    `https://image.pollinations.ai/prompt/${encodeURIComponent(shortPrompt)}?width=512&height=512&model=turbo&nologo=true&seed=${seed}`,
+    `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=${safeW}&height=${safeH}&model=flux&nologo=true&seed=${seed}`,
+    `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=640&height=800&model=turbo&nologo=true&seed=${seed + 1}`,
+    `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt.slice(0, 120))}?width=512&height=512&nologo=true&seed=${seed + 2}`,
   ];
 
   for (const url of candidateUrls) {
@@ -335,58 +372,58 @@ async function buildBrandedComposite(params: {
     composites.push({ input: framedProduct, top: imgY, left: imgX });
   }
 
-  // 4. Razor-sharp PEKEFE Hook-First Luxury Editorial Typography Overlay (ZERO PRICES)
-  const hookLines = wrapLines(cleanHook || "İspir'den Sofranıza Gerçek Yöresel Fark", isLandscape ? 24 : 26, 3);
-  const titleLines = wrapLines(productName, isLandscape ? 32 : 34, 1);
+  // 4. Razor-sharp PEKEFE Visual Brand Book Typography Overlay (ZERO PRICES · Serif Headlines)
+  const hookLines = wrapLines(cleanHook || "İspir'den Sofranıza Gerçek Yöresel Fark", isLandscape ? 28 : 32, 3);
+  const titleLines = wrapLines(productName, isLandscape ? 34 : 38, 1);
 
   let textSvg = '';
   if (isLandscape) {
     const leftX = 56;
     const hookY = Math.round(height * 0.30);
-    const hookBlockH = hookLines.length * 46;
+    const hookBlockH = hookLines.length * 44;
     textSvg = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="${leftX}" y="44" width="320" height="42" rx="21" fill="#5e1326" fill-opacity="0.92" stroke="#f5d08a" stroke-width="1.5"/>
-        <text x="${leftX + 160}" y="71" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#fde68a" letter-spacing="2.2">PEKEFE · ERZURUM İSPİR</text>
-        <rect x="${leftX}" y="${hookY - 34}" width="6" height="${hookBlockH + 8}" rx="3" fill="#f5d08a"/>
+        <rect x="${leftX}" y="44" width="320" height="42" rx="21" fill="#493326" fill-opacity="0.94" stroke="#C58B32" stroke-width="1.5"/>
+        <text x="${leftX + 160}" y="71" text-anchor="middle" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#F2EBDD" letter-spacing="2.2">PEKEFE · ERZURUM İSPİR</text>
+        <rect x="${leftX}" y="${hookY - 32}" width="6" height="${hookBlockH + 8}" rx="3" fill="#C58B32"/>
         ${hookLines
           .map(
             (line, i) =>
-              `<text x="${leftX + 22}" y="${hookY + i * 46}" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" font-weight="900" fill="#ffffff">${line}</text>`
+              `<text x="${leftX + 22}" y="${hookY + i * 44}" font-family="Playfair Display, Georgia, DejaVu Serif, serif" font-size="34" font-weight="800" fill="#F2EBDD">${line}</text>`
           )
           .join('')}
         ${titleLines
           .map(
             (line, i) =>
-              `<text x="${leftX}" y="${hookY + hookBlockH + 26 + i * 28}" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#fde68a">${line}</text>`
+              `<text x="${leftX}" y="${hookY + hookBlockH + 26 + i * 28}" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#C58B32">${line}</text>`
           )
           .join('')}
-        <text x="${leftX}" y="${height - 134}" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" fill-opacity="0.82" letter-spacing="1.4">%100 KATKISIZ  ·  GELENEKSEL ÜRETİM  ·  HIZLI KARGO</text>
-        <rect x="${leftX}" y="${height - 108}" width="390" height="56" rx="28" fill="#f5d08a"/>
-        <text x="${leftX + 195}" y="${height - 73}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="900" fill="#23070e">Ürünü &amp; Hikayeyi Keşfet → pekefe.com</text>
+        <text x="${leftX}" y="${height - 134}" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#F2EBDD" fill-opacity="0.82" letter-spacing="1.4">%100 KATKISIZ  ·  GELENEKSEL ÜRETİM  ·  HIZLI KARGO</text>
+        <rect x="${leftX}" y="${height - 108}" width="390" height="56" rx="28" fill="#F2EBDD"/>
+        <text x="${leftX + 195}" y="${height - 73}" text-anchor="middle" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="900" fill="#493326">Ürünü &amp; Hikâyeyi Keşfet → pekefe.com</text>
       </svg>`;
   } else {
     const centerX = Math.round(width / 2);
     const bottomHookY = format === 'ig-story' ? Math.round(height * 0.65) : Math.round(height * 0.69);
     textSvg = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="${centerX - 185}" y="64" width="370" height="50" rx="25" fill="#5e1326" fill-opacity="0.92" stroke="#f5d08a" stroke-width="1.8"/>
-        <text x="${centerX}" y="96" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="800" fill="#fde68a" letter-spacing="3">PEKEFE · İSPİR 2014</text>
+        <rect x="${centerX - 185}" y="64" width="370" height="50" rx="25" fill="#493326" fill-opacity="0.94" stroke="#C58B32" stroke-width="1.8"/>
+        <text x="${centerX}" y="96" text-anchor="middle" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="800" fill="#F2EBDD" letter-spacing="3">PEKEFE · İSPİR 2014</text>
         ${hookLines
           .map(
             (line, i) =>
-              `<text x="${centerX}" y="${bottomHookY + i * 50}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="900" fill="#ffffff">${line}</text>`
+              `<text x="${centerX}" y="${bottomHookY + i * 44}" text-anchor="middle" font-family="Playfair Display, Georgia, DejaVu Serif, serif" font-size="34" font-weight="800" fill="#F2EBDD">${line}</text>`
           )
           .join('')}
         ${titleLines
           .map(
             (line, i) =>
-              `<text x="${centerX}" y="${bottomHookY + hookLines.length * 50 + 22 + i * 32}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#fde68a">${line}</text>`
+              `<text x="${centerX}" y="${bottomHookY + hookLines.length * 44 + 22 + i * 30}" text-anchor="middle" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#C58B32">${line}</text>`
           )
           .join('')}
-        <rect x="${centerX - 240}" y="${height - 155}" width="480" height="66" rx="33" fill="#f5d08a"/>
-        <text x="${centerX}" y="${height - 113}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="900" fill="#23070e">KEŞFET &amp; İNCELE → pekefe.com</text>
-        <text x="${centerX}" y="${height - 52}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#f8fafc" fill-opacity="0.85" letter-spacing="1.8">%100 KATKISIZ · ERZURUM İSPİR · AYNI GÜN KARGO</text>
+        <rect x="${centerX - 240}" y="${height - 155}" width="480" height="66" rx="33" fill="#F2EBDD"/>
+        <text x="${centerX}" y="${height - 113}" text-anchor="middle" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="900" fill="#493326">KEŞFET &amp; İNCELE → pekefe.com</text>
+        <text x="${centerX}" y="${height - 52}" text-anchor="middle" font-family="Manrope, Inter, DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#F2EBDD" fill-opacity="0.85" letter-spacing="1.8">%100 KATKISIZ · ERZURUM İSPİR · AYNI GÜN KARGO</text>
       </svg>`;
   }
 

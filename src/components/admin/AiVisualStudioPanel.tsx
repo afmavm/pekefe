@@ -255,7 +255,7 @@ export default function AiVisualStudioPanel({ pack, onUpdated }: AiVisualStudioP
           type="text"
           value={customPrompt}
           onChange={(e) => setCustomPrompt(e.target.value)}
-          placeholder="İsteğe bağlı Türkçe sahne notu (örn: Masada kırılmış cevizler, bakır kaşık ve sıcak çay olsun...)"
+          placeholder="İsteğe bağlı Türkçe sahne notu (örn: Masada kırılmış cevizler, ahşap kaşık ve sıcak çay olsun...)"
           className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
         />
         <button

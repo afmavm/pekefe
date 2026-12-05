@@ -435,10 +435,10 @@ export default function CargoPage() {
             <div style="display: flex; align-items: center; gap: 3mm; flex: 1; min-width: 0;">
               <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 13mm; max-width: 30mm; object-fit: contain;" onerror="this.style.display='none'" />
               <div style="min-width: 0;">
-                <h1 style="margin: 0; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
-                <div style="font-size: 7px; font-weight: 600; color: #111; line-height: 1.25; margin-top: 0.5mm;">
+                <h1 style="margin: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
+                <div style="font-size: 8px; font-weight: 600; color: #111; line-height: 1.3; margin-top: 0.6mm;">
                   ${companyAddress}<br />
-                  Tel: ${companyPhone} · www.pekefe.com${companyTaxNo ? ` · VKN: ${companyTaxNo}` : ""}
+                  Tel: ${companyPhone} · www.pekefe.com
                 </div>
               </div>
             </div>

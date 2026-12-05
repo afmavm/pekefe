@@ -126,7 +126,20 @@ export default function TeslimatVeIade() {
             <p className="text-amber-100/80 text-xs">Müşteri destek ekibimiz siparişinizin her aşamasında yanınızda.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-3 rounded-xl font-bold text-xs transition shadow-md">
+            <a
+              href={`https://wa.me/${waNum}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(
+                    new CustomEvent("pekefe:open-whatsapp", { detail: { whatsappUrl: `https://wa.me/${waNum}` } })
+                  );
+                }
+              }}
+              className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-3 rounded-xl font-bold text-xs transition shadow-md cursor-pointer"
+            >
               <span className="material-symbols-outlined text-sm">chat</span> WhatsApp Destek
             </a>
             <a href={`mailto:${email}`} className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 px-5 py-3 rounded-xl font-bold text-xs transition shadow-md">

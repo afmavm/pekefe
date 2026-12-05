@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { MessageCircle, X, Bot, ArrowLeft } from "lucide-react";
-import { getSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
+import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
 import { SupportMenuTab } from "./support/SupportMenuTab";
 import { SupportChatTab } from "./support/SupportChatTab";
 import { SupportTicketModal } from "./support/SupportTicketModal";
@@ -19,8 +19,20 @@ export default function SupportWidget() {
   const [activeTab, setActiveTab] = useState("menu"); // "menu" | "chatbot" | "whatsapp"
   const [customWhatsappUrl, setCustomWhatsappUrl] = useState<string | null>(null);
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
-  const [settings] = useState(getSettings() || DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setSettings(getSettings() || DEFAULT_SETTINGS);
+    fetchLiveSettings().then((live) => {
+      if (live) setSettings(live);
+    });
+    const handleSettingsChange = () => {
+      setSettings(getSettings() || DEFAULT_SETTINGS);
+    };
+    window.addEventListener("pekefe_settings_changed", handleSettingsChange);
+    return () => window.removeEventListener("pekefe_settings_changed", handleSettingsChange);
+  }, []);
 
   useEffect(() => {
     const handleOpenWhatsapp = (e: Event) => {
@@ -40,13 +52,20 @@ export default function SupportWidget() {
 
   const getWhatsAppLink = () => {
     if (customWhatsappUrl) return customWhatsappUrl;
-    const rawNumber = settings.whatsapp || settings.phone || "905441494851";
-    if (rawNumber.startsWith("http") || rawNumber.startsWith("wa.me")) {
-      return rawNumber.startsWith("http") ? rawNumber : `https://${rawNumber}`;
+    const rawNumber = String(settings.whatsapp || settings.phone || "905374408570").trim();
+    if (rawNumber.startsWith("http://") || rawNumber.startsWith("https://")) {
+      return rawNumber;
     }
-    const cleanNumber = rawNumber.replace(/\D/g, "");
-    const finalNumber = cleanNumber.length === 10 ? `90${cleanNumber}` : cleanNumber;
-    return `https://wa.me/${finalNumber}`;
+    if (rawNumber.startsWith("wa.me")) {
+      return `https://${rawNumber}`;
+    }
+    let digits = rawNumber.replace(/\D/g, "");
+    if (digits.startsWith("0") && digits.length === 11) {
+      digits = `90${digits.slice(1)}`;
+    } else if (digits.length === 10) {
+      digits = `90${digits}`;
+    }
+    return `https://wa.me/${digits || "905374408570"}`;
   };
 
   const handleLiveChat = () => {

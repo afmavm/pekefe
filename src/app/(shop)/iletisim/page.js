@@ -160,10 +160,16 @@ export default function Iletisim() {
 
                   {/* WhatsApp Direct Line */}
                   <a
-                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-primary] hover:text-white hover:bg-[#25D366] hover:border-[#25D366] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
-                    href={settings.whatsapp || "https://wa.me/904425110000"}
+                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-primary] hover:text-white hover:bg-[#25D366] hover:border-[#25D366] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
+                    href={settings.whatsapp || "https://wa.me/905374408570"}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (typeof window !== "undefined") {
+                        window.dispatchEvent(new CustomEvent("pekefe:open-whatsapp"));
+                      }
+                    }}
                     aria-label="Pekefe WhatsApp Canlı Destek"
                     title="WhatsApp Canlı İletişim"
                   >

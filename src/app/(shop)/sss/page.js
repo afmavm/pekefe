@@ -329,7 +329,18 @@ export default function SSS() {
               </div>
               <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-700 space-y-2">
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 pb-1">Hızlı İletişim</p>
-                <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer"
+                <a
+                  href={`https://wa.me/${waNum}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(
+                        new CustomEvent("pekefe:open-whatsapp", { detail: { whatsappUrl: `https://wa.me/${waNum}` } })
+                      );
+                    }
+                  }}
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer">
                   <span className="material-symbols-outlined text-emerald-600 text-lg">chat</span>
                   <div>
@@ -401,8 +412,19 @@ export default function SSS() {
             ))}
 
             <div className="lg:hidden bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-5 flex flex-wrap gap-3">
-              <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex-1 justify-center">
+              <a
+                href={`https://wa.me/${waNum}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(
+                      new CustomEvent("pekefe:open-whatsapp", { detail: { whatsappUrl: `https://wa.me/${waNum}` } })
+                    );
+                  }
+                }}
+                className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex-1 justify-center cursor-pointer">
                 <span className="material-symbols-outlined text-sm">chat</span>WhatsApp
               </a>
               <a href={`mailto:${email}`}
@@ -426,8 +448,19 @@ export default function SSS() {
               <p className="text-amber-100/80 text-sm leading-relaxed">Ürün seçimi, sipariş takibi, kurumsal tedarik veya diğer tüm konularda müşteri hizmetleri ekibimiz size destek vermekten memnuniyet duyar.</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-              <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-7 py-4 rounded-2xl font-bold text-sm transition-all shadow-lg active:scale-95">
+              <a
+                href={`https://wa.me/${waNum}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(
+                      new CustomEvent("pekefe:open-whatsapp", { detail: { whatsappUrl: `https://wa.me/${waNum}` } })
+                    );
+                  }
+                }}
+                className="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-7 py-4 rounded-2xl font-bold text-sm transition-all shadow-lg active:scale-95 cursor-pointer">
                 <span className="material-symbols-outlined">chat</span>WhatsApp
               </a>
               <a href={`mailto:${email}`}

@@ -98,7 +98,19 @@ export default function TopAnnouncementBar() {
                 href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold transition shadow-sm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (typeof window !== "undefined") {
+                    const digits = whatsapp.replace(/\D/g, "");
+                    const normalized = digits.startsWith("0") && digits.length === 11 ? `90${digits.slice(1)}` : digits.length === 10 ? `90${digits}` : digits;
+                    window.dispatchEvent(
+                      new CustomEvent("pekefe:open-whatsapp", {
+                        detail: { whatsappUrl: normalized ? `https://wa.me/${normalized}` : undefined },
+                      })
+                    );
+                  }
+                }}
+                className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold transition shadow-sm cursor-pointer"
               >
                 <MessageCircle className="w-3 h-3" />
                 <span>WhatsApp</span>

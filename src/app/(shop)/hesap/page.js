@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { getOfficialCargoTrackingUrl } from "@/lib/cargo-tracking-url";
 import Image from "next/image";
 import { useSession, signOut, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -770,13 +771,23 @@ export default function Hesap() {
                         </div>
                       )}
 
-                      <div className="flex flex-wrap gap-3 pt-5 border-t border-outline-variant/20">
+                      <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-outline-variant/20">
                         <Link
                           href={`/sepet/onay?orderId=${order.id}`}
                           className="w-full sm:w-auto text-center bg-primary text-white px-6 py-3 rounded-lg font-label-md hover:opacity-95 transition-all shadow-sm active:scale-95 cursor-pointer text-xs uppercase tracking-wider font-bold"
                         >
                           Sipariş Detayı
                         </Link>
+                        {!isCancelled && order.trackingNo && (
+                          <a
+                            href={getOfficialCargoTrackingUrl(order.cargoCompany, order.trackingNo).url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full sm:w-auto text-center inline-flex items-center justify-center gap-2 bg-amber-50 text-amber-900 border border-amber-300 px-5 py-3 rounded-lg hover:bg-amber-100 transition-all text-xs uppercase tracking-wider font-bold"
+                          >
+                            <span>Kargoyu Takip Et ({order.cargoCompany || "Kargo"}: {order.trackingNo}) ↗</span>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>

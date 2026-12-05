@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { v4 as uuidv4 } from 'uuid';
+import { getOfficialCargoTrackingUrl } from '@/lib/cargo-tracking-url';
 
 /**
  * NexaB2B Lojistik ve Kargo Servisi
@@ -39,6 +40,8 @@ export interface TrackingStatusResponse {
   trackingNumber: string;
   carrier: string;
   currentStatus: string;
+  trackingUrl: string;
+  isLiveApi: boolean;
   checkpoints: TrackingCheckpoint[];
 }
 
@@ -125,54 +128,16 @@ Response: 200 OK`;
     };
   }
 
-  // Çift Yönlü Durum Dinleme (Status Webhook / Polling) (Altın Standart 3)
+  // Resmi kargo takip bağlantısı döner (sahte/demo hareket üretilmez)
   static getTrackingStatus(trackingNumber: string, carrierName: string): TrackingStatusResponse {
-    const now = new Date();
-    const formatDate = (hoursAgo: number) => {
-      const d = new Date(now.getTime() - hoursAgo * 60 * 60 * 1000);
-      return d.toLocaleString("tr-TR");
-    };
-
-    const checkpoints: TrackingCheckpoint[] = [
-      {
-        status: "Kargo Kabul Edildi",
-        description: "Gönderi şubeden teslim alınarak çıkış işlemleri yapıldı.",
-        location: "Kayseri Lojistik Merkezi",
-        date: formatDate(24)
-      },
-      {
-        status: "Yolda",
-        description: "Gönderi varış şubesine sevk edilmek üzere yola çıktı.",
-        location: "Kocaeli Aktarma Merkezi",
-        date: formatDate(12)
-      },
-      {
-        status: "Dağıtıma Çıktı",
-        description: "Gönderi teslim edilmek üzere kurye zimmetine verildi.",
-        location: "Kadıköy Şubesi",
-        date: formatDate(2)
-      }
-    ];
-
-    let currentStatus = "Dağıtıma Çıktı";
-    const cleanNum = trackingNumber.replace(/\D/g, "");
-    const isDelivered = cleanNum ? Number(cleanNum) % 2 === 0 : true;
-
-    if (isDelivered) {
-      checkpoints.push({
-        status: "Teslim Edildi",
-        description: "Gönderi adreste alıcıya (Bizzat Kendisine) teslim edilmiştir.",
-        location: "İstanbul (Teslim Adresi)",
-        date: formatDate(0.5)
-      });
-      currentStatus = "Teslim Edildi";
-    }
-
+    const { url, carrierLabel } = getOfficialCargoTrackingUrl(carrierName, trackingNumber);
     return {
       trackingNumber,
-      carrier: carrierName || "Aras Kargo",
-      currentStatus,
-      checkpoints: checkpoints.reverse()
+      carrier: carrierLabel,
+      currentStatus: "Resmi Takip Sayfası",
+      trackingUrl: url,
+      isLiveApi: false,
+      checkpoints: [],
     };
   }
 

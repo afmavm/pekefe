@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
+import { getOfficialCargoTrackingUrl } from "@/lib/cargo-tracking-url";
 
 interface CargoOrder {
   id: string;
@@ -693,23 +694,10 @@ export default function CargoPage() {
     toast.success("Excel/CSV raporu başarıyla indirildi.");
   };
 
-  // API Cargo Tracker Handler
-  const handleTrackCargo = async (trackingNo: string, carrier: string) => {
-    setLoadingTracking(true);
-    setIsTrackingModalOpen(true);
-    try {
-      const res = await fetch(`/api/cargo/track/${trackingNo}?carrier=${encodeURIComponent(carrier)}`);
-      const data = await res.json();
-      if (res.ok) {
-        setTrackingData(data);
-      } else {
-        toast.error(data.error || "Takip bilgileri alınamadı");
-      }
-    } catch {
-      toast.error("Bağlantı hatası");
-    } finally {
-      setLoadingTracking(false);
-    }
+  // Resmi Kargo Takip Yönlendirmesi (sahte/demo veri yerine resmi kargo sorgulama sayfasını açar)
+  const handleTrackCargo = (trackingNo: string, carrier: string) => {
+    const { url } = getOfficialCargoTrackingUrl(carrier, trackingNo);
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   // Fetch orders from database API
@@ -1475,10 +1463,11 @@ export default function CargoPage() {
                                         {order.trackingNo}
                                       </button>
                                       <button 
+                                        type="button"
                                         onClick={() => handleTrackCargo(order.trackingNo!, order.cargoCompany || "")}
                                         className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-orange-600 hover:bg-amber-100 transition cursor-pointer"
                                       >
-                                        API Sorgula
+                                        Resmi Takip ↗
                                       </button>
                                     </>
                                   ) : (

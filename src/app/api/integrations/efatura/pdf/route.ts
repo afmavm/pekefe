@@ -126,8 +126,26 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const account = invoice.currentAccount;
-    const isCompany = account.cariTipi === "KURUMSAL";
+    const esc = (v: unknown) =>
+      String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const rawAccount = invoice.currentAccount;
+    const account = {
+      ...rawAccount,
+      name: esc(rawAccount?.name),
+      address: esc(rawAccount?.address),
+      taxOffice: esc(rawAccount?.taxOffice),
+      taxId: esc(rawAccount?.taxId),
+      taxNo: esc((rawAccount as any)?.taxNo),
+      phone: esc(rawAccount?.phone),
+      email: esc(rawAccount?.email),
+    };
+    const isCompany = rawAccount.cariTipi === "KURUMSAL";
 
     // Dynamic resolution of invoice type (e-Fatura or e-Arşiv)
     const noteType = invoice.notes?.match(/\[Fatura Tipi:\s*([A-Z]+)\]/)?.[1];

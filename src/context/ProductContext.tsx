@@ -217,8 +217,11 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     fetchProducts();
     fetchCategories();
-    fetchProductionOrders();
-    fetchStockTransfers();
+    // Üretim emirleri ve stok transferleri yalnızca admin panelinde gereklidir; vitrin ziyaretçilerinde 401 üretmesin
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+      fetchProductionOrders();
+      fetchStockTransfers();
+    }
   }, [fetchProducts, fetchCategories]);
 
   const addProduct = async (product: Product) => {

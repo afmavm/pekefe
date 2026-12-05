@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/authOptions";
 import { formatCurrency } from "@/lib/utils";
 import { parseOrderSummaryBackend } from "@/modules/orders/server/orderActions";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
@@ -7,6 +9,8 @@ import { loadCatalogProductsForHydration, resolveVariantLabelForItem } from "@/l
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+
+const ERP_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "BRANCH_MANAGER", "WAREHOUSE_SUPERVISOR", "SALES_STAFF"]);
 
 function resolveMeasureFromItem(name: string, variantLabel?: string, isShipping?: boolean): string {
   if (isShipping || /kargo|sevkiyat|teslimat/i.test(name)) return "Hizmet";
@@ -33,6 +37,15 @@ function deterministicUuid(seed: string): string {
 
 export async function GET(request: NextRequest) {
   try {
+    // 🛡️ IDOR Koruması: Oturum + Admin veya Fatura Sahibi doğrulaması
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return new NextResponse("Bu belgeyi görüntülemek için oturum açmanız gerekmektedir.", { status: 401 });
+    }
+    const sessionRole = String((session.user as any)?.role || "").toUpperCase();
+    const sessionEmail = String(session.user.email || "").trim().toLowerCase();
+    const isAdmin = ERP_ROLES.has(sessionRole);
+
     const { searchParams } = new URL(request.url);
     const invoiceId = searchParams.get("id");
     const invoiceNo = searchParams.get("no") || "ATK2026000000001";
@@ -52,6 +65,11 @@ export async function GET(request: NextRequest) {
 
     if (!invoice) {
       return new NextResponse("Fatura bulunamadı.", { status: 404 });
+    }
+
+    const ownerEmail = String(invoice.currentAccount?.email || "").trim().toLowerCase();
+    if (!isAdmin && (!sessionEmail || ownerEmail !== sessionEmail)) {
+      return new NextResponse("Bu faturayı görüntüleme yetkiniz bulunmamaktadır.", { status: 403 });
     }
 
     const dbCmsData = await prisma.cMSData.findUnique({

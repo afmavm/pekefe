@@ -207,9 +207,6 @@ export const PATCH = withAuth<any>(
               isMatch = true;
             }
           }
-          if (!isMatch && !existingLocal?.passwordHash && (currentPassword === "Pekefe.25" || currentPassword === "password123")) {
-            isMatch = true;
-          }
 
           if (!isMatch) {
             return NextResponse.json({ error: 'Girdiğiniz mevcut şifre hatalı.' }, { status: 400 });

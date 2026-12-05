@@ -30,6 +30,29 @@ function getPendingPayTROrder(merchantOid: string, baseOrderId: string) {
   }
 }
 
+function markPendingPayTRVerified(merchantOid: string, baseOrderId: string) {
+  try {
+    if (!fs.existsSync(PENDING_PAYTR_PATH)) return;
+    const list = JSON.parse(fs.readFileSync(PENDING_PAYTR_PATH, 'utf-8'));
+    if (!Array.isArray(list)) return;
+    let changed = false;
+    for (const item of list) {
+      if (
+        item.merchantOid === merchantOid ||
+        item.orderId === baseOrderId ||
+        item.orderId === merchantOid
+      ) {
+        item.webhookVerified = true;
+        item.verifiedAt = new Date().toISOString();
+        changed = true;
+      }
+    }
+    if (changed) {
+      fs.writeFileSync(PENDING_PAYTR_PATH, JSON.stringify(list, null, 2), 'utf-8');
+    }
+  } catch {}
+}
+
 function okResponse() {
   return new NextResponse('OK', {
     status: 200,
@@ -102,6 +125,7 @@ export async function POST(request: NextRequest) {
     const pendingOrder = getPendingPayTROrder(merchantOid, baseOrderId);
 
     if (status === 'success') {
+      markPendingPayTRVerified(merchantOid, baseOrderId);
       const finalOrderId = order?.id || pendingOrder?.orderId || baseOrderId || merchantOid;
       const customerName = order?.currentAccount?.name || pendingOrder?.name || 'PayTR Müşterisi';
       const customerEmail = order?.currentAccount?.email || pendingOrder?.email || 'info@pekefe.com';

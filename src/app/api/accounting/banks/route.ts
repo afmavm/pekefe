@@ -1,8 +1,26 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma, withTimeout } from "@/lib/prisma";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/authOptions";
+import { requireAdmin } from "@/lib/auth-helpers";
 import { z } from "zod";
 import fs from "fs";
 import path from "path";
+
+const ERP_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "BRANCH_MANAGER", "WAREHOUSE_SUPERVISOR", "SALES_STAFF"]);
+
+function sanitizePublicBanks(banks: any[]) {
+  return banks.map((b) => ({
+    id: b.id,
+    name: b.name,
+    accountNumber: b.accountNumber,
+    iban: b.iban,
+    currency: b.currency,
+    branch: b.branch,
+    type: b.type,
+    logo: b.logo || "",
+  }));
+}
 
 export const dynamic = "force-dynamic";
 
@@ -63,20 +81,36 @@ export async function GET() {
   const noCacheHeaders = {
     "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
   };
+  let isAdmin = false;
+  try {
+    const session = await getServerSession(authOptions);
+    const role = String((session?.user as any)?.role || "").toUpperCase();
+    isAdmin = ERP_ROLES.has(role);
+  } catch {}
+
   try {
     const banks = await withTimeout(prisma.bank.findMany({ orderBy: { name: "asc" } }), 3000);
     if (Array.isArray(banks) && banks.length > 0) {
       saveLocalBanks(banks);
-      return NextResponse.json({ success: true, data: banks }, { headers: noCacheHeaders });
+      return NextResponse.json(
+        { success: true, data: isAdmin ? banks : sanitizePublicBanks(banks) },
+        { headers: noCacheHeaders }
+      );
     }
   } catch (err) {
     console.warn("Prisma banks unreachable, using local JSON fallback");
   }
   const localBanks = getLocalBanks();
-  return NextResponse.json({ success: true, data: localBanks }, { headers: noCacheHeaders });
+  return NextResponse.json(
+    { success: true, data: isAdmin ? localBanks : sanitizePublicBanks(localBanks) },
+    { headers: noCacheHeaders }
+  );
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const rawData = await request.json();
     const validatedData = createBankSchema.parse(rawData);

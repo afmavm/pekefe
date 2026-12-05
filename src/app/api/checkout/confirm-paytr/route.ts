@@ -62,40 +62,50 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, orderId: finalOrderId, status: 'already_recorded' });
     }
 
-    const addrObj = completedOrder?.shippingAddress || {};
-    const customerName =
-      pending?.name ||
-      addrObj.name ||
-      `${addrObj.firstName || ''} ${addrObj.lastName || ''}`.trim() ||
-      'PayTR Müşterisi';
-    const customerEmail = pending?.email || completedOrder?.email || 'info@pekefe.com';
-    const customerPhone = pending?.phone || addrObj.phone || '';
-    const customerAddress =
-      pending?.address ||
-      `${addrObj.fullAddress || addrObj.address || ''}${addrObj.district ? `, ${addrObj.district}` : ''}${addrObj.city ? ` / ${addrObj.city}` : ''}`.trim() ||
-      'Türkiye';
-    const items = Array.isArray(pending?.items) && pending.items.length > 0
-      ? pending.items
-      : Array.isArray(completedOrder?.items)
-      ? completedOrder.items
-      : [];
-    const orderTotal = Number(pending?.total ?? completedOrder?.total ?? 1);
-    const shippingFee = Number(pending?.shippingFee ?? completedOrder?.shippingCost ?? 0);
-    const cargoCompany = pending?.cargoCompany || completedOrder?.cargoCompany || 'Kargo';
+    // 🛡️ SAHTE ÖDEME KORUMASI (#6):
+    // Yalnızca PayTR HMAC-SHA256 imzalı sunucu webhook'u (/api/webhooks/paytr) tarafından doğrulanmış siparişler onaylanabilir.
+    // İstemciden gelen doğrulanmamış completedOrder verisiyle ASLA ücretli sipariş oluşturulmaz, stok düşülmez veya mail atılmaz.
+    const existingDbOrder = await withTimeout(
+      prisma.order.findFirst({
+        where: { OR: [{ id: finalOrderId }, ...(oid ? [{ id: oid }] : [])] },
+        select: { id: true, status: true },
+      }),
+      2000,
+      null
+    );
+
+    if (existingDbOrder) {
+      return NextResponse.json({ success: true, orderId: existingDbOrder.id, status: 'confirmed' });
+    }
+
+    if (!pending) {
+      return NextResponse.json(
+        { success: false, error: 'Ödeme kaydı doğrulanamadı.' },
+        { status: 403 }
+      );
+    }
+
+    if (!pending.webhookVerified) {
+      // PayTR webhook bildirimi birkaç saniye gecikmeli gelebilir; sipariş webhook gelince kesinleştirilir.
+      return NextResponse.json({
+        success: true,
+        orderId: finalOrderId,
+        status: 'pending_webhook',
+      });
+    }
+
+    // Webhook doğrulanmış ama yerel kayıt senkronize edilmemişse yalnızca sunucu tarafı pending kaydından tamamla
+    const customerName = pending.name || 'PayTR Müşterisi';
+    const customerEmail = pending.email || 'info@pekefe.com';
+    const customerPhone = pending.phone || '';
+    const customerAddress = pending.address || 'Türkiye';
+    const items = Array.isArray(pending.items) ? pending.items : [];
+    const orderTotal = Number(pending.total || 0);
+    const shippingFee = Number(pending.shippingFee || 0);
+    const cargoCompany = pending.cargoCompany || 'Kargo';
     const orderSummary =
-      pending?.summary ||
-      `${cargoCompany ? `[${cargoCompany}] ` : ''}` +
-        (items.length > 0
-          ? items
-              .map((it: any) => {
-                const baseName = String(it.name || '').trim();
-                const vLabel = String(it.variantLabel || it.weight || it.unit || '').trim();
-                const hasLabel = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
-                const displayName = vLabel && !hasLabel ? `${baseName} [${vLabel}]` : baseName;
-                return `${displayName} (${it.quantity || 1})`;
-              })
-              .join(', ')
-          : `PayTR 3D Secure Siparişi`);
+      pending.summary ||
+      `${cargoCompany ? `[${cargoCompany}] ` : ''}PayTR 3D Secure Siparişi`;
 
     // 1. Yerel JSON sipariş veritabanına kaydet
     saveLocalOrder({

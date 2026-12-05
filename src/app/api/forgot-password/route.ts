@@ -3,6 +3,7 @@ import { prisma, withTimeout } from '@/lib/prisma';
 import { findLocalUser } from '@/lib/jsonUserDb';
 import { emailService } from '@/lib/email-service';
 import { withRateLimit } from '@/lib/rate-limit';
+import { issuePasswordResetCode } from '@/lib/password-reset-store';
 
 export async function POST(req: NextRequest) {
   const rateLimitResponse = await withRateLimit(req, "apiLimit");
@@ -24,7 +25,8 @@ export async function POST(req: NextRequest) {
     );
 
     const name = localUser?.name || dbUser?.name || cleanEmail.split('@')[0];
-    const resetCode = Math.floor(100000 + Math.random() * 900000);
+    // Kriptografik 6 haneli tek kullanımlık doğrulama kodu üret ve 15 dk TTL + 5 deneme limiti ile sakla
+    const resetCode = issuePasswordResetCode(cleanEmail);
     const resetLink = `${req.nextUrl.origin}/giris?email=${encodeURIComponent(cleanEmail)}`;
 
     try {

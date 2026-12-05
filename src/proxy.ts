@@ -8,6 +8,36 @@ const AUTH_ROUTES = ['/dashboard', '/orders', '/account', '/hesap', '/cart', '/c
 const ADMIN_ROUTES = ['/admin', '/management'];
 const PENDING_ROUTE = '/pending-approval';
 const PUBLIC_ONLY_ROUTES = ['/giris', '/kayit'];
+const ERP_ROLES = ['SUPER_ADMIN', 'ADMIN', 'BRANCH_MANAGER', 'WAREHOUSE_SUPERVISOR', 'SALES_STAFF'];
+
+// Hassas ERP/Admin API önekleri — merkezi JWT + ERP rol koruması
+const ADMIN_API_PREFIXES = [
+  '/api/admin/',
+  '/api/accounting/',
+  '/api/invoices',
+  '/api/despatch/',
+  '/api/production/',
+  '/api/purchase-requisitions',
+  '/api/users',
+  '/api/upload',
+  '/api/integrations/efatura',
+  '/api/integrations/gib-sorgu',
+  '/api/integrations/mernis-sorgu',
+];
+
+function isAdminApiProtected(pathname: string, method: string): boolean {
+  // B2C Havale/EFT checkout IBAN listesi için GET /api/accounting/banks açık (bakiye route içinde gizlenir)
+  if (pathname === '/api/accounting/banks' && method === 'GET') return false;
+  // Müşterilerin kendi faturasını/ekstresini/irsaliyesini görebilmesi için bu 3 GET route içinde sahiplik (owner-or-admin) kontrolü yapılır
+  if (method === 'GET') {
+    if (pathname === '/api/integrations/efatura/pdf') return false;
+    if (/^\/api\/accounting\/current-accounts\/[^/]+\/ekstre$/.test(pathname)) return false;
+    if (/^\/api\/despatch\/[^/]+\/pdf$/.test(pathname)) return false;
+  }
+  return ADMIN_API_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix.endsWith('/') ? prefix : prefix + '/')
+  );
+}
 
 function matchesAny(pathname: string, routes: string[]): boolean {
   const cleanPath = pathname.replace(/^\/[a-z]{2}(\/|$)/, '/');
@@ -18,6 +48,30 @@ const intlMiddleware = createMiddleware(routing);
 
 export default async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  // 1. API istekleri: merkezi yetki duvarı (page redirect / i18n çalışmaz)
+  if (pathname.startsWith('/api/')) {
+    if (isAdminApiProtected(pathname, req.method)) {
+      const token = await getToken({
+        req,
+        secret: process.env.NEXTAUTH_SECRET,
+      });
+      if (!token) {
+        return NextResponse.json(
+          { error: 'Oturum açmanız gerekmektedir.' },
+          { status: 401 }
+        );
+      }
+      const role = String(token.role || '').toUpperCase();
+      if (!ERP_ROLES.includes(role)) {
+        return NextResponse.json(
+          { error: 'Bu işlem için yetkiniz bulunmamaktadır.' },
+          { status: 403 }
+        );
+      }
+    }
+    return NextResponse.next();
+  }
 
   // Canonical domain 301 yönlendirmesi: pekefe.com -> www.pekefe.com (GET/HEAD istekleri için)
   const rawHost = (req.headers.get('x-forwarded-host') || req.headers.get('host') || req.nextUrl.hostname || '').toLowerCase();
@@ -46,7 +100,6 @@ export default async function proxy(req: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    const ERP_ROLES = ['SUPER_ADMIN', 'ADMIN', 'BRANCH_MANAGER', 'WAREHOUSE_SUPERVISOR', 'SALES_STAFF'];
     if (matchesAny(pathname, ADMIN_ROUTES) && !ERP_ROLES.includes(token.role as string)) {
       const url = req.nextUrl.clone();
       url.pathname = '/403';
@@ -87,5 +140,5 @@ export default async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)',],
+  matcher: ['/((?!_next|_vercel|.*\\..*).*)'],
 };

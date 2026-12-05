@@ -4,6 +4,7 @@ import { createPayTRToken } from '@/lib/paytr';
 import { generateNextOrderId } from '@/lib/b2b-helpers';
 import { withRateLimit } from '@/lib/rate-limit';
 import { readLocalProducts } from '@/lib/jsonProductDb';
+import { resolveWebRetailPrice } from '@/lib/pricing-resolver';
 import fs from 'fs';
 import path from 'path';
 
@@ -60,104 +61,147 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Lütfen teslimat adresi bilgilerini eksiksiz doldurunuz.' }, { status: 400 });
     }
 
-    // 🛡️ SERVER-SIDE REAL-TIME STOCK VALIDATION LAYER (Live Prisma DB first, local JSON fallback)
-    try {
-      const localProducts = readLocalProducts();
-      const requestedByKey = new Map<string, number>();
+    // 🛡️ SERVER-SIDE REAL-TIME STOCK & PRICE VALIDATION LAYER (Live Prisma DB first, local JSON fallback)
+    // Asla istemciden gelen item.price veya cartTotal değerine güvenme!
+    const verifiedPaytrBasket: Array<{ name: string; price: number; quantity: number }> = [];
+    const verifiedCartItems: any[] = [];
+    const localProducts = readLocalProducts();
+    const requestedByKey = new Map<string, number>();
 
-      for (const item of cart) {
-        const targetIdStr = String(item.id || item.productId || "").trim();
-        const baseProductId = String(
-          item.productId || (targetIdStr.includes("__") ? targetIdStr.split("__")[0] : targetIdStr.split("_")[0])
-        ).trim();
-        const varIdFromKey = targetIdStr.includes("__")
-          ? targetIdStr.split("__").slice(1).join("__")
-          : targetIdStr.includes("_")
-          ? targetIdStr.split("_").slice(1).join("_")
-          : "";
-        const targetVarId = String(item.variantId || varIdFromKey || "").trim();
-        const targetSku = String(item.sku || "").trim().toLowerCase();
-        const targetVarLabel = String(item.variantLabel || "").trim().toLowerCase();
-
-        let dbProduct: any = null;
-        try {
-          dbProduct = await prisma.product.findFirst({
-            where: {
-              OR: [
-                ...(baseProductId ? [{ id: baseProductId }, { sku: baseProductId }] : []),
-                ...(targetIdStr && targetIdStr !== baseProductId ? [{ id: targetIdStr }, { sku: targetIdStr }] : []),
-              ],
-            },
-            include: { variants: true },
-          });
-        } catch {}
-
-        if (!dbProduct && Array.isArray(localProducts)) {
-          dbProduct = localProducts.find(
-            (p: any) =>
-              String(p.id) === baseProductId ||
-              String(p.id) === targetIdStr ||
-              String(p.sku || "").toLowerCase() === baseProductId.toLowerCase()
-          );
-        }
-
-        if (!dbProduct) {
-          return NextResponse.json(
-            { error: `Ürün bulunamadı veya satıştan kaldırıldı: ${item.name || targetIdStr}` },
-            { status: 400 }
-          );
-        }
-
-        if (dbProduct.isDeleted === true || dbProduct.active === false) {
-          return NextResponse.json(
-            { error: `Satışta Değil: "${dbProduct.name}" ürünü şu an yayında değildir. Lütfen sepetinizden çıkarın.` },
-            { status: 400 }
-          );
-        }
-
-        const variantsList = Array.isArray(dbProduct.variants) ? dbProduct.variants : [];
-        const matchedVariant =
-          variantsList.find((v: any) => {
-            if (!v) return false;
-            if (targetVarId && String(v.id || "") === targetVarId) return true;
-            if (targetSku && v.sku && String(v.sku).trim().toLowerCase() === targetSku) return true;
-            let vAttrs: any = v.attributes || {};
-            if (typeof vAttrs === "string") {
-              try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
-            }
-            const vLabel = String(vAttrs?.size || v.size || vAttrs?.name || v.name || "").trim().toLowerCase();
-            return Boolean(targetVarLabel && vLabel && (vLabel === targetVarLabel || targetVarLabel.includes(vLabel)));
-          }) || null;
-
-        const mainStock = Number(dbProduct.stock ?? dbProduct.stock_quantity ?? 0);
-        const variantStock =
-          matchedVariant && matchedVariant.stock !== undefined && matchedVariant.stock !== null
-            ? Number(matchedVariant.stock)
-            : null;
-        const availableStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
-        const requestedQty = Math.max(1, Number(item.quantity || 1));
-
-        const stockKey = matchedVariant ? `${dbProduct.id}__${matchedVariant.id}` : String(dbProduct.id);
-        const cumulativeQty = (requestedByKey.get(stockKey) || 0) + requestedQty;
-        requestedByKey.set(stockKey, cumulativeQty);
-
-        const displayLabel = item.variantLabel ? `${dbProduct.name} (${item.variantLabel})` : dbProduct.name;
-        if (availableStock <= 0) {
-          return NextResponse.json(
-            { error: `Stokta Tükendi: "${displayLabel}" ürünü şu an stokta bulunmamaktadır. Lütfen sepetinizden çıkarın.` },
-            { status: 400 }
-          );
-        }
-        if (cumulativeQty > availableStock) {
-          return NextResponse.json(
-            { error: `Stok Yetersiz: "${displayLabel}" ürünü için stokta sadece ${availableStock} adet bulunmaktadır. Lütfen sepetinizdeki adedi düşürün.` },
-            { status: 400 }
-          );
-        }
+    for (const item of cart) {
+      const rawQty = Number(item?.quantity);
+      if (!Number.isInteger(rawQty) || rawQty <= 0 || rawQty > 1000) {
+        return NextResponse.json(
+          { error: `Geçersiz ürün adedi tespit edildi: ${item?.name || item?.id || 'Ürün'}` },
+          { status: 400 }
+        );
       }
-    } catch (stockErr) {
-      console.error("[STOCK CHECK WARNING] Live stock check error:", stockErr);
+
+      const targetIdStr = String(item.id || item.productId || "").trim();
+      const baseProductId = String(
+        item.productId || (targetIdStr.includes("__") ? targetIdStr.split("__")[0] : targetIdStr.split("_")[0])
+      ).trim();
+      const varIdFromKey = targetIdStr.includes("__")
+        ? targetIdStr.split("__").slice(1).join("__")
+        : targetIdStr.includes("_")
+        ? targetIdStr.split("_").slice(1).join("_")
+        : "";
+      const targetVarId = String(item.variantId || varIdFromKey || "").trim();
+      const targetSku = String(item.sku || "").trim().toLowerCase();
+      const targetVarLabel = String(item.variantLabel || "").trim().toLowerCase();
+
+      let dbProduct: any = null;
+      try {
+        dbProduct = await prisma.product.findFirst({
+          where: {
+            OR: [
+              ...(baseProductId ? [{ id: baseProductId }, { sku: baseProductId }] : []),
+              ...(targetIdStr && targetIdStr !== baseProductId ? [{ id: targetIdStr }, { sku: targetIdStr }] : []),
+            ],
+          },
+          include: { variants: true },
+        });
+      } catch {}
+
+      if (!dbProduct && Array.isArray(localProducts)) {
+        dbProduct = localProducts.find(
+          (p: any) =>
+            String(p.id) === baseProductId ||
+            String(p.id) === targetIdStr ||
+            String(p.sku || "").toLowerCase() === baseProductId.toLowerCase()
+        );
+      }
+
+      if (!dbProduct) {
+        return NextResponse.json(
+          { error: `Ürün bulunamadı veya satıştan kaldırıldı: ${item.name || targetIdStr}` },
+          { status: 400 }
+        );
+      }
+
+      if (dbProduct.isDeleted === true || dbProduct.active === false) {
+        return NextResponse.json(
+          { error: `Satışta Değil: "${dbProduct.name}" ürünü şu an yayında değildir. Lütfen sepetinizden çıkarın.` },
+          { status: 400 }
+        );
+      }
+
+      const variantsList = Array.isArray(dbProduct.variants) ? dbProduct.variants : [];
+      const matchedVariant =
+        variantsList.find((v: any) => {
+          if (!v) return false;
+          if (targetVarId && String(v.id || "") === targetVarId) return true;
+          if (targetSku && v.sku && String(v.sku).trim().toLowerCase() === targetSku) return true;
+          let vAttrs: any = v.attributes || {};
+          if (typeof vAttrs === "string") {
+            try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+          }
+          const vLabel = String(vAttrs?.size || v.size || vAttrs?.name || v.name || "").trim().toLowerCase();
+          return Boolean(targetVarLabel && vLabel && (vLabel === targetVarLabel || targetVarLabel.includes(vLabel)));
+        }) || null;
+
+      const mainStock = Number(dbProduct.stock ?? dbProduct.stock_quantity ?? 0);
+      const variantStock =
+        matchedVariant && matchedVariant.stock !== undefined && matchedVariant.stock !== null
+          ? Number(matchedVariant.stock)
+          : null;
+      const availableStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
+      const requestedQty = rawQty;
+
+      const stockKey = matchedVariant ? `${dbProduct.id}__${matchedVariant.id}` : String(dbProduct.id);
+      const cumulativeQty = (requestedByKey.get(stockKey) || 0) + requestedQty;
+      requestedByKey.set(stockKey, cumulativeQty);
+
+      const displayLabel = item.variantLabel ? `${dbProduct.name} (${item.variantLabel})` : dbProduct.name;
+      if (availableStock <= 0) {
+        return NextResponse.json(
+          { error: `Stokta Tükendi: "${displayLabel}" ürünü şu an stokta bulunmamaktadır. Lütfen sepetinizden çıkarın.` },
+          { status: 400 }
+        );
+      }
+      if (cumulativeQty > availableStock) {
+        return NextResponse.json(
+          { error: `Stok Yetersiz: "${displayLabel}" ürünü için stokta sadece ${availableStock} adet bulunmaktadır. Lütfen sepetinizdeki adedi düşürün.` },
+          { status: 400 }
+        );
+      }
+
+      // 🛡️ Sunucu tarafı kesin fiyat hesaplama (stem/varyant veritabanı fiyatından)
+      const variantPrice = matchedVariant ? Number(matchedVariant.price || 0) : 0;
+      const resolvedUnitPrice = variantPrice > 0 ? variantPrice : Number(resolveWebRetailPrice(dbProduct) || 0);
+      if (!Number.isFinite(resolvedUnitPrice) || resolvedUnitPrice <= 0) {
+        return NextResponse.json(
+          { error: `"${dbProduct.name}" ürünü için geçerli fiyat bulunamadı.` },
+          { status: 400 }
+        );
+      }
+
+      verifiedPaytrBasket.push({
+        name: displayLabel,
+        price: Math.round(resolvedUnitPrice * 100) / 100,
+        quantity: requestedQty,
+      });
+
+      verifiedCartItems.push({
+        ...item,
+        id: dbProduct.id,
+        productId: dbProduct.id,
+        name: dbProduct.name,
+        price: Math.round(resolvedUnitPrice * 100) / 100,
+        quantity: requestedQty,
+      });
     }
+
+    // Kargo ücreti doğrulaması (negatif kargo ile toplam düşürme engeli)
+    const verifiedItemsSubtotal = verifiedPaytrBasket.reduce(
+      (sum, it) => sum + it.price * it.quantity,
+      0
+    );
+    const rawShippingFee = Number(shippingFee || 0);
+    if (!Number.isFinite(rawShippingFee) || rawShippingFee < 0 || rawShippingFee > 2000) {
+      return NextResponse.json({ error: 'Geçersiz kargo ücreti.' }, { status: 400 });
+    }
+    const verifiedShippingFee = verifiedItemsSubtotal >= 5000 ? 0 : Math.round(rawShippingFee * 100) / 100;
 
     // Extract customer IP robustly across proxies, Cloudflare, cPanel Apache and frontend detection
     const cfIp = request.headers.get('cf-connecting-ip');
@@ -176,26 +220,23 @@ export async function POST(request: NextRequest) {
     // Generate Unique Order ID (e.g. PKF-2026-000001 -> PKF2026000001)
     const rawOrderId = await generateNextOrderId("B2C");
     const customOrderId = rawOrderId.replace(/[^a-zA-Z0-9]/g, '');
-    const grandTotal = Number(cartTotal);
     const customerEmail = email || `${phone.replace(/\D/g, '')}@pekefe.com`;
 
     // PayTR 3D Secure Akışı: Sipariş kaydı ve stok düşümü YALNIZCA PayTR ödeme onayı (Webhook success) geldikten sonra yapılır.
     const fullAddress = `${address}${district ? `, ${district}` : ''} / ${city}`;
 
-    // PayTR Basket Format
-    const paytrBasket = cart.map((item: any) => ({
-      name: item.name,
-      price: Number(item.price),
-      quantity: Number(item.quantity),
-    }));
+    // PayTR Basket Format (tamamen sunucu tarafında doğrulanmış fiyat ve adetlerden)
+    const paytrBasket = [...verifiedPaytrBasket];
 
-    if (Number(shippingFee) > 0) {
+    if (verifiedShippingFee > 0) {
       paytrBasket.push({
         name: `Kargo Ücreti (${selectedCarrierName || 'Kargo'})`,
-        price: Number(shippingFee),
+        price: verifiedShippingFee,
         quantity: 1,
       });
     }
+
+    const grandTotal = Math.round((verifiedItemsSubtotal + verifiedShippingFee) * 100) / 100;
 
     // PayTR requires unique merchant_oid per attempt so previously used IDs never invalidate
     const paytrMerchantOid = `${customOrderId}T${Date.now()}`;
@@ -282,10 +323,11 @@ export async function POST(request: NextRequest) {
       city,
       district: district || '',
       total: correctedPaymentAmount,
-      shippingFee: Number(shippingFee),
+      shippingFee: verifiedShippingFee,
       cargoCompany: selectedCarrierName || 'Kargo',
       summary: orderSummary,
-      items: cart,
+      items: verifiedCartItems,
+      webhookVerified: false,
       createdAt: new Date().toISOString(),
     });
 

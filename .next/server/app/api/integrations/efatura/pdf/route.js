@@ -1,9 +1,9 @@
-"use strict";(()=>{var a={};a.id=1397,a.ids=[1397],a.modules={261:a=>{a.exports=require("next/dist/shared/lib/router/utils/app-paths")},1708:a=>{a.exports=require("node:process")},1932:a=>{a.exports=require("url")},3295:a=>{a.exports=require("next/dist/server/app-render/after-task-async-storage.external.js")},7066:a=>{a.exports=require("node:tty")},10846:a=>{a.exports=require("next/dist/compiled/next-server/app-page.runtime.prod.js")},11723:a=>{a.exports=require("querystring")},12412:a=>{a.exports=require("assert")},14985:a=>{a.exports=require("dns")},16698:a=>{a.exports=require("node:async_hooks")},21820:a=>{a.exports=require("os")},27910:a=>{a.exports=require("stream")},28354:a=>{a.exports=require("util")},29021:a=>{a.exports=require("fs")},29294:a=>{a.exports=require("next/dist/server/app-render/work-async-storage.external.js")},31421:a=>{a.exports=require("node:child_process")},33873:a=>{a.exports=require("path")},34631:a=>{a.exports=require("tls")},44870:a=>{a.exports=require("next/dist/compiled/next-server/app-route.runtime.prod.js")},48161:a=>{a.exports=require("node:os")},55511:a=>{a.exports=require("crypto")},55591:a=>{a.exports=require("https")},57975:a=>{a.exports=require("node:util")},63033:a=>{a.exports=require("next/dist/server/app-render/work-unit-async-storage.external.js")},71567:(a,b,c)=>{c.r(b),c.d(b,{handler:()=>O,patchFetch:()=>N,routeModule:()=>J,serverHooks:()=>M,workAsyncStorage:()=>K,workUnitAsyncStorage:()=>L});var d={};c.r(d),c.d(d,{GET:()=>I});var e=c(19225),f=c(84006),g=c(8317),h=c(99373),i=c(34775),j=c(24235),k=c(261),l=c(54365),m=c(90771),n=c(73461),o=c(67798),p=c(92280),q=c(62018),r=c(45696),s=c(47929),t=c(86439),u=c(37527),v=c(23211),w=c(93061);function x(a,b="TRY"){return new Intl.NumberFormat("tr-TR",{style:"currency",currency:b,minimumFractionDigits:2}).format(a)}var y=c(66814),z=c(28329),A=c(61968),B=c(29021),C=c.n(B),D=c(33873),E=c.n(D),F=c(55511),G=c.n(F);function H(a,b,c){if(c||/kargo|sevkiyat|teslimat/i.test(a))return"Hizmet";let d=String(b||"").trim();if(d&&!/^standart paket$/i.test(d))return d;let e=String(a||"").match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|litre|gram|adet|paket))\b/i);return e?e[1]:"Adet"}async function I(a){try{var b;let c,{searchParams:d}=new URL(a.url),e=d.get("id");if(d.get("no"),d.get("type"),!e)return new v.NextResponse("Fatura ID bulunamadı.",{status:400});let f=await w.prisma.invoice.findUnique({where:{id:e},include:{currentAccount:!0,invoiceItems:!0}});if(!f)return new v.NextResponse("Fatura bulunamadı.",{status:404});let g=await w.prisma.cMSData.findUnique({where:{id:"singleton"}}).catch(()=>null),h={...function(){try{let a=E().join(process.cwd(),"public","data","cms_settings_fallback.json");if(C().existsSync(a))return JSON.parse(C().readFileSync(a,"utf-8"))}catch{}return{}}(),...g||{}},i=await w.prisma.bank.findMany().catch(()=>[]),j=f.notes?.match(/\[Sipariş:\s*([^\]]+)\]/)?.[1]||f.notes?.match(/#?([A-Z]{2,4}-\d{4}-\d+)/i)?.[1]||null,k=(0,z.readLocalOrders)(),l=await (0,A.dV)(),m=null;if(j){m=await w.prisma.order.findFirst({where:{id:j}}).catch(()=>null);let a=k.find(a=>String(a.id).toUpperCase()===j.toUpperCase()||String(a.orderNumber||"").toUpperCase()===j.toUpperCase())||null;a&&(m={...m||{},...a})}if(!m){let a=Math.round(100*f.totalAmount.toNumber())/100,b=(f.currentAccount?.email||"").toLowerCase().trim(),c=(f.currentAccount?.name||"").toLowerCase().trim(),d=k.find(d=>{let e=Math.round(100*Number(d.amount??d.total??0))/100;if(Math.abs(e-a)>1)return!1;let f=(d.email||"").toLowerCase().trim(),g=(d.client||d.customerName||"").toLowerCase().trim();return b&&f===b||c&&g===c});d?m=d:f.currentAccountId&&(m=(await w.prisma.order.findMany({where:{currentAccountId:f.currentAccountId},orderBy:{date:"desc"},take:5}).catch(()=>[])).find(b=>1>=Math.abs(Number(b.total)-a))||null)}let n=f.currentAccount,o="KURUMSAL"===n.cariTipi,p=f.notes?.match(/\[Fatura Tipi:\s*([A-Z]+)\]/)?.[1]||(n.taxNo&&10===n.taxNo.trim().replace(/\s/g,"").length?"EFATURA":"EARSIV"),q="EFATURA"===p?"e-FATURA":"e-ARŞİV FATURA",r=f.notes?.match(/\[eF-Senaryo:\s*([A-Z]+)\]/)?.[1]||"TEMELFATURA",s=f.notes?.match(/\[eF-Tip:\s*([A-Z]+)\]/)?.[1]||"SATIS",t=f.notes?.match(/\[eF-OdemeSekli:\s*([A-Z\/]+)\]/)?.[1]||"",u=f.notes?.match(/\[eF-OdemeArac:\s*([^\]]+)\]/)?.[1]||"",B=f.notes?.match(/\[eF-Tasiyici:\s*([^\]]+)\]/)?.[1]||"",D=f.notes?.match(/\[eF-TasiyiciVKN:\s*([^\]]+)\]/)?.[1]||"",F=f.notes?.match(/\[eF-Gonderim:\s*([^\]]+)\]/)?.[1]||"",I=f.notes?.match(/\[eF-WebSite:\s*([^\]]+)\]/)?.[1]||"";f.notes?.includes("[eF-Gonder: EVET]");let J=f.notes?.match(/\[Ödeme:\s*([^\]]+)\]/)?.[1],K=(J&&"CARI_HESAP"!==J?J:null)||m?.method||J||"CARI_HESAP",L=m?.summary?.match(/^\[([^\]|]+)/)?.[1]?.trim()||"",M=(B?({ARAS:"Aras Kargo",MNG:"MNG Kargo",YURTICI:"Yurt İ\xe7i Kargo",PTT:"PTT Kargo",UPS:"UPS Kargo",DHL:"DHL Express",FEDEX:"FedEx",TRENDYOL:"Trendyol Express",DIGER:"Diğer"})[B]||B:"")||m?.cargoCompany||L||"",N=m?.orderNumber||m?.id||j||"",O=m?.date?new Date(m.date).toLocaleDateString("tr-TR"):"",P=f.notes?.match(/\[e-Fatura No:\s*([A-Za-z0-9]+)\]/)?.[1]||f.notes?.match(/e-Fatura No:\s*([A-Za-z0-9]+)/)?.[1],Q=f.notes?.match(/\[Seri No:\s*([A-Za-z0-9]+)\]/)?.[1],R=h?.efaturaPrefix||"GIB",S=h?.earsivPrefix||"EAR",T=await w.prisma.invoice.count({where:{type:f.type,date:{lt:f.date}}}),U=String(T+1).padStart(9,"0"),V=P||Q||`${"EFATURA"===p?R:S}${new Date(f.date).getFullYear()}${U}`,W=f.notes?.match(/\[Para:\s*([A-Z]+)/)?.[1]||n.currency||"TRY",X=f.notes?.match(/UUID: ([a-z0-9-]+)/)?.[1]||(b=f.id,c=G().createHash("sha256").update(b).digest("hex"),`${c.slice(0,8)}-${c.slice(8,12)}-4${c.slice(13,16)}-a${c.slice(17,20)}-${c.slice(20,32)}`),Y=new Date(f.date).toLocaleDateString("tr-TR"),Z=new Date(f.date).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),$=0,_=0,aa=f.invoiceItems||[],ab=m&&Array.isArray(m.items)&&m.items.length>0&&aa.length>0&&aa.every(a=>20===Number(a.vatRate)&&!/kargo|sevkiyat/i.test(String(a.name||"")));if(0===aa.length||ab)if(m&&Array.isArray(m.items)&&m.items.length>0){let a=[],b=0;for(let c=0;c<m.items.length;c++){let d=m.items[c],e=Math.max(1,Number(d.quantity||1)),g=Number(d.price||0);b+=g*e;let h=Math.round(g/1.01*100)/100,i=(0,A.ib)(d,l);a.push({id:`linked-${c}`,invoiceId:f.id,name:d.name||"\xdcr\xfcn",measure:H(d.name||"",i,!1),quantity:e,unitPrice:{toNumber:()=>h},vatRate:1,isShipping:!1,totalAmount:{toNumber:()=>Math.round(h*e*100)/100}})}let c=Math.round(100*f.totalAmount.toNumber())/100,d=Number(m.shippingFee||0),e=d>0?d:c-b>1?Math.round((c-b)*100)/100:0;if(e>0){let b=Math.round(e/1.2*100)/100;a.push({id:"linked-shipping",invoiceId:f.id,name:M?`Kargo / Sevkiyat Bedeli (${M})`:"Kargo / Sevkiyat Bedeli",measure:"Hizmet",quantity:1,unitPrice:{toNumber:()=>b},vatRate:20,isShipping:!0,totalAmount:{toNumber:()=>b}})}aa=a}else{let a="string"==typeof f.items?f.items:f.items?JSON.stringify(f.items):"";aa=(await (0,y.sh)(a,f.totalAmount.toNumber())).map((a,b)=>({id:`fallback-${b}`,invoiceId:f.id,name:a.name,measure:H(a.name,a.measure,/kargo|sevkiyat/i.test(a.name)),quantity:a.quantity,unitPrice:{toNumber:()=>a.price},vatRate:a.taxRate??1,isShipping:/kargo|sevkiyat/i.test(a.name),totalAmount:{toNumber:()=>a.price*a.quantity}}))}let ac=aa.map(a=>{let b=a.quantity,c=a.unitPrice.toNumber(),d=b*c,e=a.name,f=0,g="PERCENT",h=a.name.match(/\s*\[İskonto:\s*([%₺$€])?([0-9.]+)([%₺$€])?\]/);if(h){e=a.name.replace(/\s*\[İskonto:\s*[^\]]+\]/,"").trim();let b=h[1],c=h[2],d=h[3];f=parseFloat(c)||0,g="%"===b||"%"===d?"PERCENT":"AMOUNT"}let i=c,j=d,k=0;if(f>0)if("PERCENT"===g){let a=1-f/100;i=a>0?c/a:0,k=(j=b*i)-d}else j=d+f,i=b>0?j/b:0,k=f;return $+=j,_+=k,{...a,cleanName:e,discountValue:f,discountType:g,grossUnitPrice:i,grossRowTotal:j,rowDiscountAmount:k,netUnitPrice:c,netRowTotal:d}}),ad=`
+"use strict";(()=>{var a={};a.id=1397,a.ids=[1397],a.modules={261:a=>{a.exports=require("next/dist/shared/lib/router/utils/app-paths")},1708:a=>{a.exports=require("node:process")},1932:a=>{a.exports=require("url")},3295:a=>{a.exports=require("next/dist/server/app-render/after-task-async-storage.external.js")},7066:a=>{a.exports=require("node:tty")},10846:a=>{a.exports=require("next/dist/compiled/next-server/app-page.runtime.prod.js")},11723:a=>{a.exports=require("querystring")},12412:a=>{a.exports=require("assert")},14985:a=>{a.exports=require("dns")},16698:a=>{a.exports=require("node:async_hooks")},21820:a=>{a.exports=require("os")},27910:a=>{a.exports=require("stream")},28354:a=>{a.exports=require("util")},29021:a=>{a.exports=require("fs")},29294:a=>{a.exports=require("next/dist/server/app-render/work-async-storage.external.js")},31421:a=>{a.exports=require("node:child_process")},33873:a=>{a.exports=require("path")},34631:a=>{a.exports=require("tls")},44870:a=>{a.exports=require("next/dist/compiled/next-server/app-route.runtime.prod.js")},48161:a=>{a.exports=require("node:os")},55511:a=>{a.exports=require("crypto")},55591:a=>{a.exports=require("https")},57975:a=>{a.exports=require("node:util")},63033:a=>{a.exports=require("next/dist/server/app-render/work-unit-async-storage.external.js")},71567:(a,b,c)=>{c.r(b),c.d(b,{handler:()=>R,patchFetch:()=>Q,routeModule:()=>M,serverHooks:()=>P,workAsyncStorage:()=>N,workUnitAsyncStorage:()=>O});var d={};c.r(d),c.d(d,{GET:()=>L});var e=c(19225),f=c(84006),g=c(8317),h=c(99373),i=c(34775),j=c(24235),k=c(261),l=c(54365),m=c(90771),n=c(73461),o=c(67798),p=c(92280),q=c(62018),r=c(45696),s=c(47929),t=c(86439),u=c(37527),v=c(23211),w=c(93061),x=c(41916),y=c(87969);function z(a,b="TRY"){return new Intl.NumberFormat("tr-TR",{style:"currency",currency:b,minimumFractionDigits:2}).format(a)}var A=c(66814),B=c(28329),C=c(61968),D=c(29021),E=c.n(D),F=c(33873),G=c.n(F),H=c(55511),I=c.n(H);let J=new Set(["SUPER_ADMIN","ADMIN","BRANCH_MANAGER","WAREHOUSE_SUPERVISOR","SALES_STAFF"]);function K(a,b,c){if(c||/kargo|sevkiyat|teslimat/i.test(a))return"Hizmet";let d=String(b||"").trim();if(d&&!/^standart paket$/i.test(d))return d;let e=String(a||"").match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|litre|gram|adet|paket))\b/i);return e?e[1]:"Adet"}async function L(a){try{var b;let c,d=await (0,x.getServerSession)(y.authOptions);if(!d?.user)return new v.NextResponse("Bu belgeyi g\xf6r\xfcnt\xfclemek i\xe7in oturum a\xe7manız gerekmektedir.",{status:401});let e=String(d.user?.role||"").toUpperCase(),f=String(d.user.email||"").trim().toLowerCase(),g=J.has(e),{searchParams:h}=new URL(a.url),i=h.get("id");if(h.get("no"),h.get("type"),!i)return new v.NextResponse("Fatura ID bulunamadı.",{status:400});let j=await w.prisma.invoice.findUnique({where:{id:i},include:{currentAccount:!0,invoiceItems:!0}});if(!j)return new v.NextResponse("Fatura bulunamadı.",{status:404});let k=String(j.currentAccount?.email||"").trim().toLowerCase();if(!g&&(!f||k!==f))return new v.NextResponse("Bu faturayı g\xf6r\xfcnt\xfcleme yetkiniz bulunmamaktadır.",{status:403});let l=await w.prisma.cMSData.findUnique({where:{id:"singleton"}}).catch(()=>null),m={...function(){try{let a=G().join(process.cwd(),"public","data","cms_settings_fallback.json");if(E().existsSync(a))return JSON.parse(E().readFileSync(a,"utf-8"))}catch{}return{}}(),...l||{}},n=await w.prisma.bank.findMany().catch(()=>[]),o=j.notes?.match(/\[Sipariş:\s*([^\]]+)\]/)?.[1]||j.notes?.match(/#?([A-Z]{2,4}-\d{4}-\d+)/i)?.[1]||null,p=(0,B.readLocalOrders)(),q=await (0,C.dV)(),r=null;if(o){r=await w.prisma.order.findFirst({where:{id:o}}).catch(()=>null);let a=p.find(a=>String(a.id).toUpperCase()===o.toUpperCase()||String(a.orderNumber||"").toUpperCase()===o.toUpperCase())||null;a&&(r={...r||{},...a})}if(!r){let a=Math.round(100*j.totalAmount.toNumber())/100,b=(j.currentAccount?.email||"").toLowerCase().trim(),c=(j.currentAccount?.name||"").toLowerCase().trim(),d=p.find(d=>{let e=Math.round(100*Number(d.amount??d.total??0))/100;if(Math.abs(e-a)>1)return!1;let f=(d.email||"").toLowerCase().trim(),g=(d.client||d.customerName||"").toLowerCase().trim();return b&&f===b||c&&g===c});d?r=d:j.currentAccountId&&(r=(await w.prisma.order.findMany({where:{currentAccountId:j.currentAccountId},orderBy:{date:"desc"},take:5}).catch(()=>[])).find(b=>1>=Math.abs(Number(b.total)-a))||null)}let s=j.currentAccount,t="KURUMSAL"===s.cariTipi,u=j.notes?.match(/\[Fatura Tipi:\s*([A-Z]+)\]/)?.[1]||(s.taxNo&&10===s.taxNo.trim().replace(/\s/g,"").length?"EFATURA":"EARSIV"),D="EFATURA"===u?"e-FATURA":"e-ARŞİV FATURA",F=j.notes?.match(/\[eF-Senaryo:\s*([A-Z]+)\]/)?.[1]||"TEMELFATURA",H=j.notes?.match(/\[eF-Tip:\s*([A-Z]+)\]/)?.[1]||"SATIS",L=j.notes?.match(/\[eF-OdemeSekli:\s*([A-Z\/]+)\]/)?.[1]||"",M=j.notes?.match(/\[eF-OdemeArac:\s*([^\]]+)\]/)?.[1]||"",N=j.notes?.match(/\[eF-Tasiyici:\s*([^\]]+)\]/)?.[1]||"",O=j.notes?.match(/\[eF-TasiyiciVKN:\s*([^\]]+)\]/)?.[1]||"",P=j.notes?.match(/\[eF-Gonderim:\s*([^\]]+)\]/)?.[1]||"",Q=j.notes?.match(/\[eF-WebSite:\s*([^\]]+)\]/)?.[1]||"";j.notes?.includes("[eF-Gonder: EVET]");let R=j.notes?.match(/\[Ödeme:\s*([^\]]+)\]/)?.[1],S=(R&&"CARI_HESAP"!==R?R:null)||r?.method||R||"CARI_HESAP",T=r?.summary?.match(/^\[([^\]|]+)/)?.[1]?.trim()||"",U=(N?({ARAS:"Aras Kargo",MNG:"MNG Kargo",YURTICI:"Yurt İ\xe7i Kargo",PTT:"PTT Kargo",UPS:"UPS Kargo",DHL:"DHL Express",FEDEX:"FedEx",TRENDYOL:"Trendyol Express",DIGER:"Diğer"})[N]||N:"")||r?.cargoCompany||T||"",V=r?.orderNumber||r?.id||o||"",W=r?.date?new Date(r.date).toLocaleDateString("tr-TR"):"",X=j.notes?.match(/\[e-Fatura No:\s*([A-Za-z0-9]+)\]/)?.[1]||j.notes?.match(/e-Fatura No:\s*([A-Za-z0-9]+)/)?.[1],Y=j.notes?.match(/\[Seri No:\s*([A-Za-z0-9]+)\]/)?.[1],Z=m?.efaturaPrefix||"GIB",$=m?.earsivPrefix||"EAR",_=await w.prisma.invoice.count({where:{type:j.type,date:{lt:j.date}}}),aa=String(_+1).padStart(9,"0"),ab=X||Y||`${"EFATURA"===u?Z:$}${new Date(j.date).getFullYear()}${aa}`,ac=j.notes?.match(/\[Para:\s*([A-Z]+)/)?.[1]||s.currency||"TRY",ad=j.notes?.match(/UUID: ([a-z0-9-]+)/)?.[1]||(b=j.id,c=I().createHash("sha256").update(b).digest("hex"),`${c.slice(0,8)}-${c.slice(8,12)}-4${c.slice(13,16)}-a${c.slice(17,20)}-${c.slice(20,32)}`),ae=new Date(j.date).toLocaleDateString("tr-TR"),af=new Date(j.date).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),ag=0,ah=0,ai=j.invoiceItems||[],aj=r&&Array.isArray(r.items)&&r.items.length>0&&ai.length>0&&ai.every(a=>20===Number(a.vatRate)&&!/kargo|sevkiyat/i.test(String(a.name||"")));if(0===ai.length||aj)if(r&&Array.isArray(r.items)&&r.items.length>0){let a=[],b=0;for(let c=0;c<r.items.length;c++){let d=r.items[c],e=Math.max(1,Number(d.quantity||1)),f=Number(d.price||0);b+=f*e;let g=Math.round(f/1.01*100)/100,h=(0,C.ib)(d,q);a.push({id:`linked-${c}`,invoiceId:j.id,name:d.name||"\xdcr\xfcn",measure:K(d.name||"",h,!1),quantity:e,unitPrice:{toNumber:()=>g},vatRate:1,isShipping:!1,totalAmount:{toNumber:()=>Math.round(g*e*100)/100}})}let c=Math.round(100*j.totalAmount.toNumber())/100,d=Number(r.shippingFee||0),e=d>0?d:c-b>1?Math.round((c-b)*100)/100:0;if(e>0){let b=Math.round(e/1.2*100)/100;a.push({id:"linked-shipping",invoiceId:j.id,name:U?`Kargo / Sevkiyat Bedeli (${U})`:"Kargo / Sevkiyat Bedeli",measure:"Hizmet",quantity:1,unitPrice:{toNumber:()=>b},vatRate:20,isShipping:!0,totalAmount:{toNumber:()=>b}})}ai=a}else{let a="string"==typeof j.items?j.items:j.items?JSON.stringify(j.items):"";ai=(await (0,A.sh)(a,j.totalAmount.toNumber())).map((a,b)=>({id:`fallback-${b}`,invoiceId:j.id,name:a.name,measure:K(a.name,a.measure,/kargo|sevkiyat/i.test(a.name)),quantity:a.quantity,unitPrice:{toNumber:()=>a.price},vatRate:a.taxRate??1,isShipping:/kargo|sevkiyat/i.test(a.name),totalAmount:{toNumber:()=>a.price*a.quantity}}))}let ak=ai.map(a=>{let b=a.quantity,c=a.unitPrice.toNumber(),d=b*c,e=a.name,f=0,g="PERCENT",h=a.name.match(/\s*\[İskonto:\s*([%₺$€])?([0-9.]+)([%₺$€])?\]/);if(h){e=a.name.replace(/\s*\[İskonto:\s*[^\]]+\]/,"").trim();let b=h[1],c=h[2],d=h[3];f=parseFloat(c)||0,g="%"===b||"%"===d?"PERCENT":"AMOUNT"}let i=c,j=d,k=0;if(f>0)if("PERCENT"===g){let a=1-f/100;i=a>0?c/a:0,k=(j=b*i)-d}else j=d+f,i=b>0?j/b:0,k=f;return ag+=j,ah+=k,{...a,cleanName:e,discountValue:f,discountType:g,grossUnitPrice:i,grossRowTotal:j,rowDiscountAmount:k,netUnitPrice:c,netRowTotal:d}}),al=`
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>${q} - ${V}</title>
+  <title>${D} - ${ab}</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -174,17 +174,17 @@
     <table class="header-table">
       <tr>
         <td class="logo-section">
-          ${h?.logoUrl?`<img src="${h.logoUrl}" alt="${h.siteName||"Logo"}" style="max-height:60px; max-width:200px; object-fit:contain; margin-bottom:8px; display:block;" />`:""}
-          <div class="company-title">${h?.companyName||h?.siteName||"PEKEFE Geleneksel & Doğal Lezzetler"}</div>
+          ${m?.logoUrl?`<img src="${m.logoUrl}" alt="${m.siteName||"Logo"}" style="max-height:60px; max-width:200px; object-fit:contain; margin-bottom:8px; display:block;" />`:""}
+          <div class="company-title">${m?.companyName||m?.siteName||"PEKEFE Geleneksel & Doğal Lezzetler"}</div>
           <div class="company-details">
-            ${h?.contactAddress?h.contactAddress.replace(/\n/g,"<br>"):"İspir / ERZURUM"}<br>
-            Tel: ${h?.contactPhone||"+90 534 270 91 40"}<br>
-            E-Posta: ${h?.contactEmail||"info@pekefe.com"} | Web: www.pekefe.com<br>
-            ${h?.companyMersis?`Mersis No: ${h.companyMersis} | `:""}${h?.companyTaxOffice?`${h.companyTaxOffice} - `:""}${h?.companyTaxNo?`VKN: ${h.companyTaxNo}`:""}
+            ${m?.contactAddress?m.contactAddress.replace(/\n/g,"<br>"):"İspir / ERZURUM"}<br>
+            Tel: ${m?.contactPhone||"+90 534 270 91 40"}<br>
+            E-Posta: ${m?.contactEmail||"info@pekefe.com"} | Web: www.pekefe.com<br>
+            ${m?.companyMersis?`Mersis No: ${m.companyMersis} | `:""}${m?.companyTaxOffice?`${m.companyTaxOffice} - `:""}${m?.companyTaxNo?`VKN: ${m.companyTaxNo}`:""}
           </div>
         </td>
         <td class="info-section">
-          <div class="invoice-title">${q}</div>
+          <div class="invoice-title">${D}</div>
           <table class="info-table" style="float: right; width: auto;">
             <tr>
               <td class="lbl">\xd6zelleştirme No:</td>
@@ -192,27 +192,27 @@
             </tr>
             <tr>
               <td class="lbl">Senaryo:</td>
-              <td class="val">${{TEMELFATURA:"TEMEL FATURA",TICARIFATURA:"TİCARİ FATURA"}[r]||r}</td>
+              <td class="val">${{TEMELFATURA:"TEMEL FATURA",TICARIFATURA:"TİCARİ FATURA"}[F]||F}</td>
             </tr>
             <tr>
               <td class="lbl">Fatura Tipi:</td>
-              <td class="val">${{SATIS:"SATIŞ",IADE:"İADE",TEVKIFAT:"TEVKİFAT",ISTISNA:"İSTİSNA",OZELMATRAH:"\xd6ZEL MATRAH"}[s]||s}</td>
+              <td class="val">${{SATIS:"SATIŞ",IADE:"İADE",TEVKIFAT:"TEVKİFAT",ISTISNA:"İSTİSNA",OZELMATRAH:"\xd6ZEL MATRAH"}[H]||H}</td>
             </tr>
             <tr>
               <td class="lbl">Fatura No:</td>
-              <td class="val" style="color: #c0392b; font-size: 12px;">${V}</td>
+              <td class="val" style="color: #c0392b; font-size: 12px;">${ab}</td>
             </tr>
             <tr>
               <td class="lbl">Fatura Tarihi:</td>
-              <td class="val">${Y}</td>
+              <td class="val">${ae}</td>
             </tr>
             <tr>
               <td class="lbl">Fatura Zamanı:</td>
-              <td class="val">${Z}</td>
+              <td class="val">${af}</td>
             </tr>
             <tr>
               <td class="lbl">ETTN (UUID):</td>
-              <td class="val" style="font-size: 8px; word-break: break-all; width: 140px;">${X}</td>
+              <td class="val" style="font-size: 8px; word-break: break-all; width: 140px;">${ad}</td>
             </tr>
           </table>
         </td>
@@ -224,29 +224,29 @@
       <tr>
         <td>
           <div class="details-title">M\xdcŞTERİ BİLGİLERİ (ALICI)</div>
-          <div class="company-title">${n.name}</div>
+          <div class="company-title">${s.name}</div>
           <div class="company-details">
-            ${n.address||"Adres bilgisi girilmemiştir."}<br>
-            E-Posta: ${n.email||"-"}<br>
-            Telefon: ${n.phone||"-"}<br>
-            ${n.taxOffice?`Vergi Dairesi: ${n.taxOffice}`:""}<br>
-            <strong>${o?"VKN":"TCKN"}:</strong> ${n.taxNo||n.tckn||"-"}
+            ${s.address||"Adres bilgisi girilmemiştir."}<br>
+            E-Posta: ${s.email||"-"}<br>
+            Telefon: ${s.phone||"-"}<br>
+            ${s.taxOffice?`Vergi Dairesi: ${s.taxOffice}`:""}<br>
+            <strong>${t?"VKN":"TCKN"}:</strong> ${s.taxNo||s.tckn||"-"}
           </div>
         </td>
         <td>
           <div class="details-title">G\xd6NDERİM VE \xd6DEME BİLGİLERİ</div>
           <div class="company-details">
-            <strong>\xd6deme Y\xf6ntemi:</strong> ${{CARI_HESAP:"Cari Hesap (Vadeli)",HAVALE_EFT:"Banka Havalesi/EFT",KREDI_KARTI:"Kredi Kartı",NAKIT:"Nakit"}[K]||K}<br>
-            ${t?`<strong>\xd6deme Şekli:</strong> ${({NAKIT:"Nakit",KREDIKARTI:"Kredi Kartı",EFT:"EFT/Havale",CEK:"\xc7ek",SENET:"Senet",KAPIDAODEME:"Kapıda \xd6deme",DIGER:"Diğer"})[t]||t}<br>`:""}
-            ${u?`<strong>\xd6deme Aracı Kurum:</strong> ${u}<br>`:""}
-            ${N?`<strong>Sipariş No:</strong> #${N}<br>`:""}
-            ${O?`<strong>Sipariş Tarihi:</strong> ${O}<br>`:""}
-            <strong>Vade Tarihi:</strong> ${new Date(f.dueDate).toLocaleDateString("tr-TR")}<br>
-            ${M?`<strong>Taşıyıcı / Kargo Firması:</strong> ${M}<br>`:""}
-            ${D?`<strong>Taşıyıcı VKN/TCKN:</strong> ${D}<br>`:""}
-            ${F?`<strong>G\xf6nderim Tarihi:</strong> ${new Date(F).toLocaleDateString("tr-TR")}<br>`:""}
-            <strong>Satış Web Sitesi:</strong> ${I||"https://www.pekefe.com"}<br>
-            <strong>Para Birimi:</strong> ${W}<br>
+            <strong>\xd6deme Y\xf6ntemi:</strong> ${{CARI_HESAP:"Cari Hesap (Vadeli)",HAVALE_EFT:"Banka Havalesi/EFT",KREDI_KARTI:"Kredi Kartı",NAKIT:"Nakit"}[S]||S}<br>
+            ${L?`<strong>\xd6deme Şekli:</strong> ${({NAKIT:"Nakit",KREDIKARTI:"Kredi Kartı",EFT:"EFT/Havale",CEK:"\xc7ek",SENET:"Senet",KAPIDAODEME:"Kapıda \xd6deme",DIGER:"Diğer"})[L]||L}<br>`:""}
+            ${M?`<strong>\xd6deme Aracı Kurum:</strong> ${M}<br>`:""}
+            ${V?`<strong>Sipariş No:</strong> #${V}<br>`:""}
+            ${W?`<strong>Sipariş Tarihi:</strong> ${W}<br>`:""}
+            <strong>Vade Tarihi:</strong> ${new Date(j.dueDate).toLocaleDateString("tr-TR")}<br>
+            ${U?`<strong>Taşıyıcı / Kargo Firması:</strong> ${U}<br>`:""}
+            ${O?`<strong>Taşıyıcı VKN/TCKN:</strong> ${O}<br>`:""}
+            ${P?`<strong>G\xf6nderim Tarihi:</strong> ${new Date(P).toLocaleDateString("tr-TR")}<br>`:""}
+            <strong>Satış Web Sitesi:</strong> ${Q||"https://www.pekefe.com"}<br>
+            <strong>Para Birimi:</strong> ${ac}<br>
             <br>
             <span style="font-size: 9px; color: #777;">
               * Bu fatura 213 sayılı V.U.K. h\xfck\xfcmlerine g\xf6re elektronik ortamda d\xfczenlenmiş olup, aslı ile aynı hukuki vasıflara sahiptir.
@@ -270,43 +270,43 @@
         </tr>
       </thead>
       <tbody>
-        ${ac.map((a,b)=>{let c=a.measure||H(a.cleanName,(0,A.ib)({name:a.cleanName,price:Math.round(a.netUnitPrice*(1+a.vatRate/100)*100)/100},l),a.isShipping);return`
+        ${ak.map((a,b)=>{let c=a.measure||K(a.cleanName,(0,C.ib)({name:a.cleanName,price:Math.round(a.netUnitPrice*(1+a.vatRate/100)*100)/100},q),a.isShipping);return`
             <tr>
               <td style="text-align: center;">${b+1}</td>
               <td>
                 <div style="font-weight: bold;">${a.cleanName}</div>
-                ${a.rowDiscountAmount>0?`<div style="font-size: 9px; color: #777; margin-top: 2px;">Br\xfct Birim Fiyat: ${x(a.grossUnitPrice,W)} | İskonto: ${"PERCENT"===a.discountType?`%${a.discountValue}`:x(a.rowDiscountAmount,W)}</div>`:""}
+                ${a.rowDiscountAmount>0?`<div style="font-size: 9px; color: #777; margin-top: 2px;">Br\xfct Birim Fiyat: ${z(a.grossUnitPrice,ac)} | İskonto: ${"PERCENT"===a.discountType?`%${a.discountValue}`:z(a.rowDiscountAmount,ac)}</div>`:""}
               </td>
               <td>${c}</td>
               <td style="text-align: right;">${a.quantity} Adet</td>
-              <td style="text-align: right;">${x(a.netUnitPrice,W)}</td>
+              <td style="text-align: right;">${z(a.netUnitPrice,ac)}</td>
               <td style="text-align: center;">%${a.vatRate}</td>
-              <td style="text-align: right; font-weight: bold;">${x(a.netRowTotal+a.netRowTotal*a.vatRate/100,W)}</td>
+              <td style="text-align: right; font-weight: bold;">${z(a.netRowTotal+a.netRowTotal*a.vatRate/100,ac)}</td>
             </tr>
           `}).join("")}
       </tbody>
     </table>
 
     <!-- Totals Area (Matematiksel olarak %100 tutarlı Matrah + KDV = \xd6denecek Toplam) -->
-    ${(()=>{let a=a=>Math.round(100*a)/100,b=a($-_),c=new Map;for(let b of ac){let d=Number(b.vatRate??1),e=a(b.netRowTotal*d/100);c.set(d,a((c.get(d)||0)+e))}let d=a(Array.from(c.values()).reduce((a,b)=>a+b,0)),e=a(f.taxAmount.toNumber()),g=a(f.totalAmount.toNumber()),i=ab||d>0?d:e,j=a(b+i),k=g>b&&1>=Math.abs(g-j)?g:j,l=a(k-a(b+i));if(Math.abs(l)>0&&.05>=Math.abs(l)){let b=c.has(1)?1:Array.from(c.keys())[0]??1;c.has(b)&&(c.set(b,a((c.get(b)||0)+l)),i=d=a(Array.from(c.values()).reduce((a,b)=>a+b,0)))}let m=c.size>1?Array.from(c.entries()).sort((a,b)=>a[0]-b[0]).map(([a,b])=>`
+    ${(()=>{let a=a=>Math.round(100*a)/100,b=a(ag-ah),c=new Map;for(let b of ak){let d=Number(b.vatRate??1),e=a(b.netRowTotal*d/100);c.set(d,a((c.get(d)||0)+e))}let d=a(Array.from(c.values()).reduce((a,b)=>a+b,0)),e=a(j.taxAmount.toNumber()),f=a(j.totalAmount.toNumber()),g=aj||d>0?d:e,h=a(b+g),i=f>b&&1>=Math.abs(f-h)?f:h,k=a(i-a(b+g));if(Math.abs(k)>0&&.05>=Math.abs(k)){let b=c.has(1)?1:Array.from(c.keys())[0]??1;c.has(b)&&(c.set(b,a((c.get(b)||0)+k)),g=d=a(Array.from(c.values()).reduce((a,b)=>a+b,0)))}let l=c.size>1?Array.from(c.entries()).sort((a,b)=>a[0]-b[0]).map(([a,b])=>`
             <tr>
               <td class="lbl">Hesaplanan KDV (%${a}${1===a?" — Gıda":20===a?" — Kargo/Hizmet":""}):</td>
-              <td class="val">${x(b,W)}</td>
+              <td class="val">${z(b,ac)}</td>
             </tr>`).join(""):`
             <tr>
-              <td class="lbl">Hesaplanan KDV (%${ac[0]?.vatRate??1}):</td>
-              <td class="val">${x(i,W)}</td>
+              <td class="lbl">Hesaplanan KDV (%${ak[0]?.vatRate??1}):</td>
+              <td class="val">${z(g,ac)}</td>
             </tr>`;return`
     <table style="width: 100%;">
       <tr>
         <td style="vertical-align: top; width: 58%;">
           <div class="company-details" style="font-style: italic;">
-            <strong>Yazıyla:</strong> # ${function(a,b="TRY"){let c="T\xdcRK LİRASI",d="KURUŞ";"USD"===b?(c="ABD DOLARI",d="SENT"):"EUR"===b&&(c="AVRO",d="SENT");let e=["","BİR","İKİ","\xdc\xc7","D\xd6RT","BEŞ","ALTI","YEDİ","SEKİZ","DOKUZ"],f=["","ON","YİRMİ","OTUZ","KIRK","ELLİ","ALTMIŞ","YETMİŞ","SEKSEN","DOKSAN"],g=["","BİN","MİLYON","MİLYAR","TRİLYON"],h=a.toFixed(2).split("."),i=parseInt(h[0]),j=parseInt(h[1]),k=a=>{let b="",c=Math.floor(a%100/10),d=Math.floor(a/100);return d>0&&(1===d?b+="Y\xdcZ":b+=e[d]+"Y\xdcZ"),b+=f[c]+e[a%10]},l=a=>{if(0===a)return"SIFIR";let b="",c=0;for(;a>0;){let d=a%1e3;if(d>0){let a=k(d);1===c&&"BİR"===a&&(a=""),b=a+g[c]+b}a=Math.floor(a/1e3),c++}return b},m=l(i),n=j>0?l(j):"";return n?`${m} ${c} ${n} ${d}`:`${m} ${c}`}(k,W)} #
+            <strong>Yazıyla:</strong> # ${function(a,b="TRY"){let c="T\xdcRK LİRASI",d="KURUŞ";"USD"===b?(c="ABD DOLARI",d="SENT"):"EUR"===b&&(c="AVRO",d="SENT");let e=["","BİR","İKİ","\xdc\xc7","D\xd6RT","BEŞ","ALTI","YEDİ","SEKİZ","DOKUZ"],f=["","ON","YİRMİ","OTUZ","KIRK","ELLİ","ALTMIŞ","YETMİŞ","SEKSEN","DOKSAN"],g=["","BİN","MİLYON","MİLYAR","TRİLYON"],h=a.toFixed(2).split("."),i=parseInt(h[0]),j=parseInt(h[1]),k=a=>{let b="",c=Math.floor(a%100/10),d=Math.floor(a/100);return d>0&&(1===d?b+="Y\xdcZ":b+=e[d]+"Y\xdcZ"),b+=f[c]+e[a%10]},l=a=>{if(0===a)return"SIFIR";let b="",c=0;for(;a>0;){let d=a%1e3;if(d>0){let a=k(d);1===c&&"BİR"===a&&(a=""),b=a+g[c]+b}a=Math.floor(a/1e3),c++}return b},m=l(i),n=j>0?l(j):"";return n?`${m} ${c} ${n} ${d}`:`${m} ${c}`}(i,ac)} #
           </div>
           <div style="margin-top: 10px; display: flex; align-items: center; gap: 18px;">
-            ${"EARSIV"===p&&h?.companyStampUrl?`<div><img src="${h.companyStampUrl}" alt="Firma Kaşesi" style="max-width:130px; max-height:85px; opacity:0.88; transform:rotate(-4deg);" /></div>`:'<div class="stamp-container">GİB ONAYLI<br>E-FATURA SİSTEMİ</div>'}
+            ${"EARSIV"===u&&m?.companyStampUrl?`<div><img src="${m.companyStampUrl}" alt="Firma Kaşesi" style="max-width:130px; max-height:85px; opacity:0.88; transform:rotate(-4deg);" /></div>`:'<div class="stamp-container">GİB ONAYLI<br>E-FATURA SİSTEMİ</div>'}
             <div style="font-size: 8px; color: #555; font-family: monospace;">
-              ETTN: ${X.substring(0,18).toUpperCase()}
+              ETTN: ${ad.substring(0,18).toUpperCase()}
             </div>
           </div>
         </td>
@@ -314,22 +314,22 @@
           <table class="totals-table">
             <tr>
               <td class="lbl">Mal Hizmet Toplamı:</td>
-              <td class="val">${x($,W)}</td>
+              <td class="val">${z(ag,ac)}</td>
             </tr>
-            ${_>0?`
+            ${ah>0?`
             <tr>
               <td class="lbl">Toplam İskonto:</td>
-              <td class="val" style="color: #e74c3c;">-${x(_,W)}</td>
+              <td class="val" style="color: #e74c3c;">-${z(ah,ac)}</td>
             </tr>
             <tr>
               <td class="lbl">KDV Matrahı:</td>
-              <td class="val">${x(b,W)}</td>
+              <td class="val">${z(b,ac)}</td>
             </tr>
             `:""}
-            ${m}
+            ${l}
             <tr class="grand-total">
               <td class="lbl" style="font-size: 11px;">\xd6denecek Toplam Tutar:</td>
-              <td class="val" style="font-size: 12px;">${x(k,W)}</td>
+              <td class="val" style="font-size: 12px;">${z(i,ac)}</td>
             </tr>
           </table>
         </td>
@@ -338,24 +338,24 @@
       `})()}
 
     <!-- Bank Account Details (IBAN) & Custom Invoice Footer HTML -->
-    ${h?.companyInvoiceFooter?`
+    ${m?.companyInvoiceFooter?`
     <div style="margin-top: 15px; font-family: Arial, sans-serif;">
-      ${h.companyInvoiceFooter}
+      ${m.companyInvoiceFooter}
     </div>
-    `:h?.bankName&&h?.bankIban||i&&i.length>0?`
+    `:m?.bankName&&m?.bankIban||n&&n.length>0?`
     <div style="margin-top: 20px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #f8fafc; font-family: Arial, sans-serif; text-align: left;">
       <div style="font-size: 10px; font-weight: 800; color: #1e293b; text-transform: uppercase; tracking-wider; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
         BANKA HESAP BİLGİLERİ (\xd6DEME İ\xc7İN)
       </div>
       <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
-        ${h?.bankName&&h?.bankIban?`
+        ${m?.bankName&&m?.bankIban?`
         <tr style="border-bottom: 1px dashed #e2e8f0;">
-          <td style="padding: 4px 0; font-weight: bold; color: #475569; width: 120px;">${h.bankName}</td>
-          <td style="padding: 4px 0; font-family: monospace; font-size: 11px; font-weight: bold; color: #0f172a;">${h.bankIban}</td>
+          <td style="padding: 4px 0; font-weight: bold; color: #475569; width: 120px;">${m.bankName}</td>
+          <td style="padding: 4px 0; font-family: monospace; font-size: 11px; font-weight: bold; color: #0f172a;">${m.bankIban}</td>
           <td style="padding: 4px 0; text-align: right; color: #64748b;">(Ana Hesap)</td>
         </tr>
         `:""}
-        ${i.map(a=>`
+        ${n.map(a=>`
         <tr style="border-bottom: 1px dashed #e2e8f0;">
           <td style="padding: 4px 0; font-weight: bold; color: #475569; width: 120px;">${a.name}</td>
           <td style="padding: 4px 0; font-family: monospace; font-size: 11px; font-weight: bold; color: #0f172a;">${a.iban}</td>
@@ -368,7 +368,7 @@
 
     <!-- Footer Disclaimer -->
     <div class="footer-section">
-      ${"EARSIV"===p&&h?.companyStampUrl?"":`<span style="font-size:9px;color:#aaa;">Bu belge ${h?.companyName||"PEKEFE B2B"} tarafından elektronik ortamda d\xfczenlenmiştir.</span>`}
+      ${"EARSIV"===u&&m?.companyStampUrl?"":`<span style="font-size:9px;color:#aaa;">Bu belge ${m?.companyName||"PEKEFE B2B"} tarafından elektronik ortamda d\xfczenlenmiştir.</span>`}
       <br>e-Fatura Entegrasyon Altyapısı PEKEFE B2B Bulut \xc7\xf6z\xfcmleri tarafından sağlanmaktadır.<br>
       Raporlama Kodu: ISO-9001:2015 | Yazılım Versiyonu: v4.2.1-prod
     </div>
@@ -396,4 +396,4 @@
   </script>
 </body>
 </html>
-    `;return new v.NextResponse(ad,{headers:{"Content-Type":"text/html; charset=utf-8"}})}catch(a){return new v.NextResponse(`Fatura y\xfcklenemedi: ${a.message}`,{status:500})}}let J=new e.AppRouteRouteModule({definition:{kind:f.RouteKind.APP_ROUTE,page:"/api/integrations/efatura/pdf/route",pathname:"/api/integrations/efatura/pdf",filename:"route",bundlePath:"app/api/integrations/efatura/pdf/route"},distDir:".next",relativeProjectDir:"",resolvedPagePath:"C:\\Users\\ETicaret\\Desktop\\PEKEFE\\webtasarim\\pekefe-app\\src\\app\\api\\integrations\\efatura\\pdf\\route.ts",nextConfigOutput:"",userland:d,...{}}),{workAsyncStorage:K,workUnitAsyncStorage:L,serverHooks:M}=J;function N(){return(0,g.patchFetch)({workAsyncStorage:K,workUnitAsyncStorage:L})}async function O(a,b,c){c.requestMeta&&(0,h.setRequestMeta)(a,c.requestMeta),J.isDev&&(0,h.addRequestMeta)(a,"devRequestTimingInternalsEnd",process.hrtime.bigint());let d="/api/integrations/efatura/pdf/route";"/index"===d&&(d="/");let e=await J.prepare(a,b,{srcPage:d,multiZoneDraftMode:!1});if(!e)return b.statusCode=400,b.end("Bad Request"),null==c.waitUntil||c.waitUntil.call(c,Promise.resolve()),null;let{buildId:g,deploymentId:v,params:w,nextConfig:x,parsedUrl:y,isDraftMode:z,prerenderManifest:A,routerServerContext:B,isOnDemandRevalidate:C,revalidateOnlyGenerated:D,resolvedPathname:E,clientReferenceManifest:F,serverActionsManifest:G}=e,H=(0,k.normalizeAppPath)(d),I=!!(A.dynamicRoutes[H]||A.routes[E]),K=async()=>((null==B?void 0:B.render404)?await B.render404(a,b,y,!1):b.end("This page could not be found"),null);if(I&&!z){let a=!!A.routes[E],b=A.dynamicRoutes[H];if(b&&!1===b.fallback&&!a){if(x.adapterPath)return await K();throw new t.NoFallbackError}}let L=null;!I||J.isDev||z||(L="/index"===(L=E)?"/":L);let M=!0===J.isDev||!I,N=I&&!M;G&&F&&(0,j.setManifestsSingleton)({page:d,clientReferenceManifest:F,serverActionsManifest:G});let O=a.method||"GET",P=(0,i.getTracer)(),Q=P.getActiveScopeSpan(),R=!!(null==B?void 0:B.isWrappedByNextServer),S=!!(0,h.getRequestMeta)(a,"minimalMode"),T=(0,h.getRequestMeta)(a,"incrementalCache")||await J.getIncrementalCache(a,x,A,S);null==T||T.resetRequestCache(),globalThis.__incrementalCache=T;let U={params:w,previewProps:A.preview,renderOpts:{experimental:{authInterrupts:!!x.experimental.authInterrupts},cacheComponents:!!x.cacheComponents,supportsDynamicResponse:M,incrementalCache:T,cacheLifeProfiles:x.cacheLife,waitUntil:c.waitUntil,onClose:a=>{b.on("close",a)},onAfterTaskError:void 0,onInstrumentationRequestError:(b,c,d,e)=>J.onRequestError(a,b,d,e,B)},sharedContext:{buildId:g,deploymentId:v}},V=new l.NodeNextRequest(a),W=new l.NodeNextResponse(b),X=m.NextRequestAdapter.fromNodeNextRequest(V,(0,m.signalFromNodeResponse)(b));try{let e,g=async a=>J.handle(X,U).finally(()=>{if(!a)return;a.setAttributes({"http.status_code":b.statusCode,"next.rsc":!1});let c=P.getRootSpanAttributes();if(!c)return;if(c.get("next.span_type")!==n.BaseServerSpan.handleRequest)return void console.warn(`Unexpected root span type '${c.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);let f=c.get("next.route");if(f){let b=`${O} ${f}`;a.setAttributes({"next.route":f,"http.route":f,"next.span_name":b}),a.updateName(b),e&&e!==a&&(e.setAttribute("http.route",f),e.updateName(b))}else a.updateName(`${O} ${d}`)}),h=async e=>{var h,i;let j=async({previousCacheEntry:f})=>{try{if(!S&&C&&D&&!f)return b.statusCode=404,b.setHeader("x-nextjs-cache","REVALIDATED"),b.end("This page could not be found"),null;let d=await g(e);a.fetchMetrics=U.renderOpts.fetchMetrics;let h=U.renderOpts.pendingWaitUntil;h&&c.waitUntil&&(c.waitUntil(h),h=void 0);let i=U.renderOpts.collectedTags;if(!I)return await (0,p.I)(V,W,d,U.renderOpts.pendingWaitUntil),null;{let a=await d.blob(),b=(0,q.toNodeOutgoingHttpHeaders)(d.headers);i&&(b[s.NEXT_CACHE_TAGS_HEADER]=i),!b["content-type"]&&a.type&&(b["content-type"]=a.type);let c=void 0!==U.renderOpts.collectedRevalidate&&!(U.renderOpts.collectedRevalidate>=s.INFINITE_CACHE)&&U.renderOpts.collectedRevalidate,e=void 0===U.renderOpts.collectedExpire||U.renderOpts.collectedExpire>=s.INFINITE_CACHE?void 0:U.renderOpts.collectedExpire;return{value:{kind:u.CachedRouteKind.APP_ROUTE,status:d.status,body:Buffer.from(await a.arrayBuffer()),headers:b},cacheControl:{revalidate:c,expire:e}}}}catch(b){throw(null==f?void 0:f.isStale)&&await J.onRequestError(a,b,{routerKind:"App Router",routePath:d,routeType:"route",revalidateReason:(0,o.c)({isStaticGeneration:N,isOnDemandRevalidate:C})},!1,B),b}},k=await J.handleResponse({req:a,nextConfig:x,cacheKey:L,routeKind:f.RouteKind.APP_ROUTE,isFallback:!1,prerenderManifest:A,isRoutePPREnabled:!1,isOnDemandRevalidate:C,revalidateOnlyGenerated:D,responseGenerator:j,waitUntil:c.waitUntil,isMinimalMode:S});if(!I)return null;if((null==k||null==(h=k.value)?void 0:h.kind)!==u.CachedRouteKind.APP_ROUTE)throw Object.defineProperty(Error(`Invariant: app-route received invalid cache entry ${null==k||null==(i=k.value)?void 0:i.kind}`),"__NEXT_ERROR_CODE",{value:"E701",enumerable:!1,configurable:!0});S||b.setHeader("x-nextjs-cache",C?"REVALIDATED":k.isMiss?"MISS":k.isStale?"STALE":"HIT"),z&&b.setHeader("Cache-Control","private, no-cache, no-store, max-age=0, must-revalidate");let l=(0,q.fromNodeOutgoingHttpHeaders)(k.value.headers);return S&&I||l.delete(s.NEXT_CACHE_TAGS_HEADER),!k.cacheControl||b.getHeader("Cache-Control")||l.get("Cache-Control")||l.set("Cache-Control",(0,r.getCacheControlHeader)(k.cacheControl)),await (0,p.I)(V,W,new Response(k.value.body,{headers:l,status:k.value.status||200})),null};R&&Q?await h(Q):(e=P.getActiveScopeSpan(),await P.withPropagatedContext(a.headers,()=>P.trace(n.BaseServerSpan.handleRequest,{spanName:`${O} ${d}`,kind:i.SpanKind.SERVER,attributes:{"http.method":O,"http.target":a.url}},h),void 0,!R))}catch(b){if(b instanceof t.NoFallbackError||await J.onRequestError(a,b,{routerKind:"App Router",routePath:H,routeType:"route",revalidateReason:(0,o.c)({isStaticGeneration:N,isOnDemandRevalidate:C})},!1,B),I)throw b;return await (0,p.I)(V,W,new Response(null,{status:500})),null}}},73024:a=>{a.exports=require("node:fs")},73836:a=>{a.exports=require("node:fs/promises")},74075:a=>{a.exports=require("zlib")},76760:a=>{a.exports=require("node:path")},77598:a=>{a.exports=require("node:crypto")},78474:a=>{a.exports=require("node:events")},79428:a=>{a.exports=require("buffer")},79646:a=>{a.exports=require("child_process")},81630:a=>{a.exports=require("http")},84297:a=>{a.exports=require("async_hooks")},86439:a=>{a.exports=require("next/dist/shared/lib/no-fallback-error.external")},91645:a=>{a.exports=require("net")},94735:a=>{a.exports=require("events")}};var b=require("../../../../../webpack-runtime.js");b.C(a);var c=b.X(0,[3445,5592,4013,5573,8914,9663,3061,3365,4135,4569,9587],()=>b(b.s=71567));module.exports=c})();
+    `;return new v.NextResponse(al,{headers:{"Content-Type":"text/html; charset=utf-8"}})}catch(a){return new v.NextResponse(`Fatura y\xfcklenemedi: ${a.message}`,{status:500})}}let M=new e.AppRouteRouteModule({definition:{kind:f.RouteKind.APP_ROUTE,page:"/api/integrations/efatura/pdf/route",pathname:"/api/integrations/efatura/pdf",filename:"route",bundlePath:"app/api/integrations/efatura/pdf/route"},distDir:".next",relativeProjectDir:"",resolvedPagePath:"C:\\Users\\ETicaret\\Desktop\\PEKEFE\\webtasarim\\pekefe-app\\src\\app\\api\\integrations\\efatura\\pdf\\route.ts",nextConfigOutput:"",userland:d,...{}}),{workAsyncStorage:N,workUnitAsyncStorage:O,serverHooks:P}=M;function Q(){return(0,g.patchFetch)({workAsyncStorage:N,workUnitAsyncStorage:O})}async function R(a,b,c){c.requestMeta&&(0,h.setRequestMeta)(a,c.requestMeta),M.isDev&&(0,h.addRequestMeta)(a,"devRequestTimingInternalsEnd",process.hrtime.bigint());let d="/api/integrations/efatura/pdf/route";"/index"===d&&(d="/");let e=await M.prepare(a,b,{srcPage:d,multiZoneDraftMode:!1});if(!e)return b.statusCode=400,b.end("Bad Request"),null==c.waitUntil||c.waitUntil.call(c,Promise.resolve()),null;let{buildId:g,deploymentId:v,params:w,nextConfig:x,parsedUrl:y,isDraftMode:z,prerenderManifest:A,routerServerContext:B,isOnDemandRevalidate:C,revalidateOnlyGenerated:D,resolvedPathname:E,clientReferenceManifest:F,serverActionsManifest:G}=e,H=(0,k.normalizeAppPath)(d),I=!!(A.dynamicRoutes[H]||A.routes[E]),J=async()=>((null==B?void 0:B.render404)?await B.render404(a,b,y,!1):b.end("This page could not be found"),null);if(I&&!z){let a=!!A.routes[E],b=A.dynamicRoutes[H];if(b&&!1===b.fallback&&!a){if(x.adapterPath)return await J();throw new t.NoFallbackError}}let K=null;!I||M.isDev||z||(K="/index"===(K=E)?"/":K);let L=!0===M.isDev||!I,N=I&&!L;G&&F&&(0,j.setManifestsSingleton)({page:d,clientReferenceManifest:F,serverActionsManifest:G});let O=a.method||"GET",P=(0,i.getTracer)(),Q=P.getActiveScopeSpan(),R=!!(null==B?void 0:B.isWrappedByNextServer),S=!!(0,h.getRequestMeta)(a,"minimalMode"),T=(0,h.getRequestMeta)(a,"incrementalCache")||await M.getIncrementalCache(a,x,A,S);null==T||T.resetRequestCache(),globalThis.__incrementalCache=T;let U={params:w,previewProps:A.preview,renderOpts:{experimental:{authInterrupts:!!x.experimental.authInterrupts},cacheComponents:!!x.cacheComponents,supportsDynamicResponse:L,incrementalCache:T,cacheLifeProfiles:x.cacheLife,waitUntil:c.waitUntil,onClose:a=>{b.on("close",a)},onAfterTaskError:void 0,onInstrumentationRequestError:(b,c,d,e)=>M.onRequestError(a,b,d,e,B)},sharedContext:{buildId:g,deploymentId:v}},V=new l.NodeNextRequest(a),W=new l.NodeNextResponse(b),X=m.NextRequestAdapter.fromNodeNextRequest(V,(0,m.signalFromNodeResponse)(b));try{let e,g=async a=>M.handle(X,U).finally(()=>{if(!a)return;a.setAttributes({"http.status_code":b.statusCode,"next.rsc":!1});let c=P.getRootSpanAttributes();if(!c)return;if(c.get("next.span_type")!==n.BaseServerSpan.handleRequest)return void console.warn(`Unexpected root span type '${c.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);let f=c.get("next.route");if(f){let b=`${O} ${f}`;a.setAttributes({"next.route":f,"http.route":f,"next.span_name":b}),a.updateName(b),e&&e!==a&&(e.setAttribute("http.route",f),e.updateName(b))}else a.updateName(`${O} ${d}`)}),h=async e=>{var h,i;let j=async({previousCacheEntry:f})=>{try{if(!S&&C&&D&&!f)return b.statusCode=404,b.setHeader("x-nextjs-cache","REVALIDATED"),b.end("This page could not be found"),null;let d=await g(e);a.fetchMetrics=U.renderOpts.fetchMetrics;let h=U.renderOpts.pendingWaitUntil;h&&c.waitUntil&&(c.waitUntil(h),h=void 0);let i=U.renderOpts.collectedTags;if(!I)return await (0,p.I)(V,W,d,U.renderOpts.pendingWaitUntil),null;{let a=await d.blob(),b=(0,q.toNodeOutgoingHttpHeaders)(d.headers);i&&(b[s.NEXT_CACHE_TAGS_HEADER]=i),!b["content-type"]&&a.type&&(b["content-type"]=a.type);let c=void 0!==U.renderOpts.collectedRevalidate&&!(U.renderOpts.collectedRevalidate>=s.INFINITE_CACHE)&&U.renderOpts.collectedRevalidate,e=void 0===U.renderOpts.collectedExpire||U.renderOpts.collectedExpire>=s.INFINITE_CACHE?void 0:U.renderOpts.collectedExpire;return{value:{kind:u.CachedRouteKind.APP_ROUTE,status:d.status,body:Buffer.from(await a.arrayBuffer()),headers:b},cacheControl:{revalidate:c,expire:e}}}}catch(b){throw(null==f?void 0:f.isStale)&&await M.onRequestError(a,b,{routerKind:"App Router",routePath:d,routeType:"route",revalidateReason:(0,o.c)({isStaticGeneration:N,isOnDemandRevalidate:C})},!1,B),b}},k=await M.handleResponse({req:a,nextConfig:x,cacheKey:K,routeKind:f.RouteKind.APP_ROUTE,isFallback:!1,prerenderManifest:A,isRoutePPREnabled:!1,isOnDemandRevalidate:C,revalidateOnlyGenerated:D,responseGenerator:j,waitUntil:c.waitUntil,isMinimalMode:S});if(!I)return null;if((null==k||null==(h=k.value)?void 0:h.kind)!==u.CachedRouteKind.APP_ROUTE)throw Object.defineProperty(Error(`Invariant: app-route received invalid cache entry ${null==k||null==(i=k.value)?void 0:i.kind}`),"__NEXT_ERROR_CODE",{value:"E701",enumerable:!1,configurable:!0});S||b.setHeader("x-nextjs-cache",C?"REVALIDATED":k.isMiss?"MISS":k.isStale?"STALE":"HIT"),z&&b.setHeader("Cache-Control","private, no-cache, no-store, max-age=0, must-revalidate");let l=(0,q.fromNodeOutgoingHttpHeaders)(k.value.headers);return S&&I||l.delete(s.NEXT_CACHE_TAGS_HEADER),!k.cacheControl||b.getHeader("Cache-Control")||l.get("Cache-Control")||l.set("Cache-Control",(0,r.getCacheControlHeader)(k.cacheControl)),await (0,p.I)(V,W,new Response(k.value.body,{headers:l,status:k.value.status||200})),null};R&&Q?await h(Q):(e=P.getActiveScopeSpan(),await P.withPropagatedContext(a.headers,()=>P.trace(n.BaseServerSpan.handleRequest,{spanName:`${O} ${d}`,kind:i.SpanKind.SERVER,attributes:{"http.method":O,"http.target":a.url}},h),void 0,!R))}catch(b){if(b instanceof t.NoFallbackError||await M.onRequestError(a,b,{routerKind:"App Router",routePath:H,routeType:"route",revalidateReason:(0,o.c)({isStaticGeneration:N,isOnDemandRevalidate:C})},!1,B),I)throw b;return await (0,p.I)(V,W,new Response(null,{status:500})),null}}},73024:a=>{a.exports=require("node:fs")},73836:a=>{a.exports=require("node:fs/promises")},74075:a=>{a.exports=require("zlib")},76760:a=>{a.exports=require("node:path")},77598:a=>{a.exports=require("node:crypto")},78474:a=>{a.exports=require("node:events")},79428:a=>{a.exports=require("buffer")},79646:a=>{a.exports=require("child_process")},81630:a=>{a.exports=require("http")},84297:a=>{a.exports=require("async_hooks")},86439:a=>{a.exports=require("next/dist/shared/lib/no-fallback-error.external")},91645:a=>{a.exports=require("net")},94735:a=>{a.exports=require("events")}};var b=require("../../../../../webpack-runtime.js");b.C(a);var c=b.X(0,[3445,5592,4013,5573,8914,9663,3061,3365,4135,4569,9587],()=>b(b.s=71567));module.exports=c})();

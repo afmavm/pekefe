@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/authOptions";
+
+const ERP_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "BRANCH_MANAGER", "WAREHOUSE_SUPERVISOR", "SALES_STAFF"]);
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // 🛡️ IDOR Koruması: Oturum + Admin veya İrsaliye Sahibi doğrulaması
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return new NextResponse("Bu belgeyi görüntülemek için oturum açmanız gerekmektedir.", { status: 401 });
+    }
+    const sessionRole = String((session.user as any)?.role || "").toUpperCase();
+    const sessionEmail = String(session.user.email || "").trim().toLowerCase();
+    const isAdmin = ERP_ROLES.has(sessionRole);
+
     const { id: despatchId } = await params;
 
     const despatch = await prisma.despatchAdvice.findUnique({
@@ -24,11 +37,35 @@ export async function GET(
       return new NextResponse("İrsaliye bulunamadı.", { status: 404 });
     }
 
+    const ownerEmail = String(despatch.customerAccount?.email || "").trim().toLowerCase();
+    if (!isAdmin && (!sessionEmail || ownerEmail !== sessionEmail)) {
+      return new NextResponse("Bu irsaliyeyi görüntüleme yetkiniz bulunmamaktadır.", { status: 403 });
+    }
+
     const cmsData = await prisma.cMSData.findUnique({
       where: { id: "singleton" },
     });
 
-    const account = despatch.customerAccount;
+    const esc = (v: unknown) =>
+      String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const rawAccount = despatch.customerAccount;
+    const account = rawAccount
+      ? {
+          ...rawAccount,
+          name: esc(rawAccount.name),
+          address: esc(rawAccount.address),
+          taxOffice: esc(rawAccount.taxOffice),
+          taxId: esc(rawAccount.taxId),
+          phone: esc(rawAccount.phone),
+          email: esc(rawAccount.email),
+        }
+      : null;
     const issueDate = new Date(despatch.issueDate).toLocaleDateString("tr-TR");
     const issueTime = new Date(despatch.issueDate).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     const despatchDate = new Date(despatch.actualDespatchDate).toLocaleDateString("tr-TR");

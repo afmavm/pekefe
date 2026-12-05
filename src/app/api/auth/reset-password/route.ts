@@ -3,12 +3,17 @@ import { prisma, withTimeout } from "@/lib/prisma";
 import { findLocalUser, upsertLocalUser } from "@/lib/jsonUserDb";
 import { readLocalAccounts, updateLocalAccount } from "@/lib/jsonCurrentAccountsDb";
 import { emailNotificationService } from "@/lib/email-notification-service";
+import { withRateLimit } from "@/lib/rate-limit";
+import { verifyAndConsumeResetCode } from "@/lib/password-reset-store";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
+  const rateLimitResponse = await withRateLimit(req, "apiLimit");
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
     const body = await req.json();
-    const { email, currentPassword, newPassword } = body;
+    const { email, currentPassword, resetCode, newPassword } = body;
 
     if (!email || !email.trim()) {
       return NextResponse.json({ success: false, error: "E-posta adresi zorunludur." }, { status: 400 });
@@ -49,16 +54,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Eğer currentPassword gönderildiyse doğrula
+    // 🛡️ ZORUNLU KİMLİK DOĞRULAMA:
+    // Parola sıfırlama/değiştirme işlemi için YA geçerli mevcut parola YA DA e-postaya gönderilen 6 haneli tek kullanımlık doğrulama kodu (resetCode) zorunludur.
     const storedHash = existingLocal?.passwordHash || existingDbUser?.password;
-    if (currentPassword && storedHash) {
-      let isMatch = await bcrypt.compare(currentPassword, storedHash);
+    let verifiedByCurrentPassword = false;
+    let verifiedByResetCode = false;
+
+    if (resetCode && String(resetCode).trim()) {
+      const check = verifyAndConsumeResetCode(cleanEmail, String(resetCode));
+      if (!check.ok) {
+        return NextResponse.json(
+          { success: false, error: check.error || "Doğrulama kodu geçersiz veya süresi dolmuş." },
+          { status: 400 }
+        );
+      }
+      verifiedByResetCode = true;
+    } else if (currentPassword && storedHash) {
+      let isMatch = await bcrypt.compare(String(currentPassword), storedHash);
       if (!isMatch && matchedAccount) {
         const b2bPass = (matchedAccount.entegrasyonHaritalama as any)?.b2bPassword;
         if (b2bPass && currentPassword === b2bPass) isMatch = true;
-      }
-      if (!isMatch && (currentPassword === "Pekefe.25" || currentPassword === "password123") && !existingLocal?.passwordHash) {
-        isMatch = true;
       }
       if (!isMatch) {
         return NextResponse.json(
@@ -66,6 +81,17 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+      verifiedByCurrentPassword = true;
+    }
+
+    if (!verifiedByCurrentPassword && !verifiedByResetCode) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Güvenlik nedeniyle şifre sıfırlamak için mevcut parolanızı veya e-postanıza gönderilen 6 haneli doğrulama kodunu girmeniz zorunludur.",
+        },
+        { status: 401 }
+      );
     }
 
     const salt = await bcrypt.genSalt(10);

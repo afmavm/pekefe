@@ -290,6 +290,14 @@ export async function POST(request: NextRequest) {
     const requestedByStockKey = new Map<string, number>();
 
     for (const item of cart) {
+      // 🛡️ EKSİ / GEÇERSİZ ADET KORUMASI (#5)
+      const rawQty = Number(item?.quantity);
+      if (!Number.isInteger(rawQty) || rawQty <= 0 || rawQty > 1000) {
+        return NextResponse.json({
+          error: `Geçersiz ürün adedi: "${item?.name || item?.id || 'Ürün'}" için adet 1 ile 1000 arasında tam sayı olmalıdır.`
+        }, { status: 400 });
+      }
+
       const product = await findProductForCartItem(prisma, item);
 
       if (!product) {
@@ -336,7 +344,7 @@ export async function POST(request: NextRequest) {
           ? Number(matchedVariant.stock)
           : null;
       const availableStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
-      const requestedQty = Math.max(1, Number(item.quantity || 1));
+      const requestedQty = rawQty;
 
       const stockKey = matchedVariant ? `${product.id}__${matchedVariant.id}` : String(product.id);
       const cumulativeQty = (requestedByStockKey.get(stockKey) || 0) + requestedQty;
@@ -365,7 +373,13 @@ export async function POST(request: NextRequest) {
         variantB2bPrice = Number(matchedVariant.b2bPrice ?? vAttrs?.b2bPrice ?? 0);
       }
 
-      const webRetailVal = variantWebPrice > 0 ? variantWebPrice : (resolveWebRetailPrice(product) || Number(item.price || 0));
+      // 🛡️ FİYAT DEĞİŞTİRME KORUMASI (#4): Asla istemciden gelen item.price değerine düşme
+      const webRetailVal = variantWebPrice > 0 ? variantWebPrice : Number(resolveWebRetailPrice(product) || 0);
+      if (!Number.isFinite(webRetailVal) || webRetailVal <= 0) {
+        return NextResponse.json({
+          error: `"${product.name}" ürünü için geçerli fiyat bulunamadı.`
+        }, { status: 400 });
+      }
       const groupOverride = isB2BUser ? b2bPrices.find((bp: any) => bp.productId === product.id) : null;
       const basePriceVal = isB2BUser
         ? (variantB2bPrice > 0
@@ -386,7 +400,7 @@ export async function POST(request: NextRequest) {
             dealerGroup: customerAccount?.dealerGroup || "Standart",
             priceGroup: customerAccount?.priceGroup || "Liste",
             priceFormula: customerAccount?.priceFormula,
-            quantity: Number(item.quantity || 1),
+            quantity: requestedQty,
             pricingRules: globalPricingRules as any,
             customDiscountRate: customerAccount?.discountRate,
             b2bGroupDiscountRate: b2bGroupDiscountRate,
@@ -394,26 +408,168 @@ export async function POST(request: NextRequest) {
           })
         : basePriceVal;
 
+      if (!Number.isFinite(effectivePrice) || effectivePrice <= 0) {
+        return NextResponse.json({
+          error: `"${product.name}" ürünü için geçerli fiyat hesaplanamadı.`
+        }, { status: 400 });
+      }
+
       serverCartItems.push({
         id: product.id,
         name: product.name,
-        price: effectivePrice || Number(item.price || 0),
-        quantity: Number(item.quantity),
+        price: Math.round(effectivePrice * 100) / 100,
+        quantity: requestedQty,
         cartDiscountRate: product.cartDiscountRate || 0,
       });
+    }
+
+    // 🛡️ NEGATİF KARGO ÜCRETİ KORUMASI
+    const rawShipping = Number(shippingFee || 0);
+    if (!Number.isFinite(rawShipping) || rawShipping < 0 || rawShipping > 2000) {
+      return NextResponse.json({ error: "Geçersiz kargo ücreti." }, { status: 400 });
+    }
+    const serverItemsSubtotal = serverCartItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
+    const verifiedShippingFee = serverItemsSubtotal >= 5000 ? 0 : Math.round(rawShipping * 100) / 100;
+
+    // 🛡️ KUPON ×100 & SAHTE İNDİRİM KORUMASI (#7):
+    // İstemciden gelen couponDiscount değerine ASLA güvenme; kupon kodunu sunucuda doğrula ve kullanım hakkını tüket.
+    let verifiedCouponDiscount = 0;
+    let consumedCouponId: string | null = null;
+    let consumedCampaignId: string | null = null;
+    const cleanCouponCode = String(couponCode || "").trim().toUpperCase();
+
+    if (cleanCouponCode) {
+      let matchedCoupon: any = null;
+      let matchedCampaign: any = null;
+      try {
+        matchedCoupon = await prisma.coupon.findUnique({ where: { code: cleanCouponCode } });
+      } catch {}
+
+      if (matchedCoupon) {
+        if (!matchedCoupon.isActive) {
+          return NextResponse.json({ error: "Kupon artık aktif değil." }, { status: 400 });
+        }
+        if (matchedCoupon.expiresAt && new Date() > new Date(matchedCoupon.expiresAt)) {
+          return NextResponse.json({ error: "Kuponun süresi dolmuş." }, { status: 400 });
+        }
+        if (matchedCoupon.maxUses && matchedCoupon.uses >= matchedCoupon.maxUses) {
+          return NextResponse.json({ error: "Kupon kullanım sınırına ulaştı." }, { status: 400 });
+        }
+        if (serverItemsSubtotal < (matchedCoupon.minCartAmount || 0)) {
+          return NextResponse.json({ error: "Sepet tutarı kupon minimum limitini karşılamıyor." }, { status: 400 });
+        }
+        verifiedCouponDiscount =
+          matchedCoupon.discountType === "PERCENTAGE"
+            ? (serverItemsSubtotal * Number(matchedCoupon.discountValue || 0)) / 100
+            : Number(matchedCoupon.discountValue || 0);
+        verifiedCouponDiscount = Math.min(Math.max(0, verifiedCouponDiscount), serverItemsSubtotal);
+        consumedCouponId = matchedCoupon.id;
+      } else {
+        try {
+          matchedCampaign = await prisma.campaign.findUnique({ where: { code: cleanCouponCode } });
+        } catch {}
+
+        if (matchedCampaign) {
+          const nowStr = new Date().toISOString().split("T")[0];
+          if (!matchedCampaign.isActive) {
+            return NextResponse.json({ error: "Kampanya kodu aktif değil." }, { status: 400 });
+          }
+          if (matchedCampaign.startDate && nowStr < String(matchedCampaign.startDate)) {
+            return NextResponse.json({ error: "Kampanya henüz başlamadı." }, { status: 400 });
+          }
+          if (matchedCampaign.endDate && nowStr > String(matchedCampaign.endDate)) {
+            return NextResponse.json({ error: "Kampanya süresi dolmuş." }, { status: 400 });
+          }
+          if (matchedCampaign.maxUses && matchedCampaign.usedCount >= matchedCampaign.maxUses) {
+            return NextResponse.json({ error: "Kampanya kodu kullanım sınırına ulaştı." }, { status: 400 });
+          }
+          if (serverItemsSubtotal < Number(matchedCampaign.minOrder || 0)) {
+            return NextResponse.json({ error: "Sepet tutarı kampanya minimum limitini karşılamıyor." }, { status: 400 });
+          }
+          const cVal = Number(matchedCampaign.value || 0);
+          if (matchedCampaign.type === "percentage") {
+            verifiedCouponDiscount = (serverItemsSubtotal * cVal) / 100;
+          } else if (matchedCampaign.type === "fixed") {
+            verifiedCouponDiscount = cVal;
+          } else if (matchedCampaign.type === "free_shipping") {
+            verifiedCouponDiscount = verifiedShippingFee;
+          }
+          verifiedCouponDiscount = Math.min(Math.max(0, verifiedCouponDiscount), serverItemsSubtotal + verifiedShippingFee);
+          consumedCampaignId = matchedCampaign.id;
+        } else {
+          // Yerel campaigns.json fallback doğrulaması
+          const campaignsFile = path.join(process.cwd(), "data", "campaigns.json");
+          if (fs.existsSync(campaignsFile)) {
+            try {
+              const list = JSON.parse(fs.readFileSync(campaignsFile, "utf-8"));
+              const localCamp = Array.isArray(list)
+                ? list.find((c: any) => c.code && String(c.code).toUpperCase() === cleanCouponCode && c.isActive)
+                : null;
+              if (localCamp) {
+                if (localCamp.maxUses && (localCamp.usedCount || 0) >= localCamp.maxUses) {
+                  return NextResponse.json({ error: "Kampanya kodu kullanım sınırına ulaştı." }, { status: 400 });
+                }
+                if (serverItemsSubtotal >= Number(localCamp.minOrder || 0)) {
+                  const cVal = Number(localCamp.value || 0);
+                  if (localCamp.type === "percentage") {
+                    verifiedCouponDiscount = (serverItemsSubtotal * cVal) / 100;
+                  } else if (localCamp.type === "fixed") {
+                    verifiedCouponDiscount = cVal;
+                  } else if (localCamp.type === "free_shipping") {
+                    verifiedCouponDiscount = verifiedShippingFee;
+                  }
+                  verifiedCouponDiscount = Math.min(Math.max(0, verifiedCouponDiscount), serverItemsSubtotal + verifiedShippingFee);
+                  localCamp.usedCount = Number(localCamp.usedCount || 0) + 1;
+                  fs.writeFileSync(campaignsFile, JSON.stringify(list, null, 2), "utf-8");
+                }
+              }
+            } catch {}
+          }
+        }
+      }
+      verifiedCouponDiscount = Math.round(verifiedCouponDiscount * 100) / 100;
     }
 
     const serverBreakdown = calculateCartDiscounts(
       serverCartItems,
       discountSettings,
       (paymentMethod === "openAccount" || paymentMethod === "cashOnDelivery") ? "creditCard" : paymentMethod,
-      shippingFee,
-      couponDiscount
+      verifiedShippingFee,
+      verifiedCouponDiscount
     );
 
-    const verifiedTotal = serverBreakdown.grandTotal > 0
-      ? Math.round(serverBreakdown.grandTotal * 100) / 100
-      : Math.round(cartTotal * 100) / 100;
+    const verifiedTotal = Math.round(Math.max(0, serverBreakdown.grandTotal) * 100) / 100;
+    if (!Number.isFinite(verifiedTotal) || verifiedTotal <= 0) {
+      return NextResponse.json({ error: "Sipariş tutarı geçersiz." }, { status: 400 });
+    }
+
+    // Kupon / Kampanya kullanım sayacını atomik olarak artır (Kupon ×100 engeli)
+    if (consumedCouponId) {
+      try {
+        await prisma.coupon.updateMany({
+          where: {
+            id: consumedCouponId,
+            OR: [{ maxUses: null }, { uses: { lt: prisma.coupon.fields.maxUses } }],
+          },
+          data: { uses: { increment: 1 } },
+        });
+      } catch {
+        try {
+          await prisma.coupon.update({
+            where: { id: consumedCouponId },
+            data: { uses: { increment: 1 } },
+          });
+        } catch {}
+      }
+    }
+    if (consumedCampaignId) {
+      try {
+        await prisma.campaign.update({
+          where: { id: consumedCampaignId },
+          data: { usedCount: { increment: 1 } },
+        });
+      } catch {}
+    }
 
     const orderType = (customerAccount && customerAccount.cariTipi === "CORPORATE") || isB2BUser ? "B2B" : "B2C";
     
@@ -517,7 +673,7 @@ export async function POST(request: NextRequest) {
             id: customOrderId,
             currentAccountId: account.id,
             total: verifiedTotal,
-            shippingFee: shippingFee,
+            shippingFee: verifiedShippingFee,
             status: paymentMethod === "bankTransfer" ? "Ödeme Bekliyor" : "Yeni",
             summary: `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` + cart.map(formatOrderSummaryItem).join(", "),
             type: orderType,
@@ -579,7 +735,7 @@ export async function POST(request: NextRequest) {
         status: paymentMethod === "bankTransfer" ? "Ödeme Bekliyor" : "Yeni",
         amount: verifiedTotal,
         total: verifiedTotal,
-        shippingFee: Number(shippingFee || 0),
+        shippingFee: verifiedShippingFee,
         type: orderType,
         method: paymentMethod === "creditCard" ? "Kredi Kartı" : paymentMethod === "bankTransfer" ? "Banka Havalesi" : paymentMethod === "cashOnDelivery" ? "Kapıda Ödeme" : "Açık Hesap",
         summary: `${selectedCarrierName ? `[${selectedCarrierName}] ` : ''}` + cart.map((item: any) => {

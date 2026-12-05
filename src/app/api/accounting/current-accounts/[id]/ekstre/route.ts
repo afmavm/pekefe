@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma, withTimeout } from "@/lib/prisma";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/authOptions";
 
 export const dynamic = 'force-dynamic';
+
+const ERP_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "BRANCH_MANAGER", "WAREHOUSE_SUPERVISOR", "SALES_STAFF"]);
 
 const NO_CACHE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
@@ -15,6 +19,19 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // 🛡️ IDOR Koruması: Oturum kontrolü (sahiplik kontrolü cari hesap bulunduktan hemen sonra yapılır)
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, error: "Oturum açmanız gerekmektedir." },
+        { status: 401, headers: NO_CACHE_HEADERS }
+      );
+    }
+    const sessionRole = String((session.user as any)?.role || "").toUpperCase();
+    const sessionEmail = String(session.user.email || "").trim().toLowerCase();
+    const sessionUserId = String((session.user as any)?.id || "");
+    const isAdmin = ERP_ROLES.has(sessionRole);
+
     const { id: accountId } = await params;
     const { searchParams } = new URL(request.url);
 
@@ -133,6 +150,20 @@ export async function GET(
           createdAt: new Date().toISOString(),
         };
       }
+    }
+
+    // 🛡️ IDOR Sahiplik Doğrulaması: ERP yöneticisi değilse yalnızca kendi cari ekstresini görebilir
+    const accountEmail = String(account?.email || "").trim().toLowerCase();
+    const isOwner =
+      (sessionEmail && accountEmail && accountEmail === sessionEmail) ||
+      (sessionUserId && (account?.id === sessionUserId || accountId === sessionUserId)) ||
+      (sessionEmail && accountId.toLowerCase() === sessionEmail);
+
+    if (!isAdmin && !isOwner) {
+      return NextResponse.json(
+        { success: false, error: "Bu cari ekstreyi görüntüleme yetkiniz bulunmamaktadır." },
+        { status: 403, headers: NO_CACHE_HEADERS }
+      );
     }
 
     // 2) Tarih filtresi: Türkiye saat dilimine (+03:00) göre tam gün başlangıcı ve sonu uygula

@@ -7,7 +7,7 @@
     ${b}
   </div>
   <p style="margin:12px 0 0 0;font-size:12px;color:#64748b;">✓ %100 Katkısız Erzurum İspir \xdcretimi &nbsp;\xb7&nbsp; ✓ 5.000 TL \xdczeri \xdccretsiz Kargo &nbsp;\xb7&nbsp; ✓ 15:00’e Kadar Aynı G\xfcn Kargo</p>
-</div>`}function f(a=[]){let b=d(a,[/dut pekmezi.*gün|dut-pekmezi-gun/],"/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz"),c=d(a,[/karadut pekmezi|karadut-pekmezi/],"/urun/pekefe-ispir-karadut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz");d(a,[/sade.*dut.*pestil/],"/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz");let g=d(a,[/cevizli.*dut.*pestil/],"/urun/pekefe-ispir-cevizli-dut-pestili-katkisiz-ilave-sekersiz"),h=d(a,[/pestil.*sarma|sarma.*tatl/],"/urun/pekefe-ispir-dut-pestil-sarma-tatlisi-giresun-findikli-balli-rafine-sekersiz"),i=d(a,[/pestil.*muska|muska.*tatl/],"/urun/pekefe-ispir-dut-pestil-muska-tatlisi-giresun-findikli-balli"),j=d(a,[/karışık.*pestil|karisik.*pestil/],"/urun/pekefe-ispir-karisik-dut-pestil-tatlisi-sarma-muska-hindistan-cevizli-giresun-findikli-dogal-balli"),k=d(a,[/çift çekim|cift-cekim/],"/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz"),l=d(a,[/tek çekim|tek-cekim/],"/urun/pekefe-ispir-tek-cekim-dut-komesi-cevizli-katkisiz-ilave-sekersiz"),m=d(a,[/ispir.*fasulye|şeker fasulye|seker-fasulye/],"/urun/pekefe-hakiki-ispir-fasulyesi-cografi-isaretli-seker-fasulyesi-yeni-mahsul-ilk-hasat"),n=d(a,[/horis|peynir helvas/],"/urun/pekefe-geleneksel-ispir-peynir-helvasi-horis-taze-uretim-katkisiz"),o=d(a,[/kuru kaymak|kuru-kaymak/],"/urun/pekefe-ispir-kuru-kaymak-geleneksel-yayla-sutu-kaymagi-dogal-katkisiz"),p=d(a,[/reyhan/],"/urun/pekefe-ispir-dag-reyhani-kuru-mor-reyhan-golge-kurusu-yeni-mahsul"),q=d(a,[/tatlı aşma|tatli-asma/],"/urun/pekefe-ispir-tatli-asma-gun-kurusu-tatli-kayisi-yeni-mahsul-katkisiz"),r=d(a,[/ekşi aşma|eksi-asma/],"/urun/pekefe-ispir-eksi-asma-gunes-kurusu-eksi-kayisi-yeni-mahsul-katkisiz"),s=d(a,[/ceviz içi|ceviz-ici/],"/urun/pekefe-ispir-ceviz-ici-kelebek-yerli-ceviz-ici-yeni-mahsul-dogal");return[{id:"blog-14",title:"Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? G\xfcn Pekmezi ile Kaynatma Pekmez Arasındaki 6 Fark",slug:"hakiki-ispir-dut-pekmezi-nasil-anlasilir-gun-pekmezi-farki",category:"\xdcretim",image:"/pekefe-dut-pekmezi-kavanoz-tr.jpg",metaDesc:"Hakiki İspir dut pekmezi nasıl anlaşılır? G\xfcneşle yoğunlaştırılan G\xfcn Pekmezi ile kaynatma pekmez arasındaki 6 temel fark, HMF ve kıvam testi rehberi.",isFeatured:!0,isActive:!0,content:`<h2>Hakiki İspir Dut Pekmezini Ayırt Etmenin Ger\xe7ek Kriterleri</h2>
+</div>`}function f(a=[]){let b=d(a,[/dut pekmezi.*gün|dut-pekmezi-gun/],"/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz"),c=d(a,[/karadut pekmezi|karadut-pekmezi/],"/urun/pekefe-ispir-karadut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz");d(a,[/sade.*dut.*pestil/],"/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz");let g=d(a,[/cevizli.*dut.*pestil/],"/urun/pekefe-ispir-cevizli-dut-pestili-katkisiz-ilave-sekersiz"),h=d(a,[/pestil.*sarma|sarma.*tatl/],"/urun/pekefe-ispir-dut-pestil-sarma-tatlisi-giresun-findikli-balli-rafine-sekersiz"),i=d(a,[/pestil.*muska|muska.*tatl/],"/urun/pekefe-ispir-dut-pestil-muska-tatlisi-giresun-findikli-balli"),j=d(a,[/karışık.*pestil|karisik.*pestil/],"/urun/pekefe-ispir-karisik-dut-pestil-tatlisi-sarma-muska-hindistan-cevizli-giresun-findikli-dogal-balli"),k=d(a,[/çift çekim|cift-cekim/],"/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz"),l=d(a,[/tek çekim|tek-cekim/],"/urun/pekefe-ispir-tek-cekim-dut-komesi-cevizli-katkisiz-ilave-sekersiz"),m=d(a,[/ispir.*fasulye|şeker fasulye|seker-fasulye/],"/urun/pekefe-hakiki-ispir-fasulyesi-cografi-isaretli-seker-fasulyesi-yeni-mahsul-ilk-hasat"),n=d(a,[/horis|peynir helvas/],"/urun/pekefe-geleneksel-ispir-peynir-helvasi-horis-taze-uretim-katkisiz"),o=d(a,[/kuru kaymak|kuru-kaymak/],"/urun/pekefe-ispir-kuru-kaymak-geleneksel-yayla-sutu-kaymagi-dogal-katkisiz"),p=d(a,[/reyhan/],"/urun/pekefe-ispir-dag-reyhani-kuru-mor-reyhan-golge-kurusu-yeni-mahsul"),q=d(a,[/tatlı aşma|tatli-asma/],"/urun/pekefe-ispir-tatli-asma-gun-kurusu-tatli-kayisi-yeni-mahsul-katkisiz"),r=d(a,[/ekşi aşma|eksi-asma/],"/urun/pekefe-ispir-eksi-asma-gunes-kurusu-eksi-kayisi-yeni-mahsul-katkisiz"),s=d(a,[/ceviz içi|ceviz-ici/],"/urun/pekefe-ispir-ceviz-ici-kelebek-yerli-ceviz-ici-yeni-mahsul-dogal"),t=d(a,[/dut kurusu|dut-kurusu/],"/urun/pekefe-ispir-dut-kurusu"),u=d(a,[/karadut kurusu|karadut-kurusu/],"/urun/pekefe-ispir-karadut-kurusu");return[{id:"blog-14",title:"Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? G\xfcn Pekmezi ile Kaynatma Pekmez Arasındaki 6 Fark",slug:"hakiki-ispir-dut-pekmezi-nasil-anlasilir-gun-pekmezi-farki",category:"\xdcretim",image:"/pekefe-dut-pekmezi-kavanoz-tr.jpg",metaDesc:"Hakiki İspir dut pekmezi nasıl anlaşılır? G\xfcneşle yoğunlaştırılan G\xfcn Pekmezi ile kaynatma pekmez arasındaki 6 temel fark, HMF ve kıvam testi rehberi.",isFeatured:!0,isActive:!0,content:`<h2>Hakiki İspir Dut Pekmezini Ayırt Etmenin Ger\xe7ek Kriterleri</h2>
 <p>Doğal pekmez se\xe7erken yalnızca etiket \xfczerindeki ifadeler değil; pekmezin <strong>rengi, akışkanlığı, kokusu, boğazda bıraktığı his ve \xfcretim y\xf6ntemi</strong> belirleyicidir. Erzurum İspir vadisinin asırlık geleneğinde \xf6ne \xe7ıkan <strong>Dut G\xfcn Pekmezi</strong>, şırayı y\xfcksek ateşte uzun s\xfcre kaynatmak yerine yayla g\xfcneşinin doğal sıcaklığıyla sabırla yoğunlaştırarak bambaşka bir kalite standardı sunar.</p>
 
 <h3>G\xfcn Pekmezi ile Kaynatma Pekmez Arasındaki 6 Temel Fark</h3>
@@ -236,4 +236,91 @@ ${e({eyebrow:"YENİ MAHSUL \xb7 K\xdcK\xdcRTS\xdcZ G\xdcNEŞ KURUSU",title:"Doğ
 <h3>Yerli İspir Kelebek Ceviziyle M\xfckemmel Uyum</h3>
 <p>Kahvaltıda 1 yemek kaşığı PEKEFE Karadut Pekmezi’nin \xfczerine bir avu\xe7 taze <strong>yerli İspir kelebek ceviz i\xe7i</strong> eklemek; doğal meyve şekeri ile sağlıklı yağ ve proteinleri dengeleyerek uzun s\xfcre tok tutan, rafine şekersiz bir enerji tabağı oluşturur.</p>
 
-${e({eyebrow:"KATKISIZ KARADUT G\xdcN PEKMEZİ & YERLİ CEVİZ",title:"İspir Karadut Pekmezi ve Taze Kelebek Cevizi Keşfedin",desc:"İlave şeker ve koruyucu i\xe7ermeyen İspir Karadut G\xfcn Pekmezi ile yeni mahsul yerli İspir ceviz i\xe7i doğrudan \xfcreticisinden kapınızda.",primaryLabel:"İspir Karadut Pekmezi Al →",primaryHref:c,secondaryLabel:"Yerli İspir Ceviz İ\xe7i",secondaryHref:s})}`}]}c.d(b,{l:()=>f})}};
+${e({eyebrow:"KATKISIZ KARADUT G\xdcN PEKMEZİ & YERLİ CEVİZ",title:"İspir Karadut Pekmezi ve Taze Kelebek Cevizi Keşfedin",desc:"İlave şeker ve koruyucu i\xe7ermeyen İspir Karadut G\xfcn Pekmezi ile yeni mahsul yerli İspir ceviz i\xe7i doğrudan \xfcreticisinden kapınızda.",primaryLabel:"İspir Karadut Pekmezi Al →",primaryHref:c,secondaryLabel:"Yerli İspir Ceviz İ\xe7i",secondaryHref:s})}`},{id:"blog-17",title:"İspir Kuru Kaymak Nedir? Nasıl T\xfcketilir, Saklanır ve Pekmezle Nasıl Eşleştirilir?",slug:"ispir-kuru-kaymak-nedir-nasil-tuketilir-ve-saklanir",category:"Gastronomi",image:"/og-image.jpg",metaDesc:"İspir Kuru Kaymak nedir? Erzurum İspir yayla s\xfct\xfcnden katkısız hazırlanan geleneksel kuru kaymağın \xf6zellikleri, dut g\xfcn pekmeziyle kahvaltı uyumu ve saklama rehberi.",isFeatured:!1,isActive:!0,content:`<h2>İspir Kuru Kaymak Nedir?</h2>
+<p><strong>İspir Kuru Kaymak</strong>, Erzurum’un İspir il\xe7esindeki y\xfcksek rakımlı yaylalarda otlayan hayvanların taze s\xfct\xfcnden elde edilen kaymağın, geleneksel y\xf6ntemlerle suyunun doğal olarak \xe7ektirilip kurutulmasıyla hazırlanan yoğun s\xfct aromalı y\xf6resel bir kahvaltılıktır. Katkı maddesi ve koruyucu i\xe7ermez; normal taze kaymağa kıyasla \xe7ok daha yoğun bir doku ve zengin bir s\xfct aroması sunar.</p>
+
+<h3>Taze Kaymak ile İspir Kuru Kaymak Arasındaki Farklar</h3>
+<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+  <thead>
+    <tr style="background:#fdf8f0;border-bottom:2px solid #d4a373;">
+      <th style="text-align:left;padding:10px;">\xd6zellik</th>
+      <th style="text-align:left;padding:10px;">İspir Kuru Kaymak</th>
+      <th style="text-align:left;padding:10px;">Standart Taze Kaymak</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:10px;"><strong>Doku</strong></td>
+      <td style="padding:10px;">Kuru, hafif gevrek ve ağızda eriyen yoğun tabaka</td>
+      <td style="padding:10px;">Yumuşak ve y\xfcksek nemli</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:10px;"><strong>Aroma</strong></td>
+      <td style="padding:10px;">Yayla florasından gelen yoğun ve tereyağımsı s\xfct aroması</td>
+      <td style="padding:10px;">Hafif ve n\xf6tr s\xfct tadı</td>
+    </tr>
+    <tr>
+      <td style="padding:10px;"><strong>Saklama S\xfcresi</strong></td>
+      <td style="padding:10px;">Serin/buzdolabı ortamında taze kaymağa g\xf6re \xe7ok daha dayanıklı</td>
+      <td style="padding:10px;">Kısa s\xfcreli (birka\xe7 g\xfcn)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>İspir Kuru Kaymak Nasıl T\xfcketilir?</h3>
+<ul>
+  <li><strong>Dut G\xfcn Pekmeziyle Kahvaltı:</strong> Sıcak k\xf6y ekmeği veya bazlama \xfczerine birka\xe7 par\xe7a İspir Kuru Kaymak ekleyip \xfczerine PEKEFE İspir Dut G\xfcn Pekmezi gezdirdiğinizde, geleneksel Erzurum kahvaltısının en se\xe7kin ikilisini elde edersiniz.</li>
+  <li><strong>Bal ve Ceviz Eşleşmesi:</strong> Ham \xe7i\xe7ek balı ve yerli İspir kelebek cevizi ile birlikte servis edildiğinde tatlı-yağ dengesi kusursuz olur.</li>
+  <li><strong>Saklama \xd6nerisi:</strong> Hava almayan cam kapta buzdolabında (+4\xb0C) muhafaza ediniz; servis etmeden 10 dakika \xf6nce oda sıcaklığına \xe7ıkarmanız aromasını belirginleştirir.</li>
+</ul>
+
+<h3>Sık Sorulan Sorular</h3>
+<p><strong>İspir Kuru Kaymak tuzlu mudur?</strong> Hayır, geleneksel İspir Kuru Kaymak tuzsuz ve sade yayla s\xfct\xfc lezzetindedir; bu y\xfczden hem pekmez hem de bal ile m\xfckemmel uyum sağlar.</p>
+
+${e({eyebrow:"DOĞAL YAYLA S\xdcT\xdc KAYMAĞI",title:"PEKEFE İspir Kuru Kaymak ve Dut G\xfcn Pekmezi İkilisini Deneyin",desc:"Katkısız İspir Kuru Kaymak ve g\xfcneşte yoğunlaştırılmış İspir Dut G\xfcn Pekmezi doğrudan İspir’den sofranıza.",primaryLabel:"İspir Kuru Kaymak İncele →",primaryHref:o,secondaryLabel:"İspir Dut G\xfcn Pekmezi",secondaryHref:b})}`},{id:"blog-18",title:"İspir Dağ Reyhanı (Kuru Mor Reyhan) Nedir? G\xf6lge Kurusu Farkı ve Reyhan Şerbeti Tarifi",slug:"ispir-dag-reyhani-kuru-mor-reyhan-nedir-serbeti-tarifi",category:"Tarifler",image:"/og-image.jpg",metaDesc:"İspir Dağ Reyhanı (kuru mor reyhan) neden farklıdır? G\xf6lge kurutma tekniğiyle korunan doğal rengi, yemeklerde kullanımı ve 5 dakikada ev yapımı reyhan şerbeti tarifi.",isFeatured:!1,isActive:!0,content:`<h2>İspir Dağ Reyhanı (Kuru Mor Reyhan) Nedir?</h2>
+<p><strong>İspir Dağ Reyhanı</strong>, Erzurum’un İspir il\xe7esindeki y\xfcksek rakımlı ve temiz havalı bah\xe7elerde yetişen, yoğun u\xe7ucu yağ ve koyu mor yaprak pigmentine sahip geleneksel mor reyhanın <strong>g\xf6lgede doğal olarak kurutulmuş</strong> halidir. Direkt g\xfcneş altında kurutulan reyhanlar rengini ve kokusunu hızla kaybederken, g\xf6lge kurusu İspir reyhanı mor rengini ve ferahlatıcı aromasını uzun s\xfcre korur.</p>
+
+<h3>G\xf6lge Kurusu İspir Reyhanı Nasıl Anlaşılır?</h3>
+<ul>
+  <li><strong>Canlı Mor-Bordo Ton:</strong> Soluk kahverengi değil, mor yaprak dokusunu koruyan koyu erguvan tonundadır.</li>
+  <li><strong>Yoğun Koku:</strong> Avu\xe7 i\xe7inde hafif\xe7e ovalandığında keskin, temiz ve ferahlatıcı bir aroma yayar.</li>
+  <li><strong>Sap/Yaprak Dengesi:</strong> İnce ayıklanmış, tozlanmamış temiz yaprak formundadır.</li>
+</ul>
+
+<h3>5 Dakikada Ev Yapımı İspir Reyhan Şerbeti Tarifi</h3>
+<p><strong>Malzemeler:</strong> 2 yemek kaşığı PEKEFE İspir Kuru Mor Reyhan, 1 litre kaynar su, yarım taze limonun suyu, 2–3 yemek kaşığı PEKEFE İspir Dut G\xfcn Pekmezi (veya bal), isteğe g\xf6re 1 \xe7ubuk tar\xe7ın.</p>
+<p><strong>Hazırlanışı:</strong> Kuru mor reyhanı cam s\xfcrahiye alın, \xfczerine kaynar suyu ekleyip kapağını kapatın ve 15 dakika demlenmeye bırakın. Demlenen reyhanı s\xfcz\xfcn; limon suyunu eklediğiniz anda şerbetin rengi doğal olarak parlak yakut kırmızısına d\xf6necektir. Ilındıktan sonra dut pekmezi veya bal ile tatlandırıp buzdolabında soğutarak servis edin.</p>
+
+<h3>Mutfakta Diğer Kullanım Alanları</h3>
+<p>Erzurum mutfağında kuru mor reyhan; ayran aşı \xe7orbası, domatesli soslar, taze salatalar ve et yemeklerinin son dokunuşunda baharat olarak yaygın bi\xe7imde kullanılır.</p>
+
+${e({eyebrow:"G\xd6LGE KURUSU YENİ MAHSUL",title:"Doğal İspir Dağ Reyhanı (Kuru Mor Reyhan) Sipariş Verin",desc:"G\xf6lgede kurutularak doğal rengi ve aroması korunmuş yeni mahsul PEKEFE İspir Dağ Reyhanı ile sofralarınıza ferahlık katın.",primaryLabel:"İspir Dağ Reyhanı İncele →",primaryHref:p,secondaryLabel:"İspir Dut G\xfcn Pekmezi",secondaryHref:b})}`},{id:"blog-19",title:"İspir Dut Kurusu ve Karadut Kurusu: Doğal Atıştırmalık, \xc7ay ve Saklama Rehberi",slug:"ispir-dut-kurusu-ve-karadut-kurusu-tuketim-ve-saklama-rehberi",category:"Beslenme",image:"/og-image.jpg",metaDesc:"Katkısız ve k\xfck\xfcrts\xfcz İspir beyaz dut kurusu ile karadut kurusu arasındaki farklar, g\xfcnl\xfck t\xfcketim \xf6nerileri ve tazeliğini koruyan saklama y\xf6ntemleri.",isFeatured:!1,isActive:!0,content:`<h2>İspir Dut Kurusu Neden \xd6zeldir?</h2>
+<p>\xc7oruh Vadisi’nin g\xfcnd\xfcz sıcak, gece serin ge\xe7en dağ mikrokliması; İspir dutlarının meyve şekerini ve doğal aromasını y\xfcksek seviyeye taşır. Hasat edilen olgun beyaz dut ve karadutlar hi\xe7bir k\xfck\xfcrt, glikoz veya koruyucu işlem g\xf6rmeden <strong>g\xfcneşte doğal olarak kurutulur</strong>. Bu sayede rafine şekersiz, doğal \xe7ıtır dokulu bir kuru meyve elde edilir.</p>
+
+<h3>Beyaz Dut Kurusu ile Karadut Kurusu Arasındaki Fark</h3>
+<ul>
+  <li><strong>İspir Beyaz Dut Kurusu:</strong> Balımsı, yumuşak tatlı aromalıdır; \xe7ay yanında, yulaf kaselerinde, yoğurtta ve \xe7ocukların beslenme \xe7antalarında rafine şekersiz atıştırmalık olarak tercih edilir.</li>
+  <li><strong>İspir Karadut Kurusu:</strong> Hafif mayhoş, yoğun mor meyve aromalıdır; bitki \xe7ayı demlemelerinde, granola karışımlarında ve kuruyemiş tabaklarında farklı bir lezzet derinliği katar.</li>
+</ul>
+
+<h3>Dut Kurusu Nasıl Saklanmalıdır?</h3>
+<p>Doğal dut kurusu koruyucu i\xe7ermediği i\xe7in nemden uzak tutulmalıdır. A\xe7ıldıktan sonra ağzı sıkıca kapanan cam kavanozda, doğrudan g\xfcneş almayan serin bir dolapta (yaz aylarında buzdolabında) saklandığında \xe7ıtır yapısını ve aromasını uzun s\xfcre muhafaza eder.</p>
+
+${e({eyebrow:"K\xdcK\xdcRTS\xdcZ & G\xdcNEŞ KURUSU",title:"Yeni Mahsul İspir Dut Kurusu ve Karadut Kurusu",desc:"Dalından toplanıp g\xfcneşte doğal kurutulan, katkısız PEKEFE İspir Dut Kurusu ve Karadut Kurusu \xe7eşitlerini hemen inceleyin.",primaryLabel:"İspir Dut Kurusu İncele →",primaryHref:t,secondaryLabel:"İspir Karadut Kurusu",secondaryHref:u})}`},{id:"blog-20",title:"2014’ten Bug\xfcne PEKEFE: \xc7oruh Vadisi Mikrokliması ve İspir G\xfcn Pekmezi Mirası",slug:"2014ten-bugune-pekefe-coruh-vadisi-mikroklimasi-ve-gun-pekmezi-mirasi",category:"Marka",image:"/og-image.jpg",metaDesc:"PEKEFE nedir, \xfcr\xfcnleri nerede ve nasıl \xfcretilir? 2014’ten bug\xfcne Erzurum İspir’de g\xfcneşin doğal sıcaklığıyla yoğunlaştırılan G\xfcn Pekmezi, pestil ve k\xf6me \xfcretim standartlarımız.",isFeatured:!0,isActive:!0,content:`<h2>PEKEFE Nedir? İspir’den Sofranıza Uzanan \xdcretim Hikayesi</h2>
+<p><strong>PEKEFE İspir Y\xf6resel \xdcr\xfcnler</strong>, 2014 yılında Erzurum’un İspir il\xe7esinde İlhan Efe ve ailesi tarafından kurulan; İspir’in y\xfcksek rakımlı \xc7oruh Vadisi mikroklimasında yetişen y\xf6resel gıdaları katkısız ve geleneksel y\xf6ntemlerle doğrudan \xfcreticiden t\xfcketiciye ulaştıran bir gıda markasıdır.</p>
+
+<h3>PEKEFE G\xfcn Pekmezini Farklı Kılan Nedir?</h3>
+<p>Pekmez \xfcretiminde en kritik nokta ısı kontrol\xfcd\xfcr. Y\xfcksek ateşte uzun s\xfcre kaynatılan pekmezlerde yanık tat oluşabilir ve ısıya bağlı <strong>HMF (Hidroksimetilfurfural)</strong> seviyesi y\xfckselir. PEKEFE’de İspir dut şırası y\xfcksek ateşte kaynatılmadan, <strong>İspir g\xfcneşinin doğal sıcaklığında sabırla yoğunlaştırılarak (G\xfcn Pekmezi)</strong> hazırlanır. B\xf6ylece dutun doğal aroması, parlak kehribar rengi ve besin dengesi korunur.</p>
+
+<h3>PEKEFE Kalite Standartları (\xd6zet)</h3>
+<ul>
+  <li><strong>%100 Saf İ\xe7erik:</strong> İlave şeker, glikoz/mısır şurubu, renklendirici ve koruyucu katkı maddesi kullanılmaz.</li>
+  <li><strong>Yerel Coğrafya:</strong> Dut g\xfcn pekmezi, karadut pekmezi, yaprak dut pestili, tek ve \xe7ift \xe7ekim cevizli dut k\xf6mesi, İspir Horis (tuzlu peynir helvası), kuru kaymak, coğrafi işaretli İspir fasulyesi, dağ reyhanı ve yerli İspir cevizi doğrudan İspir’den temin edilir.</li>
+  <li><strong>Hızlı ve G\xfcvenli Kargo:</strong> Hafta i\xe7i 15:00’e kadar verilen siparişler darbe korumalı ambalajlarla aynı g\xfcn kargoya teslim edilir.</li>
+</ul>
+
+<h3>Sık Sorulan Sorular</h3>
+<p><strong>PEKEFE \xfcr\xfcnleri nereden g\xf6nderiliyor?</strong> T\xfcm siparişler Erzurum / İspir’deki kendi \xfcretim ve paketleme tesisimizden doğrudan adresinize kargolanır.</p>
+<p><strong>PEKEFE pekmezinde ilave şeker var mı?</strong> Kesinlikle hayır. PEKEFE İspir Dut G\xfcn Pekmezi yalnızca %100 saf İspir dut şırasından oluşur.</p>
+
+${e({eyebrow:"2014’TEN BUG\xdcNE İSPİR’DEN SOFRANIZA",title:"PEKEFE İspir Y\xf6resel \xdcr\xfcn Koleksiyonunu Keşfedin",desc:"G\xfcneşin doğal sıcaklığıyla yoğunlaştırılan İspir Dut G\xfcn Pekmezi, yaprak pestil, cevizli k\xf6me ve t\xfcm y\xf6resel lezzetler doğrudan \xfcreticisinden kapınızda.",primaryLabel:"İspir Dut G\xfcn Pekmezi →",primaryHref:b,secondaryLabel:"T\xfcm \xdcr\xfcnleri G\xf6r",secondaryHref:"/kategoriler"})}`}]}c.d(b,{l:()=>f})}};

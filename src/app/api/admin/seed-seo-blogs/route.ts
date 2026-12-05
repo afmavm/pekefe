@@ -101,6 +101,16 @@ export async function POST(req: Request) {
 
     writeLocalBlogPostsFallback(updatedDisk);
 
+    // Yeni/güncellenen tüm blog URL'lerini Bing & Copilot (IndexNow) servisine arka planda bildir
+    import('@/lib/indexnow')
+      .then(({ submitIndexNowUrls }) =>
+        submitIndexNowUrls(
+          ['/blog', ...results.map((r) => `/blog/${r.slug}`)],
+          'seed_seo_blogs'
+        )
+      )
+      .catch(() => {});
+
     return NextResponse.json({
       success: true,
       count: results.length,

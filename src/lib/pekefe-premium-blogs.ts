@@ -154,6 +154,16 @@ export function buildPremiumBlogPosts(liveProducts: LiveProductRef[] = []): Prem
     [/ceviz içi|ceviz-ici/],
     '/urun/pekefe-ispir-ceviz-ici-kelebek-yerli-ceviz-ici-yeni-mahsul-dogal'
   );
+  const dutKurusuUrl = findProductUrl(
+    liveProducts,
+    [/dut kurusu|dut-kurusu/],
+    '/urun/pekefe-ispir-dut-kurusu'
+  );
+  const karadutKurusuUrl = findProductUrl(
+    liveProducts,
+    [/karadut kurusu|karadut-kurusu/],
+    '/urun/pekefe-ispir-karadut-kurusu'
+  );
 
   return [
     // 1. Hakiki İspir Dut Pekmezi Nasıl Anlaşılır? Gün Pekmezi vs Kaynatma Pekmez
@@ -734,6 +744,181 @@ ${ctaBox({
   primaryHref: karadutPekmezUrl,
   secondaryLabel: 'Yerli İspir Ceviz İçi',
   secondaryHref: cevizIciUrl,
+})}`,
+    },
+
+    // 17. İspir Kuru Kaymak Rehberi (GEO / AI Search Optimized)
+    {
+      id: 'blog-17',
+      title: 'İspir Kuru Kaymak Nedir? Nasıl Tüketilir, Saklanır ve Pekmezle Nasıl Eşleştirilir?',
+      slug: 'ispir-kuru-kaymak-nedir-nasil-tuketilir-ve-saklanir',
+      category: 'Gastronomi',
+      image: '/og-image.jpg',
+      metaDesc:
+        'İspir Kuru Kaymak nedir? Erzurum İspir yayla sütünden katkısız hazırlanan geleneksel kuru kaymağın özellikleri, dut gün pekmeziyle kahvaltı uyumu ve saklama rehberi.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>İspir Kuru Kaymak Nedir?</h2>
+<p><strong>İspir Kuru Kaymak</strong>, Erzurum’un İspir ilçesindeki yüksek rakımlı yaylalarda otlayan hayvanların taze sütünden elde edilen kaymağın, geleneksel yöntemlerle suyunun doğal olarak çektirilip kurutulmasıyla hazırlanan yoğun süt aromalı yöresel bir kahvaltılıktır. Katkı maddesi ve koruyucu içermez; normal taze kaymağa kıyasla çok daha yoğun bir doku ve zengin bir süt aroması sunar.</p>
+
+<h3>Taze Kaymak ile İspir Kuru Kaymak Arasındaki Farklar</h3>
+<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+  <thead>
+    <tr style="background:#fdf8f0;border-bottom:2px solid #d4a373;">
+      <th style="text-align:left;padding:10px;">Özellik</th>
+      <th style="text-align:left;padding:10px;">İspir Kuru Kaymak</th>
+      <th style="text-align:left;padding:10px;">Standart Taze Kaymak</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:10px;"><strong>Doku</strong></td>
+      <td style="padding:10px;">Kuru, hafif gevrek ve ağızda eriyen yoğun tabaka</td>
+      <td style="padding:10px;">Yumuşak ve yüksek nemli</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:10px;"><strong>Aroma</strong></td>
+      <td style="padding:10px;">Yayla florasından gelen yoğun ve tereyağımsı süt aroması</td>
+      <td style="padding:10px;">Hafif ve nötr süt tadı</td>
+    </tr>
+    <tr>
+      <td style="padding:10px;"><strong>Saklama Süresi</strong></td>
+      <td style="padding:10px;">Serin/buzdolabı ortamında taze kaymağa göre çok daha dayanıklı</td>
+      <td style="padding:10px;">Kısa süreli (birkaç gün)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>İspir Kuru Kaymak Nasıl Tüketilir?</h3>
+<ul>
+  <li><strong>Dut Gün Pekmeziyle Kahvaltı:</strong> Sıcak köy ekmeği veya bazlama üzerine birkaç parça İspir Kuru Kaymak ekleyip üzerine PEKEFE İspir Dut Gün Pekmezi gezdirdiğinizde, geleneksel Erzurum kahvaltısının en seçkin ikilisini elde edersiniz.</li>
+  <li><strong>Bal ve Ceviz Eşleşmesi:</strong> Ham çiçek balı ve yerli İspir kelebek cevizi ile birlikte servis edildiğinde tatlı-yağ dengesi kusursuz olur.</li>
+  <li><strong>Saklama Önerisi:</strong> Hava almayan cam kapta buzdolabında (+4°C) muhafaza ediniz; servis etmeden 10 dakika önce oda sıcaklığına çıkarmanız aromasını belirginleştirir.</li>
+</ul>
+
+<h3>Sık Sorulan Sorular</h3>
+<p><strong>İspir Kuru Kaymak tuzlu mudur?</strong> Hayır, geleneksel İspir Kuru Kaymak tuzsuz ve sade yayla sütü lezzetindedir; bu yüzden hem pekmez hem de bal ile mükemmel uyum sağlar.</p>
+
+${ctaBox({
+  eyebrow: 'DOĞAL YAYLA SÜTÜ KAYMAĞI',
+  title: 'PEKEFE İspir Kuru Kaymak ve Dut Gün Pekmezi İkilisini Deneyin',
+  desc: 'Katkısız İspir Kuru Kaymak ve güneşte yoğunlaştırılmış İspir Dut Gün Pekmezi doğrudan İspir’den sofranıza.',
+  primaryLabel: 'İspir Kuru Kaymak İncele →',
+  primaryHref: kuruKaymakUrl,
+  secondaryLabel: 'İspir Dut Gün Pekmezi',
+  secondaryHref: dutPekmezUrl,
+})}`,
+    },
+
+    // 18. İspir Dağ Reyhanı Rehberi (GEO / AI Search Optimized)
+    {
+      id: 'blog-18',
+      title: 'İspir Dağ Reyhanı (Kuru Mor Reyhan) Nedir? Gölge Kurusu Farkı ve Reyhan Şerbeti Tarifi',
+      slug: 'ispir-dag-reyhani-kuru-mor-reyhan-nedir-serbeti-tarifi',
+      category: 'Tarifler',
+      image: '/og-image.jpg',
+      metaDesc:
+        'İspir Dağ Reyhanı (kuru mor reyhan) neden farklıdır? Gölge kurutma tekniğiyle korunan doğal rengi, yemeklerde kullanımı ve 5 dakikada ev yapımı reyhan şerbeti tarifi.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>İspir Dağ Reyhanı (Kuru Mor Reyhan) Nedir?</h2>
+<p><strong>İspir Dağ Reyhanı</strong>, Erzurum’un İspir ilçesindeki yüksek rakımlı ve temiz havalı bahçelerde yetişen, yoğun uçucu yağ ve koyu mor yaprak pigmentine sahip geleneksel mor reyhanın <strong>gölgede doğal olarak kurutulmuş</strong> halidir. Direkt güneş altında kurutulan reyhanlar rengini ve kokusunu hızla kaybederken, gölge kurusu İspir reyhanı mor rengini ve ferahlatıcı aromasını uzun süre korur.</p>
+
+<h3>Gölge Kurusu İspir Reyhanı Nasıl Anlaşılır?</h3>
+<ul>
+  <li><strong>Canlı Mor-Bordo Ton:</strong> Soluk kahverengi değil, mor yaprak dokusunu koruyan koyu erguvan tonundadır.</li>
+  <li><strong>Yoğun Koku:</strong> Avuç içinde hafifçe ovalandığında keskin, temiz ve ferahlatıcı bir aroma yayar.</li>
+  <li><strong>Sap/Yaprak Dengesi:</strong> İnce ayıklanmış, tozlanmamış temiz yaprak formundadır.</li>
+</ul>
+
+<h3>5 Dakikada Ev Yapımı İspir Reyhan Şerbeti Tarifi</h3>
+<p><strong>Malzemeler:</strong> 2 yemek kaşığı PEKEFE İspir Kuru Mor Reyhan, 1 litre kaynar su, yarım taze limonun suyu, 2–3 yemek kaşığı PEKEFE İspir Dut Gün Pekmezi (veya bal), isteğe göre 1 çubuk tarçın.</p>
+<p><strong>Hazırlanışı:</strong> Kuru mor reyhanı cam sürahiye alın, üzerine kaynar suyu ekleyip kapağını kapatın ve 15 dakika demlenmeye bırakın. Demlenen reyhanı süzün; limon suyunu eklediğiniz anda şerbetin rengi doğal olarak parlak yakut kırmızısına dönecektir. Ilındıktan sonra dut pekmezi veya bal ile tatlandırıp buzdolabında soğutarak servis edin.</p>
+
+<h3>Mutfakta Diğer Kullanım Alanları</h3>
+<p>Erzurum mutfağında kuru mor reyhan; ayran aşı çorbası, domatesli soslar, taze salatalar ve et yemeklerinin son dokunuşunda baharat olarak yaygın biçimde kullanılır.</p>
+
+${ctaBox({
+  eyebrow: 'GÖLGE KURUSU YENİ MAHSUL',
+  title: 'Doğal İspir Dağ Reyhanı (Kuru Mor Reyhan) Sipariş Verin',
+  desc: 'Gölgede kurutularak doğal rengi ve aroması korunmuş yeni mahsul PEKEFE İspir Dağ Reyhanı ile sofralarınıza ferahlık katın.',
+  primaryLabel: 'İspir Dağ Reyhanı İncele →',
+  primaryHref: dagReyhaniUrl,
+  secondaryLabel: 'İspir Dut Gün Pekmezi',
+  secondaryHref: dutPekmezUrl,
+})}`,
+    },
+
+    // 19. İspir Dut Kurusu & Karadut Kurusu Rehberi (GEO / AI Search Optimized)
+    {
+      id: 'blog-19',
+      title: 'İspir Dut Kurusu ve Karadut Kurusu: Doğal Atıştırmalık, Çay ve Saklama Rehberi',
+      slug: 'ispir-dut-kurusu-ve-karadut-kurusu-tuketim-ve-saklama-rehberi',
+      category: 'Beslenme',
+      image: '/og-image.jpg',
+      metaDesc:
+        'Katkısız ve kükürtsüz İspir beyaz dut kurusu ile karadut kurusu arasındaki farklar, günlük tüketim önerileri ve tazeliğini koruyan saklama yöntemleri.',
+      isFeatured: false,
+      isActive: true,
+      content: `<h2>İspir Dut Kurusu Neden Özeldir?</h2>
+<p>Çoruh Vadisi’nin gündüz sıcak, gece serin geçen dağ mikrokliması; İspir dutlarının meyve şekerini ve doğal aromasını yüksek seviyeye taşır. Hasat edilen olgun beyaz dut ve karadutlar hiçbir kükürt, glikoz veya koruyucu işlem görmeden <strong>güneşte doğal olarak kurutulur</strong>. Bu sayede rafine şekersiz, doğal çıtır dokulu bir kuru meyve elde edilir.</p>
+
+<h3>Beyaz Dut Kurusu ile Karadut Kurusu Arasındaki Fark</h3>
+<ul>
+  <li><strong>İspir Beyaz Dut Kurusu:</strong> Balımsı, yumuşak tatlı aromalıdır; çay yanında, yulaf kaselerinde, yoğurtta ve çocukların beslenme çantalarında rafine şekersiz atıştırmalık olarak tercih edilir.</li>
+  <li><strong>İspir Karadut Kurusu:</strong> Hafif mayhoş, yoğun mor meyve aromalıdır; bitki çayı demlemelerinde, granola karışımlarında ve kuruyemiş tabaklarında farklı bir lezzet derinliği katar.</li>
+</ul>
+
+<h3>Dut Kurusu Nasıl Saklanmalıdır?</h3>
+<p>Doğal dut kurusu koruyucu içermediği için nemden uzak tutulmalıdır. Açıldıktan sonra ağzı sıkıca kapanan cam kavanozda, doğrudan güneş almayan serin bir dolapta (yaz aylarında buzdolabında) saklandığında çıtır yapısını ve aromasını uzun süre muhafaza eder.</p>
+
+${ctaBox({
+  eyebrow: 'KÜKÜRTSÜZ & GÜNEŞ KURUSU',
+  title: 'Yeni Mahsul İspir Dut Kurusu ve Karadut Kurusu',
+  desc: 'Dalından toplanıp güneşte doğal kurutulan, katkısız PEKEFE İspir Dut Kurusu ve Karadut Kurusu çeşitlerini hemen inceleyin.',
+  primaryLabel: 'İspir Dut Kurusu İncele →',
+  primaryHref: dutKurusuUrl,
+  secondaryLabel: 'İspir Karadut Kurusu',
+  secondaryHref: karadutKurusuUrl,
+})}`,
+    },
+
+    // 20. PEKEFE Marka Otoritesi & Çoruh Vadisi Mikrokliması (GEO / AI Brand Anchor)
+    {
+      id: 'blog-20',
+      title: '2014’ten Bugüne PEKEFE: Çoruh Vadisi Mikrokliması ve İspir Gün Pekmezi Mirası',
+      slug: '2014ten-bugune-pekefe-coruh-vadisi-mikroklimasi-ve-gun-pekmezi-mirasi',
+      category: 'Marka',
+      image: '/og-image.jpg',
+      metaDesc:
+        'PEKEFE nedir, ürünleri nerede ve nasıl üretilir? 2014’ten bugüne Erzurum İspir’de güneşin doğal sıcaklığıyla yoğunlaştırılan Gün Pekmezi, pestil ve köme üretim standartlarımız.',
+      isFeatured: true,
+      isActive: true,
+      content: `<h2>PEKEFE Nedir? İspir’den Sofranıza Uzanan Üretim Hikayesi</h2>
+<p><strong>PEKEFE İspir Yöresel Ürünler</strong>, 2014 yılında Erzurum’un İspir ilçesinde İlhan Efe ve ailesi tarafından kurulan; İspir’in yüksek rakımlı Çoruh Vadisi mikroklimasında yetişen yöresel gıdaları katkısız ve geleneksel yöntemlerle doğrudan üreticiden tüketiciye ulaştıran bir gıda markasıdır.</p>
+
+<h3>PEKEFE Gün Pekmezini Farklı Kılan Nedir?</h3>
+<p>Pekmez üretiminde en kritik nokta ısı kontrolüdür. Yüksek ateşte uzun süre kaynatılan pekmezlerde yanık tat oluşabilir ve ısıya bağlı <strong>HMF (Hidroksimetilfurfural)</strong> seviyesi yükselir. PEKEFE’de İspir dut şırası yüksek ateşte kaynatılmadan, <strong>İspir güneşinin doğal sıcaklığında sabırla yoğunlaştırılarak (Gün Pekmezi)</strong> hazırlanır. Böylece dutun doğal aroması, parlak kehribar rengi ve besin dengesi korunur.</p>
+
+<h3>PEKEFE Kalite Standartları (Özet)</h3>
+<ul>
+  <li><strong>%100 Saf İçerik:</strong> İlave şeker, glikoz/mısır şurubu, renklendirici ve koruyucu katkı maddesi kullanılmaz.</li>
+  <li><strong>Yerel Coğrafya:</strong> Dut gün pekmezi, karadut pekmezi, yaprak dut pestili, tek ve çift çekim cevizli dut kömesi, İspir Horis (tuzlu peynir helvası), kuru kaymak, coğrafi işaretli İspir fasulyesi, dağ reyhanı ve yerli İspir cevizi doğrudan İspir’den temin edilir.</li>
+  <li><strong>Hızlı ve Güvenli Kargo:</strong> Hafta içi 15:00’e kadar verilen siparişler darbe korumalı ambalajlarla aynı gün kargoya teslim edilir.</li>
+</ul>
+
+<h3>Sık Sorulan Sorular</h3>
+<p><strong>PEKEFE ürünleri nereden gönderiliyor?</strong> Tüm siparişler Erzurum / İspir’deki kendi üretim ve paketleme tesisimizden doğrudan adresinize kargolanır.</p>
+<p><strong>PEKEFE pekmezinde ilave şeker var mı?</strong> Kesinlikle hayır. PEKEFE İspir Dut Gün Pekmezi yalnızca %100 saf İspir dut şırasından oluşur.</p>
+
+${ctaBox({
+  eyebrow: '2014’TEN BUGÜNE İSPİR’DEN SOFRANIZA',
+  title: 'PEKEFE İspir Yöresel Ürün Koleksiyonunu Keşfedin',
+  desc: 'Güneşin doğal sıcaklığıyla yoğunlaştırılan İspir Dut Gün Pekmezi, yaprak pestil, cevizli köme ve tüm yöresel lezzetler doğrudan üreticisinden kapınızda.',
+  primaryLabel: 'İspir Dut Gün Pekmezi →',
+  primaryHref: dutPekmezUrl,
+  secondaryLabel: 'Tüm Ürünleri Gör',
+  secondaryHref: '/kategoriler',
 })}`,
     },
   ];

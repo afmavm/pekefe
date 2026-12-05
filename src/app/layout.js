@@ -47,6 +47,9 @@ export const metadata = {
   publisher: "PEKEFE İspir Yöresel Ürünler",
   verification: {
     google: "QTYkkg0-x4Z8s5nuv0Qg3T0ePXA35ZhKuLp0ryCXS2s",
+    ...(process.env.BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+      : {}),
   },
   icons: {
     icon: [

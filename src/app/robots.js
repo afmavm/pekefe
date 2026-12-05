@@ -57,8 +57,8 @@ export default function robots() {
         disallow: disallowedPrivateRoutes,
       },
       {
-        userAgent: ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'],
-        allow: ['/', '/llms.txt', '/urun/', '/kategoriler', '/hikayemiz', '/tesisimiz', '/sss', '/blog/'],
+        userAgent: ['Bingbot', 'BingPreview', 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'],
+        allow: ['/', '/llms.txt', '/sitemap.xml', '/urun/', '/kategoriler', '/hikayemiz', '/tesisimiz', '/sss', '/blog/'],
         disallow: disallowedPrivateRoutes,
       },
       {

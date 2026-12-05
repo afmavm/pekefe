@@ -1274,6 +1274,12 @@
       "namedRegex": "^/api/admin/email\\-templates/test(?:/)?$"
     },
     {
+      "page": "/api/admin/indexnow",
+      "regex": "^/api/admin/indexnow(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/indexnow(?:/)?$"
+    },
+    {
       "page": "/api/admin/notifications",
       "regex": "^/api/admin/notifications(?:/)?$",
       "routeKeys": {},
@@ -2012,6 +2018,12 @@
       "namedRegex": "^/iletisim(?:/)?$"
     },
     {
+      "page": "/indexnow-key.txt",
+      "regex": "^/indexnow\\-key\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/indexnow\\-key\\.txt(?:/)?$"
+    },
+    {
       "page": "/kampanyalar",
       "regex": "^/kampanyalar(?:/)?$",
       "routeKeys": {},
@@ -2028,6 +2040,12 @@
       "regex": "^/kayit(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/kayit(?:/)?$"
+    },
+    {
+      "page": "/llms.txt",
+      "regex": "^/llms\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/llms\\.txt(?:/)?$"
     },
     {
       "page": "/login",

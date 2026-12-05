@@ -41,6 +41,9 @@ Disallow: /api/
 Disallow: /kategoriler?*
 Disallow: /*?q=*
 
+User-Agent: Bingbot
+User-Agent: BingPreview
+User-Agent: OAI-SearchBot
 User-Agent: GPTBot
 User-Agent: ChatGPT-User
 User-Agent: ClaudeBot
@@ -48,6 +51,7 @@ User-Agent: PerplexityBot
 User-Agent: Google-Extended
 Allow: /
 Allow: /llms.txt
+Allow: /sitemap.xml
 Allow: /urun/
 Allow: /kategoriler
 Allow: /hikayemiz

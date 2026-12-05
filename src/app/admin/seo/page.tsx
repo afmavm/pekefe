@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import SeoIssuesWidget from "@/components/SeoIssuesWidget";
+import BingIndexNowCard from "@/components/admin/BingIndexNowCard";
 
 // High-fidelity custom SVG icons for social channels compatible with all Lucide versions
 const InstagramIcon = ({ className }: { className?: string }) => (
@@ -909,6 +910,9 @@ export default function SeoAdminPage() {
           </div>
         </div>
       )}
+
+      {/* Bing, Copilot & IndexNow Merkezi */}
+      <BingIndexNowCard />
     </div>
   );
 }

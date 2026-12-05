@@ -153,6 +153,15 @@ export async function POST(request: Request) {
     const updatedDisk = [newPost, ...diskPosts.filter((p: any) => p.slug !== slug)];
     writeLocalBlogPostsFallback(updatedDisk);
 
+    // Bing / IndexNow arka plan bildirimi (non-blocking)
+    if (newPost.isActive) {
+      import("@/lib/indexnow")
+        .then(({ submitIndexNowUrls }) =>
+          submitIndexNowUrls([`/blog/${newPost.slug}`, "/blog"], "blog_create")
+        )
+        .catch(() => {});
+    }
+
     // Try DB insert safely (ensure LONGTEXT column first so MySQL never truncates at 191 chars)
     try {
       await prisma.$executeRawUnsafe(

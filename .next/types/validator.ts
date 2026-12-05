@@ -1199,6 +1199,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/admin/indexnow/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/indexnow">> = Specific
+  const handler = {} as typeof import("../../src/app/api/admin/indexnow/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/admin/notifications/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/notifications">> = Specific
@@ -2463,6 +2472,24 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/google-merchant.xml">> = Specific
   const handler = {} as typeof import("../../src/app/google-merchant.xml/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/indexnow-key.txt/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/indexnow-key.txt">> = Specific
+  const handler = {} as typeof import("../../src/app/indexnow-key.txt/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/llms.txt/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/llms.txt">> = Specific
+  const handler = {} as typeof import("../../src/app/llms.txt/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

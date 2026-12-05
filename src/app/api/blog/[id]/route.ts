@@ -86,6 +86,15 @@ export async function PUT(
       console.warn('[BLOG PUT] Blogger auto-sync warning:', syncErr);
     }
 
+    // 4. Bing / IndexNow arka plan bildirimi (non-blocking)
+    if (updatedItem?.slug) {
+      import("@/lib/indexnow")
+        .then(({ submitIndexNowUrls }) =>
+          submitIndexNowUrls([`/blog/${updatedItem.slug}`, "/blog"], "blog_update")
+        )
+        .catch(() => {});
+    }
+
     return NextResponse.json({ ...updatedItem, bloggerSync });
   } catch (error: any) {
     console.error('Blog PUT error:', error);

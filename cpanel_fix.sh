@@ -48,6 +48,11 @@ generate_htaccess() {
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # 0. GÜVENLİK DUVARI: .env, .git, gizli dosyalar, data/ JSON veritabanları ve /uploads/ içinde script erişimini kesin engelle
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+    RewriteRule ^data(/|$) - [F,L]
+    RewriteRule ^uploads/.*\.(php\d?|phtml|phar|html?|xhtml|svg|js|mjs|sh)$ - [F,L,NC]
+
     # 1. PayTR Callback / Webhook bildirimlerini HTTPS yönlendirmesine veya suPHP'ye takılmadan doğrudan Port 4000 Webhook API'sine ilet
     RewriteRule ^(paytr_callback\.php|callback\.php|api/webhooks/paytr|api/paytr/callback|api/checkout/callback|api/payment/callback)/?$ http://127.0.0.1:4000/api/webhooks/paytr [P,L]
 
@@ -55,14 +60,24 @@ generate_htaccess() {
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-    # 3. Skip proxy ONLY for actual static asset files (NEVER skip .php so suPHP 500 error cannot occur)
+    # 3. Skip proxy ONLY for actual static asset files (NEVER skip .php or .json so suPHP 500 or JSON DB exposure cannot occur)
     RewriteCond %{REQUEST_FILENAME} -f
-    RewriteCond %{REQUEST_URI} \.(jpg|jpeg|png|gif|webp|avif|ico|svg|mp4|webm|woff|woff2|css|js|json|xml|txt|ttf|eot)$ [NC]
+    RewriteCond %{REQUEST_URI} \.(jpg|jpeg|png|gif|webp|avif|ico|svg|mp4|webm|woff|woff2|css|js|xml|txt|ttf|eot)$ [NC]
     RewriteRule ^ - [L]
 
     # 4. Proxy ALL page and API requests to PM2 Node.js process (pekefe-app) on Port 4000
     RewriteRule ^(.*)$ http://127.0.0.1:4000/$1 [P,L]
 </IfModule>
+
+<FilesMatch "^(\.env|\.git|package\.json|package-lock\.json|tsconfig\.json|next\.config\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
 <IfModule mod_headers.c>
     # Allow CORS for mobile app WebViews and PayTR callbacks

@@ -4,7 +4,13 @@ import { createPayTRToken } from '@/lib/paytr';
 import { generateNextOrderId } from '@/lib/b2b-helpers';
 import { withRateLimit } from '@/lib/rate-limit';
 import { readLocalProducts } from '@/lib/jsonProductDb';
-import { resolveWebRetailPrice } from '@/lib/pricing-resolver';
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/authOptions';
+import {
+  resolveWebRetailPrice,
+  resolveB2BBasePrice,
+  isEligibleB2BUser,
+} from '@/lib/pricing-resolver';
 import fs from 'fs';
 import path from 'path';
 
@@ -42,6 +48,7 @@ export async function POST(request: NextRequest) {
     const {
       cart,
       cartTotal,
+      couponCode = '',
       name,
       phone,
       email,
@@ -60,6 +67,20 @@ export async function POST(request: NextRequest) {
     if (!name || !phone || !address || !city) {
       return NextResponse.json({ error: 'Lütfen teslimat adresi bilgilerini eksiksiz doldurunuz.' }, { status: 400 });
     }
+
+    // Oturum açık B2B bayi kontrolü (sunucu tarafı fiyatlandırma için)
+    let isB2BUser = false;
+    try {
+      const session = await getServerSession(authOptions);
+      const sessionEmail = String(session?.user?.email || '').trim().toLowerCase();
+      if (sessionEmail) {
+        const [dbUser, customerAcc] = await Promise.all([
+          prisma.user.findUnique({ where: { email: sessionEmail } }).catch(() => null),
+          prisma.currentAccount.findFirst({ where: { email: sessionEmail } }).catch(() => null),
+        ]);
+        isB2BUser = isEligibleB2BUser(dbUser, customerAcc);
+      }
+    } catch {}
 
     // 🛡️ SERVER-SIDE REAL-TIME STOCK & PRICE VALIDATION LAYER (Live Prisma DB first, local JSON fallback)
     // Asla istemciden gelen item.price veya cartTotal değerine güvenme!
@@ -166,9 +187,17 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // 🛡️ Sunucu tarafı kesin fiyat hesaplama (stem/varyant veritabanı fiyatından)
-      const variantPrice = matchedVariant ? Number(matchedVariant.price || 0) : 0;
-      const resolvedUnitPrice = variantPrice > 0 ? variantPrice : Number(resolveWebRetailPrice(dbProduct) || 0);
+      // 🛡️ Sunucu tarafı kesin fiyat hesaplama (ürün/varyant veritabanı fiyatından)
+      let vAttrsObj: any = matchedVariant?.attributes || {};
+      if (typeof vAttrsObj === 'string') {
+        try { vAttrsObj = JSON.parse(vAttrsObj); } catch { vAttrsObj = {}; }
+      }
+      const variantWebPrice = matchedVariant ? Number(matchedVariant.price || 0) : 0;
+      const variantB2bPrice = matchedVariant ? Number(matchedVariant.b2bPrice ?? vAttrsObj?.b2bPrice ?? 0) : 0;
+      const webRetailVal = variantWebPrice > 0 ? variantWebPrice : Number(resolveWebRetailPrice(dbProduct) || 0);
+      const resolvedUnitPrice = isB2BUser
+        ? (variantB2bPrice > 0 ? variantB2bPrice : Number(resolveB2BBasePrice(dbProduct) || webRetailVal))
+        : webRetailVal;
       if (!Number.isFinite(resolvedUnitPrice) || resolvedUnitPrice <= 0) {
         return NextResponse.json(
           { error: `"${dbProduct.name}" ürünü için geçerli fiyat bulunamadı.` },
@@ -201,7 +230,66 @@ export async function POST(request: NextRequest) {
     if (!Number.isFinite(rawShippingFee) || rawShippingFee < 0 || rawShippingFee > 2000) {
       return NextResponse.json({ error: 'Geçersiz kargo ücreti.' }, { status: 400 });
     }
-    const verifiedShippingFee = verifiedItemsSubtotal >= 5000 ? 0 : Math.round(rawShippingFee * 100) / 100;
+    let verifiedShippingFee = verifiedItemsSubtotal >= 5000 ? 0 : Math.round(rawShippingFee * 100) / 100;
+
+    // 🛡️ Sunucu tarafı kupon doğrulaması (geçerli kuponlar PayTR tutarına doğru yansır, sahte indirim engellenir)
+    let verifiedCouponDiscount = 0;
+    const cleanCouponCode = String(couponCode || '').trim().toUpperCase();
+    if (cleanCouponCode && !isB2BUser) {
+      let matchedCoupon: any = null;
+      let matchedCampaign: any = null;
+      try {
+        matchedCoupon = await prisma.coupon.findUnique({ where: { code: cleanCouponCode } });
+      } catch {}
+
+      if (matchedCoupon && matchedCoupon.isActive) {
+        const notExpired = !matchedCoupon.expiresAt || new Date() <= new Date(matchedCoupon.expiresAt);
+        const withinLimit = !matchedCoupon.maxUses || matchedCoupon.uses < matchedCoupon.maxUses;
+        const meetsMin = verifiedItemsSubtotal >= (matchedCoupon.minCartAmount || 0);
+        if (notExpired && withinLimit && meetsMin) {
+          verifiedCouponDiscount =
+            matchedCoupon.discountType === 'PERCENTAGE'
+              ? (verifiedItemsSubtotal * Number(matchedCoupon.discountValue || 0)) / 100
+              : Number(matchedCoupon.discountValue || 0);
+        }
+      } else {
+        try {
+          matchedCampaign = await prisma.campaign.findUnique({ where: { code: cleanCouponCode } });
+        } catch {}
+        if (!matchedCampaign) {
+          const campaignsFile = path.join(process.cwd(), 'data', 'campaigns.json');
+          if (fs.existsSync(campaignsFile)) {
+            try {
+              const list = JSON.parse(fs.readFileSync(campaignsFile, 'utf-8'));
+              if (Array.isArray(list)) {
+                matchedCampaign = list.find(
+                  (c: any) => c.code && String(c.code).toUpperCase() === cleanCouponCode && c.isActive
+                );
+              }
+            } catch {}
+          }
+        }
+        if (matchedCampaign && matchedCampaign.isActive) {
+          const nowStr = new Date().toISOString().split('T')[0];
+          const inDate =
+            (!matchedCampaign.startDate || nowStr >= String(matchedCampaign.startDate)) &&
+            (!matchedCampaign.endDate || nowStr <= String(matchedCampaign.endDate));
+          const withinLimit = !matchedCampaign.maxUses || (matchedCampaign.usedCount || 0) < matchedCampaign.maxUses;
+          const meetsMin = verifiedItemsSubtotal >= Number(matchedCampaign.minOrder || 0);
+          if (inDate && withinLimit && meetsMin) {
+            const cVal = Number(matchedCampaign.value || 0);
+            if (matchedCampaign.type === 'percentage') {
+              verifiedCouponDiscount = (verifiedItemsSubtotal * cVal) / 100;
+            } else if (matchedCampaign.type === 'fixed') {
+              verifiedCouponDiscount = cVal;
+            } else if (matchedCampaign.type === 'free_shipping') {
+              verifiedShippingFee = 0;
+            }
+          }
+        }
+      }
+      verifiedCouponDiscount = Math.round(Math.min(Math.max(0, verifiedCouponDiscount), verifiedItemsSubtotal) * 100) / 100;
+    }
 
     // Extract customer IP robustly across proxies, Cloudflare, cPanel Apache and frontend detection
     const cfIp = request.headers.get('cf-connecting-ip');
@@ -226,7 +314,18 @@ export async function POST(request: NextRequest) {
     const fullAddress = `${address}${district ? `, ${district}` : ''} / ${city}`;
 
     // PayTR Basket Format (tamamen sunucu tarafında doğrulanmış fiyat ve adetlerden)
-    const paytrBasket = [...verifiedPaytrBasket];
+    // Kupon indirimi varsa PayTR sepet toplamı ile payment_amount kuruşuna kadar eşleşecek şekilde kalemlere oranlanır
+    const discountedSubtotal = Math.round(Math.max(1, verifiedItemsSubtotal - verifiedCouponDiscount) * 100) / 100;
+    const paytrBasket: Array<{ name: string; price: number; quantity: number }> =
+      verifiedCouponDiscount > 0
+        ? [
+            {
+              name: `PEKEFE Sipariş (${cleanCouponCode} İndirimli)`,
+              price: discountedSubtotal,
+              quantity: 1,
+            },
+          ]
+        : [...verifiedPaytrBasket];
 
     if (verifiedShippingFee > 0) {
       paytrBasket.push({
@@ -236,7 +335,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const grandTotal = Math.round((verifiedItemsSubtotal + verifiedShippingFee) * 100) / 100;
+    const grandTotal = Math.round((discountedSubtotal + verifiedShippingFee) * 100) / 100;
 
     // PayTR requires unique merchant_oid per attempt so previously used IDs never invalidate
     const paytrMerchantOid = `${customOrderId}T${Date.now()}`;

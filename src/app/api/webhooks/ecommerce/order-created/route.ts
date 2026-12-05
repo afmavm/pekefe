@@ -24,17 +24,23 @@ export async function POST(request: NextRequest) {
     const signature = request.headers.get('x-webhook-signature') || request.headers.get('x-wc-webhook-signature');
     const authHeader = request.headers.get('authorization');
     
-    const secret = process.env.ECOMMERCE_WEBHOOK_SECRET || 'pekefe_webhook_secret_2026';
-    const expectedToken = process.env.ECOMMERCE_WEBHOOK_TOKEN || 'pekefe_auth_token_2026';
+    const secret = process.env.ECOMMERCE_WEBHOOK_SECRET;
+    const expectedToken = process.env.ECOMMERCE_WEBHOOK_TOKEN;
+
+    if (!secret && !expectedToken) {
+      return NextResponse.json({ error: 'Webhook güvenlik anahtarı yapılandırılmamış.' }, { status: 503 });
+    }
 
     let isAuthorized = false;
 
-    if (signature) {
+    if (signature && secret) {
       const calculatedHash = crypto.createHmac('sha256', secret).update(payloadText).digest('base64');
-      if (calculatedHash === signature) {
+      const sigBuf = Buffer.from(signature);
+      const calcBuf = Buffer.from(calculatedHash);
+      if (sigBuf.length === calcBuf.length && crypto.timingSafeEqual(sigBuf, calcBuf)) {
         isAuthorized = true;
       }
-    } else if (authHeader === `Bearer ${expectedToken}`) {
+    } else if (expectedToken && authHeader === `Bearer ${expectedToken}`) {
       isAuthorized = true;
     }
 

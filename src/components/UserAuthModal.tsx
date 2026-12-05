@@ -33,6 +33,9 @@ export default function UserAuthModal({ isOpen, onClose, defaultTab = "login" }:
   const [regPhone, setRegPhone] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotCode, setForgotCode] = useState("");
+  const [forgotCodeSending, setForgotCodeSending] = useState(false);
+  const [forgotCodeSent, setForgotCodeSent] = useState(false);
   const [forgotNewPassword, setForgotNewPassword] = useState("");
   const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -144,9 +147,39 @@ export default function UserAuthModal({ isOpen, onClose, defaultTab = "login" }:
     }
   };
 
+  const handleSendForgotCode = async () => {
+    if (!forgotEmail.trim()) {
+      toast.error("Önce kayıtlı e-posta adresinizi girin.");
+      return;
+    }
+    setForgotCodeSending(true);
+    try {
+      const res = await fetch("/api/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setForgotCodeSent(true);
+        toast.success("6 haneli doğrulama kodu e-posta adresinize gönderildi.");
+      } else {
+        toast.error(data.error || "Doğrulama kodu gönderilemedi.");
+      }
+    } catch {
+      toast.error("Sunucu bağlantı hatası oluştu.");
+    } finally {
+      setForgotCodeSending(false);
+    }
+  };
+
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail.trim()) return;
+    if (!forgotCode.trim() || !/^\d{6}$/.test(forgotCode.trim())) {
+      toast.error("Lütfen e-postanıza gelen 6 haneli doğrulama kodunu girin.");
+      return;
+    }
     if (!forgotNewPassword || forgotNewPassword.length < 6) {
       toast.error("Yeni şifre en az 6 karakter olmalıdır.");
       return;
@@ -162,6 +195,7 @@ export default function UserAuthModal({ isOpen, onClose, defaultTab = "login" }:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: forgotEmail.trim(),
+          resetCode: forgotCode.trim(),
           newPassword: forgotNewPassword,
         }),
       });
@@ -172,6 +206,8 @@ export default function UserAuthModal({ isOpen, onClose, defaultTab = "login" }:
         setLoginPassword(forgotNewPassword);
         setAuthTab("login");
         setForgotEmail("");
+        setForgotCode("");
+        setForgotCodeSent(false);
         setForgotNewPassword("");
         setForgotConfirmPassword("");
       } else {
@@ -429,18 +465,44 @@ export default function UserAuthModal({ isOpen, onClose, defaultTab = "login" }:
                 <label className="block text-sm font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wide select-none" htmlFor="forgot-email">
                   E-posta Adresi <span className="text-[#F4B400]">*</span>
                 </label>
-                <div className="relative group">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-zinc-550 group-focus-within:text-[#F4B400] transition-colors pointer-events-none" />
-                  <input
-                    type="email"
-                    id="forgot-email"
-                    required
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="ornek@domain.com"
-                    className="w-full h-14 bg-slate-50 dark:bg-[#242428] border border-slate-200 dark:border-zinc-700 rounded-xl pl-12 pr-4 text-[15px] font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400]/20 outline-none transition-all"
-                  />
+                <div className="flex gap-2">
+                  <div className="relative group flex-1">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-zinc-550 group-focus-within:text-[#F4B400] transition-colors pointer-events-none" />
+                    <input
+                      type="email"
+                      id="forgot-email"
+                      required
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      placeholder="ornek@domain.com"
+                      className="w-full h-14 bg-slate-50 dark:bg-[#242428] border border-slate-200 dark:border-zinc-700 rounded-xl pl-12 pr-4 text-[15px] font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400]/20 outline-none transition-all"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={forgotCodeSending}
+                    onClick={handleSendForgotCode}
+                    className="h-14 px-4 rounded-xl bg-slate-900 dark:bg-zinc-800 hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wide whitespace-nowrap cursor-pointer disabled:opacity-50"
+                  >
+                    {forgotCodeSending ? "Gönderiliyor..." : forgotCodeSent ? "Tekrar Gönder" : "Kod Gönder"}
+                  </button>
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wide select-none">
+                  6 Haneli E-posta Doğrulama Kodu <span className="text-[#F4B400]">*</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={forgotCode}
+                  onChange={(e) => setForgotCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="E-postanıza gelen 6 haneli kod"
+                  className="w-full h-14 bg-slate-50 dark:bg-[#242428] border border-slate-200 dark:border-zinc-700 rounded-xl px-4 text-[15px] font-bold tracking-[0.25em] text-slate-900 dark:text-white placeholder-slate-400 placeholder:tracking-normal dark:placeholder-zinc-500 focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400]/20 outline-none transition-all"
+                />
               </div>
 
               <div className="space-y-2">

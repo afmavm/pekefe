@@ -679,6 +679,7 @@ export default function Odeme() {
             quantity: Number(item.quantity),
           })),
           cartTotal: grandTotal,
+          couponCode: appliedCoupon?.code || undefined,
           shippingFee: shippingCost,
           selectedCarrierName: selectedCarrier,
           shippingAddress: {

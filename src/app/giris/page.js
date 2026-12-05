@@ -35,6 +35,8 @@ function GirisForm() {
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetCurrentPassword, setResetCurrentPassword] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [resetCodeSending, setResetCodeSending] = useState(false);
   const [resetNewPassword, setResetNewPassword] = useState("");
   const [resetConfirmPassword, setResetConfirmPassword] = useState("");
   const [showResetPassword, setShowResetPassword] = useState(false);
@@ -44,10 +46,39 @@ function GirisForm() {
     setToast({ isOpen: true, message, type });
   };
 
+  const handleSendResetCode = async () => {
+    if (!resetEmail.trim()) {
+      showNotification("Önce kayıtlı e-posta adresinizi giriniz.", "error");
+      return;
+    }
+    setResetCodeSending(true);
+    try {
+      const res = await fetch("/api/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showNotification("6 haneli doğrulama kodu e-posta adresinize gönderildi.", "success");
+      } else {
+        showNotification(data.error || "Doğrulama kodu gönderilemedi.", "error");
+      }
+    } catch {
+      showNotification("Sunucu bağlantı hatası oluştu.", "error");
+    } finally {
+      setResetCodeSending(false);
+    }
+  };
+
   const handleResetPasswordSubmit = async (e) => {
     e.preventDefault();
     if (!resetEmail.trim()) {
       showNotification("Lütfen e-posta adresinizi giriniz.", "error");
+      return;
+    }
+    if (!resetCurrentPassword.trim() && !/^\d{6}$/.test(resetCode.trim())) {
+      showNotification("Lütfen mevcut şifrenizi veya e-postanıza gönderilen 6 haneli doğrulama kodunu giriniz.", "error");
       return;
     }
     if (!resetNewPassword || resetNewPassword.length < 6) {
@@ -67,6 +98,7 @@ function GirisForm() {
         body: JSON.stringify({
           email: resetEmail.trim(),
           currentPassword: resetCurrentPassword || undefined,
+          resetCode: resetCode.trim() || undefined,
           newPassword: resetNewPassword,
         }),
       });
@@ -77,6 +109,7 @@ function GirisForm() {
         setPassword(resetNewPassword);
         setIsResetModalOpen(false);
         setResetCurrentPassword("");
+        setResetCode("");
         setResetNewPassword("");
         setResetConfirmPassword("");
       } else {
@@ -382,23 +415,46 @@ function GirisForm() {
             <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Kayıtlı E-posta Adresiniz *</label>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    placeholder="adiniz@eposta.com"
+                    className="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#6b1d2f] outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={resetCodeSending}
+                    onClick={handleSendResetCode}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer border-none disabled:opacity-50"
+                  >
+                    {resetCodeSending ? "Gönderiliyor..." : "Kod Gönder"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">6 Haneli E-posta Doğrulama Kodu (veya Mevcut Şifre)</label>
                 <input
-                  type="email"
-                  required
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="adiniz@eposta.com"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#6b1d2f] outline-none"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="E-postanıza gelen 6 haneli kod"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold tracking-[0.2em] text-slate-900 placeholder:tracking-normal focus:bg-white focus:border-[#6b1d2f] outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Mevcut Şifre (Biliyorsanız)</label>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Mevcut Şifre (Kod yerine biliyorsanız)</label>
                 <input
                   type={showResetPassword ? "text" : "password"}
                   value={resetCurrentPassword}
                   onChange={(e) => setResetCurrentPassword(e.target.value)}
-                  placeholder="Opsiyonel doğrulama"
+                  placeholder="Mevcut şifreniz"
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#6b1d2f] outline-none"
                 />
               </div>

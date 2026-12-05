@@ -474,19 +474,8 @@ export default function CargoPage() {
             <p style="margin: 1.5mm 0 0 0; font-size: 11px; font-weight: 900;">TEL: ${o.phone || "Belirtilmedi"}</p>
           </div>
 
-          <!-- 4. SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ) -->
-          <div style="border: 1.5px solid #000; margin-top: 2mm; padding: 2mm; box-sizing: border-box;">
-            <div style="font-size: 7.5px; font-weight: 900; letter-spacing: 0.5px; border-bottom: 1px solid #000; padding-bottom: 0.8mm; margin-bottom: 1mm; display: flex; justify-content: space-between;">
-              <span>SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ)</span>
-              <span>MİKTAR</span>
-            </div>
-            <table style="width: 100%; border-collapse: collapse; font-size: 8px; line-height: 1.25;">
-              ${itemsHtml}
-            </table>
-          </div>
-
-          <!-- 4.5 HASSAS GIDA & ÖNCELİKLİ SEVKİYAT KARGO UYARI BANDI -->
-          <div style="border: 2px solid #000; margin-top: 1.5mm; box-sizing: border-box; text-align: center;">
+          <!-- 4. HASSAS GIDA & ÖNCELİKLİ SEVKİYAT KARGO UYARI BANDI -->
+          <div style="border: 2px solid #000; margin-top: 2mm; box-sizing: border-box; text-align: center;">
             <div style="background: #000; color: #fff; padding: 1.3mm 1.5mm; font-size: 9.4px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.15; white-space: nowrap;">
               ▲ DİKKAT: HASSAS GIDA &amp; CAM AMBALAJ — KIRILIR ▲
             </div>
@@ -538,10 +527,21 @@ export default function CargoPage() {
             </div>
           </div>
 
-          <!-- 7. OPERASYON BİLGİLERİ (FOOTER) -->
+          <!-- 7. OPERASYON BİLGİLERİ -->
           <div style="border-top: 1px solid #cbd5e1; padding-top: 1mm; margin-top: 1mm; font-size: 6.5px; font-weight: 700; display: flex; justify-content: space-between; color: #64748b;">
             <span>Oluşturan: Sistem Admin</span>
             <span>Yazdırma: ${new Date().toLocaleString("tr-TR")}</span>
+          </div>
+
+          <!-- 8. SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ - EN ALT BÖLÜM) -->
+          <div style="border: 1.5px solid #000; margin-top: 2mm; padding: 2mm; box-sizing: border-box; color: #000;">
+            <div style="font-size: 7.5px; font-weight: 900; letter-spacing: 0.5px; border-bottom: 1px solid #000; padding-bottom: 0.8mm; margin-bottom: 1mm; display: flex; justify-content: space-between;">
+              <span>SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ)</span>
+              <span>MİKTAR</span>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 8px; line-height: 1.25;">
+              ${itemsHtml}
+            </table>
           </div>
 
         </div>

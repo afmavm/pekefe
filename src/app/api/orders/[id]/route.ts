@@ -1,7 +1,20 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma, withTimeout } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helpers';
 import { cancelOrderWithSideEffects } from '@/lib/orderCancellation';
+import { readLocalOrders, updateLocalOrderStatus } from '@/lib/jsonOrderDb';
+
+function buildOrderIdCandidates(rawId: string): string[] {
+  const clean = String(rawId || '').trim().replace(/^#/, '');
+  const stripped = clean.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  const candidates = new Set<string>([clean, stripped]);
+  const pkfMatch = stripped.match(/^(PKF|B2B|B2C|ORD)(\d{4})(\d+)$/);
+  if (pkfMatch) {
+    candidates.add(`${pkfMatch[1]}-${pkfMatch[2]}-${pkfMatch[3]}`);
+    candidates.add(`${pkfMatch[1]}${pkfMatch[2]}${pkfMatch[3]}`);
+  }
+  return Array.from(candidates).filter(Boolean);
+}
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -66,35 +79,91 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       });
     }
 
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: { currentAccount: true }
-    });
+    const idCandidates = buildOrderIdCandidates(orderId);
+    const normTarget = orderId.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
 
-    if (!order) {
+    const order: any = await withTimeout(
+      prisma.order.findFirst({
+        where: { id: { in: idCandidates } },
+        include: { currentAccount: true }
+      }),
+      3000,
+      null
+    );
+
+    const localOrders = readLocalOrders();
+    const localOrder = localOrders.find((lo) => {
+      const loNorm = String(lo.id || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      const loNumNorm = String(lo.orderNumber || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      return idCandidates.includes(lo.id) || loNorm === normTarget || (loNumNorm && loNumNorm === normTarget);
+    }) || null;
+
+    if (!order && !localOrder) {
       return NextResponse.json({ error: 'Sipariş bulunamadı.' }, { status: 404 });
     }
 
-    // ── Özet güncelleme (kargo bilgisi) ──────────────────────────
-    let cleanSummary = order.summary || "";
-    if (cleanSummary.startsWith("[")) {
-      cleanSummary = cleanSummary.replace(/^\[[^\]]+\]\s*/, "");
+    // ── Özet & Kargo bilgisi güncelleme (mevcut kargo firmasını koru, takip numarasını kaydet) ──
+    const currentSummary = String(order?.summary || localOrder?.summary || '');
+    const existingBracketMatch = currentSummary.match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
+    const existingCargo = existingBracketMatch?.[1]?.trim() || localOrder?.cargoCompany || '';
+    const existingTracking = existingBracketMatch?.[2]?.trim() || localOrder?.trackingNo || '';
+
+    let cleanSummary = currentSummary;
+    if (cleanSummary.startsWith('[')) {
+      cleanSummary = cleanSummary.replace(/^\[[^\]]+\]\s*/, '');
     }
+
+    const resolvedCargo =
+      cargoCompany !== undefined && String(cargoCompany).trim()
+        ? String(cargoCompany).trim()
+        : existingCargo;
+    const resolvedTracking =
+      trackingNo !== undefined
+        ? String(trackingNo).trim()
+        : existingTracking;
+
     let newSummary = cleanSummary;
-    if (cargoCompany) {
-      newSummary = trackingNo
-        ? `[${cargoCompany} | ${trackingNo}] ${cleanSummary}`
-        : `[${cargoCompany}] ${cleanSummary}`;
+    if (resolvedCargo && resolvedTracking) {
+      newSummary = `[${resolvedCargo} | ${resolvedTracking}] ${cleanSummary}`.trim();
+    } else if (resolvedCargo) {
+      newSummary = `[${resolvedCargo}] ${cleanSummary}`.trim();
+    } else if (resolvedTracking) {
+      newSummary = `[Kargo | ${resolvedTracking}] ${cleanSummary}`.trim();
     }
 
-    const newStatus = status || order.status;
+    const currentStatus = order?.status || localOrder?.status || 'Yeni';
+    const newStatus = status || currentStatus;
 
+    // 0) Yerel JSON sipariş veritabanını daima senkronize güncelle (GET /api/orders buradan öncelikli okur!)
+    const localTargetId = localOrder?.id || order?.id || orderId;
+    updateLocalOrderStatus(localTargetId, {
+      status: newStatus,
+      summary: newSummary,
+      ...(resolvedCargo ? { cargoCompany: resolvedCargo } : {}),
+      trackingNo: resolvedTracking,
+    });
+
+    // Eğer sipariş yalnızca yerel JSON'da varsa hemen başarılı yanıt dön
+    if (!order) {
+      return NextResponse.json({
+        success: true,
+        order: {
+          id: localTargetId,
+          status: newStatus,
+          summary: newSummary,
+          cargoCompany: resolvedCargo,
+          trackingNo: resolvedTracking,
+        },
+      });
+    }
+
+    const dbOrderId = order.id;
     let invoiceCreatedId: string | null = null;
 
     const result = await prisma.$transaction(async (tx) => {
       // 1) Siparişi güncelle
       const updatedOrder = await tx.order.update({
-        where: { id: orderId },
+        where: { id: dbOrderId },
         data: { status: newStatus, summary: newSummary }
       });
 
@@ -109,7 +178,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       ) {
         // Bu sipariş için zaten fatura var mı?
         const existingInvoice = await tx.invoice.findFirst({
-          where: { orderId: orderId }
+          where: { orderId: dbOrderId }
         });
 
         if (!existingInvoice && order.currentAccountId) {
@@ -124,7 +193,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
           const newInv = await tx.invoice.create({
             data: {
-              orderId:          orderId,
+              orderId:          dbOrderId,
               currentAccountId: order.currentAccountId,
               date:             new Date(),
               dueDate:          dueDate,
@@ -132,7 +201,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
               taxAmount:        Number(kdvTutar.toFixed(2)),
               status:           "KESILDI",
               type:             order.type === "B2B" ? "SATIS" : "SATIS",
-              notes:            `Sipariş #${orderId} için otomatik oluşturuldu.`,
+              notes:            `Sipariş #${dbOrderId} için otomatik oluşturuldu.`,
               items:            [{
                 name:        cleanSummary || "Sipariş Kalemi",
                 quantity:    1,

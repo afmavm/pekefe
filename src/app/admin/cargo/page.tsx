@@ -784,24 +784,31 @@ export default function CargoPage() {
   }, [activeTab]);
 
   // Save single cargo assignments
-  const handleSaveCargo = async (orderId: string) => {
+  const handleSaveCargo = async (orderId: string, currentStatus?: string) => {
     setSavingOrderCargo(true);
     try {
-      const res = await fetch(`/api/orders/${orderId}`, {
+      const targetStatus =
+        currentStatus && /teslim|tamam/i.test(currentStatus)
+          ? currentStatus
+          : "Kargolandı";
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          cargoCompany: editOrderData.cargoCompany,
-          trackingNo: editOrderData.trackingNo,
-          status: "Kargolandı",
+          cargoCompany: editOrderData.cargoCompany.trim(),
+          trackingNo: editOrderData.trackingNo.trim(),
+          status: targetStatus,
         }),
       });
-      if (!res.ok) throw new Error();
-      toast.success("Kargo bilgisi başarıyla kaydedildi");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Kaydedilemedi");
+      }
+      toast.success("Kargo takip numarası başarıyla kaydedildi");
       setEditingOrderId(null);
       fetchOrders();
-    } catch {
-      toast.error("Kaydedilemedi");
+    } catch (err: any) {
+      toast.error(err?.message || "Kaydedilemedi");
     } finally {
       setSavingOrderCargo(false);
     }
@@ -1454,13 +1461,36 @@ export default function CargoPage() {
                                 </div>
                               ) : (
                                 <div className="flex flex-col items-start gap-1">
-                                  <span className="font-mono text-xs font-semibold text-slate-800">{order.trackingNo ?? <span className="text-slate-300">—</span>}</span>
-                                  {order.trackingNo && (
-                                    <button 
-                                      onClick={() => handleTrackCargo(order.trackingNo!, order.cargoCompany || "")}
-                                      className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-orange-600 hover:bg-amber-100 transition cursor-pointer"
+                                  {order.trackingNo ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        title="Takip numarasını düzenle"
+                                        onClick={() => {
+                                          setEditingOrderId(order.id);
+                                          setEditOrderData({ cargoCompany: order.cargoCompany ?? "", trackingNo: order.trackingNo ?? "" });
+                                        }}
+                                        className="font-mono text-xs font-semibold text-slate-800 hover:text-orange-600 transition cursor-pointer bg-transparent border-none p-0 text-left"
+                                      >
+                                        {order.trackingNo}
+                                      </button>
+                                      <button 
+                                        onClick={() => handleTrackCargo(order.trackingNo!, order.cargoCompany || "")}
+                                        className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-orange-600 hover:bg-amber-100 transition cursor-pointer"
+                                      >
+                                        API Sorgula
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingOrderId(order.id);
+                                        setEditOrderData({ cargoCompany: order.cargoCompany ?? "", trackingNo: "" });
+                                      }}
+                                      className="inline-flex items-center gap-1 rounded-lg border border-dashed border-orange-300 bg-orange-50/70 px-2.5 py-1 text-[11px] font-bold text-orange-600 hover:bg-orange-100 transition cursor-pointer"
                                     >
-                                      API Sorgula
+                                      + Takip No Gir
                                     </button>
                                   )}
                                 </div>
@@ -1474,14 +1504,16 @@ export default function CargoPage() {
                                 {isEditing ? (
                                   <div className="flex gap-1">
                                     <button 
-                                      onClick={() => handleSaveCargo(order.id)}
+                                      onClick={() => handleSaveCargo(order.id, order.status)}
                                       disabled={savingOrderCargo}
+                                      title="Kaydet"
                                       className="flex items-center justify-center p-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition disabled:opacity-50 cursor-pointer shadow-sm"
                                     >
                                       <Save className="w-3.5 h-3.5" />
                                     </button>
                                     <button 
                                       onClick={() => setEditingOrderId(null)}
+                                      title="İptal"
                                       className="flex items-center justify-center p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition cursor-pointer border border-slate-200"
                                     >
                                       <X className="w-3.5 h-3.5" />
@@ -1489,13 +1521,31 @@ export default function CargoPage() {
                                   </div>
                                 ) : (
                                   <>
-                                    {order.status === 'Kargolandı' ? (
-                                      <button 
-                                        onClick={() => handleBulkPrintKargoLabels([order.id])}
-                                        className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition cursor-pointer"
-                                      >
-                                        <Printer className="h-3.5 w-3.5 text-slate-400" /> Etiket
-                                      </button>
+                                    {order.status === 'Kargolandı' || order.status === 'Teslim Edildi' ? (
+                                      <>
+                                        <button 
+                                          onClick={() => handleBulkPrintKargoLabels([order.id])}
+                                          className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition cursor-pointer"
+                                        >
+                                          <Printer className="h-3.5 w-3.5 text-slate-400" /> Etiket
+                                        </button>
+                                        <button
+                                          type="button"
+                                          title="Kargo firması ve takip numarasını düzenle"
+                                          onClick={() => {
+                                            setEditingOrderId(order.id);
+                                            setEditOrderData({ cargoCompany: order.cargoCompany ?? "", trackingNo: order.trackingNo ?? "" });
+                                          }}
+                                          className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold shadow-sm transition cursor-pointer ${
+                                            !order.trackingNo
+                                              ? "bg-orange-500 text-white hover:bg-orange-600"
+                                              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                          }`}
+                                        >
+                                          <Edit className="h-3.5 w-3.5" />
+                                          {!order.trackingNo ? "Takip No" : "Düzenle"}
+                                        </button>
+                                      </>
                                     ) : (
                                       <button 
                                         onClick={() => {
@@ -1507,9 +1557,6 @@ export default function CargoPage() {
                                         Kargo Ata
                                       </button>
                                     )}
-                                    <button className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition">
-                                      <MoreHorizontal className="h-4 w-4" />
-                                    </button>
                                   </>
                                 )}
                               </div>

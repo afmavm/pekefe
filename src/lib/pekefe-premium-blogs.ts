@@ -610,7 +610,7 @@ ${ctaBox({
       title: 'PEKEFE İle Doğrudan İspir’den Sofranıza Güvenli ve Korumalı Kargo Süreci',
       slug: 'pekefe-ile-dogrudan-ureticiden-sofraniza-guvenli-kargo',
       category: 'Haberler',
-      image: '/ispir-paketleme-boutique.png',
+      image: '/blog-pekefe-guvenli-kargo.jpg',
       metaDesc:
         'PEKEFE kargo ve paketleme standartları: Cam kavanozlarda kırılma korumalı ambalaj, hafta içi 15:00 aynı gün kargo ve 5.000 TL üzeri ücretsiz teslimat.',
       isFeatured: false,

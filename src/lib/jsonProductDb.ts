@@ -207,18 +207,31 @@ function adjustLocalProductStock(itemInfo: any, quantity: number = 1, mode: "ded
 
       // Varyant stoğunu güncelle
       if (Array.isArray(products[idx].variants) && products[idx].variants.length > 0) {
-        const targetVariantSku = typeof itemInfo === 'object' ? (itemInfo.variantSku || itemInfo.sku || '') : '';
-        const targetGramaj = typeof itemInfo === 'object' ? (itemInfo.weight || itemInfo.gramaj || itemInfo.variant || '') : '';
+        const targetVariantId = typeof itemInfo === 'object' ? String(itemInfo.variantId || '').trim() : '';
+        const targetVariantSku = typeof itemInfo === 'object' ? String(itemInfo.variantSku || itemInfo.sku || '').trim() : '';
+        const targetGramaj = typeof itemInfo === 'object'
+          ? String(itemInfo.variantLabel || itemInfo.weight || itemInfo.gramaj || itemInfo.variant || '').toLowerCase().trim()
+          : '';
 
         products[idx].variants = products[idx].variants.map((v: any) => {
+          const vId = String(v.id || '').trim();
           const vSku = String(v.sku || v.variantSku || '').trim();
-          const vName = String(v.name || v.gramaj || v.title || '').toLowerCase();
-          const isMatch = (targetVariantSku && vSku === targetVariantSku) || 
-                          (targetGramaj && vName.includes(String(targetGramaj).toLowerCase())) ||
-                          (targetIdStr.includes(vSku));
-          
+          let vAttrs: any = v.attributes;
+          if (typeof vAttrs === 'string') {
+            try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+          }
+          const vName = [v.name, v.gramaj, v.title, v.size, vAttrs?.size, vAttrs?.color, vAttrs?.name]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          const isMatch =
+            (targetVariantId && vId && vId === targetVariantId) ||
+            (targetVariantSku && vSku && vSku === targetVariantSku) ||
+            (targetGramaj && vName && vName.includes(targetGramaj)) ||
+            (vSku && targetIdStr.includes(vSku));
+
           if (isMatch) {
-            const vCurrent = Number(v.stock ?? v.stock_quantity ?? 1000);
+            const vCurrent = Number(v.stock ?? v.stock_quantity ?? currentStock);
             const vNew = mode === "restore" ? vCurrent + qty : Math.max(0, vCurrent - qty);
             return { ...v, stock: vNew, stock_quantity: vNew };
           }

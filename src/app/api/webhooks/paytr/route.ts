@@ -4,7 +4,7 @@ import { validatePayTRCallback } from '@/lib/paytr';
 import { emailNotificationService } from '@/lib/email-notification-service';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { readLocalOrders, saveLocalOrder, updateLocalOrderStatus } from '@/lib/jsonOrderDb';
-import { deductLocalProductStock } from '@/lib/jsonProductDb';
+import { deductOrderStockOnce } from '@/lib/stock-deduction';
 import fs from 'fs';
 import path from 'path';
 
@@ -168,15 +168,23 @@ export async function POST(request: NextRequest) {
             cargoCompany: pendingOrder?.cargoCompany || 'Kargo',
             items: Array.isArray(pendingOrder?.items) ? pendingOrder.items : [],
           });
-
-          if (Array.isArray(pendingOrder?.items)) {
-            pendingOrder.items.forEach((item: any) => {
-              deductLocalProductStock(item.id || item.productId, item.quantity || 1);
-            });
-          }
         }
       } catch (localErr) {
         console.warn('[PAYTR LOCAL ORDER SAVE WARN]:', localErr);
+      }
+
+      // Merkezi ve idempotent stok düşümü (MySQL Product + ProductVariant + StockLocation + StockTransaction + Yerel JSON)
+      if (Array.isArray(pendingOrder?.items) && pendingOrder.items.length > 0) {
+        try {
+          await deductOrderStockOnce({
+            orderId: finalOrderId,
+            items: pendingOrder.items,
+            source: 'PAYTR_WEBHOOK',
+            userEmail: customerEmail,
+          });
+        } catch (stockErr) {
+          console.error('[PAYTR WEBHOOK STOCK DEDUCT ERROR]:', stockErr);
+        }
       }
 
       // Prisma MySQL veritabanına kaydet / güncelle (zaman aşımlı, bloklamayan)

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, withTimeout } from '@/lib/prisma';
 import { readLocalOrders, saveLocalOrder } from '@/lib/jsonOrderDb';
-import { deductLocalProductStock } from '@/lib/jsonProductDb';
+import { deductOrderStockOnce } from '@/lib/stock-deduction';
 import { emailNotificationService } from '@/lib/email-notification-service';
 import fs from 'fs';
 import path from 'path';
@@ -129,11 +129,16 @@ export async function POST(request: NextRequest) {
     });
 
     if (items.length > 0) {
-      items.forEach((it: any) => {
-        try {
-          deductLocalProductStock(it.id || it.productId || it, Number(it.quantity || 1));
-        } catch {}
-      });
+      try {
+        await deductOrderStockOnce({
+          orderId: finalOrderId,
+          items,
+          source: 'PAYTR_CONFIRM',
+          userEmail: customerEmail,
+        });
+      } catch (stockErr) {
+        console.error('[CONFIRM-PAYTR STOCK DEDUCT ERROR]:', stockErr);
+      }
     }
 
     // 2. Prisma MySQL veritabanına kaydet (zaman aşımlı)

@@ -752,82 +752,15 @@ export async function POST(request: NextRequest) {
       console.error("[LOCAL ORDER SAVE ERROR]:", localOrderSaveErr);
     }
 
-    // 4. Stok Düşürme İşlemi (Yerel JSON + Product.stock + StockLocation + StockTransaction Çıkış Kaydı)
+    // 4. Stok Düşürme İşlemi (Merkezi & İdempotent: Yerel JSON + Product.stock + ProductVariant.stock + StockLocation + StockTransaction)
     try {
-      const { deductLocalProductStock } = await import('@/lib/jsonProductDb');
-      for (const item of cart) {
-        const qty = Math.max(1, Number(item.quantity || 1));
-        deductLocalProductStock(item, qty);
-
-        // Prisma üzerinde ana stok, depo lokasyon stoğu ve çıkış hareketini senkronize işle
-        try {
-          if (item.productId || item.id) {
-            const rawStr = String(item.productId || item.id);
-            const prodId = rawStr.includes("__") ? rawStr.split("__")[0] : rawStr.split("_")[0];
-            const dbProd = await prisma.product.findFirst({
-              where: { OR: [{ id: prodId }, { sku: prodId }] },
-              select: { id: true },
-            });
-            if (dbProd) {
-              await prisma.product.update({
-                where: { id: dbProd.id },
-                data: { stock: { decrement: qty } },
-              });
-
-              // Varyant stoğunu da düşür (500g / 1kg bazlı doğru stok takibi)
-              const targetVarId = item.variantId || (rawStr.includes("__") ? rawStr.split("__")[1] : undefined);
-              if (targetVarId || item.sku) {
-                try {
-                  const dbVariant = await prisma.productVariant.findFirst({
-                    where: {
-                      productId: dbProd.id,
-                      OR: [
-                        ...(targetVarId ? [{ id: String(targetVarId) }] : []),
-                        ...(item.sku ? [{ sku: String(item.sku) }] : []),
-                      ],
-                    },
-                  });
-                  if (dbVariant) {
-                    await prisma.productVariant.update({
-                      where: { id: dbVariant.id },
-                      data: { stock: Math.max(0, Number(dbVariant.stock || 0) - qty) },
-                    });
-                  }
-                } catch {}
-              }
-
-              let deductedWarehouseId: string | undefined;
-              try {
-                const loc = await prisma.stockLocation.findFirst({
-                  where: { productId: dbProd.id },
-                  orderBy: { stock: 'desc' },
-                });
-                if (loc) {
-                  const nextLocStock = Math.max(0, Number(loc.stock || 0) - qty);
-                  await prisma.stockLocation.update({
-                    where: { id: loc.id },
-                    data: { stock: nextLocStock },
-                  });
-                  deductedWarehouseId = loc.warehouseId;
-                }
-              } catch {}
-
-              await prisma.stockTransaction.create({
-                data: {
-                  productId: dbProd.id,
-                  warehouseId: deductedWarehouseId,
-                  type: 'SALE',
-                  quantity: -qty,
-                  description: `Sipariş Stok Çıkışı (#${finalOrderId})`,
-                  moduleSource: 'CHECKOUT',
-                  referenceId: finalOrderId,
-                  userEmail: customerEmail !== 'guest@nexab2b.com' ? customerEmail : undefined,
-                },
-              });
-            }
-          }
-        } catch (dbStockErr) {}
-      }
+      const { deductOrderStockOnce } = await import('@/lib/stock-deduction');
+      await deductOrderStockOnce({
+        orderId: finalOrderId,
+        items: cart,
+        source: 'CHECKOUT',
+        userEmail: customerEmail,
+      });
 
       // Sadakat Puanı Kazanımı (1 TL = 1 PTS, iptalde orderCancellation tarafından geri alınır)
       if (verifiedTotal > 0 && customerEmail && customerEmail !== 'guest@nexab2b.com') {

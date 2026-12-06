@@ -385,16 +385,29 @@ export default function CargoPage() {
         }
       }
 
+      const isCompactItems = orderItems.length >= 4;
+      const cleanMeasureLabel = (m?: string) => {
+        const s = String(m || "").trim();
+        if (!s) return "";
+        if (/ilave\s*şeker|koruyucu|katkısız|doğal/i.test(s) && !/\d+\s*(g|gr|kg|ml|lt|adet|paket)/i.test(s)) {
+          return "";
+        }
+        return s;
+      };
+
       const itemsHtml = orderItems.length > 0 
-        ? orderItems.slice(0, 5).map(item => `
+        ? orderItems.slice(0, 12).map(item => {
+            const safeMeasure = cleanMeasureLabel(item.measure);
+            return `
             <tr style="border-bottom: 1px dotted #ccc;">
-              <td style="padding: 0.8mm 0; font-weight: 700; color: #000; max-width: 58mm; overflow: hidden; text-overflow: ellipsis;">
-                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
-                ${item.measure ? `<div style="font-size: 6.8px; font-weight: 800; color: #333; margin-top: 0.3mm;">Ölçü: ${item.measure}</div>` : ""}
+              <td style="padding: ${isCompactItems ? "0.45mm 0" : "0.75mm 0"}; font-weight: 700; color: #000; max-width: 64mm; overflow: hidden; text-overflow: ellipsis;">
+                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: ${isCompactItems ? "7.2px" : "8px"};">${item.name}</div>
+                ${safeMeasure ? `<div style="font-size: ${isCompactItems ? "6.2px" : "6.8px"}; font-weight: 800; color: #333; margin-top: 0.15mm;">Ölçü: ${safeMeasure}</div>` : ""}
               </td>
-              <td style="padding: 0.8mm 0; text-align: right; font-weight: 900; color: #000; white-space: nowrap; vertical-align: top;">${item.quantity} Adet</td>
+              <td style="padding: ${isCompactItems ? "0.45mm 0" : "0.75mm 0"}; text-align: right; font-weight: 900; color: #000; font-size: ${isCompactItems ? "7.4px" : "8px"}; white-space: nowrap; vertical-align: top;">${item.quantity} Adet</td>
             </tr>
-          `).join("") + (orderItems.length > 5 ? `<tr><td colspan="2" style="font-size: 7px; font-weight: 800; color: #555; padding-top: 0.5mm;">+ ${orderItems.length - 5} kalem daha...</td></tr>` : "")
+          `;
+          }).join("") + (orderItems.length > 12 ? `<tr><td colspan="2" style="font-size: 6.8px; font-weight: 800; color: #555; padding-top: 0.4mm;">+ ${orderItems.length - 12} kalem daha...</td></tr>` : "")
         : `<tr><td colspan="2" style="padding: 0.8mm 0; font-weight: 600; color: #333;">${o.summary || 'Standart Sevkiyat Paketi'}</td></tr>`;
 
       // Deterministic SVG Barcode Pattern generation to avoid print dithering into solid black block
@@ -510,38 +523,38 @@ export default function CargoPage() {
           </div>
 
           <!-- 6. BARKOD VE QR KOD ALANI -->
-          <div style="border-top: 2px solid #000; padding-top: 2mm; margin-top: 2mm; display: flex; justify-content: space-between; align-items: center; height: 24mm; box-sizing: border-box; color: #000;">
+          <div style="border-top: 2px solid #000; padding-top: 1.5mm; margin-top: 1.5mm; display: flex; justify-content: space-between; align-items: center; height: ${isCompactItems ? "18mm" : "22mm"}; box-sizing: border-box; color: #000;">
             <!-- Barkod sol -->
             <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
-              <div style="display: flex; height: 14mm; align-items: stretch; width: 92%;">
+              <div style="display: flex; height: ${isCompactItems ? "11mm" : "13mm"}; align-items: stretch; width: 92%;">
                 ${barcodeSvg}
               </div>
-              <p style="margin: 0.5mm 0 0 0; font-size: 11px; font-weight: 900; letter-spacing: 2px; text-align: left;">*${trackingNumber}*</p>
+              <p style="margin: 0.4mm 0 0 0; font-size: ${isCompactItems ? "10px" : "11px"}; font-weight: 900; letter-spacing: 2px; text-align: left;">*${trackingNumber}*</p>
             </div>
 
             <!-- Gelişmiş QR Kod sağ -->
-            <div style="width: 14mm; height: 14mm; border: 2px solid #000; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; shrink-0;">
+            <div style="width: ${isCompactItems ? "12mm" : "14mm"}; height: ${isCompactItems ? "12mm" : "14mm"}; border: 2px solid #000; padding: 0.8mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; flex-shrink: 0;">
               <div style="display: flex; flex-direction: column; gap: 0px;">
                 ${qrBlocks}
               </div>
             </div>
           </div>
 
-          <!-- 7. OPERASYON BİLGİLERİ -->
-          <div style="border-top: 1px solid #cbd5e1; padding-top: 1mm; margin-top: 1mm; font-size: 6.5px; font-weight: 700; display: flex; justify-content: space-between; color: #64748b;">
-            <span>Oluşturan: Sistem Admin</span>
-            <span>Yazdırma: ${new Date().toLocaleString("tr-TR")}</span>
-          </div>
-
-          <!-- 8. SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ - EN ALT BÖLÜM) -->
-          <div style="border: 1.5px solid #000; margin-top: 2mm; padding: 2mm; box-sizing: border-box; color: #000;">
-            <div style="font-size: 7.5px; font-weight: 900; letter-spacing: 0.5px; border-bottom: 1px solid #000; padding-bottom: 0.8mm; margin-bottom: 1mm; display: flex; justify-content: space-between;">
+          <!-- 7. SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ - EN ALT BÖLÜM) -->
+          <div style="border: 1.5px solid #000; margin-top: 1.5mm; padding: ${isCompactItems ? "1.3mm 1.8mm" : "1.8mm 2mm"}; box-sizing: border-box; color: #000;">
+            <div style="font-size: 7.2px; font-weight: 900; letter-spacing: 0.4px; border-bottom: 1px solid #000; padding-bottom: 0.6mm; margin-bottom: 0.6mm; display: flex; justify-content: space-between;">
               <span>SİPARİŞ İÇERİĞİ (ÜRÜN LİSTESİ)</span>
               <span>MİKTAR</span>
             </div>
-            <table style="width: 100%; border-collapse: collapse; font-size: 8px; line-height: 1.25;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 7.5px; line-height: 1.2;">
               ${itemsHtml}
             </table>
+          </div>
+
+          <!-- 8. OPERASYON BİLGİLERİ (ALT BİLGİ) -->
+          <div style="border-top: 1px solid #cbd5e1; padding-top: 0.8mm; margin-top: 1.2mm; font-size: 6.2px; font-weight: 700; display: flex; justify-content: space-between; color: #64748b;">
+            <span>Oluşturan: Sistem Admin</span>
+            <span>Yazdırma: ${new Date().toLocaleString("tr-TR")}</span>
           </div>
 
         </div>
@@ -600,18 +613,18 @@ export default function CargoPage() {
               display: flex; align-items: stretch; justify-content: center; transition: all 0.2s ease;
             }
             .label-card {
-              width: 96mm; height: 146mm; padding: 4mm; background: #fff;
+              width: 96mm; min-height: 146mm; height: auto; padding: 3.2mm; background: #fff;
               display: flex; flex-direction: column; justify-content: space-between;
-              border: 2px solid #000; color: #000; position: relative;
+              border: 2px solid #000; color: #000; position: relative; box-sizing: border-box;
             }
-            body[data-paper="thermal"] .label-sheet { width: 100mm; height: 150mm; padding: 2mm; }
-            body[data-paper="thermal"] .label-card { width: 96mm; height: 146mm; zoom: 1; }
-            body[data-paper="a6"] .label-sheet { width: 105mm; height: 148mm; padding: 3mm; }
-            body[data-paper="a6"] .label-card { width: 99mm; height: 142mm; zoom: 1; }
-            body[data-paper="a5"] .label-sheet { width: 148mm; height: 210mm; padding: 7mm; }
-            body[data-paper="a5"] .label-card { width: 96mm; height: 140mm; zoom: 1.38; }
-            body[data-paper="a4"] .label-sheet { width: 210mm; height: 297mm; padding: 10mm; }
-            body[data-paper="a4"] .label-card { width: 96mm; height: 140mm; zoom: 1.96; }
+            body[data-paper="thermal"] .label-sheet { width: 100mm; min-height: 150mm; height: auto; padding: 2mm; }
+            body[data-paper="thermal"] .label-card { width: 96mm; min-height: 146mm; height: auto; zoom: 1; }
+            body[data-paper="a6"] .label-sheet { width: 105mm; min-height: 148mm; height: auto; padding: 3mm; }
+            body[data-paper="a6"] .label-card { width: 99mm; min-height: 142mm; height: auto; zoom: 1; }
+            body[data-paper="a5"] .label-sheet { width: 148mm; min-height: 210mm; height: auto; padding: 7mm; }
+            body[data-paper="a5"] .label-card { width: 96mm; min-height: 140mm; height: auto; zoom: 1.38; }
+            body[data-paper="a4"] .label-sheet { width: 210mm; min-height: 297mm; height: auto; padding: 10mm; }
+            body[data-paper="a4"] .label-card { width: 96mm; min-height: 140mm; height: auto; zoom: 1.96; }
             @media print {
               body { background: #fff !important; }
               .print-toolbar { display: none !important; }

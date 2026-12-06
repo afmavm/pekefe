@@ -17,28 +17,23 @@ const faqData = [
       },
       { 
         id: "siparis-0b", 
-        q: "Siparişlerim kargoda zarar görmeden nasıl ulaşıyor?", 
-        a: "Hafta içi saat 15:00’e kadar verilen tüm siparişler, özellikle cam pekmez kavanozları ve hassas kuru gıdalar için tasarlanan yüksek mukavemetli darbe korumalı ambalajlarla aynı gün yola çıkarılır. Kargo esnasında oluşabilecek olası hasarlarda ürün koşulsuz olarak ücretsiz yenilenir." 
-      },
-      { 
-        id: "siparis-0c", 
-        q: "Siparişlerimi nasıl paketleyip gönderiyorsunuz?", 
-        a: "Cam kavanozdaki bal ve pekmezlerimiz kırılmayı önleyen hava kanallı özel zırhlı balonlar (Airbed) ve darbe emici mukavvalarla sarılır. Köme ve pestillerimiz ise hava ve nem geçirmeyen koruyucu ambalajlarda, çift dalga kraft kolilerde sevk edilir. Kargo esnasında oluşabilecek olası hasarlarda ürün koşulsuz olarak ücretsiz yenilenir." 
+        q: "Siparişlerim kargoda zarar görmeden nasıl paketlenip ulaşıyor?", 
+        a: "Hafta içi saat 15:00’e kadar verilen tüm siparişler, cam pekmez ve bal kavanozları için hava kanallı zırhlı koruyucu ambalajlar (Airbed) ve darbe emici mukavvalarla; köme, pestil ve hassas kuru gıdalar ise nem geçirmeyen koruyucu ambalajlarda çift dalga kraft kolilerle aynı gün yola çıkarılır. Kargo esnasında oluşabilecek olası hasarlarda ürününüz koşulsuz olarak ücretsiz yenilenir." 
       },
       { 
         id: "siparis-1", 
         q: "Siparişim ne kadar sürede kargoya verilir?", 
-        a: "Siparişleriniz genellikle 1-2 iş günü içerisinde özenle hazırlanarak kargoya teslim edilir. Pazartesi - Perşembe günleri saat 14:00'e kadar verilen siparişler aynı gün kargoya verilebilmektedir. Hafta sonu ve resmi tatillerde sipariş kabulü devam etmekte olup, kargo sevkiyatı ilk iş gününde gerçekleştirilir." 
+        a: "Hafta içi saat 15:00'e kadar verilen siparişler aynı iş günü içinde özenle paketlenerek kargoya teslim edilir. Saat 15:00 sonrasında, hafta sonu ve resmi tatillerde verilen siparişler ise takip eden ilk iş gününde kargoya verilir." 
       },
       { 
         id: "siparis-2", 
         q: "Siparişim kaç günde elime ulaşır?", 
-        a: "Türkiye genelinde anlaşmalı kargo firmalarımız ile teslimat süresi ortalama 2-4 iş günüdür. Doğu Anadolu ve kırsal bölgelere yapılan gönderimlerde süre kargo aktarma merkezlerinin dağıtım planına bağlı olarak 3-5 iş gününü bulabilmektedir." 
+        a: "Türkiye genelinde anlaşmalı kargo firmalarımız ile teslimat süresi ortalama 1-3 iş günüdür. Doğu Anadolu ve kırsal bölgelere yapılan gönderimlerde süre kargo aktarma merkezlerinin dağıtım planına bağlı olarak 3-5 iş gününü bulabilmektedir." 
       },
       { 
         id: "siparis-3", 
         q: "Kargo ücreti ne kadar ve nasıl tahsil edilir?", 
-        a: "Kargo sistemimiz Alıcı Ödemeli olarak çalışmaktadır. Kargo bedeli sipariş tutarınıza eklenmez; ürünler kapınıza ulaştığında kargo görevlisine nakit veya kartla doğrudan ödenir. Sipariş aşamasında herhangi bir kargo ücreti tahsil edilmez." 
+        a: "Kargo ücreti seçtiğiniz kargo firması ve sepet tutarınıza göre ödeme ekranında şeffaf biçimde görüntülenir. Ücretsiz kargo limitinin üzerindeki siparişlerde kargo tamamen ücretsizdir. Alıcı Ödemeli seçilen gönderimlerde ise kargo bedeli sipariş tutarına eklenmez; teslimat anında kargo görevlisine doğrudan ödenir." 
       },
       { 
         id: "siparis-4", 
@@ -70,7 +65,7 @@ const faqData = [
       { 
         id: "urun-1", 
         q: "Ürünleriniz doğal ve katkısız mı?", 
-        a: "PEKEFE ürünlerinin tamamı %100 doğaldır. Hiçbir sentetik katkı maddesi, koruyucu, renklendirici, kıvam arttırıcı veya glikoz şurubu içermez. T.C. Tarım ve Orman Bakanlığı onaylı kayıtlı tesisimizde, ISO 22000 Gıda Güvenliği ve Türk Gıda Kodeksi standartlarına tam uyumlu olarak üretilmekte ve bağımsız akredite laboratuvarlarca periyodik olarak test edilmektedir." 
+        a: "PEKEFE ürünlerinin tamamı katkısız ve doğaldır. Hiçbir sentetik katkı maddesi, koruyucu, renklendirici, kıvam arttırıcı veya glikoz şurubu içermez. T.C. Tarım ve Orman Bakanlığı kayıtlı tesisimizde, Türk Gıda Kodeksi ve gıda güvenliği standartlarına uygun olarak üretilmektedir." 
       },
       { 
         id: "urun-2", 
@@ -84,18 +79,18 @@ const faqData = [
       },
       { 
         id: "urun-4", 
-        q: "İspir Kömesi nedir ve coğrafi işaret tescili var mıdır?", 
-        a: "İspir Kömesi; İspir beyaz dut şırası, yerli İspir cevizi, bal ve tam buğday ununun geleneksel usulle hazırlanıp iplere dizilerek İspir güneşinde doğal olarak kurutulmasıyla yapılan tescilli bir yöresel lezzettir. TÜRKPATENT tarafından Coğrafi İşaret ile tescillenmiş olup yalnızca İspir yöresine özgü standartlarda üretilir." 
+        q: "Hangi ürününüz Coğrafi İşaret tesciline sahiptir?", 
+        a: "PEKEFE koleksiyonunda yer alan İspir Şeker Fasulyesi, TÜRKPATENT tarafından Coğrafi İşaret ile tescillenmiş yöresel bir üründür. Bunun yanı sıra İspir Dut Gün Pekmezi, Cevizli Dut Kömesi, Dut Pestili, Kuru Kaymak ve İspir Peynir Helvası (Horis) gibi tüm lezzetlerimiz de İspir ve Çoruh Vadisi'nin geleneksel üretim yöntemlerine sadık kalınarak hazırlanır." 
       },
       { 
         id: "urun-5", 
         q: "İspir Kaçkar Ham Balı neden bu kadar değerlidir?", 
-        a: "2200 metre ve üzeri rakımlı Kaçkar eteklerindeki el değmemiş yayla florasından (kekik, karaçalı, korunga, yabani dağ çiçekleri) toplanan ham bal; polifenol, prolin ve diastaz değerleri açısından ova ballarına kıyasla kat kat zengindir. Hasat sonrasında hiçbir ısıl işlem veya mikronize filtreleme uygulanmadan, kovan saflığında kavanozlanır." 
+        a: "2200 metre ve üzeri rakımlı Kaçkar ve İspir yaylalarının el değmemiş dağ florasından (kekik, karaçalı, korunga ve yabani dağ çiçekleri) toplanan ham bal, hasat sonrasında yüksek ısıl işlem veya mikronize filtreleme uygulanmadan doğal yapısıyla kavanozlanır." 
       },
       { 
         id: "urun-6", 
         q: "Ürünlerin saklama koşulları ve raf ömrü nedir?", 
-        a: "Ham dut pekmezi ve ham bal; doğrudan güneş ışığı almayan, serin ve nemsiz bir ortamda (18°C - 22°C oda sıcaklığında) kapağı kapalı olarak 24 ay boyunca tazeliğini korur. Buzdolabına konulması önerilmez. Kurutulmuş pestil ve köme ürünleri ise serin ve kuru yerde 12 ay muhafaza edilebilir." 
+        a: "İspir Dut Gün Pekmezi ve ham bal; doğrudan güneş ışığı almayan, serin ve nemsiz bir kilerde veya mutfak dolabında (15–20 °C) cam kavanozunda ağzı kapalı olarak muhafaza edilmelidir. Dut pestili ve cevizli köme ise hava almayan kapta serin ve kuru ortamda ortalama 4–6 ay, buzdolabında 8–12 ay tazeliğini korur (ceviz ve fındıklı çeşitlerin kuruyemiş tazeliği için ilk 4 ay içinde tüketilmesi önerilir)." 
       },
       { 
         id: "urun-7", 
@@ -328,8 +323,23 @@ const faqData = [
 export default function SSS() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeAccordionId, setActiveAccordionId] = useState("siparis-1");
+  const [activeAccordionId, setActiveAccordionId] = useState("siparis-0");
   const [activeCategory, setActiveCategory] = useState("siparis");
+
+  const faqJsonLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqData.flatMap((cat) =>
+      cat.questions.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      }))
+    ),
+  }), []);
 
   useEffect(() => {
     setSettings(getSettings());
@@ -348,12 +358,13 @@ export default function SSS() {
   };
 
   const filteredFaq = useMemo(() => {
-    if (!searchQuery.trim()) return faqData;
+    const q = searchQuery.trim().toLocaleLowerCase("tr-TR");
+    if (!q) return faqData;
     return faqData.map(cat => ({
       ...cat,
       questions: cat.questions.filter(item =>
-        item.q.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.a.toLowerCase().includes(searchQuery.toLowerCase())
+        item.q.toLocaleLowerCase("tr-TR").includes(q) ||
+        item.a.toLocaleLowerCase("tr-TR").includes(q)
       )
     })).filter(cat => cat.questions.length > 0);
   }, [searchQuery]);
@@ -365,6 +376,10 @@ export default function SSS() {
 
   return (
     <div className="bg-white dark:bg-slate-950 min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
 
       {/* HERO */}
       <section className="relative py-20 overflow-hidden bg-gradient-to-b from-amber-50 to-white dark:from-[#1a0807] dark:to-slate-950">

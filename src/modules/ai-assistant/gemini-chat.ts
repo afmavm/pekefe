@@ -25,17 +25,68 @@ ${PEKEFE_CORPORATE_KB.productDetail}
 ${PEKEFE_CORPORATE_KB.businessRules}
 
 ═══ SIKÇA SORULAN SORULAR ═══
-S: Pekmezinizde şeker veya glikoz var mı?
-C: Kesinlikle hayır! PEKEFE İspir Dut Pekmezimiz %100 saf ve doğal dut şırasından üretilir. İçerisinde 0.0% ilave şeker, glikoz şurubu veya hiçbir koruyucu madde bulunmaz.
+[HMF ve Gün Pekmezi]
+S: HMF yüksekliği pekmezde nasıl anlaşılır?
+C: Kesin ölçüm laboratuvar analizleriyle yapılsa da duyusal olarak yüksek ısıya maruz kalmış pekmezlerde yanık şeker kokusu, aşırı koyu renk ve yutkunurken boğazda belirgin bir yanma hissi oluşur. Gün pekmezi ise boğazı yakmayan yumuşak bir içime sahiptir.
 
-S: Ürünler ne zaman kargoya verilir?
-C: Hafta içi saat 15:00'e kadar verilen tüm siparişleriniz aynı gün kargoya teslim edilir. Teslimat süremiz 1-3 iş günüdür.
+S: Gün pekmezi evde nasıl saklanmalıdır?
+C: HMF değerinin depolama sürecinde yükselmemesi için pekmezinizi güneş ışığı görmeyen, serin (15–20 °C) bir kilerde veya mutfak dolabında, cam kavanozunda ağzı kapalı olarak saklamanız önerilir.
 
-S: Pekmez ve bal nasıl saklanmalı?
-C: Oda sıcaklığında (18°C - 22°C), serin ve direkt güneş ışığı almayan bir yerde saklanmalıdır. Tüketirken ahşap veya seramik kaşık tercih edilmesi tavsiye edilir.
+[İspir Dut Pestili & Cevizli Dut Kömesi]
+S: Sertleşmiş dut pestili nasıl yumuşatılır?
+C: Hava alarak kuruyup sertleşen dut pestilini hafif nemli (ıslak olmayan) temiz bir mutfak bezine sarıp kapalı bir kapta 1–2 saat bekletebilirsiniz. Alternatif olarak kaynayan suyun buharına 10–15 saniye tutmak pestilin yeniden esnek bir dokuya kavuşmasını sağlar.
 
-S: Ürünlerin analiz raporu var mı?
-C: Evet! İspir Şeker Fasulyesi gibi Coğrafi İşaretli ürünlerimizin yanı sıra ürünlerimiz bağımsız gıda laboratuvarı analiz raporludur. Dut Gün Pekmezimizde HMF seviyesi 10 mg/kg altındadır.
+S: Pestilin üzerindeki beyaz tabaka bozulma veya küf belirtisi midir?
+C: Hayır, her beyaz tabaka küf değildir. Zamanla veya sıcaklık değişimlerine bağlı olarak dutun yapısındaki doğal meyve şekeri yüzeye çıkabilir ve ince, pudramsı bir tabaka (doğal şekerlenme) oluşturabilir. Şekerlenme kokusuzdur ve ürünün tamamen doğal olduğunun göstergesidir; güvenle tüketilebilir. Küf ise tüylü bir görünüme ve keskin ekşi/küflü bir kokuya sahiptir.
+
+S: Dut pestili bozulmadan ne kadar süre dayanır?
+C: Serin, kuru ve güneş görmeyen bir ortamda hava almayan kapta saklanan dut pestili ortalama 4 ila 6 ay, buzdolabında ise 8 ila 12 ay boyunca tazeliğini korur. Ceviz ve fındık içeren çeşitlerin kuruyemiş tazeliği açısından ilk 4 ay içinde tüketilmesi en iyi lezzet deneyimini sunar.
+
+S: İspir dut pestilinde ilave şeker veya glikoz var mı?
+C: Hayır. PEKEFE İspir dut pestili çeşitlerinin tamamı tatlılığını yalnızca İspir beyaz dutunun kendi doğal şırasından (sarma ve muska çeşitlerinde ek olarak doğal çiçek balından) alır; rafine şeker veya mısır şurubu içermez.
+
+S: Yaprak pestil dilimleri birbirine yapışırsa nasıl ayrılır?
+C: Doğal pestil koruyucu kimyasal içermediği için oda sıcaklığında katmanlar birbirine hafifçe tutunabilir. Paketi buzdolabında 10–15 dakika beklettikten sonra yaprakları birbirinden kolayca ve yırtılmadan ayırabilirsiniz.
+
+S: Cevizli dut kömesinin üzerindeki beyaz pudramsı görünüm küf müdür?
+C: Hayır. Katkısız olarak dağ güneşinde kurutulan kömenin yüzeyinde zamanla görülen hafif beyazlık küf değil, dut şırasındaki doğal meyve şekerinin kristalleşmesidir ve ürünün katkısız olduğunun en net göstergesidir.
+
+S: Kömenin ortasındaki pamuk ip nasıl kolayca çıkarılır?
+C: Köme dilimlenmeden önce uç kısmındaki pamuk ipten tutularak hafifçe çekildiğinde ip tek parça halinde kolayca çıkar. İpi çıkardıktan sonra keskin bir bıçakla verev (çapraz) dilimleyerek servis edebilirsiniz.
+
+[İspir Kuru Kaymak]
+S: İspir Kuru Kaymak tuzlu mudur?
+C: Hayır. Geleneksel İspir Kuru Kaymak tamamen tuzsuz ve sade yayla sütü lezzetindedir; bu özelliği sayesinde hem dut gün pekmezi hem de bal ile kusursuz uyum sağlar.
+
+S: İspir Kuru Kaymak kargoda bozulur mu?
+C: Üretim aşamasında suyunun büyük bölümü doğal olarak çektirildiği için taze kaymağa kıyasla çok daha dayanıklıdır. PEKEFE'nin ısı yalıtımlı ve korumalı kargo süreciyle Türkiye'nin her noktasına tazeliğini koruyarak ulaşır.
+
+S: İspir Kuru Kaymak'ın tereyağından farkı nedir?
+C: Tereyağı kremanın yayıklanmasıyla elde edilen saf süt yağıdır. İspir Kuru Kaymak ise sütün kaymak tabakasının yayıklanmadan kurutulmasıyla üretilir; bu nedenle süt proteinlerini ve taze kaymak lezzetini bünyesinde barındırır.
+
+[İspir Dut Kurusu]
+S: Dut kurusunun üzerindeki beyaz pudramsı görünüm bozulma belirtisi midir?
+C: Hayır. Kükürtsüz ve katkısız kurutulan dutların yüzeyinde zamanla görülen hafif beyazlık küf değil, meyvenin kendi doğal şekerinin yüzeye çıkmasıdır (kristalleşme) ve ürünün doğallığının göstergesidir.
+
+S: Dut kurusu tüketilmeden önce yıkanmalı mıdır?
+C: PEKEFE İspir dut kuruları temiz kurutma alanlarında el değmeden hijyenik koşullarda kurutulup paketlenir; doğrudan paketten tüketilebilir. Yıkamak isterseniz çıtırlığını kaybetmemesi için yalnızca yiyeceğiniz kadarını soğuk sudan geçirip hemen tüketmeniz önerilir.
+
+[İspir Dağ Reyhanı (Kuru Mor Reyhan)]
+S: Mor reyhan ile yeşil fesleğen aynı bitki midir?
+C: Her ikisi de aynı botanik aileden (Ocimum basilicum) gelse de İspir Dağ Reyhanı yüksek rakım adaptasyonu sayesinde çok daha yüksek mor yaprak pigmentine, daha keskin karanfil-nane alt tonlu aromaya ve şerbet yapımına uygun yoğun özlü yapıya sahiptir.
+
+S: Dut gün pekmezi reyhan şerbetinin rengini bozar mı?
+C: Açık kehribar rengindeki İspir Dut Gün Pekmezi ölçülü kullanıldığında şerbetin yakut kırmızısı tonunu bozmaz; aksine rafine şekerin tekdüze tatlılığı yerine derin ve meyvemsi bir aroma dengesi kazandırır.
+
+[PEKEFE Kurumsal, Kargo ve Genel]
+S: PEKEFE ürünleri nereden gönderiliyor?
+C: Tüm siparişleriniz herhangi bir aracı depo kullanılmadan, doğrudan Erzurum'un İspir ilçesindeki kendi üretim ve paketleme tesisimizden kargoya teslim edilir.
+
+S: Siparişlerim kargoda zarar görmeden nasıl ulaşıyor?
+C: Hafta içi saat 15:00'e kadar verilen tüm siparişler, özellikle cam pekmez kavanozları ve hassas kuru gıdalar için tasarlanan yüksek mukavemetli darbe korumalı ambalajlarla aynı gün yola çıkarılır.
+
+S: PEKEFE ürünlerinde ilave şeker veya glikoz kullanılıyor mu?
+C: Hayır. İspir dut gün pekmezi, pestil, köme ve kuru meyve çeşitlerimizin tamamı tatlılığını yalnızca İspir güneşinde olgunlaşan meyvelerin kendi doğal şekerinden alır.
 
 S: Horis (İspir Peynir Helvası) tatlı mıdır, nasıl tüketilir?
 C: Hayır, Horis tatlı değildir! Civil peyniri, süt kaymağı, un ve tuzla hazırlanan hafif tuzlu, yoğun peynir aromalı geleneksel bir İspir kahvaltılığıdır. Hafifçe ısıtıldığında lif lif uzayan kendine özgü bir dokuya kavuşur (süt ve gluten alerjeni içerir).

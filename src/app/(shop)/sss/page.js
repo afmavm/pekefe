@@ -12,6 +12,16 @@ const faqData = [
     questions: [
       { 
         id: "siparis-0", 
+        q: "PEKEFE ürünleri nereden gönderiliyor?", 
+        a: "Tüm siparişleriniz herhangi bir aracı depo kullanılmadan, doğrudan Erzurum’un İspir ilçesindeki kendi üretim ve paketleme tesisimizden kargoya teslim edilir." 
+      },
+      { 
+        id: "siparis-0b", 
+        q: "Siparişlerim kargoda zarar görmeden nasıl ulaşıyor?", 
+        a: "Hafta içi saat 15:00’e kadar verilen tüm siparişler, özellikle cam pekmez kavanozları ve hassas kuru gıdalar için tasarlanan yüksek mukavemetli darbe korumalı ambalajlarla aynı gün yola çıkarılır. Kargo esnasında oluşabilecek olası hasarlarda ürün koşulsuz olarak ücretsiz yenilenir." 
+      },
+      { 
+        id: "siparis-0c", 
         q: "Siparişlerimi nasıl paketleyip gönderiyorsunuz?", 
         a: "Cam kavanozdaki bal ve pekmezlerimiz kırılmayı önleyen hava kanallı özel zırhlı balonlar (Airbed) ve darbe emici mukavvalarla sarılır. Köme ve pestillerimiz ise hava ve nem geçirmeyen koruyucu ambalajlarda, çift dalga kraft kolilerde sevk edilir. Kargo esnasında oluşabilecek olası hasarlarda ürün koşulsuz olarak ücretsiz yenilenir." 
       },
@@ -94,8 +104,109 @@ const faqData = [
       },
       { 
         id: "urun-8", 
-        q: "Ürünlerinizde ilave şeker, glikoz veya tatlandırıcı var mı?", 
-        a: "Kesinlikle hayır. PEKEFE ürünlerinin tamamında yalnızca meyvenin kendi doğal meyve şekeri (fruktoz ve glikoz) bulunur. Ürünlerimize sofra şekeri, mısır şurubu, glikoz şurubu, tatlandırıcı veya renklendirici hiçbir yapay madde eklenmez." 
+        q: "PEKEFE ürünlerinde ilave şeker veya glikoz kullanılıyor mu?", 
+        a: "Hayır. İspir dut gün pekmezi, pestil, köme ve kuru meyve çeşitlerimizin tamamı tatlılığını yalnızca İspir güneşinde olgunlaşan meyvelerin kendi doğal şekerinden alır. Ürünlerimize sofra şekeri, mısır şurubu, glikoz şurubu, tatlandırıcı veya renklendirici hiçbir yapay madde eklenmez." 
+      }
+    ]
+  },
+  {
+    category: "hmf-pekmez",
+    categoryTitle: "HMF & Gün Pekmezi",
+    categoryIcon: "wb_sunny",
+    questions: [
+      {
+        id: "hmf-1",
+        q: "HMF yüksekliği pekmezde nasıl anlaşılır?",
+        a: "Kesin ölçüm laboratuvar analizleriyle yapılsa da duyusal olarak yüksek ısıya maruz kalmış pekmezlerde yanık şeker kokusu, aşırı koyu renk ve yutkunurken boğazda belirgin bir yanma hissi oluşur. Gün pekmezi ise boğazı yakmayan yumuşak bir içime sahiptir."
+      },
+      {
+        id: "hmf-2",
+        q: "Gün pekmezi evde nasıl saklanmalıdır?",
+        a: "HMF değerinin depolama sürecinde yükselmemesi için pekmezinizi güneş ışığı görmeyen, serin (15–20 °C) bir kilerde veya mutfak dolabında, cam kavanozunda ağzı kapalı olarak saklamanız önerilir."
+      }
+    ]
+  },
+  {
+    category: "pestil-kome",
+    categoryTitle: "Dut Pestili & Cevizli Köme",
+    categoryIcon: "bakery_dining",
+    questions: [
+      {
+        id: "pestil-1",
+        q: "Sertleşmiş dut pestili nasıl yumuşatılır?",
+        a: "Hava alarak kuruyup sertleşen dut pestilini hafif nemli (ıslak olmayan) temiz bir mutfak bezine sarıp kapalı bir kapta 1–2 saat bekletebilirsiniz. Alternatif olarak kaynayan suyun buharına 10–15 saniye tutmak pestilin yeniden esnek bir dokuya kavuşmasını sağlar."
+      },
+      {
+        id: "pestil-2",
+        q: "Pestilin üzerindeki beyaz tabaka bozulma veya küf belirtisi midir?",
+        a: "Hayır, her beyaz tabaka küf değildir. Zamanla veya sıcaklık değişimlerine bağlı olarak dutun yapısındaki doğal meyve şekeri yüzeye çıkabilir ve ince, pudramsı bir tabaka (doğal şekerlenme) oluşturabilir. Şekerlenme kokusuzdur ve ürünün tamamen doğal olduğunun göstergesidir; güvenle tüketilebilir. Küf ise tüylü bir görünüme ve keskin ekşi/küflü bir kokuya sahiptir."
+      },
+      {
+        id: "pestil-3",
+        q: "Dut pestili bozulmadan ne kadar süre dayanır?",
+        a: "Serin, kuru ve güneş görmeyen bir ortamda hava almayan kapta saklanan dut pestili ortalama 4 ila 6 ay, buzdolabında ise 8 ila 12 ay boyunca tazeliğini korur. Ceviz ve fındık içeren çeşitlerin kuruyemiş tazeliği açısından ilk 4 ay içinde tüketilmesi en iyi lezzet deneyimini sunar."
+      },
+      {
+        id: "pestil-4",
+        q: "İspir dut pestilinde ilave şeker veya glikoz var mı?",
+        a: "Hayır. PEKEFE İspir dut pestili çeşitlerinin tamamı tatlılığını yalnızca İspir beyaz dutunun kendi doğal şırasından (sarma ve muska çeşitlerinde ek olarak doğal çiçek balından) alır; rafine şeker veya mısır şurubu içermez."
+      },
+      {
+        id: "pestil-5",
+        q: "Yaprak pestil dilimleri birbirine yapışırsa nasıl ayrılır?",
+        a: "Doğal pestil koruyucu kimyasal içermediği için oda sıcaklığında katmanlar birbirine hafifçe tutunabilir. Paketi buzdolabında 10–15 dakika beklettikten sonra yaprakları birbirinden kolayca ve yırtılmadan ayırabilirsiniz."
+      },
+      {
+        id: "kome-1",
+        q: "Cevizli dut kömesinin üzerindeki beyaz pudramsı görünüm küf müdür?",
+        a: "Hayır. Katkısız olarak dağ güneşinde kurutulan kömenin yüzeyinde zamanla görülen hafif beyazlık küf değil, dut şırasındaki doğal meyve şekerinin kristalleşmesidir ve ürünün katkısız olduğunun en net göstergesidir."
+      },
+      {
+        id: "kome-2",
+        q: "Kömenin ortasındaki pamuk ip nasıl kolayca çıkarılır?",
+        a: "Köme dilimlenmeden önce uç kısmındaki pamuk ipten tutularak hafifçe çekildiğinde ip tek parça halinde kolayca çıkar. İpi çıkardıktan sonra keskin bir bıçakla verev (çapraz) dilimleyerek servis edebilirsiniz."
+      }
+    ]
+  },
+  {
+    category: "yoresel-ozel",
+    categoryTitle: "Kuru Kaymak, Dut Kurusu & Dağ Reyhanı",
+    categoryIcon: "eco",
+    questions: [
+      {
+        id: "kaymak-1",
+        q: "İspir Kuru Kaymak tuzlu mudur?",
+        a: "Hayır. Geleneksel İspir Kuru Kaymak tamamen tuzsuz ve sade yayla sütü lezzetindedir; bu özelliği sayesinde hem dut gün pekmezi hem de bal ile kusursuz uyum sağlar."
+      },
+      {
+        id: "kaymak-2",
+        q: "İspir Kuru Kaymak kargoda bozulur mu?",
+        a: "Üretim aşamasında suyunun büyük bölümü doğal olarak çektirildiği için taze kaymağa kıyasla çok daha dayanıklıdır. PEKEFE’nin ısı yalıtımlı ve korumalı kargo süreciyle Türkiye’nin her noktasına tazeliğini koruyarak ulaşır."
+      },
+      {
+        id: "kaymak-3",
+        q: "İspir Kuru Kaymak’ın tereyağından farkı nedir?",
+        a: "Tereyağı kremanın yayıklanmasıyla elde edilen saf süt yağıdır. İspir Kuru Kaymak ise sütün kaymak tabakasının yayıklanmadan kurutulmasıyla üretilir; bu nedenle süt proteinlerini ve taze kaymak lezzetini bünyesinde barındırır."
+      },
+      {
+        id: "dutkurusu-1",
+        q: "Dut kurusunun üzerindeki beyaz pudramsı görünüm bozulma belirtisi midir?",
+        a: "Hayır. Kükürtsüz ve katkısız kurutulan dutların yüzeyinde zamanla görülen hafif beyazlık küf değil, meyvenin kendi doğal şekerinin yüzeye çıkmasıdır (kristalleşme) ve ürünün doğallığının göstergesidir."
+      },
+      {
+        id: "dutkurusu-2",
+        q: "Dut kurusu tüketilmeden önce yıkanmalı mıdır?",
+        a: "PEKEFE İspir dut kuruları temiz kurutma alanlarında el değmeden hijyenik koşullarda kurutulup paketlenir; doğrudan paketten tüketilebilir. Yıkamak isterseniz çıtırlığını kaybetmemesi için yalnızca yiyeceğiniz kadarını soğuk sudan geçirip hemen tüketmeniz önerilir."
+      },
+      {
+        id: "reyhan-1",
+        q: "Mor reyhan ile yeşil fesleğen aynı bitki midir?",
+        a: "Her ikisi de aynı botanik aileden (Ocimum basilicum) gelse de İspir Dağ Reyhanı yüksek rakım adaptasyonu sayesinde çok daha yüksek mor yaprak pigmentine, daha keskin karanfil-nane alt tonlu aromaya ve şerbet yapımına uygun yoğun özlü yapıya sahiptir."
+      },
+      {
+        id: "reyhan-2",
+        q: "Dut gün pekmezi reyhan şerbetinin rengini bozar mı?",
+        a: "Açık kehribar rengindeki İspir Dut Gün Pekmezi ölçülü kullanıldığında şerbetin yakut kırmızısı tonunu bozmaz; aksine rafine şekerin tekdüze tatlılığı yerine derin ve meyvemsi bir aroma dengesi kazandırır."
       }
     ]
   },
@@ -277,7 +388,7 @@ export default function SSS() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pl-12 pr-12 py-4 rounded-2xl focus:ring-2 focus:ring-[#b45309] focus:border-transparent outline-none shadow-lg text-sm font-medium placeholder-slate-400 transition-all"
-              placeholder="Kargo, iade, organik, coğrafi işaret... bir konu arayın"
+              placeholder="HMF, pestil, köme, kuru kaymak, reyhan, kargo, iade... bir konu arayın"
               type="search"
             />
             {searchQuery && (

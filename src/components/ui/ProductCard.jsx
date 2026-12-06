@@ -231,7 +231,11 @@ export function ProductCard(props) {
       <div className="space-y-4">
         
         {/* Luxury Editorial Image Frame */}
-        <div className="w-full aspect-square bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 relative group/img shadow-xs">
+        <Link
+          href={`/urun/${id}`}
+          aria-label={`${name || "Pekefe Ürünü"} detaylarını incele`}
+          className="block w-full aspect-square bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 relative group/img shadow-xs cursor-pointer"
+        >
           
           {/* Top Left: Badges (Badge 1 & Badge 2 & Tag) */}
           <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5 max-w-[70%] pointer-events-none">
@@ -281,7 +285,7 @@ export function ProductCard(props) {
               <span className="material-symbols-outlined text-4xl">eco</span>
             </div>
           )}
-        </div>
+        </Link>
 
         {/* Content Section */}
         <div className="space-y-2">
@@ -290,9 +294,11 @@ export function ProductCard(props) {
               {meta}
             </span>
           )}
-          <h3 className="font-display-lg text-[#6b1d2f] dark:text-amber-300 text-base sm:text-lg font-bold leading-snug line-clamp-2">
-            {name}
-          </h3>
+          <Link href={`/urun/${id}`} className="block group/title">
+            <h3 className="font-display-lg text-[#6b1d2f] dark:text-amber-300 group-hover/title:text-[#b45309] dark:group-hover/title:text-amber-200 transition-colors text-base sm:text-lg font-bold leading-snug line-clamp-2 cursor-pointer">
+              {name}
+            </h3>
+          </Link>
           {cardDesc && (
             <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
               {stripHtmlTags(cardDesc)}

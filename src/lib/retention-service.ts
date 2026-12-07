@@ -476,7 +476,7 @@ export function buildReorderMessages(
         : ''
     }
     <p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#475569;">
-      Taze üretim <strong>İspir Dut Gün Pekmezi, Yaprak Dut Pestili ve Cevizli Köme</strong> stoklarımız yenilendi. Şifa dolu sofranız eksik kalmasın diye size özel bir hatırlatma göndermek istedik.
+      Taze üretim <strong>İspir Dut Gün Pekmezi, Yaprak Dut Pestili ve Cevizli Köme</strong> stoklarımız yenilendi. Erzurum İspir’den sofranıza uzanan geleneksel lezzetleriniz eksik kalmasın diye size özel bir hatırlatma göndermek istedik.
     </p>
     ${couponBlock}
   `;

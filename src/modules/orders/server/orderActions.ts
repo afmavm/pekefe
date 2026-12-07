@@ -75,6 +75,7 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
         }
 
         const isShippedStatus = /kargoland|kargoya/i.test(String(status || ""));
+        const isDeliveredStatus = /teslim\s*edildi|tamamland/i.test(String(status || ""));
         const hasRealTracking = Boolean(trackingNo && trackingNo !== "—" && trackingNo !== "-");
         const hostUrl = emailNotificationService.getSiteUrl();
         const orderDateStr = updated?.date
@@ -84,9 +85,15 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
           ? buildCarrierTrackingUrl(cargoCompany, trackingNo) || `${hostUrl}/hesap`
           : `${hostUrl}/hesap`;
 
+        const targetTemplate = isDeliveredStatus
+          ? "order_delivered"
+          : isShippedStatus && hasRealTracking
+          ? "cargo_shipped"
+          : "order_status_updated";
+
         await emailNotificationService.queueEmail(
           recipientEmail,
-          isShippedStatus && hasRealTracking ? "cargo_shipped" : "order_status_updated",
+          targetTemplate,
           {
             kullanici_adi: updated?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
             siparis_no: orderId,
@@ -193,14 +200,14 @@ export async function cancelOrderAction(orderId: string, reason?: string) {
     const customerEmail = updatedOrder?.currentAccount?.email || localUpdated?.email;
     if (customerEmail && customerEmail !== "guest@nexab2b.com") {
       try {
-        const hostUrl = process.env.NEXTAUTH_URL || "https://pekefe.com";
-        await emailNotificationService.queueEmail(customerEmail, "order_status_updated", {
+        const hostUrl = emailNotificationService.getSiteUrl();
+        await emailNotificationService.queueEmail(customerEmail, "order_cancelled", {
           kullanici_adi: updatedOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
           siparis_no: orderId,
-          siparis_durumu: "İptal Edildi",
+          iptal_nedeni: reason || "Sipariş iptal talebi doğrultusunda iptal edilmiştir.",
+          siparis_ozeti: String(updatedOrder?.summary || localUpdated?.summary || "PEKEFE Siparişi"),
           siparis_tutari: Number(updatedOrder?.total || localUpdated?.amount || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }),
-          kargo_sirketi: "—",
-          takip_no: "—",
+          odeme_yontemi: updatedOrder?.method || localUpdated?.method || "Online Ödeme / Havale",
           tarih: new Date().toLocaleDateString("tr-TR"),
           detay_linki: `${hostUrl}/hesap`
         });

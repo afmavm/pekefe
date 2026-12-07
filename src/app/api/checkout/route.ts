@@ -975,6 +975,8 @@ export async function POST(request: NextRequest) {
             kullanici_adi: name,
             siparis_no: finalOrderId,
             siparis_tutari: verifiedTotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            odeme_yontemi: paymentLabel,
+            siparis_icerik: customerOrderItemsText,
             tarih: new Date().toLocaleString("tr-TR"),
             detay_linki: `${emailNotificationService.getSiteUrl()}/admin/orders`
           });

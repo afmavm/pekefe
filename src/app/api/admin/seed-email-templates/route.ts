@@ -73,12 +73,12 @@ const DEFAULT_TEMPLATES = [
   {
     eventType: 'WELCOME',
     name: 'Hoş Geldiniz - Yeni Üyelik',
-    subject: "Pekefe Ailesine Hoş Geldiniz, {{userName}}! 🌿",
+    subject: "PEKEFE Ailesine Hoş Geldiniz, {{userName}}",
     variables: JSON.stringify(['userName', 'userEmail', 'loginUrl', 'recipientEmail']),
-    bodyHtml: base(`<h2>Aramıza Hoş Geldiniz, {{userName}}! ✨</h2>
-      <p>Pekefe ailesine katıldığınız için teşekkür ederiz. Hesabınız başarıyla oluşturulmuştur.</p>
-      <p>Anadolu'nun bereketli yaylalarından süzülen %100 doğal ve geleneksel ürün koleksiyonumuz artık hizmetinizde!</p>
-      <div class="info-box"><p>✅ Hesabınız <strong>{{userEmail}}</strong> adresiyle aktif edilmiştir.</p></div>
+    bodyHtml: base(`<h2>Aramıza Hoş Geldiniz, {{userName}}</h2>
+      <p>PEKEFE ailesine katıldığınız için teşekkür ederiz. Hesabınız başarıyla oluşturulmuştur.</p>
+      <p>Erzurum İspir ve Çoruh Vadisi’nin yüksek yaylalarından geleneksel yöntemlerle hazırlanan katkısız İspir Dut Gün Pekmezi, Dut Pestili, Cevizli Köme ve yöresel ürün seçkimizi inceleyebilirsiniz.</p>
+      <div class="info-box"><p>Hesabınız <strong>{{userEmail}}</strong> adresiyle aktif edilmiştir.</p></div>
       <a href="{{loginUrl}}" class="btn">Alışverişe Başla &rarr;</a>`)
   },
   {

@@ -75,28 +75,19 @@ export class EmailNotificationService {
     const defaultTemplates: Record<string, { name: string; subject: string; bodyHtml: string; variables: string }> = {
       welcome: {
         name: "Hoş Geldiniz (B2C)",
-        subject: "Pekefe Ailesine Hoş Geldiniz! 🌿",
+        subject: "PEKEFE Ailesine Hoş Geldiniz",
         variables: "kullanici_adi",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Geleneksel & Doğal Lezzetler</p>
-            </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 20px; font-weight: 700;">Aramıza Hoş Geldiniz! ✨</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Pekefe ailesine katıldığınız için teşekkür ederiz. Anadolu'nun bereketli yaylalarından süzülen %100 doğal lezzetlerimizi inceleyebilir ve siparişinizi oluşturabilirsiniz.</p>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="https://www.pekefe.com/kategoriler" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.25);">Ürünleri Keşfet</a>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Sorularınız için bu e-postaya yanıt verebilir veya info@pekefe.com adresimizden bize ulaşabilirsiniz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">© ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. Tüm hakları saklıdır.</p>
-            </div>
-          </div>
-        `
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · 2014'TEN BERİ",
+          badge: "Yeni Üyelik",
+          title: "Aramıza Hoş Geldiniz",
+          bodyHtml: `
+            <p style="margin:0 0 14px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14.5px;color:#475569;line-height:1.75;">PEKEFE ailesine katıldığınız için teşekkür ederiz. Erzurum İspir ve Çoruh Vadisi’nin yüksek yaylalarında geleneksel yöntemlerle üretilen katkısız İspir Dut Gün Pekmezi, Dut Pestili, Cevizli Köme ve yöresel seçkimizi güvenle inceleyebilirsiniz.</p>
+          `,
+          ctaText: "Ürünleri Keşfet →",
+          ctaUrl: "{{shopUrl}}",
+        })
       },
       dealer_applied: {
         name: "Bayilik Başvurusu Alındı (B2B)",
@@ -126,44 +117,27 @@ export class EmailNotificationService {
       },
       dealer_approved: {
         name: "Bayilik Başvurusu Onaylandı (B2B)",
-        subject: "Tebrikler! Bayilik Başvurunuz Onaylandı — Pekefe B2B 🏆",
-        variables: "kullanici_adi,bayi_grubu,fiyat_grubu,kredi_limiti",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE B2B</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Bayilik Onayı</p>
+        subject: "Bayilik Başvurunuz Onaylandı — PEKEFE B2B",
+        variables: "kullanici_adi,bayi_grubu,fiyat_grubu,kredi_limiti,portalUrl",
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "PEKEFE B2B KURUMSAL BAYİ PORTALI",
+          badge: "Bayilik Onayı",
+          title: "Bayiliğiniz Aktif Edildi",
+          bodyHtml: `
+            <p style="margin:0 0 14px 0;font-size:15px;color:#1e293b;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14.5px;color:#475569;line-height:1.7;">PEKEFE B2B Kurumsal Bayi Portalı başvurunuz onaylanmış ve hesabınız aktif edilmiştir. Tanımlanan bayi koşullarınız aşağıda yer almaktadır:</p>
+            <div style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px 20px;margin:0 0 18px 0;">
+              <table style="width:100%;font-size:14px;color:#1e293b;border-collapse:collapse;">
+                <tr><td style="padding:6px 0;font-weight:700;width:45%;color:#475569;">Bayi Grubu:</td><td style="padding:6px 0;font-weight:800;color:#6b1d2f;text-align:right;">{{bayi_grubu}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Fiyat Grubu:</td><td style="padding:6px 0;font-weight:600;text-align:right;">{{fiyat_grubu}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Kredi Limiti:</td><td style="padding:6px 0;font-weight:800;color:#15803d;text-align:right;">₺{{kredi_limiti}}</td></tr>
+              </table>
             </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #15803d; margin-top: 0; font-size: 20px; font-weight: 700; text-align: center;">Tebrikler, Bayiliğiniz Aktif Edildi! 🎉</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7; margin-top: 24px;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Pekefe B2B portalı bayilik başvurunuz onaylanmış ve yetkileriniz aktif edilmiştir. Hesabınıza tanımlanan detaylar aşağıdadır:</p>
-              <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                <table style="width: 100%; font-size: 14px; color: #1e293b; border-collapse: collapse;">
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold; width: 45%;">Bayi Grubu:</td>
-                    <td style="padding: 6px 0; font-weight: bold; color: #6b1d2f;">{{bayi_grubu}}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Fiyat Grubu:</td>
-                    <td style="padding: 6px 0;">{{fiyat_grubu}} Fiyatı</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Kredi Limiti:</td>
-                    <td style="padding: 6px 0; font-weight: bold; color: #15803d;">₺{{kredi_limiti}}</td>
-                  </tr>
-                </table>
-              </div>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="http://localhost:3000/b2b" style="background: linear-gradient(135deg, #15803d, #16a34a); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(21, 128, 61, 0.25);">Bayi Portalına Giriş Yap</a>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Verimli ve bereketli iş ortaklıkları dileriz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">Pekefe B2B Yönetim Ekibi.</p>
-            </div>
-          </div>
-        `
+            <p style="margin:0;font-size:13px;color:#64748b;line-height:1.6;">Verimli ve uzun soluklu iş birliği dileriz.</p>
+          `,
+          ctaText: "Bayi Portalına Giriş Yap →",
+          ctaUrl: "{{portalUrl}}",
+        })
       },
       dealer_rejected: {
         name: "Bayilik Başvurusu Reddedildi (B2B)",
@@ -235,7 +209,8 @@ export class EmailNotificationService {
 
               <!-- Kargo Adresi -->
               <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 22px; margin: 20px 0;">
-                <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #0369a1;">📦 Kargo Bilgileri</p>
+                <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #0369a1;">Kargo &amp; Teslimat Bilgileri</p>
+                <p style="margin: 0 0 8px 0; font-size: 14px; color: #1e293b;"><strong>Kargo Firması:</strong> {{kargo_sirketi}}</p>
                 <p style="margin: 0; font-size: 14px; color: #1e293b; line-height: 1.7;"><strong>Teslimat Adresi:</strong><br>{{kargo_adresi}}</p>
               </div>
 
@@ -403,32 +378,7 @@ export class EmailNotificationService {
               <p style="color: #64748b; font-size: 13px; line-height: 1.5; text-align: center;">Sorularınız veya istekleriniz için bu e-postaya yanıt verebilir veya info@pekefe.com adresimizden bize ulaşabilirsiniz.</p>
             </div>
             <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">© ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. Tüm hakları saklıdır.</p>
-            </div>
-          </div>
-        `
-      },
-      forgot_password: {
-        name: "Şifre Sıfırlama Talebi",
-        subject: "Şifre Sıfırlama Talebi - Pekefe",
-        variables: "kullanici_adi,sifirlama_linki",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Hesap Güvenliği</p>
-            </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 18px; font-weight: 700;">Şifre Sıfırlama Talebi</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Hesabınız için şifre sıfırlama talebinde bulundunuz. Yeni bir şifre oluşturmak için aşağıdaki butona tıklayın:</p>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="{{sifirlama_linki}}" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.25);">Yeni Şifre Oluştur</a>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Bu talebi siz yapmadıysanız bu e-postayı güvenle göz ardı edebilirsiniz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">© ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler.</p>
+              <p style="color: #94a3b8; font-size: 11px; margin: 0;">© ${new Date().getFullYear()} PEKEFE İspir Yöresel Ürünler. Tüm hakları saklıdır.</p>
             </div>
           </div>
         `
@@ -512,148 +462,181 @@ export class EmailNotificationService {
       },
       admin_new_order: {
         name: "Yeni Sipariş Bildirimi (Yönetici)",
-        subject: "🚨 Yeni Sipariş Alındı! — Sipariş No: {{siparis_no}}",
+        subject: "Yeni Sipariş Alındı — Sipariş No: #{{siparis_no}}",
         variables: "kullanici_adi,siparis_no,siparis_tutari,odeme_yontemi,detay_linki,tarih,siparis_icerik",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE ADMİN</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Yönetici Bildirim Servisi</p>
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "PEKEFE YÖNETİM PANELİ · SİPARİŞ BİLDİRİMİ",
+          badge: "Yeni Sipariş",
+          title: "Yeni Sipariş Alındı",
+          bodyHtml: `
+            <p style="margin:0 0 14px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>{{tarih}}</strong> tarihinde yeni bir sipariş oluşturuldu. Sipariş özeti aşağıdadır:</p>
+            <div style="background-color:#fffbf5;border:1px solid #fde68a;border-radius:12px;padding:18px 20px;margin:0 0 18px 0;">
+              <table style="width:100%;font-size:14px;color:#1e293b;border-collapse:collapse;">
+                <tr><td style="padding:6px 0;font-weight:700;width:42%;color:#475569;">Müşteri:</td><td style="padding:6px 0;font-weight:700;text-align:right;">{{kullanici_adi}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Sipariş No:</td><td style="padding:6px 0;font-family:monospace;font-weight:800;color:#6b1d2f;text-align:right;">#{{siparis_no}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Ödeme Yöntemi:</td><td style="padding:6px 0;font-weight:600;text-align:right;">{{odeme_yontemi}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Sipariş Tutarı:</td><td style="padding:6px 0;font-weight:800;color:#15803d;text-align:right;">₺{{siparis_tutari}}</td></tr>
+              </table>
             </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 20px; font-weight: 700; text-align: center;">🚨 Yeni Sipariş Alındı!</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7; margin-top: 24px;">Merhaba Yönetici,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">{{tarih}} tarihinde yeni bir sipariş aldınız. Detaylar aşağıdadır:</p>
-              <div style="background-color: #fffbf5; border: 1px solid #fde68a; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                <table style="width: 100%; font-size: 14px; color: #1e293b; border-collapse: collapse;">
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold; width: 45%;">Müşteri:</td>
-                    <td style="padding: 6px 0;">{{kullanici_adi}}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Sipariş Numarası:</td>
-                    <td style="padding: 6px 0; font-family: monospace; font-weight: bold; color: #6b1d2f;">{{siparis_no}}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Sipariş Tutarı:</td>
-                    <td style="padding: 6px 0; font-weight: bold; color: #15803d;">₺{{siparis_tutari}}</td>
-                  </tr>
-                </table>
-              </div>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="{{detay_linki}}" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.25);">Sipariş Yönetimine Git</a>
-              </div>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">Pekefe Yönetim Paneli.</p>
-            </div>
-          </div>
-        `
+            <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;margin:0 0 8px 0;font-size:13px;color:#334155;line-height:1.65;white-space:pre-line;"><strong>Sipariş İçeriği:</strong><br/>{{siparis_icerik}}</div>
+          `,
+          ctaText: "Sipariş Yönetimine Git →",
+          ctaUrl: "{{detay_linki}}",
+        })
       },
       cargo_shipped: {
         name: "Siparişiniz Kargoya Verildi",
-        subject: "Siparişiniz Kargoya Verildi — Sipariş No: #{{siparis_no}} 🚚",
+        subject: "Siparişiniz Kargoya Verildi — Sipariş No: #{{siparis_no}}",
         variables: "kullanici_adi,siparis_no,kargo_sirketi,takip_no,tarih,detay_linki",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.05em;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Kargo Bilgilendirmesi</p>
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · KARGO BİLGİLENDİRMESİ",
+          badge: "Kargoya Verildi",
+          title: "Siparişiniz Yola Çıktı",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14px;color:#475569;line-height:1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişiniz Erzurum İspir’deki tesisimizden darbe korumalı ambalajlarla özenle paketlenerek kargoya teslim edilmiştir.</p>
+            <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin:0 0 18px 0;">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <tr><td style="padding:6px 0;color:#64748b;">Kargo Firması</td><td style="padding:6px 0;color:#0f172a;font-weight:700;text-align:right;">{{kargo_sirketi}}</td></tr>
+                <tr><td style="padding:6px 0;color:#64748b;">Kargo Takip Numarası</td><td style="padding:6px 0;color:#6b1d2f;font-weight:800;font-family:monospace;text-align:right;">{{takip_no}}</td></tr>
+                <tr><td style="padding:6px 0;color:#64748b;">Kargo Tarihi</td><td style="padding:6px 0;color:#0f172a;font-weight:600;text-align:right;">{{tarih}}</td></tr>
+              </table>
             </div>
-            <div style="padding: 36px 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişiniz özenle paketlenerek kargoya teslim edilmiştir.</p>
-              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin: 22px 0;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                  <tr><td style="padding: 6px 0; color: #64748b;">Kargo Firması</td><td style="padding: 6px 0; color: #0f172a; font-weight: 700; text-align: right;">{{kargo_sirketi}}</td></tr>
-                  <tr><td style="padding: 6px 0; color: #64748b;">Takip Numarası</td><td style="padding: 6px 0; color: #6b1d2f; font-weight: 800; font-family: monospace; text-align: right;">{{takip_no}}</td></tr>
-                  <tr><td style="padding: 6px 0; color: #64748b;">Tarih</td><td style="padding: 6px 0; color: #0f172a; font-weight: 600; text-align: right;">{{tarih}}</td></tr>
-                </table>
-              </div>
-              <div style="text-align: center; margin: 26px 0 12px 0;">
-                <a href="{{detay_linki}}" style="display: inline-block; background-color: #6b1d2f; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 12px 28px; border-radius: 999px;">Siparişimi Takip Et</a>
-              </div>
+          `,
+          ctaText: "Kargomu Takip Et →",
+          ctaUrl: "{{detay_linki}}",
+        })
+      },
+      order_delivered: {
+        name: "Siparişiniz Teslim Edildi",
+        subject: "Siparişiniz Teslim Edildi — Sipariş No: #{{siparis_no}}",
+        variables: "kullanici_adi,siparis_no,tarih,detay_linki",
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · TESLİMAT BİLDİRİMİ",
+          badge: "Teslim Edildi",
+          title: "Afiyet Olsun",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişiniz <strong>{{tarih}}</strong> tarihinde teslim edilmiştir. İspir’in geleneksel lezzetlerinin sofranıza keyif katmasını dileriz.</p>
+            <p style="margin:0;font-size:13.5px;color:#64748b;line-height:1.65;">Siparişiniz ve ürünlerimizle ilgili her türlü görüş veya sorunuz için bize dilediğiniz zaman ulaşabilirsiniz.</p>
+          `,
+          ctaText: "Siparişlerimi Görüntüle →",
+          ctaUrl: "{{detay_linki}}",
+        })
+      },
+      payment_received: {
+        name: "Ödemeniz Onaylandı",
+        subject: "Ödemeniz Onaylandı — Sipariş No: #{{siparis_no}}",
+        variables: "kullanici_adi,siparis_no,siparis_tutari,odeme_yontemi,tarih,detay_linki",
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · ÖDEME ONAYI",
+          badge: "Ödeme Onaylandı",
+          title: "Ödemeniz Başarıyla Alındı",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişinizin ödemesi onaylanmıştır. Siparişiniz Erzurum İspir’deki tesisimizde hazırlanarak kargoya teslim edilecektir.</p>
+            <div style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:18px 20px;margin:0 0 16px 0;">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <tr><td style="padding:6px 0;color:#475569;">Sipariş Numarası</td><td style="padding:6px 0;color:#6b1d2f;font-weight:800;font-family:monospace;text-align:right;">#{{siparis_no}}</td></tr>
+                <tr><td style="padding:6px 0;color:#475569;">Ödenen Tutar</td><td style="padding:6px 0;color:#15803d;font-weight:800;text-align:right;">₺{{siparis_tutari}}</td></tr>
+                <tr><td style="padding:6px 0;color:#475569;">Ödeme Yöntemi</td><td style="padding:6px 0;color:#0f172a;font-weight:600;text-align:right;">{{odeme_yontemi}}</td></tr>
+                <tr><td style="padding:6px 0;color:#475569;">Onay Tarihi</td><td style="padding:6px 0;color:#0f172a;font-weight:600;text-align:right;">{{tarih}}</td></tr>
+              </table>
             </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">© ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler.</p>
+          `,
+          ctaText: "Sipariş Detayını Görüntüle →",
+          ctaUrl: "{{detay_linki}}",
+        })
+      },
+      admin_dealer_application: {
+        name: "Yeni B2B Bayi Başvurusu (Yönetici)",
+        subject: "Yeni B2B Bayilik Başvurusu — {{companyName}}",
+        variables: "kullanici_adi,companyName,eposta,telefon,tarih,detay_linki",
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "PEKEFE B2B · YÖNETİCİ BİLDİRİMİ",
+          badge: "Yeni Bayi Başvurusu",
+          title: "Yeni B2B Bayilik Başvurusu",
+          bodyHtml: `
+            <p style="margin:0 0 14px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>{{tarih}}</strong> tarihinde yeni bir kurumsal bayilik başvurusu alındı:</p>
+            <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <tr><td style="padding:5px 0;color:#64748b;">Firma</td><td style="padding:5px 0;color:#0f172a;font-weight:700;text-align:right;">{{companyName}}</td></tr>
+                <tr><td style="padding:5px 0;color:#64748b;">Yetkili</td><td style="padding:5px 0;color:#0f172a;font-weight:600;text-align:right;">{{kullanici_adi}}</td></tr>
+                <tr><td style="padding:5px 0;color:#64748b;">E-Posta</td><td style="padding:5px 0;color:#0f172a;text-align:right;">{{eposta}}</td></tr>
+                <tr><td style="padding:5px 0;color:#64748b;">Telefon</td><td style="padding:5px 0;color:#0f172a;text-align:right;">{{telefon}}</td></tr>
+              </table>
             </div>
-          </div>
-        `
+          `,
+          ctaText: "Başvuruları İncele →",
+          ctaUrl: "{{detay_linki}}",
+        })
       },
       forgot_password: {
         name: "Şifre Sıfırlama Talebi",
-        subject: "PEKEFE — Şifre Sıfırlama Talebiniz",
+        subject: "PEKEFE — Şifre Sıfırlama Doğrulama Kodunuz",
         variables: "kullanici_adi,sifirlama_linki,sifirlama_kodu",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Hesap Güvenliği</p>
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · HESAP GÜVENLİĞİ",
+          badge: "Güvenlik Doğrulaması",
+          title: "Şifre Sıfırlama Talebi",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14px;color:#475569;line-height:1.7;">Hesabınız için şifre sıfırlama talebinde bulundunuz. Aşağıdaki tek kullanımlık 6 haneli doğrulama kodunu kullanarak yeni şifrenizi belirleyebilirsiniz:</p>
+            <div style="background-color:#fffbf5;border:1px solid #fde68a;border-radius:12px;padding:16px;text-align:center;margin:0 0 18px 0;">
+              <span style="font-size:26px;font-weight:900;letter-spacing:0.22em;color:#6b1d2f;font-family:monospace;">{{sifirlama_kodu}}</span>
             </div>
-            <div style="padding: 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;">Hesabınız için şifre sıfırlama talebinde bulundunuz. Aşağıdaki doğrulama kodunu veya bağlantıyı kullanarak yeni şifrenizi belirleyebilirsiniz:</p>
-              <div style="background-color: #fffbf5; border: 1px solid #fde68a; border-radius: 12px; padding: 16px; text-align: center; margin: 20px 0;">
-                <span style="font-size: 24px; font-weight: 900; letter-spacing: 0.2em; color: #6b1d2f; font-family: monospace;">{{sifirlama_kodu}}</span>
-              </div>
-              <div style="text-align: center; margin: 24px 0;">
-                <a href="{{sifirlama_linki}}" style="display: inline-block; background-color: #6b1d2f; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 999px;">Şifremi Sıfırla</a>
-              </div>
-            </div>
-          </div>
-        `
+            <p style="margin:0;font-size:12.5px;color:#64748b;line-height:1.6;">Bu kod güvenlik nedeniyle 15 dakika geçerlidir. Talebi siz yapmadıysanız bu e-postayı güvenle göz ardı edebilirsiniz.</p>
+          `,
+          ctaText: "Şifremi Sıfırla →",
+          ctaUrl: "{{sifirlama_linki}}",
+        })
       },
       password_changed: {
         name: "Şifreniz Güncellendi",
         subject: "PEKEFE — Hesap Şifreniz Güncellendi",
         variables: "kullanici_adi,tarih",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900;">PEKEFE</h2>
-            </div>
-            <div style="padding: 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;">Hesabınızın şifresi <strong>{{tarih}}</strong> tarihinde başarıyla güncellenmiştir. Bu işlemi siz gerçekleştirmediyseniz lütfen derhal <a href="mailto:info@pekefe.com" style="color:#6b1d2f;">info@pekefe.com</a> adresinden bizimle iletişime geçiniz.</p>
-            </div>
-          </div>
-        `
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · HESAP GÜVENLİĞİ",
+          badge: "Şifre Güncellemesi",
+          title: "Şifreniz Başarıyla Güncellendi",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0;font-size:14px;color:#475569;line-height:1.7;">Hesabınızın şifresi <strong>{{tarih}}</strong> tarihinde başarıyla güncellenmiştir. Bu işlemi siz gerçekleştirmediyseniz lütfen derhal <a href="mailto:info@pekefe.com" style="color:#6b1d2f;font-weight:700;">info@pekefe.com</a> adresinden bizimle iletişime geçiniz.</p>
+          `,
+        })
       },
       contact_received: {
         name: "İletişim Mesajınız Alındı",
         subject: "Mesajınız Bize Ulaştı — PEKEFE",
         variables: "kullanici_adi,konu,tarih",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900;">PEKEFE</h2>
-            </div>
-            <div style="padding: 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;"><strong>{{konu}}</strong> konulu mesajınız {{tarih}} tarihinde ekibimize ulaşmıştır. En kısa sürede size dönüş yapılacaktır.</p>
-            </div>
-          </div>
-        `
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "İSPİR YÖRESEL ÜRÜNLER · MÜŞTERİ DESTEK",
+          badge: "İletişim Talebi",
+          title: "Mesajınız Bize Ulaştı",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0;font-size:14px;color:#475569;line-height:1.7;"><strong>{{konu}}</strong> konulu mesajınız <strong>{{tarih}}</strong> tarihinde ekibimize ulaşmıştır. En kısa sürede size dönüş yapılacaktır.</p>
+          `,
+        })
       },
       admin_contact_message: {
         name: "Yeni İletişim Formu Mesajı",
         subject: "Yeni İletişim Mesajı: {{konu}} — {{kullanici_adi}}",
         variables: "kullanici_adi,eposta,telefon,konu,mesaj,tarih",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 28px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 900;">PEKEFE YÖNETİM</h2>
-              <p style="color: #fef3c7; font-size: 11px; margin: 4px 0 0 0;">Yeni İletişim Formu Bildirimi</p>
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "PEKEFE YÖNETİM PANELİ · İLETİŞİM FORMU",
+          badge: "Yeni Mesaj",
+          title: "Yeni İletişim Formu Bildirimi",
+          bodyHtml: `
+            <div style="font-size:14px;color:#334155;line-height:1.7;">
+              <p style="margin:0 0 6px 0;"><strong>Gönderen:</strong> {{kullanici_adi}} ({{eposta}})</p>
+              <p style="margin:0 0 6px 0;"><strong>Telefon:</strong> {{telefon}}</p>
+              <p style="margin:0 0 6px 0;"><strong>Konu:</strong> {{konu}}</p>
+              <p style="margin:0 0 12px 0;"><strong>Tarih:</strong> {{tarih}}</p>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;white-space:pre-wrap;">{{mesaj}}</div>
             </div>
-            <div style="padding: 28px; font-size: 14px; color: #334155;">
-              <p><strong>Gönderen:</strong> {{kullanici_adi}} ({{eposta}})</p>
-              <p><strong>Telefon:</strong> {{telefon}}</p>
-              <p><strong>Konu:</strong> {{konu}}</p>
-              <p><strong>Tarih:</strong> {{tarih}}</p>
-              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-top: 12px; white-space: pre-wrap;">{{mesaj}}</div>
-            </div>
-          </div>
-        `
+          `,
+        })
       }
     };
 
@@ -852,15 +835,53 @@ export class EmailNotificationService {
     let subject = "";
     let bodyHtml = "";
 
-    // 1. Try resolving template from DB with timeout (match both lowercase & uppercase eventType)
+    // 0. Çifte sipariş maili koruması (PayTR webhook + confirm-paytr yarış durumu)
+    const orderNoForDedup = String(placeholders?.siparis_no || placeholders?.orderNo || "").trim();
+    if (
+      orderNoForDedup &&
+      (cleanEventType === "order_received" || cleanEventType === "admin_new_order")
+    ) {
+      try {
+        const alreadySent = await withTimeout(
+          prisma.emailLog.findFirst({
+            where: {
+              recipient,
+              eventType: { in: [cleanEventType, cleanEventType.toUpperCase()] },
+              subject: { contains: orderNoForDedup },
+              status: "SENT",
+            },
+            select: { id: true },
+          }),
+          1500,
+          null as any
+        );
+        if (alreadySent) {
+          console.log(`[EmailNotificationService] Skipped duplicate ${cleanEventType} for #${orderNoForDedup}`);
+          return alreadySent.id;
+        }
+      } catch {}
+    }
+
+    // 1. Try resolving template from DB with timeout (match lowercase, uppercase & legacy admin template aliases)
+    const EVENT_TYPE_ALIASES: Record<string, string[]> = {
+      order_received: ["order_received", "ORDER_RECEIVED", "ORDER_CONFIRMED"],
+      cargo_shipped: ["cargo_shipped", "CARGO_SHIPPED", "ORDER_SHIPPED"],
+      order_delivered: ["order_delivered", "ORDER_DELIVERED"],
+      payment_received: ["payment_received", "PAYMENT_RECEIVED"],
+      dealer_approved: ["dealer_approved", "DEALER_APPROVED", "B2B_APPROVED"],
+      dealer_rejected: ["dealer_rejected", "DEALER_REJECTED", "B2B_REJECTED"],
+      forgot_password: ["forgot_password", "FORGOT_PASSWORD"],
+    };
+    const dbEventCandidates = EVENT_TYPE_ALIASES[cleanEventType] || [
+      cleanEventType,
+      cleanEventType.toUpperCase(),
+    ];
+
     try {
       const dbTemplate = await withTimeout(
         prisma.emailTemplate.findFirst({
           where: {
-            OR: [
-              { eventType: cleanEventType },
-              { eventType: cleanEventType.toUpperCase() },
-            ],
+            eventType: { in: dbEventCandidates },
             status: "ACTIVE",
           },
         }),

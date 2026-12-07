@@ -95,11 +95,22 @@ export async function POST(request: Request) {
       console.error("Failed to create admin notification for dealer application:", notifErr);
     }
 
-    // Bayi başvuru mailini kuyruğa al
+    // Bayi başvuru mailini kuyruğa al (başvuran + yönetici)
     try {
       await emailNotificationService.queueEmail(email, "dealer_applied", {
         kullanici_adi: name
       });
+      const adminEmail = emailNotificationService.getAdminEmail();
+      if (adminEmail) {
+        await emailNotificationService.queueEmail(adminEmail, "admin_dealer_application", {
+          kullanici_adi: name,
+          companyName: company,
+          eposta: email,
+          telefon: phone || "Belirtilmedi",
+          tarih: new Date().toLocaleString("tr-TR"),
+          detay_linki: `${emailNotificationService.getSiteUrl()}/admin/applications`,
+        });
+      }
     } catch (mailErr) {
       console.error("Failed to queue dealer application email:", mailErr);
     }

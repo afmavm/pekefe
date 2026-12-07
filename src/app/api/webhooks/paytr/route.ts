@@ -321,6 +321,8 @@ export async function POST(request: NextRequest) {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             }),
+            odeme_yontemi: 'PayTR 3D Secure Kredi Kartı',
+            siparis_icerik: orderSummary,
             tarih: new Date().toLocaleString('tr-TR'),
             detay_linki: `${emailNotificationService.getSiteUrl()}/admin/orders`,
           })

@@ -75,26 +75,10 @@
     </tr>
   </table>
 </body>
-</html>`}},84135:(a,b,c)=>{c.d(b,{J:()=>i});var d=c(93061),e=c(35924),f=c(97727),g=c(74716);class h{constructor(){this.isProcessing=!1}getTransporter(){let a=(0,f.A)("SMTP_HOST","smtp.turkticaret.net").trim(),b=Number((0,f.A)("SMTP_PORT","465").trim())||465,c=(0,f.A)("SMTP_USER","").trim(),d=(0,f.A)("SMTP_PASS",""),g=(0,f.A)("SMTP_SECURE","").trim().toLowerCase(),h=c||"info@pekefe.com",i=(0,f.A)("SMTP_FROM_NAME","PEKEFE İSPİR Y\xd6RESEL").trim()||"PEKEFE İSPİR Y\xd6RESEL";return{transporter:e.createTransport({host:a,port:b,secure:465===b||587!==b&&"true"===g,auth:{user:c,pass:d},connectionTimeout:12e3,greetingTimeout:1e4,socketTimeout:15e3,tls:{rejectUnauthorized:!1}}),fromEmail:h,fromName:i}}getSiteUrl(){let a=(0,f.A)("NEXTAUTH_URL_INTERNAL","")||(0,f.A)("NEXTAUTH_URL","")||"https://www.pekefe.com";return a.includes("localhost")&&1?"https://www.pekefe.com":a.replace(/\/$/,"")}getAdminEmail(){let a=(0,f.A)("ADMIN_NOTIFICATION_EMAIL","").trim();if(a&&a.includes("@"))return a;let b=(0,f.A)("SMTP_USER","").trim();return b&&b.includes("@")?b:"info@pekefe.com"}async seedDefaultTemplate(a){let b={welcome:{name:"Hoş Geldiniz (B2C)",subject:"Pekefe Ailesine Hoş Geldiniz! \uD83C\uDF3F",variables:"kullanici_adi",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Geleneksel & Doğal Lezzetler</p>
-            </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 20px; font-weight: 700;">Aramıza Hoş Geldiniz! ✨</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Pekefe ailesine katıldığınız i\xe7in teşekk\xfcr ederiz. Anadolu'nun bereketli yaylalarından s\xfcz\xfclen %100 doğal lezzetlerimizi inceleyebilir ve siparişinizi oluşturabilirsiniz.</p>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="https://www.pekefe.com/kategoriler" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.25);">\xdcr\xfcnleri Keşfet</a>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Sorularınız i\xe7in bu e-postaya yanıt verebilir veya info@pekefe.com adresimizden bize ulaşabilirsiniz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. T\xfcm hakları saklıdır.</p>
-            </div>
-          </div>
-        `},dealer_applied:{name:"Bayilik Başvurusu Alındı (B2B)",subject:"Bayilik Başvurunuz Alındı - Pekefe B2B",variables:"kullanici_adi",bodyHtml:`
+</html>`}},84135:(a,b,c)=>{c.d(b,{J:()=>i});var d=c(93061),e=c(35924),f=c(97727),g=c(74716);class h{constructor(){this.isProcessing=!1}getTransporter(){let a=(0,f.A)("SMTP_HOST","smtp.turkticaret.net").trim(),b=Number((0,f.A)("SMTP_PORT","465").trim())||465,c=(0,f.A)("SMTP_USER","").trim(),d=(0,f.A)("SMTP_PASS",""),g=(0,f.A)("SMTP_SECURE","").trim().toLowerCase(),h=c||"info@pekefe.com",i=(0,f.A)("SMTP_FROM_NAME","PEKEFE İSPİR Y\xd6RESEL").trim()||"PEKEFE İSPİR Y\xd6RESEL";return{transporter:e.createTransport({host:a,port:b,secure:465===b||587!==b&&"true"===g,auth:{user:c,pass:d},connectionTimeout:12e3,greetingTimeout:1e4,socketTimeout:15e3,tls:{rejectUnauthorized:!1}}),fromEmail:h,fromName:i}}getSiteUrl(){let a=(0,f.A)("NEXTAUTH_URL_INTERNAL","")||(0,f.A)("NEXTAUTH_URL","")||"https://www.pekefe.com";return a.includes("localhost")&&1?"https://www.pekefe.com":a.replace(/\/$/,"")}getAdminEmail(){let a=(0,f.A)("ADMIN_NOTIFICATION_EMAIL","").trim();if(a&&a.includes("@"))return a;let b=(0,f.A)("SMTP_USER","").trim();return b&&b.includes("@")?b:"info@pekefe.com"}async seedDefaultTemplate(a){let b={welcome:{name:"Hoş Geldiniz (B2C)",subject:"PEKEFE Ailesine Hoş Geldiniz",variables:"kullanici_adi",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 2014'TEN BERİ",badge:"Yeni \xdcyelik",title:"Aramıza Hoş Geldiniz",bodyHtml:`
+            <p style="margin:0 0 14px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14.5px;color:#475569;line-height:1.75;">PEKEFE ailesine katıldığınız i\xe7in teşekk\xfcr ederiz. Erzurum İspir ve \xc7oruh Vadisi’nin y\xfcksek yaylalarında geleneksel y\xf6ntemlerle \xfcretilen katkısız İspir Dut G\xfcn Pekmezi, Dut Pestili, Cevizli K\xf6me ve y\xf6resel se\xe7kimizi g\xfcvenle inceleyebilirsiniz.</p>
+          `,ctaText:"\xdcr\xfcnleri Keşfet →",ctaUrl:"{{shopUrl}}"})},dealer_applied:{name:"Bayilik Başvurusu Alındı (B2B)",subject:"Bayilik Başvurunuz Alındı - Pekefe B2B",variables:"kullanici_adi",bodyHtml:`
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
             <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
               <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE B2B</h2>
@@ -114,42 +98,18 @@
               <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe B2B Kurumsal İş Ortaklığı.</p>
             </div>
           </div>
-        `},dealer_approved:{name:"Bayilik Başvurusu Onaylandı (B2B)",subject:"Tebrikler! Bayilik Başvurunuz Onaylandı — Pekefe B2B \uD83C\uDFC6",variables:"kullanici_adi,bayi_grubu,fiyat_grubu,kredi_limiti",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE B2B</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Bayilik Onayı</p>
+        `},dealer_approved:{name:"Bayilik Başvurusu Onaylandı (B2B)",subject:"Bayilik Başvurunuz Onaylandı — PEKEFE B2B",variables:"kullanici_adi,bayi_grubu,fiyat_grubu,kredi_limiti,portalUrl",bodyHtml:(0,g.zX)({subtitle:"PEKEFE B2B KURUMSAL BAYİ PORTALI",badge:"Bayilik Onayı",title:"Bayiliğiniz Aktif Edildi",bodyHtml:`
+            <p style="margin:0 0 14px 0;font-size:15px;color:#1e293b;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14.5px;color:#475569;line-height:1.7;">PEKEFE B2B Kurumsal Bayi Portalı başvurunuz onaylanmış ve hesabınız aktif edilmiştir. Tanımlanan bayi koşullarınız aşağıda yer almaktadır:</p>
+            <div style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px 20px;margin:0 0 18px 0;">
+              <table style="width:100%;font-size:14px;color:#1e293b;border-collapse:collapse;">
+                <tr><td style="padding:6px 0;font-weight:700;width:45%;color:#475569;">Bayi Grubu:</td><td style="padding:6px 0;font-weight:800;color:#6b1d2f;text-align:right;">{{bayi_grubu}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Fiyat Grubu:</td><td style="padding:6px 0;font-weight:600;text-align:right;">{{fiyat_grubu}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Kredi Limiti:</td><td style="padding:6px 0;font-weight:800;color:#15803d;text-align:right;">₺{{kredi_limiti}}</td></tr>
+              </table>
             </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #15803d; margin-top: 0; font-size: 20px; font-weight: 700; text-align: center;">Tebrikler, Bayiliğiniz Aktif Edildi! 🎉</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7; margin-top: 24px;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Pekefe B2B portalı bayilik başvurunuz onaylanmış ve yetkileriniz aktif edilmiştir. Hesabınıza tanımlanan detaylar aşağıdadır:</p>
-              <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                <table style="width: 100%; font-size: 14px; color: #1e293b; border-collapse: collapse;">
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold; width: 45%;">Bayi Grubu:</td>
-                    <td style="padding: 6px 0; font-weight: bold; color: #6b1d2f;">{{bayi_grubu}}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Fiyat Grubu:</td>
-                    <td style="padding: 6px 0;">{{fiyat_grubu}} Fiyatı</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Kredi Limiti:</td>
-                    <td style="padding: 6px 0; font-weight: bold; color: #15803d;">₺{{kredi_limiti}}</td>
-                  </tr>
-                </table>
-              </div>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="http://localhost:3000/b2b" style="background: linear-gradient(135deg, #15803d, #16a34a); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(21, 128, 61, 0.25);">Bayi Portalına Giriş Yap</a>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Verimli ve bereketli iş ortaklıkları dileriz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">Pekefe B2B Y\xf6netim Ekibi.</p>
-            </div>
-          </div>
-        `},dealer_rejected:{name:"Bayilik Başvurusu Reddedildi (B2B)",subject:"Bayilik Başvurusu Hakkında - Pekefe B2B",variables:"kullanici_adi",bodyHtml:`
+            <p style="margin:0;font-size:13px;color:#64748b;line-height:1.6;">Verimli ve uzun soluklu iş birliği dileriz.</p>
+          `,ctaText:"Bayi Portalına Giriş Yap →",ctaUrl:"{{portalUrl}}"})},dealer_rejected:{name:"Bayilik Başvurusu Reddedildi (B2B)",subject:"Bayilik Başvurusu Hakkında - Pekefe B2B",variables:"kullanici_adi",bodyHtml:`
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
             <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
               <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE B2B</h2>
@@ -209,7 +169,8 @@
 
               <!-- Kargo Adresi -->
               <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 22px; margin: 20px 0;">
-                <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #0369a1;">📦 Kargo Bilgileri</p>
+                <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #0369a1;">Kargo &amp; Teslimat Bilgileri</p>
+                <p style="margin: 0 0 8px 0; font-size: 14px; color: #1e293b;"><strong>Kargo Firması:</strong> {{kargo_sirketi}}</p>
                 <p style="margin: 0; font-size: 14px; color: #1e293b; line-height: 1.7;"><strong>Teslimat Adresi:</strong><br>{{kargo_adresi}}</p>
               </div>
 
@@ -359,26 +320,7 @@
               <p style="color: #64748b; font-size: 13px; line-height: 1.5; text-align: center;">Sorularınız veya istekleriniz i\xe7in bu e-postaya yanıt verebilir veya info@pekefe.com adresimizden bize ulaşabilirsiniz.</p>
             </div>
             <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. T\xfcm hakları saklıdır.</p>
-            </div>
-          </div>
-        `},forgot_password:{name:"Şifre Sıfırlama Talebi",subject:"Şifre Sıfırlama Talebi - Pekefe",variables:"kullanici_adi,sifirlama_linki",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Hesap G\xfcvenliği</p>
-            </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 18px; font-weight: 700;">Şifre Sıfırlama Talebi</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Hesabınız i\xe7in şifre sıfırlama talebinde bulundunuz. Yeni bir şifre oluşturmak i\xe7in aşağıdaki butona tıklayın:</p>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="{{sifirlama_linki}}" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.25);">Yeni Şifre Oluştur</a>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Bu talebi siz yapmadıysanız bu e-postayı g\xfcvenle g\xf6z ardı edebilirsiniz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler.</p>
+              <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} PEKEFE İspir Y\xf6resel \xdcr\xfcnler. T\xfcm hakları saklıdır.</p>
             </div>
           </div>
         `},mutabakat:{name:"Cari Hesap Mutabakat Mektubu",subject:"Cari Hesap Mutabakat Talebi — {{tarih}} | PEKEFE",variables:"kullanici_adi,cari_kod,bakiye,bakiye_durumu,bakiye_rengi,bakiye_etiketi,tarih,yetkili,telefon,vade_gun,adres,portalUrl,portalLabel",bodyHtml:(0,g.zX)({subtitle:"CARİ HESAP MUTABAKAT MEKTUBU",badge:"Cari Hesap Bakiye Bilgilendirmesi",title:"Mutabakat Mektubu",bodyHtml:`
@@ -432,116 +374,74 @@
               <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;margin-bottom:6px;">G\xfcncel Net Bakiye</div>
               <div style="font-size:22px;font-weight:900;color:{{bakiye_rengi}};">{{bakiye_etiketi}}</div>
             </div>
-          `,ctaText:"{{portalLabel}}",ctaUrl:"{{portalUrl}}"})},admin_new_order:{name:"Yeni Sipariş Bildirimi (Y\xf6netici)",subject:"\uD83D\uDEA8 Yeni Sipariş Alındı! — Sipariş No: {{siparis_no}}",variables:"kullanici_adi,siparis_no,siparis_tutari,odeme_yontemi,detay_linki,tarih,siparis_icerik",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE ADMİN</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Y\xf6netici Bildirim Servisi</p>
+          `,ctaText:"{{portalLabel}}",ctaUrl:"{{portalUrl}}"})},admin_new_order:{name:"Yeni Sipariş Bildirimi (Y\xf6netici)",subject:"Yeni Sipariş Alındı — Sipariş No: #{{siparis_no}}",variables:"kullanici_adi,siparis_no,siparis_tutari,odeme_yontemi,detay_linki,tarih,siparis_icerik",bodyHtml:(0,g.zX)({subtitle:"PEKEFE Y\xd6NETİM PANELİ \xb7 SİPARİŞ BİLDİRİMİ",badge:"Yeni Sipariş",title:"Yeni Sipariş Alındı",bodyHtml:`
+            <p style="margin:0 0 14px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>{{tarih}}</strong> tarihinde yeni bir sipariş oluşturuldu. Sipariş \xf6zeti aşağıdadır:</p>
+            <div style="background-color:#fffbf5;border:1px solid #fde68a;border-radius:12px;padding:18px 20px;margin:0 0 18px 0;">
+              <table style="width:100%;font-size:14px;color:#1e293b;border-collapse:collapse;">
+                <tr><td style="padding:6px 0;font-weight:700;width:42%;color:#475569;">M\xfcşteri:</td><td style="padding:6px 0;font-weight:700;text-align:right;">{{kullanici_adi}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Sipariş No:</td><td style="padding:6px 0;font-family:monospace;font-weight:800;color:#6b1d2f;text-align:right;">#{{siparis_no}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">\xd6deme Y\xf6ntemi:</td><td style="padding:6px 0;font-weight:600;text-align:right;">{{odeme_yontemi}}</td></tr>
+                <tr><td style="padding:6px 0;font-weight:700;color:#475569;">Sipariş Tutarı:</td><td style="padding:6px 0;font-weight:800;color:#15803d;text-align:right;">₺{{siparis_tutari}}</td></tr>
+              </table>
             </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 20px; font-weight: 700; text-align: center;">🚨 Yeni Sipariş Alındı!</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7; margin-top: 24px;">Merhaba Y\xf6netici,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">{{tarih}} tarihinde yeni bir sipariş aldınız. Detaylar aşağıdadır:</p>
-              <div style="background-color: #fffbf5; border: 1px solid #fde68a; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                <table style="width: 100%; font-size: 14px; color: #1e293b; border-collapse: collapse;">
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold; width: 45%;">M\xfcşteri:</td>
-                    <td style="padding: 6px 0;">{{kullanici_adi}}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Sipariş Numarası:</td>
-                    <td style="padding: 6px 0; font-family: monospace; font-weight: bold; color: #6b1d2f;">{{siparis_no}}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 6px 0; font-weight: bold;">Sipariş Tutarı:</td>
-                    <td style="padding: 6px 0; font-weight: bold; color: #15803d;">₺{{siparis_tutari}}</td>
-                  </tr>
-                </table>
-              </div>
-              <div style="text-align: center; margin: 32px 0;">
-                <a href="{{detay_linki}}" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 14px 36px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.25);">Sipariş Y\xf6netimine Git</a>
-              </div>
+            <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;margin:0 0 8px 0;font-size:13px;color:#334155;line-height:1.65;white-space:pre-line;"><strong>Sipariş İ\xe7eriği:</strong><br/>{{siparis_icerik}}</div>
+          `,ctaText:"Sipariş Y\xf6netimine Git →",ctaUrl:"{{detay_linki}}"})},cargo_shipped:{name:"Siparişiniz Kargoya Verildi",subject:"Siparişiniz Kargoya Verildi — Sipariş No: #{{siparis_no}}",variables:"kullanici_adi,siparis_no,kargo_sirketi,takip_no,tarih,detay_linki",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 KARGO BİLGİLENDİRMESİ",badge:"Kargoya Verildi",title:"Siparişiniz Yola \xc7ıktı",bodyHtml:`
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14px;color:#475569;line-height:1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişiniz Erzurum İspir’deki tesisimizden darbe korumalı ambalajlarla \xf6zenle paketlenerek kargoya teslim edilmiştir.</p>
+            <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin:0 0 18px 0;">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <tr><td style="padding:6px 0;color:#64748b;">Kargo Firması</td><td style="padding:6px 0;color:#0f172a;font-weight:700;text-align:right;">{{kargo_sirketi}}</td></tr>
+                <tr><td style="padding:6px 0;color:#64748b;">Kargo Takip Numarası</td><td style="padding:6px 0;color:#6b1d2f;font-weight:800;font-family:monospace;text-align:right;">{{takip_no}}</td></tr>
+                <tr><td style="padding:6px 0;color:#64748b;">Kargo Tarihi</td><td style="padding:6px 0;color:#0f172a;font-weight:600;text-align:right;">{{tarih}}</td></tr>
+              </table>
             </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">Pekefe Y\xf6netim Paneli.</p>
+          `,ctaText:"Kargomu Takip Et →",ctaUrl:"{{detay_linki}}"})},order_delivered:{name:"Siparişiniz Teslim Edildi",subject:"Siparişiniz Teslim Edildi — Sipariş No: #{{siparis_no}}",variables:"kullanici_adi,siparis_no,tarih,detay_linki",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 TESLİMAT BİLDİRİMİ",badge:"Teslim Edildi",title:"Afiyet Olsun",bodyHtml:`
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişiniz <strong>{{tarih}}</strong> tarihinde teslim edilmiştir. İspir’in geleneksel lezzetlerinin sofranıza keyif katmasını dileriz.</p>
+            <p style="margin:0;font-size:13.5px;color:#64748b;line-height:1.65;">Siparişiniz ve \xfcr\xfcnlerimizle ilgili her t\xfcrl\xfc g\xf6r\xfcş veya sorunuz i\xe7in bize dilediğiniz zaman ulaşabilirsiniz.</p>
+          `,ctaText:"Siparişlerimi G\xf6r\xfcnt\xfcle →",ctaUrl:"{{detay_linki}}"})},payment_received:{name:"\xd6demeniz Onaylandı",subject:"\xd6demeniz Onaylandı — Sipariş No: #{{siparis_no}}",variables:"kullanici_adi,siparis_no,siparis_tutari,odeme_yontemi,tarih,detay_linki",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 \xd6DEME ONAYI",badge:"\xd6deme Onaylandı",title:"\xd6demeniz Başarıyla Alındı",bodyHtml:`
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişinizin \xf6demesi onaylanmıştır. Siparişiniz Erzurum İspir’deki tesisimizde hazırlanarak kargoya teslim edilecektir.</p>
+            <div style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:18px 20px;margin:0 0 16px 0;">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <tr><td style="padding:6px 0;color:#475569;">Sipariş Numarası</td><td style="padding:6px 0;color:#6b1d2f;font-weight:800;font-family:monospace;text-align:right;">#{{siparis_no}}</td></tr>
+                <tr><td style="padding:6px 0;color:#475569;">\xd6denen Tutar</td><td style="padding:6px 0;color:#15803d;font-weight:800;text-align:right;">₺{{siparis_tutari}}</td></tr>
+                <tr><td style="padding:6px 0;color:#475569;">\xd6deme Y\xf6ntemi</td><td style="padding:6px 0;color:#0f172a;font-weight:600;text-align:right;">{{odeme_yontemi}}</td></tr>
+                <tr><td style="padding:6px 0;color:#475569;">Onay Tarihi</td><td style="padding:6px 0;color:#0f172a;font-weight:600;text-align:right;">{{tarih}}</td></tr>
+              </table>
             </div>
-          </div>
-        `},cargo_shipped:{name:"Siparişiniz Kargoya Verildi",subject:"Siparişiniz Kargoya Verildi — Sipariş No: #{{siparis_no}} \uD83D\uDE9A",variables:"kullanici_adi,siparis_no,kargo_sirketi,takip_no,tarih,detay_linki",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.05em;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Kargo Bilgilendirmesi</p>
+          `,ctaText:"Sipariş Detayını G\xf6r\xfcnt\xfcle →",ctaUrl:"{{detay_linki}}"})},admin_dealer_application:{name:"Yeni B2B Bayi Başvurusu (Y\xf6netici)",subject:"Yeni B2B Bayilik Başvurusu — {{companyName}}",variables:"kullanici_adi,companyName,eposta,telefon,tarih,detay_linki",bodyHtml:(0,g.zX)({subtitle:"PEKEFE B2B \xb7 Y\xd6NETİCİ BİLDİRİMİ",badge:"Yeni Bayi Başvurusu",title:"Yeni B2B Bayilik Başvurusu",bodyHtml:`
+            <p style="margin:0 0 14px 0;font-size:14.5px;color:#475569;line-height:1.7;"><strong>{{tarih}}</strong> tarihinde yeni bir kurumsal bayilik başvurusu alındı:</p>
+            <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <tr><td style="padding:5px 0;color:#64748b;">Firma</td><td style="padding:5px 0;color:#0f172a;font-weight:700;text-align:right;">{{companyName}}</td></tr>
+                <tr><td style="padding:5px 0;color:#64748b;">Yetkili</td><td style="padding:5px 0;color:#0f172a;font-weight:600;text-align:right;">{{kullanici_adi}}</td></tr>
+                <tr><td style="padding:5px 0;color:#64748b;">E-Posta</td><td style="padding:5px 0;color:#0f172a;text-align:right;">{{eposta}}</td></tr>
+                <tr><td style="padding:5px 0;color:#64748b;">Telefon</td><td style="padding:5px 0;color:#0f172a;text-align:right;">{{telefon}}</td></tr>
+              </table>
             </div>
-            <div style="padding: 36px 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişiniz \xf6zenle paketlenerek kargoya teslim edilmiştir.</p>
-              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin: 22px 0;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                  <tr><td style="padding: 6px 0; color: #64748b;">Kargo Firması</td><td style="padding: 6px 0; color: #0f172a; font-weight: 700; text-align: right;">{{kargo_sirketi}}</td></tr>
-                  <tr><td style="padding: 6px 0; color: #64748b;">Takip Numarası</td><td style="padding: 6px 0; color: #6b1d2f; font-weight: 800; font-family: monospace; text-align: right;">{{takip_no}}</td></tr>
-                  <tr><td style="padding: 6px 0; color: #64748b;">Tarih</td><td style="padding: 6px 0; color: #0f172a; font-weight: 600; text-align: right;">{{tarih}}</td></tr>
-                </table>
-              </div>
-              <div style="text-align: center; margin: 26px 0 12px 0;">
-                <a href="{{detay_linki}}" style="display: inline-block; background-color: #6b1d2f; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 12px 28px; border-radius: 999px;">Siparişimi Takip Et</a>
-              </div>
+          `,ctaText:"Başvuruları İncele →",ctaUrl:"{{detay_linki}}"})},forgot_password:{name:"Şifre Sıfırlama Talebi",subject:"PEKEFE — Şifre Sıfırlama Doğrulama Kodunuz",variables:"kullanici_adi,sifirlama_linki,sifirlama_kodu",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 HESAP G\xdcVENLİĞİ",badge:"G\xfcvenlik Doğrulaması",title:"Şifre Sıfırlama Talebi",bodyHtml:`
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14px;color:#475569;line-height:1.7;">Hesabınız i\xe7in şifre sıfırlama talebinde bulundunuz. Aşağıdaki tek kullanımlık 6 haneli doğrulama kodunu kullanarak yeni şifrenizi belirleyebilirsiniz:</p>
+            <div style="background-color:#fffbf5;border:1px solid #fde68a;border-radius:12px;padding:16px;text-align:center;margin:0 0 18px 0;">
+              <span style="font-size:26px;font-weight:900;letter-spacing:0.22em;color:#6b1d2f;font-family:monospace;">{{sifirlama_kodu}}</span>
             </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler.</p>
+            <p style="margin:0;font-size:12.5px;color:#64748b;line-height:1.6;">Bu kod g\xfcvenlik nedeniyle 15 dakika ge\xe7erlidir. Talebi siz yapmadıysanız bu e-postayı g\xfcvenle g\xf6z ardı edebilirsiniz.</p>
+          `,ctaText:"Şifremi Sıfırla →",ctaUrl:"{{sifirlama_linki}}"})},password_changed:{name:"Şifreniz G\xfcncellendi",subject:"PEKEFE — Hesap Şifreniz G\xfcncellendi",variables:"kullanici_adi,tarih",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 HESAP G\xdcVENLİĞİ",badge:"Şifre G\xfcncellemesi",title:"Şifreniz Başarıyla G\xfcncellendi",bodyHtml:`
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0;font-size:14px;color:#475569;line-height:1.7;">Hesabınızın şifresi <strong>{{tarih}}</strong> tarihinde başarıyla g\xfcncellenmiştir. Bu işlemi siz ger\xe7ekleştirmediyseniz l\xfctfen derhal <a href="mailto:info@pekefe.com" style="color:#6b1d2f;font-weight:700;">info@pekefe.com</a> adresinden bizimle iletişime ge\xe7iniz.</p>
+          `})},contact_received:{name:"İletişim Mesajınız Alındı",subject:"Mesajınız Bize Ulaştı — PEKEFE",variables:"kullanici_adi,konu,tarih",bodyHtml:(0,g.zX)({subtitle:"İSPİR Y\xd6RESEL \xdcR\xdcNLER \xb7 M\xdcŞTERİ DESTEK",badge:"İletişim Talebi",title:"Mesajınız Bize Ulaştı",bodyHtml:`
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0;font-size:14px;color:#475569;line-height:1.7;"><strong>{{konu}}</strong> konulu mesajınız <strong>{{tarih}}</strong> tarihinde ekibimize ulaşmıştır. En kısa s\xfcrede size d\xf6n\xfcş yapılacaktır.</p>
+          `})},admin_contact_message:{name:"Yeni İletişim Formu Mesajı",subject:"Yeni İletişim Mesajı: {{konu}} — {{kullanici_adi}}",variables:"kullanici_adi,eposta,telefon,konu,mesaj,tarih",bodyHtml:(0,g.zX)({subtitle:"PEKEFE Y\xd6NETİM PANELİ \xb7 İLETİŞİM FORMU",badge:"Yeni Mesaj",title:"Yeni İletişim Formu Bildirimi",bodyHtml:`
+            <div style="font-size:14px;color:#334155;line-height:1.7;">
+              <p style="margin:0 0 6px 0;"><strong>G\xf6nderen:</strong> {{kullanici_adi}} ({{eposta}})</p>
+              <p style="margin:0 0 6px 0;"><strong>Telefon:</strong> {{telefon}}</p>
+              <p style="margin:0 0 6px 0;"><strong>Konu:</strong> {{konu}}</p>
+              <p style="margin:0 0 12px 0;"><strong>Tarih:</strong> {{tarih}}</p>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;white-space:pre-wrap;">{{mesaj}}</div>
             </div>
-          </div>
-        `},forgot_password:{name:"Şifre Sıfırlama Talebi",subject:"PEKEFE — Şifre Sıfırlama Talebiniz",variables:"kullanici_adi,sifirlama_linki,sifirlama_kodu",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900;">PEKEFE</h2>
-              <p style="color: #fef3c7; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Hesap G\xfcvenliği</p>
-            </div>
-            <div style="padding: 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;">Hesabınız i\xe7in şifre sıfırlama talebinde bulundunuz. Aşağıdaki doğrulama kodunu veya bağlantıyı kullanarak yeni şifrenizi belirleyebilirsiniz:</p>
-              <div style="background-color: #fffbf5; border: 1px solid #fde68a; border-radius: 12px; padding: 16px; text-align: center; margin: 20px 0;">
-                <span style="font-size: 24px; font-weight: 900; letter-spacing: 0.2em; color: #6b1d2f; font-family: monospace;">{{sifirlama_kodu}}</span>
-              </div>
-              <div style="text-align: center; margin: 24px 0;">
-                <a href="{{sifirlama_linki}}" style="display: inline-block; background-color: #6b1d2f; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 999px;">Şifremi Sıfırla</a>
-              </div>
-            </div>
-          </div>
-        `},password_changed:{name:"Şifreniz G\xfcncellendi",subject:"PEKEFE — Hesap Şifreniz G\xfcncellendi",variables:"kullanici_adi,tarih",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900;">PEKEFE</h2>
-            </div>
-            <div style="padding: 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;">Hesabınızın şifresi <strong>{{tarih}}</strong> tarihinde başarıyla g\xfcncellenmiştir. Bu işlemi siz ger\xe7ekleştirmediyseniz l\xfctfen derhal <a href="mailto:info@pekefe.com" style="color:#6b1d2f;">info@pekefe.com</a> adresinden bizimle iletişime ge\xe7iniz.</p>
-            </div>
-          </div>
-        `},contact_received:{name:"İletişim Mesajınız Alındı",subject:"Mesajınız Bize Ulaştı — PEKEFE",variables:"kullanici_adi,konu,tarih",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900;">PEKEFE</h2>
-            </div>
-            <div style="padding: 32px;">
-              <p style="color: #1e293b; font-size: 15px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 14px; line-height: 1.7;"><strong>{{konu}}</strong> konulu mesajınız {{tarih}} tarihinde ekibimize ulaşmıştır. En kısa s\xfcrede size d\xf6n\xfcş yapılacaktır.</p>
-            </div>
-          </div>
-        `},admin_contact_message:{name:"Yeni İletişim Formu Mesajı",subject:"Yeni İletişim Mesajı: {{konu}} — {{kullanici_adi}}",variables:"kullanici_adi,eposta,telefon,konu,mesaj,tarih",bodyHtml:`
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 28px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 900;">PEKEFE Y\xd6NETİM</h2>
-              <p style="color: #fef3c7; font-size: 11px; margin: 4px 0 0 0;">Yeni İletişim Formu Bildirimi</p>
-            </div>
-            <div style="padding: 28px; font-size: 14px; color: #334155;">
-              <p><strong>G\xf6nderen:</strong> {{kullanici_adi}} ({{eposta}})</p>
-              <p><strong>Telefon:</strong> {{telefon}}</p>
-              <p><strong>Konu:</strong> {{konu}}</p>
-              <p><strong>Tarih:</strong> {{tarih}}</p>
-              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-top: 12px; white-space: pre-wrap;">{{mesaj}}</div>
-            </div>
-          </div>
-        `}}[a.toLowerCase().trim()];return b?(d.prisma.emailTemplate.upsert({where:{eventType:a.toLowerCase().trim()},update:{name:b.name,subject:b.subject,bodyHtml:b.bodyHtml,variables:b.variables,status:"ACTIVE"},create:{eventType:a.toLowerCase().trim(),name:b.name,subject:b.subject,bodyHtml:b.bodyHtml,variables:b.variables,status:"ACTIVE"}}).catch(()=>{}),b):null}compileTemplate(a,b,c=""){let d=this.getSiteUrl(),e=b||{},f=new Date().toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric"}),g=e.kullanici_adi||e.userName||e.name||e.customerName||e.cari_unvan||e.cariUnvan||e.companyName||"Değerli M\xfcşterimiz",h=e.siparis_no||e.orderNo||e.orderNumber||"",i=e.siparis_tutari||e.orderTotal||e.paymentAmount||e.refundAmount||"",j=e.kargo_sirketi||e.kargo_firmasi||e.cargoCompany||e.carrier||"Anlaşmalı Kargo",k=e.takip_no||e.trackingNo||"Hazırlanıyor",l=e.detay_linki||e.orderDetailUrl||`${d}/hesap`,m=e.takip_linki||e.trackingUrl||`${d}/hesap`,n=e.loginUrl||e.aktivasyon_linki||`${d}/giris`,o=e.portalUrl||e.onay_linki||`${d}/b2b`,p=e.shopUrl||e.catalogUrl||`${d}/kategoriler`,q=e.verifyUrl||e.aktivasyon_linki||`${d}/giris`,r=e.resetUrl||e.sifirlama_linki||`${d}/giris`,s=e.userEmail||e.recipientEmail||e.email||e.eposta||c||"",t=e.tarih||e.orderDate||e.paymentDate||e.deliveredAt||f,u=e.iptal_nedeni||e.cancelReason||e.rejectReason||"Operasyonel değerlendirme / m\xfcşteri talebi doğrultusunda işlem yapılmıştır.",v=e.cari_kod||e.cariKod||"PKF-CARI",w={kullanici_adi:g,userName:g,name:g,customerName:g,yetkili:e.yetkili||g,cari_unvan:e.cari_unvan||e.cariUnvan||g,cariUnvan:e.cariUnvan||e.cari_unvan||g,companyName:e.companyName||e.cari_unvan||g,cari_kod:v,cariKod:v,userEmail:s,recipientEmail:s,email:s,eposta:s,siparis_no:h,orderNo:h,orderNumber:h,siparis_tutari:i,orderTotal:i,paymentAmount:i,refundAmount:i,odeme_yontemi:e.odeme_yontemi||e.paymentMethod||e.refundMethod||"Online \xd6deme / Havale",paymentMethod:e.paymentMethod||e.odeme_yontemi||"Online \xd6deme / Havale",refundMethod:e.refundMethod||e.odeme_yontemi||"\xd6deme Y\xf6nteminize İade",kargo_sirketi:j,kargo_firmasi:j,cargoCompany:j,carrier:j,kargo_adresi:e.kargo_adresi||e.shippingAddress||"Kayıtlı Teslimat Adresiniz",shippingAddress:e.shippingAddress||e.kargo_adresi||"Kayıtlı Teslimat Adresiniz",takip_no:k,trackingNo:k,takip_linki:m,trackingUrl:m,detay_linki:l,orderDetailUrl:l,loginUrl:n,portalUrl:o,portalLabel:e.portalLabel||"Hesabım & Ekstre G\xf6r\xfcnt\xfcle",onay_linki:o,shopUrl:p,catalogUrl:p,verifyUrl:q,aktivasyon_linki:q,resetUrl:r,sifirlama_linki:r,contactUrl:e.contactUrl||`${d}/iletisim`,feedbackUrl:e.feedbackUrl||`${d}/hesap`,invoiceUrl:e.invoiceUrl||`${d}/hesap`,adminPanelUrl:e.adminPanelUrl||`${d}/admin`,expiresIn:e.expiresIn||"24 saat",estimatedDelivery:e.estimatedDelivery||"1–3 iş g\xfcn\xfc",refundDays:e.refundDays||"1–7 iş g\xfcn\xfc",tarih:t,orderDate:t,paymentDate:t,deliveredAt:t,iptal_nedeni:u,cancelReason:u,rejectReason:u,bakiye:e.bakiye||"0,00 ₺",bakiye_durumu:e.bakiye_durumu||"MUTABIK",bakiye_rengi:e.bakiye_rengi||"#475569",bakiye_etiketi:e.bakiye_etiketi||`Bakiye: ${e.bakiye||"0,00"} TRY`,vade_tarihi:e.vade_tarihi||t,b2bGroup:e.b2bGroup||"Standart Bayi",discountRate:e.discountRate||"15",...e},x=a||"";return Object.entries(w).forEach(([a,b])=>{let c=RegExp(`{{\\s*${a}\\s*}}`,"g");x=x.replace(c,null!=b?String(b):"")}),(x=(x=x.replace(/{{\s*\w+\s*}}/g,"")).replace(/https?:\/\/localhost:\d+/gi,d)).includes("<h1>\uD83C\uDF3F PEKEFE</h1>")&&!x.includes("/logo.png")?x=x.replace("<h1>\uD83C\uDF3F PEKEFE</h1>",`<a href="${d}" target="_blank" style="text-decoration:none;display:inline-block;"><img src="${d}/logo.png" alt="PEKEFE İspir Y\xf6resel \xdcr\xfcnler" width="68" height="68" style="display:block;margin:0 auto 12px;border-radius:14px;background:#ffffff;padding:4px;border:2px solid #d4a359;object-fit:contain;" /></a><h1 style="color:#ffffff;font-size:24px;font-weight:900;letter-spacing:0.14em;margin:0;">PEKEFE</h1>`):!x.includes("/logo.png")&&/<h[12][^>]*>(PEKEFE|MUTABAKAT MEKTUBU)/i.test(x)&&(x=x.replace(/(<h[12][^>]*>(?:PEKEFE|MUTABAKAT MEKTUBU))/i,`<a href="${d}" target="_blank" style="text-decoration:none;display:inline-block;"><img src="${d}/logo.png" alt="PEKEFE İspir Y\xf6resel \xdcr\xfcnler" width="68" height="68" style="display:block;margin:0 auto 12px;border-radius:14px;background:#ffffff;padding:4px;border:2px solid #d4a359;object-fit:contain;" /></a>$1`)),x.includes('<div class="footer">')&&!x.includes("\xc7amlıca Mahallesi")&&(x=x.replace(/<div class="footer">[\s\S]*?<\/div>/i,`<div style="background:#fdf9f6;border-top:1px solid #f1e8e3;border-bottom:1px solid #f1e8e3;padding:12px 20px;text-align:center;font-size:11px;font-weight:700;color:#6b1d2f;">%100 Doğal İspir Mahsul\xfc &nbsp;&middot;&nbsp; 256-Bit SSL G\xfcvenli \xd6deme &nbsp;&middot;&nbsp; \xd6zenli &amp; Sigortalı Kargo</div>
+          `})}}[a.toLowerCase().trim()];return b?(d.prisma.emailTemplate.upsert({where:{eventType:a.toLowerCase().trim()},update:{name:b.name,subject:b.subject,bodyHtml:b.bodyHtml,variables:b.variables,status:"ACTIVE"},create:{eventType:a.toLowerCase().trim(),name:b.name,subject:b.subject,bodyHtml:b.bodyHtml,variables:b.variables,status:"ACTIVE"}}).catch(()=>{}),b):null}compileTemplate(a,b,c=""){let d=this.getSiteUrl(),e=b||{},f=new Date().toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric"}),g=e.kullanici_adi||e.userName||e.name||e.customerName||e.cari_unvan||e.cariUnvan||e.companyName||"Değerli M\xfcşterimiz",h=e.siparis_no||e.orderNo||e.orderNumber||"",i=e.siparis_tutari||e.orderTotal||e.paymentAmount||e.refundAmount||"",j=e.kargo_sirketi||e.kargo_firmasi||e.cargoCompany||e.carrier||"Anlaşmalı Kargo",k=e.takip_no||e.trackingNo||"Hazırlanıyor",l=e.detay_linki||e.orderDetailUrl||`${d}/hesap`,m=e.takip_linki||e.trackingUrl||`${d}/hesap`,n=e.loginUrl||e.aktivasyon_linki||`${d}/giris`,o=e.portalUrl||e.onay_linki||`${d}/b2b`,p=e.shopUrl||e.catalogUrl||`${d}/kategoriler`,q=e.verifyUrl||e.aktivasyon_linki||`${d}/giris`,r=e.resetUrl||e.sifirlama_linki||`${d}/giris`,s=e.userEmail||e.recipientEmail||e.email||e.eposta||c||"",t=e.tarih||e.orderDate||e.paymentDate||e.deliveredAt||f,u=e.iptal_nedeni||e.cancelReason||e.rejectReason||"Operasyonel değerlendirme / m\xfcşteri talebi doğrultusunda işlem yapılmıştır.",v=e.cari_kod||e.cariKod||"PKF-CARI",w={kullanici_adi:g,userName:g,name:g,customerName:g,yetkili:e.yetkili||g,cari_unvan:e.cari_unvan||e.cariUnvan||g,cariUnvan:e.cariUnvan||e.cari_unvan||g,companyName:e.companyName||e.cari_unvan||g,cari_kod:v,cariKod:v,userEmail:s,recipientEmail:s,email:s,eposta:s,siparis_no:h,orderNo:h,orderNumber:h,siparis_tutari:i,orderTotal:i,paymentAmount:i,refundAmount:i,odeme_yontemi:e.odeme_yontemi||e.paymentMethod||e.refundMethod||"Online \xd6deme / Havale",paymentMethod:e.paymentMethod||e.odeme_yontemi||"Online \xd6deme / Havale",refundMethod:e.refundMethod||e.odeme_yontemi||"\xd6deme Y\xf6nteminize İade",kargo_sirketi:j,kargo_firmasi:j,cargoCompany:j,carrier:j,kargo_adresi:e.kargo_adresi||e.shippingAddress||"Kayıtlı Teslimat Adresiniz",shippingAddress:e.shippingAddress||e.kargo_adresi||"Kayıtlı Teslimat Adresiniz",takip_no:k,trackingNo:k,takip_linki:m,trackingUrl:m,detay_linki:l,orderDetailUrl:l,loginUrl:n,portalUrl:o,portalLabel:e.portalLabel||"Hesabım & Ekstre G\xf6r\xfcnt\xfcle",onay_linki:o,shopUrl:p,catalogUrl:p,verifyUrl:q,aktivasyon_linki:q,resetUrl:r,sifirlama_linki:r,contactUrl:e.contactUrl||`${d}/iletisim`,feedbackUrl:e.feedbackUrl||`${d}/hesap`,invoiceUrl:e.invoiceUrl||`${d}/hesap`,adminPanelUrl:e.adminPanelUrl||`${d}/admin`,expiresIn:e.expiresIn||"24 saat",estimatedDelivery:e.estimatedDelivery||"1–3 iş g\xfcn\xfc",refundDays:e.refundDays||"1–7 iş g\xfcn\xfc",tarih:t,orderDate:t,paymentDate:t,deliveredAt:t,iptal_nedeni:u,cancelReason:u,rejectReason:u,bakiye:e.bakiye||"0,00 ₺",bakiye_durumu:e.bakiye_durumu||"MUTABIK",bakiye_rengi:e.bakiye_rengi||"#475569",bakiye_etiketi:e.bakiye_etiketi||`Bakiye: ${e.bakiye||"0,00"} TRY`,vade_tarihi:e.vade_tarihi||t,b2bGroup:e.b2bGroup||"Standart Bayi",discountRate:e.discountRate||"15",...e},x=a||"";return Object.entries(w).forEach(([a,b])=>{let c=RegExp(`{{\\s*${a}\\s*}}`,"g");x=x.replace(c,null!=b?String(b):"")}),(x=(x=x.replace(/{{\s*\w+\s*}}/g,"")).replace(/https?:\/\/localhost:\d+/gi,d)).includes("<h1>\uD83C\uDF3F PEKEFE</h1>")&&!x.includes("/logo.png")?x=x.replace("<h1>\uD83C\uDF3F PEKEFE</h1>",`<a href="${d}" target="_blank" style="text-decoration:none;display:inline-block;"><img src="${d}/logo.png" alt="PEKEFE İspir Y\xf6resel \xdcr\xfcnler" width="68" height="68" style="display:block;margin:0 auto 12px;border-radius:14px;background:#ffffff;padding:4px;border:2px solid #d4a359;object-fit:contain;" /></a><h1 style="color:#ffffff;font-size:24px;font-weight:900;letter-spacing:0.14em;margin:0;">PEKEFE</h1>`):!x.includes("/logo.png")&&/<h[12][^>]*>(PEKEFE|MUTABAKAT MEKTUBU)/i.test(x)&&(x=x.replace(/(<h[12][^>]*>(?:PEKEFE|MUTABAKAT MEKTUBU))/i,`<a href="${d}" target="_blank" style="text-decoration:none;display:inline-block;"><img src="${d}/logo.png" alt="PEKEFE İspir Y\xf6resel \xdcr\xfcnler" width="68" height="68" style="display:block;margin:0 auto 12px;border-radius:14px;background:#ffffff;padding:4px;border:2px solid #d4a359;object-fit:contain;" /></a>$1`)),x.includes('<div class="footer">')&&!x.includes("\xc7amlıca Mahallesi")&&(x=x.replace(/<div class="footer">[\s\S]*?<\/div>/i,`<div style="background:#fdf9f6;border-top:1px solid #f1e8e3;border-bottom:1px solid #f1e8e3;padding:12px 20px;text-align:center;font-size:11px;font-weight:700;color:#6b1d2f;">%100 Doğal İspir Mahsul\xfc &nbsp;&middot;&nbsp; 256-Bit SSL G\xfcvenli \xd6deme &nbsp;&middot;&nbsp; \xd6zenli &amp; Sigortalı Kargo</div>
         <div class="footer" style="background:#260811;color:#e2d5d8;padding:24px 28px;text-align:center;font-size:12px;line-height:1.7;">
           <p style="color:#ffffff;font-weight:800;font-size:13px;letter-spacing:0.06em;margin:0 0 4px;">PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER</p>
           <p style="color:#d6c3c7;font-size:11.5px;margin:0 0 6px;">\xc7amlıca Mahallesi, 25900 İspir / Erzurum, T\xfcrkiye</p>
@@ -557,4 +457,4 @@
             <a href="${d}/iletisim" style="color:#ffffff;text-decoration:none;margin:0 8px;">İletişim</a>
           </p>
           <p style="color:#a89096;font-size:10.5px;margin:6px 0 0;">&copy; ${new Date().getFullYear()} PEKEFE İspir Y\xf6resel \xdcr\xfcnler. T\xfcm hakları saklıdır. &nbsp;|&nbsp; <a href="${d}" style="color:#f5d598;text-decoration:none;">www.pekefe.com</a></p>
-        </div>`)),x}async queueEmail(a,b,c,e=3){let f=b.toLowerCase().trim();if(!a||!a.includes("@"))return console.warn(`[EmailNotificationService] Invalid recipient email address: ${a}`),"invalid_email";let g="",h="";try{let a=await (0,d.w)(d.prisma.emailTemplate.findFirst({where:{OR:[{eventType:f},{eventType:f.toUpperCase()}],status:"ACTIVE"}}),2e3,null);a&&("mutabakat"!==f&&"ekstre"!==f||a.bodyHtml.includes("\xc7amlıca Mahallesi")&&a.bodyHtml.includes("{{bakiye_etiketi}}"))&&(g=a.subject,h=a.bodyHtml)}catch{}if(!g||!h)try{let a=await this.seedDefaultTemplate(f);a&&(g=a.subject,h=a.bodyHtml)}catch{}g&&h||(g=`PEKEFE Bilgilendirme — ${f.toUpperCase()}`,h="<p>Merhaba {{kullanici_adi}}, işleminiz başarıyla tamamlanmıştır.</p>");let i=this.compileTemplate(g,c,a),j=this.compileTemplate(h,c,a),k=async()=>{let{transporter:b,fromEmail:c,fromName:d}=this.getTransporter();try{return await b.sendMail({from:`"${d}" <${c}>`,to:a,subject:i,html:j})}finally{try{b.close()}catch{}}};try{let b;try{b=await k()}catch(c){console.warn(`[EmailNotificationService] First send attempt failed for ${a}, retrying once:`,c?.message||c),await new Promise(a=>setTimeout(a,1200)),b=await k()}return console.log(`[EmailNotificationService] ✅ EMAIL SENT to ${a} [${f}] (MessageID: ${b.messageId})`),d.prisma.emailLog.create({data:{recipient:a,subject:i,bodyHtml:j,eventType:f,status:"SENT",retryCount:0}}).catch(()=>{}),b.messageId||"sent_ok"}catch(b){console.error(`[EmailNotificationService] ❌ Email send failed to ${a} [${f}]:`,b?.message||b);try{return(await d.prisma.emailLog.create({data:{recipient:a,subject:i,bodyHtml:j,eventType:f,status:"FAILED",retryCount:1,errorMessage:b?.message||"Direct send error"}})).id}catch{return"error_logged"}}}async sendCustomHtmlEmail(a,b,c,e="RETENTION"){let f=null;try{f=(await d.prisma.emailLog.create({data:{recipient:a,subject:b,bodyHtml:c,eventType:e,status:"PENDING"}})).id}catch{}try{let{transporter:e,fromEmail:g,fromName:h}=this.getTransporter();try{await e.sendMail({from:`"${h}" <${g}>`,to:a,subject:b,html:c})}finally{try{e.close()}catch{}}return f&&await d.prisma.emailLog.update({where:{id:f},data:{status:"SENT"}}).catch(()=>{}),{success:!0}}catch(b){let a=b?.message||"SMTP gonderim hatasi";return f&&await d.prisma.emailLog.update({where:{id:f},data:{status:"FAILED",errorMessage:a}}).catch(()=>{}),{success:!1,error:a}}}async processQueue(){if(!this.isProcessing){this.isProcessing=!0;try{for(let a of(await d.prisma.emailLog.findMany({where:{status:"PENDING"},take:20,orderBy:{createdAt:"asc"}})))try{let{transporter:b,fromEmail:c,fromName:e}=this.getTransporter();try{await b.sendMail({from:`"${e}" <${c}>`,to:a.recipient,subject:a.subject,html:a.bodyHtml})}finally{try{b.close()}catch{}}await d.prisma.emailLog.update({where:{id:a.id},data:{status:"SENT"}})}catch(c){let b=a.retryCount+1;await d.prisma.emailLog.update({where:{id:a.id},data:{retryCount:b,status:b>=3?"FAILED":"PENDING",errorMessage:c?.message||"Send failed"}})}}catch(a){console.error("[EmailNotificationService] Error processing email queue:",a)}finally{this.isProcessing=!1}}}}let i=new h},97727:(a,b,c)=>{c.d(b,{A:()=>h});var d=c(29021),e=c.n(d),f=c(33873),g=c.n(f);function h(a,b=""){try{let b=g().join(process.cwd(),".env");if(e().existsSync(b))for(let c of e().readFileSync(b,"utf-8").split("\n")){let b=c.trim();if(b.startsWith("#")||!b.includes("="))continue;let[d,...e]=b.split("=");if(d.trim()===a){let a=e.join("=").trim();return(a.startsWith('"')&&a.endsWith('"')||a.startsWith("'")&&a.endsWith("'"))&&(a=a.substring(1,a.length-1)),a=a.replace(/\\"/g,'"').replace(/\\'/g,"'")}}}catch(b){console.error("Error reading live env key:",a,b)}return process.env[a]||b}}};
+        </div>`)),x}async queueEmail(a,b,c,e=3){let f=b.toLowerCase().trim();if(!a||!a.includes("@"))return console.warn(`[EmailNotificationService] Invalid recipient email address: ${a}`),"invalid_email";let g="",h="",i=String(c?.siparis_no||c?.orderNo||"").trim();if(i&&("order_received"===f||"admin_new_order"===f))try{let b=await (0,d.w)(d.prisma.emailLog.findFirst({where:{recipient:a,eventType:{in:[f,f.toUpperCase()]},subject:{contains:i},status:"SENT"},select:{id:!0}}),1500,null);if(b)return console.log(`[EmailNotificationService] Skipped duplicate ${f} for #${i}`),b.id}catch{}let j={order_received:["order_received","ORDER_RECEIVED","ORDER_CONFIRMED"],cargo_shipped:["cargo_shipped","CARGO_SHIPPED","ORDER_SHIPPED"],order_delivered:["order_delivered","ORDER_DELIVERED"],payment_received:["payment_received","PAYMENT_RECEIVED"],dealer_approved:["dealer_approved","DEALER_APPROVED","B2B_APPROVED"],dealer_rejected:["dealer_rejected","DEALER_REJECTED","B2B_REJECTED"],forgot_password:["forgot_password","FORGOT_PASSWORD"]}[f]||[f,f.toUpperCase()];try{let a=await (0,d.w)(d.prisma.emailTemplate.findFirst({where:{eventType:{in:j},status:"ACTIVE"}}),2e3,null);a&&("mutabakat"!==f&&"ekstre"!==f||a.bodyHtml.includes("\xc7amlıca Mahallesi")&&a.bodyHtml.includes("{{bakiye_etiketi}}"))&&(g=a.subject,h=a.bodyHtml)}catch{}if(!g||!h)try{let a=await this.seedDefaultTemplate(f);a&&(g=a.subject,h=a.bodyHtml)}catch{}g&&h||(g=`PEKEFE Bilgilendirme — ${f.toUpperCase()}`,h="<p>Merhaba {{kullanici_adi}}, işleminiz başarıyla tamamlanmıştır.</p>");let k=this.compileTemplate(g,c,a),l=this.compileTemplate(h,c,a),m=async()=>{let{transporter:b,fromEmail:c,fromName:d}=this.getTransporter();try{return await b.sendMail({from:`"${d}" <${c}>`,to:a,subject:k,html:l})}finally{try{b.close()}catch{}}};try{let b;try{b=await m()}catch(c){console.warn(`[EmailNotificationService] First send attempt failed for ${a}, retrying once:`,c?.message||c),await new Promise(a=>setTimeout(a,1200)),b=await m()}return console.log(`[EmailNotificationService] ✅ EMAIL SENT to ${a} [${f}] (MessageID: ${b.messageId})`),d.prisma.emailLog.create({data:{recipient:a,subject:k,bodyHtml:l,eventType:f,status:"SENT",retryCount:0}}).catch(()=>{}),b.messageId||"sent_ok"}catch(b){console.error(`[EmailNotificationService] ❌ Email send failed to ${a} [${f}]:`,b?.message||b);try{return(await d.prisma.emailLog.create({data:{recipient:a,subject:k,bodyHtml:l,eventType:f,status:"FAILED",retryCount:1,errorMessage:b?.message||"Direct send error"}})).id}catch{return"error_logged"}}}async sendCustomHtmlEmail(a,b,c,e="RETENTION"){let f=null;try{f=(await d.prisma.emailLog.create({data:{recipient:a,subject:b,bodyHtml:c,eventType:e,status:"PENDING"}})).id}catch{}try{let{transporter:e,fromEmail:g,fromName:h}=this.getTransporter();try{await e.sendMail({from:`"${h}" <${g}>`,to:a,subject:b,html:c})}finally{try{e.close()}catch{}}return f&&await d.prisma.emailLog.update({where:{id:f},data:{status:"SENT"}}).catch(()=>{}),{success:!0}}catch(b){let a=b?.message||"SMTP gonderim hatasi";return f&&await d.prisma.emailLog.update({where:{id:f},data:{status:"FAILED",errorMessage:a}}).catch(()=>{}),{success:!1,error:a}}}async processQueue(){if(!this.isProcessing){this.isProcessing=!0;try{for(let a of(await d.prisma.emailLog.findMany({where:{status:"PENDING"},take:20,orderBy:{createdAt:"asc"}})))try{let{transporter:b,fromEmail:c,fromName:e}=this.getTransporter();try{await b.sendMail({from:`"${e}" <${c}>`,to:a.recipient,subject:a.subject,html:a.bodyHtml})}finally{try{b.close()}catch{}}await d.prisma.emailLog.update({where:{id:a.id},data:{status:"SENT"}})}catch(c){let b=a.retryCount+1;await d.prisma.emailLog.update({where:{id:a.id},data:{retryCount:b,status:b>=3?"FAILED":"PENDING",errorMessage:c?.message||"Send failed"}})}}catch(a){console.error("[EmailNotificationService] Error processing email queue:",a)}finally{this.isProcessing=!1}}}}let i=new h},97727:(a,b,c)=>{c.d(b,{A:()=>h});var d=c(29021),e=c.n(d),f=c(33873),g=c.n(f);function h(a,b=""){try{let b=g().join(process.cwd(),".env");if(e().existsSync(b))for(let c of e().readFileSync(b,"utf-8").split("\n")){let b=c.trim();if(b.startsWith("#")||!b.includes("="))continue;let[d,...e]=b.split("=");if(d.trim()===a){let a=e.join("=").trim();return(a.startsWith('"')&&a.endsWith('"')||a.startsWith("'")&&a.endsWith("'"))&&(a=a.substring(1,a.length-1)),a=a.replace(/\\"/g,'"').replace(/\\'/g,"'")}}}catch(b){console.error("Error reading live env key:",a,b)}return process.env[a]||b}}};

@@ -156,18 +156,18 @@ export async function POST(request: NextRequest) {
 
     const customerEmail = updatedOrder?.currentAccount?.email || localUpdated?.email;
     if (customerEmail && customerEmail !== "guest@nexab2b.com") {
+      const siteUrl = emailNotificationService.getSiteUrl();
       emailNotificationService
-        .queueEmail(customerEmail, "order_status_updated", {
+        .queueEmail(customerEmail, "payment_received", {
           kullanici_adi: updatedOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
           siparis_no: rawId,
           siparis_durumu: nextStatus,
           siparis_tutari: Number(updatedOrder?.total || localUpdated?.amount || 0).toLocaleString("tr-TR", {
             minimumFractionDigits: 2,
           }),
-          kargo_sirketi: localUpdated?.cargoCompany || "—",
-          takip_no: localUpdated?.trackingNo || "—",
+          odeme_yontemi: matchedLocal?.method || updatedOrder?.method || "Banka Havalesi / EFT",
           tarih: new Date().toLocaleDateString("tr-TR"),
-          detay_linki: `${process.env.NEXTAUTH_URL || "https://pekefe.com"}/hesap`,
+          detay_linki: `${siteUrl}/hesap`,
         })
         .catch(() => {});
     }

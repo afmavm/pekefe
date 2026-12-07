@@ -565,12 +565,18 @@ export const PATCH = withAuth<any>(
         const rawTracking = (carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : String(localUpdated?.trackingNo || "").trim());
         const hasRealTracking = Boolean(rawTracking && rawTracking !== "—" && rawTracking !== "-");
         const isShipped = /kargoland|kargoya/i.test(String(status || ""));
+        const isDelivered = /teslim\s*edildi|tamamland/i.test(String(status || ""));
         const detailLink = hasRealTracking
           ? (buildCarrierTrackingUrl(cargoName, rawTracking) || `${siteUrl}/hesap`)
           : `${siteUrl}/hesap`;
+        const targetTemplate = isDelivered
+          ? "order_delivered"
+          : isShipped && hasRealTracking
+          ? "cargo_shipped"
+          : "order_status_updated";
 
         emailNotificationService
-          .queueEmail(customerEmail, isShipped && hasRealTracking ? "cargo_shipped" : "order_status_updated", {
+          .queueEmail(customerEmail, targetTemplate, {
             kullanici_adi: existingOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
             siparis_no: existingOrder?.id || orderId,
             siparis_durumu: status,

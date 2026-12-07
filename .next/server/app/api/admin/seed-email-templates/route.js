@@ -60,10 +60,10 @@
   </div>
 </div>
 </body>
-</html>`,A=[{eventType:"WELCOME",name:"Hoş Geldiniz - Yeni \xdcyelik",subject:"Pekefe Ailesine Hoş Geldiniz, {{userName}}! \uD83C\uDF3F",variables:JSON.stringify(["userName","userEmail","loginUrl","recipientEmail"]),bodyHtml:z(`<h2>Aramıza Hoş Geldiniz, {{userName}}! ✨</h2>
-      <p>Pekefe ailesine katıldığınız i\xe7in teşekk\xfcr ederiz. Hesabınız başarıyla oluşturulmuştur.</p>
-      <p>Anadolu'nun bereketli yaylalarından s\xfcz\xfclen %100 doğal ve geleneksel \xfcr\xfcn koleksiyonumuz artık hizmetinizde!</p>
-      <div class="info-box"><p>✅ Hesabınız <strong>{{userEmail}}</strong> adresiyle aktif edilmiştir.</p></div>
+</html>`,A=[{eventType:"WELCOME",name:"Hoş Geldiniz - Yeni \xdcyelik",subject:"PEKEFE Ailesine Hoş Geldiniz, {{userName}}",variables:JSON.stringify(["userName","userEmail","loginUrl","recipientEmail"]),bodyHtml:z(`<h2>Aramıza Hoş Geldiniz, {{userName}}</h2>
+      <p>PEKEFE ailesine katıldığınız i\xe7in teşekk\xfcr ederiz. Hesabınız başarıyla oluşturulmuştur.</p>
+      <p>Erzurum İspir ve \xc7oruh Vadisi’nin y\xfcksek yaylalarından geleneksel y\xf6ntemlerle hazırlanan katkısız İspir Dut G\xfcn Pekmezi, Dut Pestili, Cevizli K\xf6me ve y\xf6resel \xfcr\xfcn se\xe7kimizi inceleyebilirsiniz.</p>
+      <div class="info-box"><p>Hesabınız <strong>{{userEmail}}</strong> adresiyle aktif edilmiştir.</p></div>
       <a href="{{loginUrl}}" class="btn">Alışverişe Başla &rarr;</a>`)},{eventType:"PASSWORD_RESET",name:"Şifre Sıfırlama İsteği",subject:"Şifrenizi Sıfırlayın - Pekefe",variables:JSON.stringify(["userName","resetUrl","expiresIn","recipientEmail"]),bodyHtml:z(`<h2>Şifre Sıfırlama Talebi</h2>
       <p>Merhaba <strong>{{userName}}</strong>,</p>
       <p>Hesabınız i\xe7in şifre sıfırlama talebinde bulunuldu. Şifrenizi yenilemek i\xe7in aşağıdaki butona tıklayın.</p>

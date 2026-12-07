@@ -3,6 +3,8 @@ import { prisma, withTimeout } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helpers';
 import { cancelOrderWithSideEffects } from '@/lib/orderCancellation';
 import { readLocalOrders, updateLocalOrderStatus } from '@/lib/jsonOrderDb';
+import { emailNotificationService } from '@/lib/email-notification-service';
+import { buildCarrierTrackingUrl } from '@/lib/cargo-tracking-url';
 
 function buildOrderIdCandidates(rawId: string): string[] {
   const clean = String(rawId || '').trim().replace(/^#/, '');
@@ -142,6 +144,39 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       ...(resolvedCargo ? { cargoCompany: resolvedCargo } : {}),
       trackingNo: resolvedTracking,
     });
+
+    // 0.5) Kargo takip numarası yeni girildiyse / güncellendiyse müşteriye takip numaralı kargo e-postasını otomatik gönder
+    const trackingChanged = Boolean(resolvedTracking) && resolvedTracking !== existingTracking;
+    const isNowShipped = /kargoland|kargoya/i.test(String(newStatus || ''));
+    const wasShipped = /kargoland|kargoya/i.test(String(currentStatus || ''));
+    const customerEmail = order?.currentAccount?.email || localOrder?.email;
+    const customerName = order?.currentAccount?.name || localOrder?.client || localOrder?.customerName || 'Değerli Müşterimiz';
+
+    if (
+      customerEmail &&
+      customerEmail !== 'guest@nexab2b.com' &&
+      (trackingChanged || (isNowShipped && !wasShipped && Boolean(resolvedTracking)))
+    ) {
+      const siteUrl = emailNotificationService.getSiteUrl();
+      const trackingLink =
+        buildCarrierTrackingUrl(resolvedCargo, resolvedTracking) || `${siteUrl}/hesap`;
+      emailNotificationService
+        .queueEmail(customerEmail, 'cargo_shipped', {
+          kullanici_adi: customerName,
+          siparis_no: order?.id || localTargetId,
+          siparis_durumu: newStatus,
+          siparis_tutari: Number(order?.total || localOrder?.amount || 0).toLocaleString('tr-TR', {
+            minimumFractionDigits: 2,
+          }),
+          kargo_sirketi: resolvedCargo || 'Standart Kargo',
+          takip_no: resolvedTracking,
+          tarih: new Date().toLocaleDateString('tr-TR'),
+          detay_linki: trackingLink,
+        })
+        .catch((mailErr) => {
+          console.error('[ORDER PATCH CARGO EMAIL ERROR]:', mailErr);
+        });
+    }
 
     // Eğer sipariş yalnızca yerel JSON'da varsa hemen başarılı yanıt dön
     if (!order) {

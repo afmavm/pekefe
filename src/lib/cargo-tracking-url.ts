@@ -91,3 +91,12 @@ export function getOfficialCargoTrackingUrl(
       : "https://www.google.com/search?q=kargo+takip",
   };
 }
+
+export function buildCarrierTrackingUrl(
+  carrierName?: string | null,
+  trackingNo?: string | null
+): string | null {
+  const cleanCode = String(trackingNo || "").trim();
+  if (!cleanCode || cleanCode === "—" || cleanCode === "-") return null;
+  return getOfficialCargoTrackingUrl(carrierName, cleanCode).url;
+}

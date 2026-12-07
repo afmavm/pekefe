@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { isAdminRole } from "@/lib/auth-helpers";
 import { emailNotificationService } from "@/lib/email-notification-service";
+import { buildCarrierTrackingUrl } from "@/lib/cargo-tracking-url";
 import { readLocalOrders, saveLocalOrder, updateLocalOrderStatus } from "@/lib/jsonOrderDb";
 
 /**
@@ -62,29 +63,47 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
     const recipientEmail = updated?.currentAccount?.email || localUpdated?.email;
     if (recipientEmail && recipientEmail !== "guest@nexab2b.com") {
       try {
-        let cargoCompany = "Belirtilmedi";
-        let trackingNo = "—";
-        if (updated?.summary && updated.summary.startsWith("[")) {
-          const carrierMatch = updated.summary.match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
+        let cargoCompany = localUpdated?.cargoCompany || "Belirtilmedi";
+        let trackingNo = String(localUpdated?.trackingNo || "").trim();
+        const combinedSummary = String(updated?.summary || localUpdated?.summary || "");
+        if (combinedSummary.startsWith("[")) {
+          const carrierMatch = combinedSummary.match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
           if (carrierMatch) {
-            cargoCompany = carrierMatch[1].trim();
-            if (carrierMatch[2]) trackingNo = carrierMatch[2].trim();
+            if (carrierMatch[1]?.trim()) cargoCompany = carrierMatch[1].trim();
+            if (carrierMatch[2]?.trim()) trackingNo = carrierMatch[2].trim();
           }
         }
 
-        const hostUrl = process.env.NEXTAUTH_URL || "https://pekefe.com";
-        const orderDateStr = updated?.date ? new Date(updated.date).toLocaleDateString("tr-TR") : new Date().toLocaleDateString("tr-TR");
+        const isShippedStatus = /kargoland|kargoya/i.test(String(status || ""));
+        const hasRealTracking = Boolean(trackingNo && trackingNo !== "—" && trackingNo !== "-");
+        const hostUrl = emailNotificationService.getSiteUrl();
+        const orderDateStr = updated?.date
+          ? new Date(updated.date).toLocaleDateString("tr-TR")
+          : new Date().toLocaleDateString("tr-TR");
+        const trackingLink = hasRealTracking
+          ? buildCarrierTrackingUrl(cargoCompany, trackingNo) || `${hostUrl}/hesap`
+          : `${hostUrl}/hesap`;
 
-        await emailNotificationService.queueEmail(recipientEmail, "order_status_updated", {
-          kullanici_adi: updated?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
-          siparis_no: orderId,
-          siparis_durumu: status,
-          siparis_tutari: Number(updated?.total || localUpdated?.amount || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }),
-          kargo_sirketi: cargoCompany,
-          takip_no: trackingNo,
-          tarih: orderDateStr,
-          detay_linki: `${hostUrl}/hesap`
-        });
+        await emailNotificationService.queueEmail(
+          recipientEmail,
+          isShippedStatus && hasRealTracking ? "cargo_shipped" : "order_status_updated",
+          {
+            kullanici_adi: updated?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
+            siparis_no: orderId,
+            siparis_durumu: status,
+            siparis_tutari: Number(updated?.total || localUpdated?.amount || 0).toLocaleString("tr-TR", {
+              minimumFractionDigits: 2,
+            }),
+            kargo_sirketi: cargoCompany,
+            takip_no: hasRealTracking
+              ? trackingNo
+              : isShippedStatus
+              ? "Takip kodu kargo şubesinden tanımlandığında ayrıca iletilecektir"
+              : "Henüz atanmadı",
+            tarih: orderDateStr,
+            detay_linki: trackingLink,
+          }
+        );
       } catch (mailErr) {
         console.error("Order status notification email failed:", mailErr);
       }

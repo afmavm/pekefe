@@ -558,22 +558,29 @@ export const PATCH = withAuth<any>(
       // Durum değişikliğinde müşteriye otomatik bilgilendirme e-postası gönder
       const customerEmail = existingOrder?.currentAccount?.email || localUpdated?.email;
       if (customerEmail && customerEmail !== "guest@nexab2b.com") {
+        const { buildCarrierTrackingUrl } = await import('@/lib/cargo-tracking-url');
         const siteUrl = emailNotificationService.getSiteUrl();
         const carrierMatch = String(existingOrder?.summary || localUpdated?.summary || "").match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
         const cargoName = carrierMatch ? carrierMatch[1].trim() : (localUpdated?.cargoCompany || "Standart Kargo");
-        const trackingCode = carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : (localUpdated?.trackingNo || "—");
-        const isShipped = /kargoland|kargo/i.test(String(status || ""));
+        const rawTracking = (carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : String(localUpdated?.trackingNo || "").trim());
+        const hasRealTracking = Boolean(rawTracking && rawTracking !== "—" && rawTracking !== "-");
+        const isShipped = /kargoland|kargoya/i.test(String(status || ""));
+        const detailLink = hasRealTracking
+          ? (buildCarrierTrackingUrl(cargoName, rawTracking) || `${siteUrl}/hesap`)
+          : `${siteUrl}/hesap`;
 
         emailNotificationService
-          .queueEmail(customerEmail, isShipped ? "cargo_shipped" : "order_status_updated", {
+          .queueEmail(customerEmail, isShipped && hasRealTracking ? "cargo_shipped" : "order_status_updated", {
             kullanici_adi: existingOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
             siparis_no: existingOrder?.id || orderId,
             siparis_durumu: status,
             siparis_tutari: Number(existingOrder?.total || localUpdated?.amount || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }),
             kargo_sirketi: cargoName,
-            takip_no: trackingCode,
+            takip_no: hasRealTracking
+              ? rawTracking
+              : (isShipped ? "Takip kodu kargo şubesinden tanımlandığında ayrıca iletilecektir" : "Henüz atanmadı"),
             tarih: new Date().toLocaleDateString("tr-TR"),
-            detay_linki: `${siteUrl}/hesap`,
+            detay_linki: detailLink,
           })
           .catch(() => {});
       }

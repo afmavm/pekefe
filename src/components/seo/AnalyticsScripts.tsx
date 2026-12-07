@@ -122,7 +122,9 @@ export default function AnalyticsScripts() {
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
+              window.gtag = window.gtag || gtag;
               gtag('js', new Date());
+              gtag('set', 'allow_enhanced_conversions', true);
               window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
             `}
           </Script>
@@ -159,10 +161,12 @@ export default function AnalyticsScripts() {
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
+              window.gtag = window.gtag || gtag;
               gtag('js', new Date());
               gtag('config', '${gaId}', {
                 page_path: window.location.pathname,
-                anonymize_ip: true
+                anonymize_ip: true,
+                allow_enhanced_conversions: true
               });
             `}
           </Script>

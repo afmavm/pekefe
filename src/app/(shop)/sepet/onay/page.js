@@ -126,7 +126,9 @@ function SepetOnayContent() {
                     : prev?.items || [],
                 shippingAddress: {
                   name: found.client || found.customerName || prev?.shippingAddress?.name,
+                  email: found.email || prev?.shippingAddress?.email || prev?.email,
                   address: found.address || prev?.shippingAddress?.address,
+                  city: found.city || prev?.shippingAddress?.city,
                   phone: found.phone || prev?.shippingAddress?.phone,
                 },
               }));
@@ -143,6 +145,11 @@ function SepetOnayContent() {
   // GTM / Google Ads Purchase Conversion Event (idempotent per orderId) + Retention Cart Recovery
   useEffect(() => {
     if (!completedOrder?.orderId) return;
+    const emailVal =
+      completedOrder?.shippingAddress?.email || completedOrder?.email || "";
+    const phoneVal =
+      completedOrder?.shippingAddress?.phone || completedOrder?.phone || "";
+
     trackPurchase({
       orderId: completedOrder.orderId,
       total: completedOrder.total,
@@ -150,12 +157,13 @@ function SepetOnayContent() {
       shippingCost: completedOrder.shippingCost,
       coupon: completedOrder.coupon?.code || completedOrder.couponCode || null,
       items: completedOrder.items || [],
+      email: emailVal,
+      phone: phoneVal,
+      customerName:
+        completedOrder?.shippingAddress?.name || completedOrder?.customerName || "",
+      city: completedOrder?.shippingAddress?.city || completedOrder?.city || "",
+      address: completedOrder?.shippingAddress?.address || completedOrder?.address || "",
     });
-
-    const emailVal =
-      completedOrder?.shippingAddress?.email || completedOrder?.email || "";
-    const phoneVal =
-      completedOrder?.shippingAddress?.phone || completedOrder?.phone || "";
     if (emailVal || phoneVal) {
       fetch("/api/retention/abandoned-cart", {
         method: "POST",

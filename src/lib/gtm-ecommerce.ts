@@ -110,6 +110,16 @@ export function trackBeginCheckout(
   });
 }
 
+function formatPhoneE164Tr(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  let digits = String(raw).replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("0") && digits.length === 11) digits = "90" + digits.slice(1);
+  else if (digits.length === 10 && digits.startsWith("5")) digits = "90" + digits;
+  if (digits.length < 11) return undefined;
+  return `+${digits}`;
+}
+
 export function trackPurchase(order: {
   orderId?: string;
   total?: number | string;
@@ -117,17 +127,15 @@ export function trackPurchase(order: {
   shippingCost?: number | string;
   coupon?: string | null;
   items?: GtmProductInput[];
+  email?: string | null;
+  phone?: string | null;
+  customerName?: string | null;
+  city?: string | null;
+  address?: string | null;
 }) {
   if (typeof window === "undefined" || !order) return;
   const transactionId = String(order.orderId || "").trim();
   if (!transactionId) return;
-
-  // Idempotency guard so page refresh on /sepet/onay never double-counts conversion
-  const guardKey = `pekefe_gtm_purchase_${transactionId}`;
-  try {
-    if (sessionStorage.getItem(guardKey) === "1") return;
-    sessionStorage.setItem(guardKey, "1");
-  } catch {}
 
   const items = Array.isArray(order.items) ? order.items.map((i) => normalizeGtmItem(i)) : [];
   const shipping = toSafeNumber(order.shippingCost ?? 0);
@@ -137,14 +145,75 @@ export function trackPurchase(order: {
       items.reduce((acc, i) => acc + i.price * i.quantity, 0) + shipping
   );
 
-  pushDataLayer("purchase", {
-    transaction_id: transactionId,
-    currency: "TRY",
-    value,
-    shipping,
-    ...(order.coupon ? { coupon: order.coupon } : {}),
-    items,
-  });
+  // Dönüşüm değeri 0 veya henüz yüklenmediyse ateşleme & kilitleme (PayTR dönüşünde geç gelen tutarı bekle)
+  if (!Number.isFinite(value) || value <= 0) return;
+
+  // Idempotency guard so page refresh on /sepet/onay never double-counts conversion
+  const guardKey = `pekefe_gtm_purchase_${transactionId}`;
+  try {
+    if (sessionStorage.getItem(guardKey) === "1") return;
+    sessionStorage.setItem(guardKey, "1");
+  } catch {}
+
+  // Google Ads Gelişmiş Dönüşümler (Enhanced Conversions) — standart user_data nesnesi
+  const cleanEmail = String(order.email || "").trim().toLowerCase();
+  const cleanPhone = formatPhoneE164Tr(order.phone);
+  const fullName = String(order.customerName || "").trim();
+  const nameParts = fullName ? fullName.split(/\s+/) : [];
+  const firstName = nameParts.length > 0 ? nameParts[0] : undefined;
+  const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : undefined;
+  const cleanCity = String(order.city || "").trim() || undefined;
+  const cleanStreet = String(order.address || "").trim() || undefined;
+
+  const userData: Record<string, any> = {};
+  if (cleanEmail && cleanEmail.includes("@") && cleanEmail !== "guest@nexab2b.com") {
+    userData.email = cleanEmail;
+  }
+  if (cleanPhone) {
+    userData.phone_number = cleanPhone;
+  }
+  if (firstName || lastName || cleanCity || cleanStreet) {
+    userData.address = {
+      ...(firstName ? { first_name: firstName } : {}),
+      ...(lastName ? { last_name: lastName } : {}),
+      ...(cleanStreet ? { street: cleanStreet } : {}),
+      ...(cleanCity ? { city: cleanCity } : {}),
+      country: "TR",
+    };
+  }
+
+  const w = window as any;
+  w.dataLayer = w.dataLayer || [];
+
+  try {
+    if (Object.keys(userData).length > 0 && typeof w.gtag === "function") {
+      w.gtag("set", "user_data", userData);
+    }
+  } catch {}
+
+  try {
+    w.dataLayer.push({ ecommerce: null });
+    w.dataLayer.push({
+      event: "purchase",
+      ecommerce: {
+        transaction_id: transactionId,
+        currency: "TRY",
+        value,
+        shipping,
+        ...(order.coupon ? { coupon: order.coupon } : {}),
+        items,
+      },
+      ...(Object.keys(userData).length > 0 ? { user_data: userData } : {}),
+      // GTM Değişkenleri için düz alanlar (Enhanced Conversions kolay eşleme)
+      ...(userData.email ? { customer_email: userData.email } : {}),
+      ...(userData.phone_number ? { customer_phone: userData.phone_number } : {}),
+      transaction_id: transactionId,
+      conversion_value: value,
+      conversion_currency: "TRY",
+    });
+  } catch (err) {
+    console.warn("[GTM] purchase push error:", err);
+  }
 }
 
 export function trackAddShippingInfo(

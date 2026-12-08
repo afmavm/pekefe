@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma, withTimeout } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth-helpers';
 import fs from 'fs';
 import path from 'path';
 
@@ -86,6 +87,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
 
@@ -152,6 +156,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { id, ...data } = body;
@@ -210,6 +217,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const { id } = await request.json();
     if (!id) return NextResponse.json({ error: 'ID gerekli' }, { status: 400 });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { WhatsAppNotificationService } from "@/lib/whatsapp-service";
+import { requireAdmin } from "@/lib/auth-helpers";
 
 interface WhatsAppPayload {
   to: string;        // Alıcı telefon numarası (ör: +905XXXXXXXXX)
@@ -62,6 +63,9 @@ function buildReminderMessage(payload: WhatsAppPayload): string {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const body: WhatsAppPayload = await request.json();
     const { to, message, type, orderId, accountName, amount } = body;

@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { writeFile } from "fs/promises";
+import { requireAdmin } from "@/lib/auth-helpers";
+
+const ALLOWED_GALLERY_EXTS = new Set([
+  ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".mp4", ".webm", ".mov",
+]);
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +61,11 @@ export async function GET() {
   return NextResponse.json(items);
 }
 
-// POST: Add new gallery item or upload file
+// POST: Add new gallery item or upload file (Admin only)
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const contentType = request.headers.get("content-type") || "";
 
@@ -76,6 +84,12 @@ export async function POST(request: NextRequest) {
       }
 
       const fileExt = path.extname(file.name).toLowerCase();
+      if (!ALLOWED_GALLERY_EXTS.has(fileExt)) {
+        return NextResponse.json(
+          { error: "Desteklenmeyen dosya türü. Yalnızca görsel veya video yüklenebilir." },
+          { status: 400 }
+        );
+      }
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
@@ -135,8 +149,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PUT: Update existing item
+// PUT: Update existing item (Admin only)
 export async function PUT(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { id, type, category, categoryLabel, title, desc, src, thumb, badge, isFeatured, active, order } = body;
@@ -176,8 +193,11 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-// DELETE: Remove item by ID
+// DELETE: Remove item by ID (Admin only)
 export async function DELETE(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

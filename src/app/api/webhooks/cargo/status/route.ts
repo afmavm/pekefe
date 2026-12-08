@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth-helpers';
 
 export async function POST(request: NextRequest) {
+  const configuredSecret = process.env.CARGO_WEBHOOK_SECRET || process.env.CRON_SECRET || '';
+  const providedSecret =
+    request.headers.get('x-webhook-secret') ||
+    request.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim() ||
+    '';
+
+  const hasValidWebhookSecret = Boolean(configuredSecret && providedSecret && providedSecret === configuredSecret);
+  if (!hasValidWebhookSecret) {
+    const auth = await requireAdmin(request);
+    if (!auth.ok) return auth.response;
+  }
+
   try {
     const payload = await request.json();
     const { trackingNo, status, cargoCompany } = payload;

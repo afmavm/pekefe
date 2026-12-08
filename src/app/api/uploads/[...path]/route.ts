@@ -45,8 +45,9 @@ export async function GET(
 
     let foundPath: string | null = null;
     for (const baseDir of candidateDirs) {
-      const targetPath = path.resolve(baseDir, ...segments);
-      if (!targetPath.startsWith(path.resolve(baseDir))) continue;
+      const resolvedBase = path.resolve(baseDir);
+      const targetPath = path.resolve(resolvedBase, ...segments);
+      if (!targetPath.startsWith(resolvedBase + path.sep)) continue;
       if (fs.existsSync(targetPath) && fs.statSync(targetPath).isFile()) {
         foundPath = targetPath;
         break;
@@ -61,12 +62,18 @@ export async function GET(
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
     const fileBuffer = fs.readFileSync(foundPath);
 
+    const headers: Record<string, string> = {
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+    };
+    if (ext === ".svg") {
+      headers["Content-Security-Policy"] = "sandbox";
+    }
+
     return new NextResponse(fileBuffer, {
       status: 200,
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
+      headers,
     });
   } catch (err) {
     console.error("[API UPLOADS SERVE ERROR]:", err);

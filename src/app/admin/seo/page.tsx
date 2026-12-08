@@ -63,20 +63,20 @@ interface SeoState {
 }
 
 const defaults: SeoState = {
-  siteName: "PEKEFE | Geleneksel İspir Dut Pekmezi & Ham Çiçek Balı",
-  siteDescription: "İspir'in 2200m+ rakımlı el değmemiş yaylalarından sofranıza uzanan, yüksek ateşte kaynatılmadan güneşin doğal sıcaklığıyla yoğunlaştırılan %100 doğal İspir dut gün pekmezi, yaprak pestil ve cevizli köme.",
-  siteKeywords: "İspir Dut Pekmezi, Pekefe, Geleneksel Pekmez, Kaçkar Ham Balı, Coğrafi İşaretli Pekmez, Erzurum Yöresel Ürünler",
+  siteName: "PEKEFE | İspir Dut Gün Pekmezi, Yaprak Pestil & Cevizli Köme",
+  siteDescription: "2014'ten beri İspir güneşinde doğal yoğunlaştırılan katkısız dut gün pekmezi, yaprak pestil, cevizli köme, Horis ve yöresel lezzetler. Aynı gün kargo!",
+  siteKeywords: "İspir Dut Gün Pekmezi, Pekefe, Dut Pestili, Cevizli Dut Kömesi, Coğrafi İşaretli İspir Fasulyesi, Erzurum Yöresel Ürünler",
   ogImageUrl: "/og-image.jpg",
   googleVerificationCode: "QTYkkg0-x4Z8s5nuv0Qg3T0ePXA35ZhKuLp0ryCXS2s",
   bingVerificationCode: "",
   robotsIndex: true,
   socialInstagram: "https://instagram.com/pekefe",
-  socialWhatsapp: "05441494851",
+  socialWhatsapp: "05342709140",
   socialFacebook: "",
   socialYoutube: "",
-  contactPhone: "0544 149 48 51",
+  contactPhone: "+90 534 270 91 40",
   contactEmail: "info@pekefe.com",
-  contactAddress: "İspir, Erzurum, Türkiye",
+  contactAddress: "Çamlıca Mahallesi, 25900 İspir / Erzurum, Türkiye",
   companyNameField: "PEKEFE İspir Yöresel Ürünler",
   companyVkn: "",
   companyTaxOffice: "",
@@ -200,15 +200,15 @@ export default function SeoAdminPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="w-full max-w-[1600px] mx-auto space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white px-6 py-5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
           <h1 className="text-xl font-black text-gray-900 flex items-center gap-2">
             <Globe className="w-5 h-5 text-[#b45309]" />
             SEO & Arama Motoru İyileştirme Paneli
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-500 mt-0.5">
             Meta etiketleri, Google SERP görünürlüğü, indeksleme ve otomatik SEO denetimini yönetin.
           </p>
         </div>
@@ -216,7 +216,7 @@ export default function SeoAdminPage() {
         <button
           onClick={save}
           disabled={saving}
-          className={`flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition shadow-md ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer ${
             saved 
               ? "bg-emerald-600 hover:bg-emerald-700 text-white" 
               : "text-white bg-[#b45309] hover:bg-amber-800 shadow-amber-900/10"
@@ -227,78 +227,78 @@ export default function SeoAdminPage() {
         </button>
       </div>
 
-      {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-gray-200 overflow-x-auto pb-1">
+      {/* Tabs Navigation (Yatay scrollbar yok, temiz sarmalanan sekmeler) */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
         <button
           onClick={() => setActiveTab("meta")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
             activeTab === "meta"
-              ? "bg-[#b45309] text-white shadow-sm"
-              : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+              ? "bg-[#b45309] text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
           }`}
         >
-          <Search className="w-4 h-4" />
-          Meta & SERP Arama
+          <Search className="w-3.5 h-3.5" />
+          Meta & SERP
         </button>
 
         <button
           onClick={() => setActiveTab("social")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
             activeTab === "social"
-              ? "bg-[#b45309] text-white shadow-sm"
-              : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+              ? "bg-[#b45309] text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
           }`}
         >
-          <Share2 className="w-4 h-4" />
-          Sosyal Medya & Open Graph
+          <Share2 className="w-3.5 h-3.5" />
+          Sosyal Medya & OG
         </button>
 
         <button
           onClick={() => setActiveTab("audit")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
             activeTab === "audit"
-              ? "bg-[#b45309] text-white shadow-sm"
-              : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+              ? "bg-[#b45309] text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-          Canlı SEO Denetimi & Taramalar
+          <Sparkles className={`w-3.5 h-3.5 ${activeTab === "audit" ? "text-amber-200" : "text-amber-600"}`} />
+          Canlı SEO Denetimi
         </button>
 
         <button
           onClick={() => setActiveTab("indexing")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
             activeTab === "indexing"
-              ? "bg-[#b45309] text-white shadow-sm"
-              : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+              ? "bg-[#b45309] text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
           }`}
         >
-          <Code className="w-4 h-4" />
-          Google Console & Robots.txt
+          <Code className="w-3.5 h-3.5" />
+          İndeksleme & Robots.txt
         </button>
 
         <button
           onClick={() => setActiveTab("analytics")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
             activeTab === "analytics"
-              ? "bg-[#b45309] text-white shadow-sm"
-              : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+              ? "bg-[#b45309] text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
           }`}
         >
-          <FileCode className="w-4 h-4" />
-          Google Tag Manager & Analitik
+          <FileCode className="w-3.5 h-3.5" />
+          GTM & Analitik
         </button>
 
         <button
           onClick={() => setActiveTab("corporate")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
             activeTab === "corporate"
-              ? "bg-[#b45309] text-white shadow-sm"
-              : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+              ? "bg-[#b45309] text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
           }`}
         >
-          <MapPin className="w-4 h-4" />
-          Firma & Schema.org Yapısal Veri
+          <MapPin className="w-3.5 h-3.5" />
+          Firma & Schema.org
         </button>
       </div>
 

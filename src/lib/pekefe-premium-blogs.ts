@@ -252,7 +252,18 @@ ${ctaBox({
         'İspir dut pestili çeşitleri nelerdir? Sade yaprak pestil, cevizli pestil, fındıklı ballı sarma ve muska tatlısı arasındaki farklar ve saklama koşulları.',
       isFeatured: true,
       isActive: true,
-      content: `<h2>İspir Dut Pestili Nasıl Hazırlanır ve Çeşitleri Nelerdir?</h2>
+      content: `<div style="background:#fdf8f4;border:1px solid #ead8c8;border-radius:16px;padding:16px 20px;margin:0 0 24px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div>
+    <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#b45309;">DOĞRUDAN İSPİR ÜRETİCİSİNDEN · İLAVE ŞEKERSİZ</div>
+    <div style="font-size:15px;font-weight:700;color:#360e17;margin-top:2px;">Taze PEKEFE İspir Dut Pestili Çeşitlerini Hemen İnceleyin</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a href="/pestil-cesitleri" style="background:#6b1d2f;color:#ffffff;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700;">Pestil Çeşitleri →</a>
+    <a href="/kome-cesitleri" style="background:#ffffff;color:#6b1d2f;border:1px solid #d6b69c;padding:10px 16px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700;">Cevizli Köme</a>
+  </div>
+</div>
+
+<h2>İspir Dut Pestili Nasıl Hazırlanır ve Çeşitleri Nelerdir?</h2>
 <p>Erzurum İspir’in yüksek rakımlı bahçelerinde yetişen beyaz dutların doğal şırası, süt ve doğal un ile hijyenik tesis koşullarında kontrollü ısıda pişirilerek <em>herle</em> kıvamına getirilir. İncecik bezlere serilip İspir’in temiz dağ havasında kurutulan dut pestili, rafine şeker veya koruyucu eklenmeden dört farklı geleneksel forma kavuşur:</p>
 <ul>
   <li><strong>Sade Yaprak Dut Pestili:</strong> İncecik, esnek ve yoğun dut aromalıdır; tek başına atıştırmalık olarak veya içerisine ceviz, fındık, kaymak sararak tüketilir.</li>
@@ -267,12 +278,31 @@ ${ctaBox({
 <h3>Dut Pestili Nasıl Saklanmalıdır?</h3>
 <p>Katkı ve koruyucu içermediği için hava almayan kilitli ambalajda veya cam kapta, serin ve güneş görmeyen bir yerde saklanmalıdır. Sıcak yaz günlerinde buzdolabında muhafaza edip servis etmeden 10 dakika önce oda sıcaklığına almanız pestilin ilk günkü yumuşaklığını korur.</p>
 
+<h2>Dut Pestili Hakkında Sıkça Sorulan Sorular</h2>
+
+<h3>Sertleşmiş dut pestili nasıl yumuşatılır?</h3>
+<p>Hava alarak kuruyup sertleşen dut pestilini hafif nemli (ıslak olmayan) temiz bir mutfak bezine sarıp kapalı bir kapta 1–2 saat bekletebilirsiniz. Alternatif olarak kaynayan suyun buharına 10–15 saniye tutmak pestilin yeniden esnek bir dokuya kavuşmasını sağlar.</p>
+
+<h3>Pestilin üzerindeki beyaz tabaka bozulma veya küf belirtisi midir?</h3>
+<p>Hayır, her beyaz tabaka küf değildir. Zamanla veya sıcaklık değişimlerine bağlı olarak dutun yapısındaki doğal meyve şekeri yüzeye çıkabilir ve ince, pudramsı bir tabaka (doğal şekerlenme) oluşturabilir. Şekerlenme kokusuzdur ve ürünün tamamen doğal olduğunun göstergesidir; güvenle tüketilebilir. Küf ise tüylü bir görünüme ve keskin ekşi/küflü bir kokuya sahiptir.</p>
+
+<h3>Dut pestili bozulmadan ne kadar süre dayanır?</h3>
+<p>Serin, kuru ve güneş görmeyen bir ortamda hava almayan kapta saklanan dut pestili ortalama 4 ila 6 ay, buzdolabında ise 8 ila 12 ay boyunca tazeliğini korur. Ceviz ve fındık içeren çeşitlerin kuruyemiş tazeliği açısından ilk 4 ay içinde tüketilmesi en iyi lezzet deneyimini sunar.</p>
+
+<h3>İspir dut pestilinde ilave şeker veya glikoz var mı?</h3>
+<p>Hayır. PEKEFE İspir dut pestili çeşitlerinin tamamı tatlılığını yalnızca İspir beyaz dutunun kendi doğal şırasından (sarma ve muska çeşitlerinde ek olarak doğal çiçek balından) alır; rafine şeker veya mısır şurubu içermez.</p>
+
+<h3>Yaprak pestil dilimleri birbirine yapışırsa nasıl ayrılır?</h3>
+<p>Doğal pestil koruyucu kimyasal içermediği için oda sıcaklığında katmanlar birbirine hafifçe tutunabilir. Paketi buzdolabında 10–15 dakika beklettikten sonra yaprakları birbirinden kolayca ve yırtılmadan ayırabilirsiniz.</p>
+
+<p>Diğer tüm İspir yöresel ürünlerimizle ilgili merak ettikleriniz için <a href="/sss">Sıkça Sorulan Sorular</a> sayfamızı inceleyebilirsiniz.</p>
+
 ${ctaBox({
   eyebrow: 'RAFİNE ŞEKERSİZ & GLİKOZSUZ İSPİR PESTİLİ',
   title: 'Sade, Cevizli, Sarma ve Muska İspir Pestillerini Keşfedin',
   desc: 'Doğal dut şırasından geleneksel yöntemle hazırlanan taze PEKEFE dut pestili çeşitleri doğrudan İspir’den sofranızda.',
-  primaryLabel: 'Cevizli Dut Pestili İncele →',
-  primaryHref: cevizliPestilUrl,
+  primaryLabel: 'Tüm Pestil Çeşitlerini İncele →',
+  primaryHref: '/pestil-cesitleri',
   secondaryLabel: 'Karışık Pestil Tatlısı (Sarma & Muska)',
   secondaryHref: karisikPestilUrl,
 })}`,

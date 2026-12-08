@@ -174,10 +174,39 @@ export default async function BlogPostPage({ params }) {
     ],
   };
 
+  // İçerikteki soru başlıklarından (<h3>... ?</h3><p>...</p>) otomatik FAQPage JSON-LD üret
+  const faqItems = [];
+  const rawHtml = String(post.content || "");
+  const faqRegex = /<h3[^>]*>([^<]*\?[^<]*)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let m;
+  while ((m = faqRegex.exec(rawHtml)) !== null) {
+    const qText = m[1].replace(/<[^>]+>/g, "").trim();
+    const aText = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    if (qText.length > 8 && aText.length > 15) {
+      faqItems.push({
+        "@type": "Question",
+        name: qText,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: aText,
+        },
+      });
+    }
+  }
+  const faqSchema =
+    faqItems.length >= 2
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems,
+        }
+      : null;
+
   return (
     <main className="max-w-4xl mx-auto px-4 md:px-8 py-12 md:py-16">
       <JsonLd data={articleSchema} />
       <JsonLd data={breadcrumbSchema} />
+      {faqSchema && <JsonLd data={faqSchema} />}
 
       {/* Geri Dön Navigasyonu */}
       <div className="mb-8">

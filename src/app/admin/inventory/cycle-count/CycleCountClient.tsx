@@ -29,6 +29,7 @@ import {
   updateCycleCountItemAction,
   completeCycleCountAction,
   cancelCycleCountAction,
+  syncCycleCountProductsAction,
 } from "@/modules/inventory/server/inventoryActions";
 
 interface CycleCountListRecord {
@@ -199,7 +200,7 @@ export default function CycleCountClient({
       const res = await completeCycleCountAction(id);
       if (res.success) {
         toast.success("Sayım tamamlandı. Stok hareketleri kaydedildi.");
-        router.push("?");
+        router.push("/admin/inventory/cycle-count");
       } else {
         toast.error(res.error || "Tamamlanırken hata oluştu.");
       }
@@ -215,9 +216,21 @@ export default function CycleCountClient({
       const res = await cancelCycleCountAction(id);
       if (res.success) {
         toast.success("Sayım iptal edildi.");
-        router.push("?");
+        router.push("/admin/inventory/cycle-count");
       } else {
         toast.error(res.error || "İptal edilemedi.");
+      }
+    });
+  };
+
+  const handleSyncProducts = (id: string) => {
+    startTransition(async () => {
+      const res = await syncCycleCountProductsAction(id);
+      if (res.success) {
+        toast.success(res.message || "Ürünler sayım listesine eklendi.");
+        router.refresh();
+      } else {
+        toast.error(res.error || "Ürünler eklenemedi.");
       }
     });
   };
@@ -236,7 +249,7 @@ export default function CycleCountClient({
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => router.push("?")}
+                onClick={() => router.push("/admin/inventory/cycle-count")}
                 className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 border border-slate-200 rounded-lg transition cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -265,6 +278,17 @@ export default function CycleCountClient({
             </div>
 
             <div className="flex flex-wrap gap-2">
+              {(isDraft || isActive) && (
+                <button
+                  onClick={() => handleSyncProducts(activeCount.id)}
+                  disabled={isPending}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 bg-white rounded-lg font-semibold text-xs transition cursor-pointer disabled:opacity-55"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Eksik Ürünleri Getir
+                </button>
+              )}
+
               {isDraft && (
                 <button
                   onClick={() => handleStart(activeCount.id)}
@@ -382,13 +406,11 @@ export default function CycleCountClient({
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           {item.product.image ? (
-                            <div className="w-9 h-9 rounded-lg border border-slate-200 overflow-hidden shrink-0 relative">
-                              <Image
+                            <div className="w-9 h-9 rounded-lg border border-slate-200 overflow-hidden shrink-0 bg-slate-50">
+                              <img
                                 src={item.product.image}
                                 alt={item.product.name}
-                                fill
-                                sizes="36px"
-                                className="object-cover"
+                                className="w-full h-full object-cover"
                               />
                             </div>
                           ) : (
@@ -421,6 +443,11 @@ export default function CycleCountClient({
                               type="number"
                               value={editingCounted}
                               onChange={(e) => setEditingCounted(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleSaveItem(item.id);
+                                if (e.key === "Escape") setEditingItemId(null);
+                              }}
+                              autoFocus
                               className="w-20 px-2 py-1 text-xs border border-orange-300 rounded focus:border-orange-500 outline-none text-right font-bold"
                             />
                             <button

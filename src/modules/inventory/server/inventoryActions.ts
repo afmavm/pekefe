@@ -1287,15 +1287,23 @@ export async function createCycleCountAction(input: {
     const count = await prisma.stockCycleCount.count();
     const code = `SAYIM-${new Date().getFullYear()}-${String(count + 1).padStart(3, "0")}`;
 
-    // Get products to count
+    // Get products to count (depo lokasyonları + tüm aktif ürünler)
     let productIds = input.productIds;
+    const allActiveProducts = await prisma.product.findMany({
+      where: { isDeleted: false },
+      select: { id: true, stock: true },
+    });
+    const productFallbackStock: Record<string, number> = {};
+    allActiveProducts.forEach((p) => {
+      productFallbackStock[p.id] = Number(p.stock ?? 0);
+    });
+
     if (!productIds || productIds.length === 0) {
-      // GENEL sayım: depo'daki tüm ürünler
       const locations = await prisma.stockLocation.findMany({
         where: { warehouseId: input.warehouseId },
         select: { productId: true, stock: true },
       });
-      productIds = [...new Set(locations.map(l => l.productId))];
+      productIds = Array.from(new Set([...locations.map(l => l.productId), ...allActiveProducts.map(p => p.id)]));
     }
 
     // Create cycle count with items
@@ -1324,7 +1332,7 @@ export async function createCycleCountAction(input: {
           data: productIds.map(pid => ({
             cycleCountId: cc.id,
             productId: pid,
-            systemStock: stockMap[pid] ?? 0,
+            systemStock: stockMap[pid] !== undefined ? stockMap[pid] : (productFallbackStock[pid] ?? 0),
           })),
         });
       }
@@ -1386,10 +1394,69 @@ export async function updateCycleCountItemAction(itemId: string, countedStock: n
       data: { countedStock, difference, notes: notes || null },
     });
 
+    revalidatePath("/admin/inventory/cycle-count");
     return { success: true, data: JSON.parse(JSON.stringify(updated)) };
   } catch (err) {
     console.error("updateCycleCountItemAction error:", err);
     return { success: false, error: "Sayım güncellenemedi." };
+  }
+}
+
+export async function syncCycleCountProductsAction(cycleCountId: string) {
+  const auth = await requireERPRole();
+  if (!auth.authorized) return { success: false, error: "Yetki hatası." };
+  if (auth.session.user.role === "SALES_STAFF") return { success: false, error: "Yetersiz yetki." };
+
+  try {
+    const cycleCount = await prisma.stockCycleCount.findUnique({
+      where: { id: cycleCountId },
+      include: { items: { select: { productId: true } } },
+    });
+    if (!cycleCount) return { success: false, error: "Sayım bulunamadı." };
+    if (cycleCount.status !== "TASLAK" && cycleCount.status !== "DEVAM_EDIYOR") {
+      return { success: false, error: "Tamamlanmış veya iptal edilmiş sayıma ürün eklenemez." };
+    }
+
+    const existingIds = new Set(cycleCount.items.map((i) => i.productId));
+    const activeProducts = await prisma.product.findMany({
+      where: { isDeleted: false },
+      select: { id: true, stock: true },
+    });
+    const missingProducts = activeProducts.filter((p) => !existingIds.has(p.id));
+
+    if (missingProducts.length === 0) {
+      return { success: true, addedCount: 0, message: "Tüm aktif ürünler zaten sayım listesinde." };
+    }
+
+    const locs = await prisma.stockLocation.findMany({
+      where: {
+        warehouseId: cycleCount.warehouseId,
+        productId: { in: missingProducts.map((p) => p.id) },
+      },
+      select: { productId: true, stock: true },
+    });
+    const locMap: Record<string, number> = {};
+    locs.forEach((l) => {
+      locMap[l.productId] = l.stock;
+    });
+
+    await prisma.stockCycleCountItem.createMany({
+      data: missingProducts.map((p) => ({
+        cycleCountId,
+        productId: p.id,
+        systemStock: locMap[p.id] !== undefined ? locMap[p.id] : Number(p.stock ?? 0),
+      })),
+    });
+
+    revalidatePath("/admin/inventory/cycle-count");
+    return {
+      success: true,
+      addedCount: missingProducts.length,
+      message: `${missingProducts.length} ürün sayım listesine eklendi.`,
+    };
+  } catch (err) {
+    console.error("syncCycleCountProductsAction error:", err);
+    return { success: false, error: "Ürünler sayım listesine eklenemedi." };
   }
 }
 

@@ -5,7 +5,9 @@ import Image from "next/image";
 import JsonLd from "@/components/seo/JsonLd";
 import { buildPremiumBlogPosts } from "@/lib/pekefe-premium-blogs";
 import { getPublishedProductsServer } from "@/lib/category-server";
+import { normalizeBlogHtml } from "@/lib/blog-html-normalizer";
 import BlogShareActions from "@/components/blog/BlogShareActions";
+import BlogReadingProgress from "@/components/blog/BlogReadingProgress";
 
 export const dynamic = "force-dynamic";
 
@@ -133,50 +135,11 @@ export default async function BlogPostPage({ params }) {
   const isHmf = post.slug === "hmf-nedir-pekmez-uretiminde-sicakligin-onemi" || post.id === "blog-hmf";
   const canonicalUrl = `https://www.pekefe.com/blog/${post.slug}`;
 
-  // Dinamik okuma süresi hesaplama (gerçek kelime sayısından)
-  const plainTextForStats = String(post.content || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const wordCount = plainTextForStats ? plainTextForStats.split(" ").length : 0;
-  const computedReadTime = `${Math.max(2, Math.ceil(wordCount / 190))} dk okuma`;
-
-  // Yazı içeriğinin en başında tekrar eden ana başlığı temizle + İçindekiler (TOC) başlıklarını çıkar
-  let processedHtml = String(post.content || "").trim();
-  const normTitle = String(post.title || "")
-    .toLocaleLowerCase("tr-TR")
-    .replace(/[^a-z0-9çğıöşü]/gi, "");
-  if (normTitle && /<[a-z]/i.test(processedHtml)) {
-    const firstBlockMatch = processedHtml.match(
-      /^\s*<(h1|h2|h3|p|div)[^>]*>([\s\S]*?)<\/\1>\s*/i
-    );
-    if (firstBlockMatch) {
-      const firstTextNorm = firstBlockMatch[2]
-        .replace(/<[^>]+>/g, "")
-        .toLocaleLowerCase("tr-TR")
-        .replace(/[^a-z0-9çğıöşü]/gi, "");
-      if (firstTextNorm && (firstTextNorm === normTitle || firstTextNorm.includes(normTitle))) {
-        processedHtml = processedHtml.slice(firstBlockMatch[0].length).trim();
-      }
-    }
-  }
-
-  const tocItems = [];
-  let tocIdx = 0;
-  if (/<h[23]\b/i.test(processedHtml)) {
-    processedHtml = processedHtml.replace(
-      /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
-      (full, tag, attrs, inner) => {
-        const cleanLabel = inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-        if (!cleanLabel || cleanLabel.length < 4) return full;
-        tocIdx += 1;
-        const anchorId = `bolum-${tocIdx}`;
-        tocItems.push({ id: anchorId, text: cleanLabel, level: tag.toLowerCase() });
-        if (/id=/i.test(attrs)) return full;
-        return `<${tag}${attrs} id="${anchorId}">${inner}</${tag}>`;
-      }
-    );
-  }
+  // Blogger / Google Docs kaynaklı bozuk HTML, inline style, justify ve yanlış heading etiketlerini temizle
+  const normalized = normalizeBlogHtml(post.content || "", post.title || "");
+  const processedHtml = normalized.html;
+  const tocItems = normalized.toc;
+  const computedReadTime = normalized.readTimeLabel;
 
   // Yazının konusuna göre canlı PEKEFE ürünlerini otomatik eşle (Sağ Sticky E-Ticaret Paneli)
   let relatedProducts = [];
@@ -281,12 +244,11 @@ export default async function BlogPostPage({ params }) {
     ],
   };
 
-  // İçerikteki soru başlıklarından (<h3>... ?</h3><p>...</p>) otomatik FAQPage JSON-LD üret
+  // Normalize edilmiş içerikteki soru başlıklarından (<h2>/<h3>... ?</h2>/</h3><p>...</p>) otomatik FAQPage JSON-LD üret
   const faqItems = [];
-  const rawHtml = String(post.content || "");
-  const faqRegex = /<h3[^>]*>([^<]*\?[^<]*)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+  const faqRegex = /<h[23][^>]*>([^<]*\?[^<]*)<\/h[23]>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
   let m;
-  while ((m = faqRegex.exec(rawHtml)) !== null) {
+  while ((m = faqRegex.exec(processedHtml)) !== null) {
     const qText = m[1].replace(/<[^>]+>/g, "").trim();
     const aText = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
     if (qText.length > 8 && aText.length > 15) {
@@ -311,26 +273,50 @@ export default async function BlogPostPage({ params }) {
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <BlogReadingProgress />
+
       <style>{`
         .pekefe-blog-content {
           color: #334155;
           font-size: 16.5px;
-          line-height: 1.85;
+          line-height: 1.82;
+          font-weight: 400;
+          text-align: left;
+          letter-spacing: -0.005em;
+          word-break: break-word;
         }
         .dark .pekefe-blog-content {
           color: #e2e8f0;
         }
+        .pekefe-blog-content p,
+        .pekefe-blog-content div,
+        .pekefe-blog-content li,
+        .pekefe-blog-content td,
+        .pekefe-blog-content th {
+          text-align: left !important;
+        }
+        .pekefe-blog-content p {
+          font-size: 16.5px;
+          line-height: 1.82;
+          font-weight: 400;
+          color: #334155;
+          margin-top: 0;
+          margin-bottom: 1.2rem;
+        }
+        .dark .pekefe-blog-content p {
+          color: #e2e8f0;
+        }
         .pekefe-blog-content h2 {
           font-family: var(--font-playfair), Georgia, serif;
-          font-size: 1.65rem;
+          font-size: 1.6rem;
           line-height: 1.3;
           font-weight: 800;
           color: #360e17;
-          margin-top: 2.25rem;
+          margin-top: 2.5rem;
           margin-bottom: 1rem;
-          padding-bottom: 0.5rem;
-          border-bottom: 2px solid #f3e6da;
-          scroll-margin-top: 110px;
+          padding-bottom: 0.55rem;
+          border-bottom: 1px solid #efe4dc;
+          scroll-margin-top: 105px;
         }
         .dark .pekefe-blog-content h2 {
           color: #fef3c7;
@@ -338,58 +324,73 @@ export default async function BlogPostPage({ params }) {
         }
         .pekefe-blog-content h3 {
           font-family: var(--font-playfair), Georgia, serif;
-          font-size: 1.25rem;
-          line-height: 1.4;
+          font-size: 1.22rem;
+          line-height: 1.38;
           font-weight: 700;
           color: #6b1d2f;
-          margin-top: 1.75rem;
+          margin-top: 1.85rem;
           margin-bottom: 0.65rem;
-          scroll-margin-top: 110px;
+          scroll-margin-top: 105px;
         }
         .dark .pekefe-blog-content h3 {
           color: #fcd34d;
         }
-        .pekefe-blog-content p {
-          margin-bottom: 1.15rem;
+        .pekefe-blog-content h4 {
+          font-size: 1.05rem;
+          line-height: 1.45;
+          font-weight: 700;
+          color: #360e17;
+          margin-top: 1.4rem;
+          margin-bottom: 0.5rem;
         }
         .pekefe-blog-content div {
-          margin-bottom: 0.65rem;
+          margin-bottom: 0.75rem;
         }
         .pekefe-blog-content ul {
           list-style: none;
           padding-left: 0;
-          margin: 1.15rem 0 1.4rem 0;
+          margin: 1.1rem 0 1.45rem 0;
           display: flex;
           flex-direction: column;
           gap: 0.65rem;
         }
         .pekefe-blog-content ul li {
           position: relative;
-          padding-left: 1.5rem;
+          padding-left: 1.45rem;
+          font-size: 16px;
+          line-height: 1.78;
+          font-weight: 400;
+          color: #334155;
+        }
+        .dark .pekefe-blog-content ul li {
+          color: #e2e8f0;
         }
         .pekefe-blog-content ul li::before {
           content: "";
           position: absolute;
           left: 0.25rem;
           top: 0.68rem;
-          width: 7px;
-          height: 7px;
+          width: 6px;
+          height: 6px;
           border-radius: 999px;
           background: #b45309;
         }
         .pekefe-blog-content ol {
           list-style: decimal;
           padding-left: 1.5rem;
-          margin: 1.15rem 0 1.4rem 0;
+          margin: 1.1rem 0 1.45rem 0;
         }
         .pekefe-blog-content ol li {
           margin-bottom: 0.6rem;
           padding-left: 0.35rem;
+          font-size: 16px;
+          line-height: 1.78;
+          font-weight: 400;
         }
         .pekefe-blog-content strong,
         .pekefe-blog-content b {
           color: #1e293b;
-          font-weight: 700;
+          font-weight: 600;
         }
         .dark .pekefe-blog-content strong,
         .dark .pekefe-blog-content b {
@@ -397,23 +398,33 @@ export default async function BlogPostPage({ params }) {
         }
         .pekefe-blog-content a {
           color: #6b1d2f;
-          font-weight: 700;
+          font-weight: 600;
           text-decoration: underline;
-          text-decoration-color: #d97706;
+          text-decoration-color: rgba(180, 83, 9, 0.5);
           text-underline-offset: 3px;
-          transition: color 0.15s ease;
+          transition: color 0.15s ease, text-decoration-color 0.15s ease;
         }
         .pekefe-blog-content a:hover {
           color: #b45309;
+          text-decoration-color: #b45309;
+        }
+        .pekefe-blog-content u {
+          text-decoration: underline;
+          text-decoration-color: rgba(180, 83, 9, 0.45);
+          text-underline-offset: 3px;
         }
         .pekefe-blog-content blockquote {
           border-left: 4px solid #b45309;
           background: #fdf8f4;
-          padding: 1rem 1.25rem;
+          padding: 1.1rem 1.35rem;
           border-radius: 0 14px 14px 0;
-          margin: 1.5rem 0;
+          margin: 1.6rem 0;
           font-style: italic;
           color: #360e17;
+        }
+        .dark .pekefe-blog-content blockquote {
+          background: rgba(30, 41, 59, 0.7);
+          color: #fef3c7;
         }
         .pekefe-blog-content img {
           border-radius: 16px;
@@ -421,16 +432,82 @@ export default async function BlogPostPage({ params }) {
           height: auto;
           margin: 1.5rem 0;
         }
-        .pekefe-blog-content u {
-          text-decoration: none;
-          font-family: var(--font-playfair), Georgia, serif;
-          font-size: 1.2rem;
-          font-weight: 800;
+        /* Profesyonel Dergi & E-Ticaret Karşılaştırma Tabloları */
+        .pekefe-blog-content .pekefe-table-wrap {
+          width: 100%;
+          overflow-x: auto;
+          margin: 1.75rem 0 2rem 0;
+          border-radius: 16px;
+          border: 1px solid #e7dcd4;
+          background: #ffffff;
+          box-shadow: 0 1px 3px rgba(54, 14, 23, 0.04);
+        }
+        .dark .pekefe-blog-content .pekefe-table-wrap {
+          border-color: #334155;
+          background: #0f172a;
+        }
+        .pekefe-blog-content table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 14.5px;
+          line-height: 1.6;
+          min-width: 520px;
+        }
+        .pekefe-blog-content thead tr,
+        .pekefe-blog-content tbody tr:first-child:has(th),
+        .pekefe-blog-content table > tr:first-child {
+          background: #f8efe8;
+        }
+        .dark .pekefe-blog-content thead tr {
+          background: #1e293b;
+        }
+        .pekefe-blog-content th,
+        .pekefe-blog-content tbody tr:first-child td {
+          padding: 13px 16px;
+          font-size: 13.5px;
+          font-weight: 700;
           color: #360e17;
-          display: inline-block;
-          margin-top: 0.75rem;
-          border-bottom: 2px solid #f3e6da;
-          padding-bottom: 0.25rem;
+          border-bottom: 1px solid #e7dcd4;
+          vertical-align: top;
+        }
+        .pekefe-blog-content tbody tr:not(:first-child) td,
+        .pekefe-blog-content thead + tbody tr td {
+          padding: 13px 16px;
+          font-size: 14.5px !important;
+          font-weight: 400 !important;
+          color: #334155;
+          border-bottom: 1px solid #f1e9e3;
+          vertical-align: top;
+        }
+        .dark .pekefe-blog-content tbody tr:not(:first-child) td,
+        .dark .pekefe-blog-content thead + tbody tr td {
+          color: #e2e8f0;
+          border-bottom-color: #1e293b;
+        }
+        .pekefe-blog-content tbody tr:nth-child(even) td {
+          background: #fdfaf7;
+        }
+        .dark .pekefe-blog-content tbody tr:nth-child(even) td {
+          background: rgba(30, 41, 59, 0.45);
+        }
+        .pekefe-blog-content tbody tr:last-child td {
+          border-bottom: none;
+        }
+        .pekefe-blog-content tbody tr:not(:first-child) td:first-child,
+        .pekefe-blog-content thead + tbody tr td:first-child {
+          font-weight: 700 !important;
+          color: #360e17;
+          white-space: nowrap;
+        }
+        .dark .pekefe-blog-content tbody tr:not(:first-child) td:first-child,
+        .dark .pekefe-blog-content thead + tbody tr td:first-child {
+          color: #fde68a;
+        }
+        .pekefe-blog-content td p,
+        .pekefe-blog-content th p {
+          margin: 0 !important;
+          font-size: inherit !important;
+          line-height: inherit !important;
         }
       `}</style>
 
@@ -454,32 +531,44 @@ export default async function BlogPostPage({ params }) {
           {/* Başlık & Meta */}
           <header className="mb-7 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="px-3.5 py-1 bg-amber-100 dark:bg-amber-950/80 text-[#b45309] dark:text-amber-300 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200/70 dark:border-amber-800">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="px-3.5 py-1 bg-amber-100/90 dark:bg-amber-950/80 text-[#b45309] dark:text-amber-300 rounded-full text-[11px] font-bold uppercase tracking-wider border border-amber-200/70 dark:border-amber-800">
                   {post.category || "Genel"}
                 </span>
                 <span className="text-slate-500 text-xs flex items-center gap-1 font-medium">
-                  <span className="material-symbols-outlined text-[16px]">schedule</span>
+                  <span className="material-symbols-outlined text-[15px]">schedule</span>
                   {formattedDate} · {computedReadTime}
                 </span>
               </div>
               <BlogShareActions title={post.title} url={canonicalUrl} />
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-[2.6rem] font-extrabold text-[#360e17] dark:text-amber-100 leading-[1.18] tracking-tight">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-[2.55rem] font-extrabold text-[#360e17] dark:text-amber-100 leading-[1.16] tracking-tight">
               {post.title}
             </h1>
 
             {post.metaDesc && (
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium leading-relaxed border-l-3 border-amber-400 pl-4">
+              <p className="text-base sm:text-[17px] text-slate-600 dark:text-slate-300 font-normal leading-relaxed border-l-[3px] border-amber-500/80 pl-4">
                 {post.metaDesc}
               </p>
             )}
+
+            {/* Yazar & Doğrulanmış Üretici İmzası */}
+            <div className="flex items-center gap-3 pt-2 border-t border-[#efe4dc] dark:border-slate-800">
+              <div className="relative w-9 h-9 rounded-full overflow-hidden bg-white border border-amber-200 shrink-0 p-1">
+                <Image src="/logo.png" alt="PEKEFE" fill className="object-contain p-0.5" />
+              </div>
+              <div className="text-xs">
+                <span className="font-bold text-[#360e17] dark:text-amber-100">İlhan Efe</span>
+                <span className="text-slate-400 mx-1.5">·</span>
+                <span className="text-slate-500 dark:text-slate-400">PEKEFE Erzurum İspir Üretim Rehberi</span>
+              </div>
+            </div>
           </header>
 
           {/* Dengeli Kapak Görseli */}
           {post.image && (
-            <div className="relative aspect-[16/9] max-h-[440px] w-full rounded-2xl overflow-hidden mb-9 shadow-sm bg-slate-100 border border-[#ece3de] dark:border-slate-800">
+            <div className="relative aspect-[16/9] max-h-[440px] w-full rounded-2xl overflow-hidden mb-8 shadow-sm bg-slate-100 border border-[#ece3de] dark:border-slate-800">
               <Image
                 src={post.image}
                 alt={post.title}
@@ -488,6 +577,34 @@ export default async function BlogPostPage({ params }) {
                 priority
               />
             </div>
+          )}
+
+          {/* Mobil İçin Katlanabilir İçindekiler */}
+          {tocItems.length >= 2 && (
+            <details className="lg:hidden mb-8 bg-[#fdf8f4] dark:bg-slate-900 rounded-2xl border border-[#ece3de] dark:border-slate-800 p-4">
+              <summary className="flex items-center justify-between cursor-pointer text-xs font-black uppercase tracking-widest text-[#b45309] list-none">
+                <span className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-base">toc</span>
+                  İçindekiler ({tocItems.length} Bölüm)
+                </span>
+                <span className="material-symbols-outlined text-base">expand_more</span>
+              </summary>
+              <nav className="mt-3 pt-3 border-t border-[#efe4dc] dark:border-slate-800 space-y-2">
+                {tocItems.slice(0, 10).map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`block text-xs leading-snug hover:text-[#6b1d2f] transition-colors ${
+                      item.level === "h3"
+                        ? "pl-3 text-slate-500 dark:text-slate-400 font-medium"
+                        : "text-slate-800 dark:text-slate-200 font-semibold"
+                    }`}
+                  >
+                    {item.text}
+                  </a>
+                ))}
+              </nav>
+            </details>
           )}
 
           {/* Makale İçeriği */}
@@ -583,22 +700,25 @@ export default async function BlogPostPage({ params }) {
 
         {/* SAĞ 4 SÜTUN — STICKY E-TİCARET & GEZİNME PANELİ */}
         <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-          {/* İçindekiler Kutusu */}
+          {/* İçindekiler Kutusu (Masaüstü) */}
           {tocItems.length >= 2 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#ece3de] dark:border-slate-800 p-5 shadow-xs">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#b45309] mb-3.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="material-symbols-outlined text-base">toc</span>
-                İçindekiler
+            <div className="hidden lg:block bg-white dark:bg-slate-900 rounded-2xl border border-[#ece3de] dark:border-slate-800 p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-[#b45309] mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                <span className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-base">toc</span>
+                  İçindekiler
+                </span>
+                <span className="text-[10px] font-bold text-slate-400">{tocItems.length} bölüm</span>
               </div>
-              <nav className="space-y-2">
-                {tocItems.slice(0, 8).map((item) => (
+              <nav className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                {tocItems.slice(0, 12).map((item) => (
                   <a
                     key={item.id}
                     href={`#${item.id}`}
-                    className={`block text-xs leading-snug hover:text-[#6b1d2f] transition-colors ${
+                    className={`block text-[12.5px] leading-snug py-1 border-l-2 border-transparent hover:border-amber-500 hover:text-[#6b1d2f] transition-all line-clamp-2 ${
                       item.level === "h3"
-                        ? "pl-3 text-slate-500 dark:text-slate-400 font-medium"
-                        : "text-slate-700 dark:text-slate-200 font-bold"
+                        ? "pl-4 text-slate-500 dark:text-slate-400 font-normal"
+                        : "pl-2.5 text-slate-800 dark:text-slate-200 font-semibold"
                     }`}
                   >
                     {item.text}

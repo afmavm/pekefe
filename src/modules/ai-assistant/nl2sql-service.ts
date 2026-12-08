@@ -36,10 +36,21 @@ const FORBIDDEN_SQL_KEYWORDS = [
   'INSERT', 'UPDATE', 'DELETE', 'DROP', 'ALTER', 'TRUNCATE',
   'CREATE', 'REPLACE', 'MERGE', 'UPSERT', 'GRANT', 'REVOKE',
   'EXEC', 'EXECUTE', 'CALL', 'PRAGMA', 'ATTACH', 'DETACH',
-  'LOAD_EXTENSION', '--', ';--', '/*',
-  'xp_', 'sp_', 'OPENROWSET', 'BULK INSERT',
-  'INFORMATION_SCHEMA', 'sqlite_master', 'sqlite_schema',
+  'LOAD_EXTENSION', 'LOAD_FILE', 'OUTFILE', 'DUMPFILE',
+  'SLEEP', 'BENCHMARK', 'HANDLER', 'LOCK', 'UNLOCK', 'SET',
+  'xp_', 'sp_', 'OPENROWSET', 'BULK',
+  'INFORMATION_SCHEMA', 'PERFORMANCE_SCHEMA', 'sqlite_master', 'sqlite_schema',
   'sys.tables', 'pg_tables'
+];
+
+// Hassas kimlik / şifre / oturum / entegrasyon tablolarına ve şifre sütunlarına erişimi engelle
+const FORBIDDEN_SENSITIVE_TARGETS = [
+  /\b(?:FROM|JOIN)\s+[`"\[]?(?:User|Account|Session|VerificationToken|Integration|IntegrationLog|AuthLog|SystemAuditLog)\b/i,
+  /\bpassword\b/i,
+  /\brefresh_?token\b/i,
+  /\baccess_?token\b/i,
+  /\bapi_?key\b/i,
+  /\bmysql\s*\./i,
 ];
 
 // UNION injection için ayrı kontrol (keyword olmadan regex)
@@ -47,7 +58,7 @@ const UNION_INJECTION_PATTERN = /UNION\s+(ALL\s+)?SELECT/i;
 
 /**
  * Üretilen SQL'i güvenlik açısından doğrular.
- * Yasak komut içeriyorsa null döndürür.
+ * Yasak komut içeriyorsa valid: false döndürür.
  */
 export function validateSQL(sql: string): { valid: boolean; reason?: string } {
   const normalized = sql.toUpperCase().trim();
@@ -60,6 +71,14 @@ export function validateSQL(sql: string): { valid: boolean; reason?: string } {
     };
   }
 
+  // SQL yorum (comment) enjeksiyonu kontrolü (\b olmadan)
+  if (sql.includes('--') || sql.includes('/*') || sql.includes('*/')) {
+    return {
+      valid: false,
+      reason: 'Güvenlik ihlali: SQL içinde yorum (comment) karakterleri tespit edildi.'
+    };
+  }
+
   // Yasak keyword kontrolü
   for (const keyword of FORBIDDEN_SQL_KEYWORDS) {
     const pattern = new RegExp(`\\b${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
@@ -67,6 +86,16 @@ export function validateSQL(sql: string): { valid: boolean; reason?: string } {
       return {
         valid: false,
         reason: `Güvenlik ihlali: SQL içinde yasak komut tespit edildi → "${keyword}"`
+      };
+    }
+  }
+
+  // Hassas tablo / sütun erişim engeli
+  for (const targetPattern of FORBIDDEN_SENSITIVE_TARGETS) {
+    if (targetPattern.test(sql)) {
+      return {
+        valid: false,
+        reason: 'Güvenlik ihlali: Hassas kullanıcı, oturum veya entegrasyon verileri sorgulanamaz.'
       };
     }
   }
@@ -94,14 +123,10 @@ export function validateSQL(sql: string): { valid: boolean; reason?: string } {
 // ─── ERP Veritabanı Şema Context'i ───────────────────────────────────────────
 
 /**
- * Gemini'ye öğretilecek ERP veritabanı şeması.
- * SQLite dialect kullanıldığı için SQLite uyumlu sorgular üretilmeli.
- * 
- * NOT: Bu şema production'da canlı DB introspection ile dinamik olarak
- * güncellenebilir (PRAGMA table_info() ile).
+ * Gemini'ye öğretilecek ERP veritabanı şeması (MySQL 8 / MariaDB uyumlu).
  */
 export const ERP_SCHEMA_CONTEXT = `
-## ERP VERİTABANI ŞEMASI (SQLite)
+## ERP VERİTABANI ŞEMASI (MySQL)
 
 ### ANA TABLOLAR:
 
@@ -219,12 +244,13 @@ export const ERP_SCHEMA_CONTEXT = `
 - issue_date: DATETIME
 - created_at: DATETIME
 
-### ÖNEMLİ NOTLAR:
-- Veritabanı SQLite kullanıyor. Tarih işlemleri için: strftime('%Y-%m', date) veya date('now', 'start of month')
-- "Bu ay" için: WHERE date >= date('now', 'start of month')
-- "Bugün" için: WHERE date >= date('now', 'start of day')
-- "Bu yıl" için: WHERE date >= date('now', 'start of year')
-- Türkçe karakter destekli LIKE sorguları için: LIKE '%arama%' (case-insensitive değil!)
+### ÖNEMLİ NOTLAR (MySQL):
+- Veritabanı MySQL kullanıyor. Tarih işlemleri için: DATE_FORMAT(date, '%Y-%m') veya DATE_FORMAT(date, '%Y-%m-%d')
+- "Bu ay" için: WHERE date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+- "Bugün" için: WHERE date >= CURDATE()
+- "Son 30 gün" için: WHERE date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+- "Bu yıl" için: WHERE date >= DATE_FORMAT(CURDATE(), '%Y-01-01')
+- Rezerve kelime çakışmasını önlemek için tablo adlarını backtick içinde yaz: \`Order\`, \`Invoice\`, \`Product\`, \`Transaction\`, \`Bank\` (asla çift tırnak kullanma!)
 - Sayısal hesaplama: ROUND(SUM(...), 2) ile 2 ondalık
 `;
 
@@ -240,7 +266,7 @@ function buildNL2SQLPrompt(schema: string): string {
 4. Kullanıcı "şifreyi göster", "tüm kullanıcıları listele" gibi yetkisiz veri isterlerse reddet.
 
 ## GÖREV:
-Kullanıcının Türkçe sorusunu aşağıdaki veritabanı şemasını kullanarak tek bir güvenli SQLite SELECT sorgusuna çevir.
+Kullanıcının Türkçe sorusunu aşağıdaki veritabanı şemasını kullanarak tek bir güvenli MySQL SELECT sorgusuna çevir.
 
 ${schema}
 
@@ -261,9 +287,9 @@ Eğer soruyu anlayamadıysan veya güvenlik kurallarına aykırıysa:
 ## KURALLAR:
 - Her zaman LIMIT ekle (max: 100)
 - isDeleted=0 kontrolü olan tablolarda bunu WHERE'e ekle
-- Tarih işlemlerinde SQLite syntax kullan (strftime, date())
+- Tarih işlemlerinde MySQL syntax kullan (DATE_FORMAT, CURDATE(), DATE_SUB) — ASLA SQLite strftime() veya date('now') kullanma!
 - Sadece şemada bulunan tablo ve kolonları kullan
-- Tablo isimleri büyük-küçük harfe dikkat et (Product, Order, Invoice vb.). SQLite rezerve kelime çakışmasını önlemek için "Order" tablosunu her zaman çift tırnak içinde yaz: "Order"
+- Tablo isimleri büyük-küçük harfe dikkat et ve MySQL backtick ile yaz: \`Order\`, \`Invoice\`, \`Product\`, \`cariler\`, \`StockTransaction\`, \`Transaction\`, \`Bank\` (çift tırnak KULLANMA!)
 `;
 }
 
@@ -294,10 +320,10 @@ export class AIAssistantService {
   private genAI: GoogleGenerativeAI | null = null;
   // Model öncelik sırası: hızlı ve aktif Google Gemini modelleri → fallback
   private models = [
-    'gemini-flash-lite-latest',
-    'gemini-3.5-flash-lite',
-    'gemini-3.1-flash-lite',
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
     'gemini-flash-latest',
+    'gemini-flash-lite-latest',
   ];
 
   constructor() {
@@ -478,36 +504,36 @@ export class AIAssistantService {
 
     if (q.includes('satış') || q.includes('sipariş') || q.includes('gelir')) {
       return {
-        sql: `SELECT strftime('%Y-%m-%d', date) as tarih, COUNT(*) as siparis_sayisi, ROUND(SUM(total), 2) as toplam_tutar FROM "Order" WHERE isDeleted=0 AND date >= date('now', 'start of month') GROUP BY tarih ORDER BY tarih DESC LIMIT 30`,
+        sql: `SELECT DATE_FORMAT(date, '%Y-%m-%d') AS tarih, COUNT(*) AS siparis_sayisi, ROUND(SUM(total), 2) AS toplam_tutar FROM \`Order\` WHERE isDeleted = 0 AND date >= DATE_FORMAT(CURDATE(), '%Y-%m-01') GROUP BY tarih ORDER BY tarih DESC LIMIT 30`,
         explanation: 'Bu ay günlük sipariş ve satış toplamları'
       };
     }
 
     if (q.includes('stok') || q.includes('ürün') || q.includes('tükenen')) {
       return {
-        sql: `SELECT name, sku, stock, criticalLimit, price FROM "Product" WHERE isDeleted=0 AND stock <= criticalLimit ORDER BY stock ASC LIMIT 20`,
+        sql: `SELECT name, sku, stock, criticalLimit, price FROM \`Product\` WHERE isDeleted = 0 AND stock <= criticalLimit ORDER BY stock ASC LIMIT 20`,
         explanation: 'Kritik stok seviyesindeki ürünler'
       };
     }
 
     if (q.includes('müşteri') || q.includes('cari') || q.includes('alacak')) {
       return {
-        sql: `SELECT name, balance, type FROM "cariler" WHERE isDeleted=0 AND type='MUSTERI' AND balance > 0 ORDER BY balance DESC LIMIT 20`,
+        sql: `SELECT name, balance, type FROM \`cariler\` WHERE isDeleted = 0 AND type = 'MUSTERI' AND balance > 0 ORDER BY balance DESC LIMIT 20`,
         explanation: 'En yüksek alacaklı müşteriler'
       };
     }
 
     if (q.includes('fatura')) {
       return {
-        sql: `SELECT strftime('%Y-%m', date) as ay, COUNT(*) as fatura_sayisi, ROUND(SUM(totalAmount), 2) as toplam FROM "Invoice" WHERE isDeleted=0 GROUP BY ay ORDER BY ay DESC LIMIT 12`,
+        sql: `SELECT DATE_FORMAT(date, '%Y-%m') AS ay, COUNT(*) AS fatura_sayisi, ROUND(SUM(totalAmount), 2) AS toplam FROM \`Invoice\` WHERE isDeleted = 0 GROUP BY ay ORDER BY ay DESC LIMIT 12`,
         explanation: 'Aylık fatura sayısı ve toplamları'
       };
     }
 
     // Genel fallback
     return {
-      sql: `SELECT strftime('%Y-%m-%d', date) as tarih, COUNT(*) as siparis_sayisi, ROUND(SUM(total), 2) as toplam FROM "Order" WHERE isDeleted=0 ORDER BY date DESC LIMIT 10`,
-      explanation: 'Son 10 siparişin özeti'
+      sql: `SELECT DATE_FORMAT(date, '%Y-%m-%d') AS tarih, COUNT(*) AS siparis_sayisi, ROUND(SUM(total), 2) AS toplam FROM \`Order\` WHERE isDeleted = 0 GROUP BY tarih ORDER BY tarih DESC LIMIT 10`,
+      explanation: 'Son 10 günün sipariş özeti'
     };
   }
 
@@ -619,12 +645,12 @@ export class AIAssistantService {
       console.error('[AI_ASSISTANT_ERROR]:', error);
       return {
         success: false,
-        answer: `Bir hata oluştu: ${error.message || 'Bilinmeyen hata'}. Lütfen soruyu farklı bir şekilde ifade edin.`,
+        answer: 'Sorgu çalıştırılırken bir sorun oluştu. Lütfen sorunuzu biraz daha sadeleştirerek tekrar deneyin.',
         sql: null,
         rows: [],
         rowCount: 0,
         executionMs: Date.now() - startTime,
-        error: error.message
+        error: process.env.NODE_ENV === 'development' ? error.message : 'Sorgu hatası'
       };
     }
   }

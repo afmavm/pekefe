@@ -62,17 +62,20 @@ export default function ReportsClient({
   const [isExcelDropdownOpen, setIsExcelDropdownOpen] = useState(false);
   const [isPdfDropdownOpen, setIsPdfDropdownOpen] = useState(false);
 
-  const handleRunReport = () => {
+  const navigateReport = (nextType = reportType, nextWarehouse = warehouseId, nextFrom = dateFrom, nextTo = dateTo) => {
     startTransition(() => {
       const params = new URLSearchParams();
-      params.set("type", reportType);
-      if (warehouseId) params.set("warehouseId", warehouseId);
-      if (dateFrom) params.set("dateFrom", dateFrom);
-      if (dateTo) params.set("dateTo", dateTo);
-      // Reset selected rows when running a new report parameters
+      params.set("type", nextType);
+      if (nextWarehouse) params.set("warehouseId", nextWarehouse);
+      if (nextFrom) params.set("dateFrom", nextFrom);
+      if (nextTo) params.set("dateTo", nextTo);
       setSelectedRows(new Set());
-      router.push(`?${params.toString()}`);
+      router.push(`/admin/inventory/reports?${params.toString()}`);
     });
+  };
+
+  const handleRunReport = () => {
+    navigateReport(reportType, warehouseId, dateFrom, dateTo);
   };
 
   // Helper function to fetch all IDs for the currently loaded report
@@ -429,7 +432,11 @@ export default function ReportsClient({
             </label>
             <select
               value={reportType}
-              onChange={(e) => setReportType(e.target.value)}
+              onChange={(e) => {
+                const nextType = e.target.value;
+                setReportType(nextType);
+                navigateReport(nextType, warehouseId, dateFrom, dateTo);
+              }}
               className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 transition"
             >
               <option value="stock_status">Stok Durum Raporu</option>

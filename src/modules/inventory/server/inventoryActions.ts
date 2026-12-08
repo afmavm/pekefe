@@ -909,10 +909,10 @@ export async function getInventoryReportData(type: string, filters?: {
     let data: any = {};
 
     if (type === "stock_status") {
-      let locations = await prisma.stockLocation.findMany({
+      const locations = await prisma.stockLocation.findMany({
         where: filters?.warehouseId ? { warehouseId: filters.warehouseId } : undefined,
         include: {
-          product: { select: { name: true, sku: true, category: true, cost: true, criticalLimit: true } },
+          product: { select: { id: true, name: true, sku: true, category: true, cost: true, price: true, criticalLimit: true, isDeleted: true } },
           warehouse: {
             select: {
               name: true,
@@ -926,23 +926,35 @@ export async function getInventoryReportData(type: string, filters?: {
         orderBy: { product: { name: "asc" } },
       }).catch(() => []);
 
-      if (locations.length === 0) {
+      const activeLocations = locations.filter((l: any) => !l.product?.isDeleted);
+
+      // Tüm aktif ürünlerin stok raporunda görünmesini garanti et (StockLocation kaydı henüz oluşmamış ürünler dahil)
+      let mergedLocations: any[] = activeLocations;
+      if (!filters?.warehouseId) {
+        const coveredProductIds = new Set(activeLocations.map((l: any) => l.productId));
         const prods = await prisma.product.findMany({
           where: { isDeleted: false },
-          select: { name: true, sku: true, category: true, cost: true, criticalLimit: true, stock: true },
+          select: { id: true, name: true, sku: true, category: true, cost: true, price: true, criticalLimit: true, stock: true },
           orderBy: { name: "asc" },
         }).catch(() => []);
 
-        locations = prods.map((p: any) => ({
-          id: `loc_rep_${p.sku}`,
-          stock: p.stock || 0,
-          reserved: 0,
-          product: { name: p.name, sku: p.sku, category: p.category, cost: p.cost || 0, criticalLimit: p.criticalLimit || 5 },
-          warehouse: { name: "Merkez Depo", code: "WH-MRKZ", branch: { name: "Merkez Şube", code: "BR-MRKZ" } }
-        })) as any;
+        const missingLocs = prods
+          .filter((p: any) => !coveredProductIds.has(p.id))
+          .map((p: any) => ({
+            id: `loc_rep_${p.id}`,
+            productId: p.id,
+            stock: p.stock || 0,
+            reserved: 0,
+            product: { name: p.name, sku: p.sku, category: p.category, cost: p.cost || 0, price: p.price || 0, criticalLimit: p.criticalLimit || 5 },
+            warehouse: { name: "Merkez Depo", code: "WH-MRKZ", branch: { name: "Merkez Şube", code: "BR-MRKZ" } }
+          }));
+
+        mergedLocations = [...activeLocations, ...missingLocs].sort((a, b) =>
+          String(a.product?.name || "").localeCompare(String(b.product?.name || ""), "tr-TR")
+        );
       }
 
-      data = { locations: JSON.parse(JSON.stringify(locations)) };
+      data = { locations: JSON.parse(JSON.stringify(mergedLocations)) };
 
     } else if (type === "movements") {
       const where: any = {};
@@ -950,7 +962,7 @@ export async function getInventoryReportData(type: string, filters?: {
       if (filters?.dateFrom) where.date = { gte: new Date(filters.dateFrom) };
       if (filters?.dateTo) where.date = { ...(where.date || {}), lte: new Date(filters.dateTo + "T23:59:59") };
 
-      let transactions = await prisma.stockTransaction.findMany({
+      const transactions = await prisma.stockTransaction.findMany({
         where, orderBy: { date: "desc" }, take: 500,
         include: {
           product: { select: { name: true, sku: true } },
@@ -958,32 +970,21 @@ export async function getInventoryReportData(type: string, filters?: {
         },
       }).catch(() => []);
 
-      if (transactions.length === 0) {
-        const prods = await prisma.product.findMany({
-          where: { isDeleted: false },
-          select: { id: true, name: true, sku: true, stock: true, createdAt: true },
-          take: 20,
-        }).catch(() => []);
-
-        transactions = prods.map((p: any) => ({
-          id: `tx_rep_${p.id}`,
-          productId: p.id,
-          warehouseId: "merkez-depo",
-          type: "IN",
-          quantity: p.stock || 0,
-          moduleSource: "MANUAL",
-          description: "Açılış Stok Rapor Kaydı",
-          userEmail: "admin@pekefe.com",
-          date: p.createdAt ? p.createdAt.toISOString() : new Date().toISOString(),
-          product: { name: p.name, sku: p.sku },
-          warehouse: { name: "Merkez Depo" }
-        })) as any;
-      }
-
       data = { transactions: JSON.parse(JSON.stringify(transactions)) };
 
     } else if (type === "transfers") {
+      const transferWhere: any = {};
+      if (filters?.warehouseId) {
+        transferWhere.OR = [
+          { fromWarehouseId: filters.warehouseId },
+          { toWarehouseId: filters.warehouseId },
+        ];
+      }
+      if (filters?.dateFrom) transferWhere.createdAt = { gte: new Date(filters.dateFrom) };
+      if (filters?.dateTo) transferWhere.createdAt = { ...(transferWhere.createdAt || {}), lte: new Date(filters.dateTo + "T23:59:59") };
+
       const transfers = await prisma.stockTransfer.findMany({
+        where: transferWhere,
         orderBy: { createdAt: "desc" }, take: 200,
         include: {
           product: { select: { name: true, sku: true } },
@@ -998,7 +999,13 @@ export async function getInventoryReportData(type: string, filters?: {
       data = critResult.success ? critResult.data : {};
 
     } else if (type === "cycle_count") {
+      const ccWhere: any = {};
+      if (filters?.warehouseId) ccWhere.warehouseId = filters.warehouseId;
+      if (filters?.dateFrom) ccWhere.createdAt = { gte: new Date(filters.dateFrom) };
+      if (filters?.dateTo) ccWhere.createdAt = { ...(ccWhere.createdAt || {}), lte: new Date(filters.dateTo + "T23:59:59") };
+
       const cycleCounts = await prisma.stockCycleCount.findMany({
+        where: ccWhere,
         include: {
           warehouse: { select: { name: true } },
           items: { include: { product: { select: { name: true, sku: true } } } },

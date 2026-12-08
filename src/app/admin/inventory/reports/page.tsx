@@ -54,7 +54,7 @@ export default async function ReportsPage({ searchParams }: PageProps) {
       <div className="border-b border-slate-200 bg-white px-6 py-3 no-print">
         <nav className="flex items-center gap-1.5 text-sm text-slate-500">
           <Link
-            href="."
+            href="/admin/inventory"
             className="flex items-center gap-1.5 font-medium text-slate-600 hover:text-orange-500 transition-colors"
           >
             <LayoutGrid className="h-4 w-4" />

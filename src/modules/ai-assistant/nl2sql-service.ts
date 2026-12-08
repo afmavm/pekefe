@@ -318,12 +318,12 @@ Görevi: Yukarıdaki ham veriyi yöneticiye şık, anlaşılır ve profesyonel b
 
 export class AIAssistantService {
   private genAI: GoogleGenerativeAI | null = null;
-  // Model öncelik sırası: güncel 2026 Google Gemini modelleri → fallback
+  // Model öncelik sırası: en düşük gecikmeli güncel 2026 Gemini Lite modelleri önce → standart Flash fallback
   private models = [
+    'gemini-flash-lite-latest',
+    'gemini-3.5-flash-lite',
     'gemini-flash-latest',
     'gemini-3.8-flash',
-    'gemini-3.5-flash-lite',
-    'gemini-flash-lite-latest',
   ];
 
   constructor() {
@@ -350,23 +350,35 @@ export class AIAssistantService {
   }
 
   /**
-   * Rate limit / quota aşımında otomatik model fallback + exponential backoff
+   * Hızlı, zaman aşımı korumalı Gemini çağrısı (thinkingBudget: 0 ile 10x daha hızlı)
    */
   private async generateWithRetry(
     prompt: string,
     config: { temperature: number; maxOutputTokens: number; responseMimeType?: string },
-    attempt = 0
+    attempt = 0,
+    timeoutMs = 8000
   ): Promise<string> {
     if (!this.genAI) throw new Error('Gemini API bağlı değil');
 
     const modelName = this.models[Math.min(attempt, this.models.length - 1)];
     const model = this.genAI.getGenerativeModel({ model: modelName });
+    const isLite = modelName.includes('lite');
+    const generationConfig: any = {
+      ...config,
+      // Standart Flash modellerinde varsayılan thinking gecikmesini kapat (8-15 sn tasarruf)
+      ...(!isLite ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    };
 
     try {
-      const result = await model.generateContent({
+      const apiPromise = model.generateContent({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: config as any
+        generationConfig,
       });
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Model zaman aşımı (${modelName})`)), timeoutMs)
+      );
+
+      const result = await Promise.race([apiPromise, timeoutPromise]);
       if (attempt > 0) {
         console.log(`[AI_ASSISTANT] Model "${modelName}" ile başarılı yanit alindi.`);
       }
@@ -378,16 +390,101 @@ export class AIAssistantService {
       if (nextAttempt < this.models.length) {
         const nextModel = this.models[nextAttempt];
         if (is429) {
-          const delayMs = Math.min(2500 * nextAttempt, 8000);
-          console.warn(`[AI_ASSISTANT] Quota aşımı (${modelName}). ${delayMs}ms bekleniyor, sonraki model: ${nextModel}`);
-          await new Promise(resolve => setTimeout(resolve, delayMs));
-        } else {
-          console.warn(`[AI_ASSISTANT] Model "${modelName}" başarısız (${err?.status || err?.message || 'hata'}), sonraki model deneniyor: ${nextModel}`);
+          await new Promise(resolve => setTimeout(resolve, 400));
         }
-        return this.generateWithRetry(prompt, config, nextAttempt);
+        console.warn(`[AI_ASSISTANT] Model "${modelName}" atlandı (${err?.status || err?.message || 'hata'}), sonraki: ${nextModel}`);
+        return this.generateWithRetry(prompt, config, nextAttempt, timeoutMs);
       }
       throw err;
     }
+  }
+
+  /**
+   * Sık sorulan yönetici sorularını LLM beklemeden anında (<150ms) MySQL sorgusuna çevirir.
+   */
+  private matchFastPresetSQL(question: string): { sql: string; explanation: string; instantSummary: (rows: any[]) => string } | null {
+    const q = question.toLocaleLowerCase('tr-TR').trim();
+    if (/sil|drop|delete|update|insert|alter|truncate/i.test(q)) return null;
+
+    // 1. Bu ay toplam satış ve sipariş sayısı
+    if (q.includes('bu ay') && (q.includes('satış') || q.includes('ciro')) && q.includes('sipariş')) {
+      return {
+        sql: `SELECT COUNT(*) AS siparis_sayisi, ROUND(COALESCE(SUM(total), 0), 2) AS toplam_satis_tl, ROUND(COALESCE(AVG(total), 0), 2) AS ortalama_sepet_tl FROM \`Order\` WHERE isDeleted = 0 AND status NOT IN ('İptal', 'İptal Edildi') AND date >= DATE_FORMAT(CURDATE(), '%Y-%m-01') LIMIT 1`,
+        explanation: 'Bu ayki toplam aktif sipariş sayısı ve satış tutarı',
+        instantSummary: (rows) => {
+          const r = rows[0] || {};
+          const count = Number(r.siparis_sayisi || 0);
+          const total = Number(r.toplam_satis_tl || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const avg = Number(r.ortalama_sepet_tl || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          return `Bu ay toplam **${count} adet** aktif sipariş alındı. Toplam satış tutarı **${total} TL**, ortalama sepet tutarı ise **${avg} TL** olarak gerçekleşti.`;
+        },
+      };
+    }
+
+    // 2. Kritik stok seviyesindeki ürünler
+    if (q.includes('kritik') && q.includes('stok')) {
+      return {
+        sql: `SELECT name AS urun_adi, sku, stock AS mevcut_stok, criticalLimit AS kritik_limit, price AS fiyat_tl FROM \`Product\` WHERE isDeleted = 0 AND stock <= criticalLimit ORDER BY stock ASC LIMIT 30`,
+        explanation: 'Stoku kritik seviyenin altında veya eşit olan ürünler',
+        instantSummary: (rows) =>
+          rows.length === 0
+            ? 'Şu an stoku kritik seviyenin altında olan herhangi bir ürün bulunmuyor.'
+            : `Stoku kritik seviyede veya altında olan **${rows.length} ürün** tespit edildi. En düşük stoklu ürün: **${rows[0].urun_adi}** (${rows[0].mevcut_stok} adet).`,
+      };
+    }
+
+    // 3. En yüksek bakiyeli müşteri alacakları
+    if ((q.includes('yüksek bakiye') || q.includes('alacak')) && (q.includes('müşteri') || q.includes('cari'))) {
+      return {
+        sql: `SELECT name AS musteri_adi, ROUND(balance, 2) AS bakiye_tl, type AS cari_tipi FROM \`cariler\` WHERE isDeleted = 0 AND balance > 0 ORDER BY balance DESC LIMIT 20`,
+        explanation: 'En yüksek pozitif bakiyeli müşteri alacakları',
+        instantSummary: (rows) => {
+          if (rows.length === 0) return 'Pozitif alacak bakiyesi bulunan müşteri kaydı bulunamadı.';
+          const sum = rows.reduce((acc, r) => acc + Number(r.bakiye_tl || 0), 0);
+          return `Alacak bakiyesi bulunan **${rows.length} cari** listelendi (listelenen toplam: **${sum.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL**). En yüksek alacak: **${rows[0].musteri_adi}** (**${Number(rows[0].bakiye_tl).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL**).`;
+        },
+      };
+    }
+
+    // 4. Bu ayki fatura toplamı ve ödeme bekleyen faturalar
+    if (q.includes('bu ay') && q.includes('fatura')) {
+      return {
+        sql: `SELECT status AS durum, COUNT(*) AS fatura_sayisi, ROUND(COALESCE(SUM(totalAmount), 0), 2) AS toplam_tutar_tl FROM \`Invoice\` WHERE isDeleted = 0 AND date >= DATE_FORMAT(CURDATE(), '%Y-%m-01') GROUP BY status ORDER BY toplam_tutar_tl DESC LIMIT 20`,
+        explanation: 'Bu ayki faturaların durum bazlı özeti',
+        instantSummary: (rows) => {
+          if (rows.length === 0) return 'Bu ay kesilmiş fatura kaydı bulunamadı.';
+          const totalCount = rows.reduce((a, r) => a + Number(r.fatura_sayisi || 0), 0);
+          const totalAmt = rows.reduce((a, r) => a + Number(r.toplam_tutar_tl || 0), 0);
+          return `Bu ay toplam **${totalCount} adet** fatura kaydı bulunuyor (genel toplam: **${totalAmt.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL**). Durum dağılımı aşağıdaki tabloda yer alıyor.`;
+        },
+      };
+    }
+
+    // 5. Bugün depodan en çok çıkış yapan 5 ürün
+    if (q.includes('bugün') && q.includes('çıkış') && q.includes('ürün')) {
+      return {
+        sql: `SELECT p.name AS urun_adi, p.sku, ROUND(SUM(ABS(st.quantity)), 2) AS cikis_miktari FROM \`StockTransaction\` st JOIN \`Product\` p ON p.id = st.productId WHERE st.date >= CURDATE() AND (st.type IN ('OUT', 'SALE', 'TRANSFER_OUT', 'PRODUCTION_OUT') OR st.quantity < 0) GROUP BY p.id, p.name, p.sku ORDER BY cikis_miktari DESC LIMIT 5`,
+        explanation: 'Bugün depodan en çok çıkış yapan 5 ürün',
+        instantSummary: (rows) =>
+          rows.length === 0
+            ? 'Bugün için depodan kaydedilmiş ürün çıkışı bulunmuyor.'
+            : `Bugün depodan çıkış yapan ilk **${rows.length} ürün** listelendi. En yüksek çıkış: **${rows[0].urun_adi}** (**${rows[0].cikis_miktari}** adet).`,
+      };
+    }
+
+    // 6. Son 30 günde en fazla sipariş veren müşteriler
+    if (q.includes('son 30 gün') && q.includes('müşteri') && q.includes('sipariş')) {
+      return {
+        sql: `SELECT c.name AS musteri_adi, COUNT(o.id) AS siparis_sayisi, ROUND(COALESCE(SUM(o.total), 0), 2) AS toplam_tutar_tl FROM \`Order\` o JOIN \`cariler\` c ON c.id = o.currentAccountId WHERE o.isDeleted = 0 AND o.status NOT IN ('İptal', 'İptal Edildi') AND o.date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY c.id, c.name ORDER BY siparis_sayisi DESC, toplam_tutar_tl DESC LIMIT 15`,
+        explanation: 'Son 30 günde en fazla sipariş veren müşteriler',
+        instantSummary: (rows) =>
+          rows.length === 0
+            ? 'Son 30 günde tamamlanmış müşteri siparişi bulunamadı.'
+            : `Son 30 günde en fazla sipariş veren müşteri **${rows[0].musteri_adi}** (**${rows[0].siparis_sayisi} sipariş**, **${Number(rows[0].toplam_tutar_tl).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL**).`,
+      };
+    }
+
+    return null;
   }
 
   /**
@@ -397,7 +494,14 @@ export class AIAssistantService {
     sql: string | null;
     explanation: string;
     blocked?: boolean;
+    instantSummary?: (rows: any[]) => string;
   }> {
+    // Hızlı hazır sorgu eşleşmesi (LLM beklemeden anında)
+    const preset = this.matchFastPresetSQL(question);
+    if (preset) {
+      return preset;
+    }
+
     // Mock mode (API key yok)
     if (!this.genAI) {
       return this.mockNL2SQL(question);
@@ -408,7 +512,7 @@ export class AIAssistantService {
 
     const responseText = await this.generateWithRetry(fullPrompt, {
       temperature: 0.1,
-      maxOutputTokens: 4096,
+      maxOutputTokens: 512,
       responseMimeType: 'application/json'
     });
 
@@ -459,7 +563,7 @@ export class AIAssistantService {
   }
 
   /**
-   * 3. Adım: Ham veriyi Türkçe özete çevir
+   * 3. Adım: Ham veriyi Türkçe özete çevir (hızlı 5 sn timeout + anlık fallback)
    */
   private async summarizeResults(
     question: string,
@@ -476,11 +580,20 @@ export class AIAssistantService {
 
     const prompt = buildSummaryPrompt(question, rows, sql);
 
-    const text = await this.generateWithRetry(prompt, {
-      temperature: 0.7,
-      maxOutputTokens: 2048
-    });
-    return text;
+    try {
+      const text = await this.generateWithRetry(
+        prompt,
+        {
+          temperature: 0.4,
+          maxOutputTokens: 450
+        },
+        0,
+        5500
+      );
+      return text || this.mockSummary(rows);
+    } catch {
+      return this.mockSummary(rows);
+    }
   }
 
   /**
@@ -593,7 +706,7 @@ export class AIAssistantService {
     try {
       // 1. NL → SQL
       console.log(`[AI_ASSISTANT] Soru: "${request.question}"`);
-      const { sql, explanation, blocked } = await this.translateToSQL(request.question);
+      const { sql, explanation, blocked, instantSummary } = await this.translateToSQL(request.question);
 
       if (blocked || !sql) {
         return {
@@ -629,8 +742,10 @@ export class AIAssistantService {
       const rows = await this.executeSQL(sql);
       console.log(`[AI_ASSISTANT] ${rows.length} satır döndü.`);
 
-      // 4. Özet Oluştur
-      const answer = await this.summarizeResults(request.question, rows, sql);
+      // 4. Özet Oluştur (hazır sorguda anlık özet, serbest sorguda hızlı Gemini Lite)
+      const answer = instantSummary
+        ? instantSummary(rows)
+        : await this.summarizeResults(request.question, rows, sql);
 
       return {
         success: true,

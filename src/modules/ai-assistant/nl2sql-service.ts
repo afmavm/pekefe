@@ -318,11 +318,11 @@ Görevi: Yukarıdaki ham veriyi yöneticiye şık, anlaşılır ve profesyonel b
 
 export class AIAssistantService {
   private genAI: GoogleGenerativeAI | null = null;
-  // Model öncelik sırası: hızlı ve aktif Google Gemini modelleri → fallback
+  // Model öncelik sırası: güncel 2026 Google Gemini modelleri → fallback
   private models = [
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
     'gemini-flash-latest',
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
     'gemini-flash-lite-latest',
   ];
 

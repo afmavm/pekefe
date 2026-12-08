@@ -1959,38 +1959,38 @@ export default function CariPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12 animate-in fade-in duration-500">
+    <div className="w-full max-w-[1680px] mx-auto space-y-4 pb-10 animate-in fade-in duration-300">
       {/* ── HEADER ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-xs">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
-            <Sparkles className="w-5.5 h-5.5 text-orange-500 shrink-0" /> {
-              isMuhasebeMod ? "Cari Hesap Mizam" :
+          <h1 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-orange-500 shrink-0" /> {
+              isMuhasebeMod ? "Cari Hesap Mizanı" :
               view === "risk" ? "Cari Risk Yönetimi" :
               view === "b2b" ? "Bayi (B2B) Yönetimi" :
-              "Cari Hesap Yönetimi"
+              "Cari Hesaplar & Bayi Yönetimi"
             }
           </h1>
           <p className="text-xs text-slate-500 mt-0.5 font-medium">{
-            isMuhasebeMod ? "Cari bakıyeleri, hareket eksteleri, borç/alacak mutabakat ve tahsilat/ödeme konsolu." :
+            isMuhasebeMod ? "Cari bakiyeler, hareket ekstreleri, borç/alacak mutabakat ve tahsilat/ödeme konsolu." :
             view === "risk" ? "Cari risk limitleri, açık hesap kredileri ve vadesi geçen borç kontrolü." :
             view === "b2b" ? "B2B bayilerin yetkileri, özel iskonto formülleri ve B2B fiyat grupları." :
             "B2B, B2C ve ERP entegrasyonlu kurumsal cari kart ve risk takip konsolu."
           }</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {!isMuhasebeMod && (
             <button 
               onClick={() => setIsMergeModalOpen(true)} 
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold transition text-xs shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold transition text-xs cursor-pointer"
             >
-              <Globe className="w-4 h-4 text-orange-500 shrink-0" /> Cari Eşleştirme (Mapping)
+              <Globe className="w-4 h-4 text-orange-500 shrink-0" /> Cari Eşleştirme
             </button>
           )}
           {!isMuhasebeMod && (
             <button 
               onClick={openAddModal} 
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold transition text-xs shadow-sm cursor-pointer animate-none"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold transition text-xs shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4 shrink-0" /> Yeni Cari Kart
             </button>
@@ -1998,7 +1998,7 @@ export default function CariPage() {
           {isMuhasebeMod && (
             <a 
               href="/admin/dealers" 
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold transition text-xs shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-bold transition text-xs cursor-pointer"
             >
               <UserCheck className="w-4 h-4 text-orange-500 shrink-0" /> CRM &amp; Bayi Yönetimi
             </a>
@@ -2108,26 +2108,26 @@ export default function CariPage() {
       )}
 
       {/* 2. Main Dual Panel Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         
-        {/* SOL PANEL - LISTING */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm flex flex-col h-[420px] sm:h-[520px] lg:h-[750px]">
+        {/* SOL PANEL - COMPACT LISTING */}
+        <div className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs flex flex-col h-[460px] sm:h-[540px] lg:h-[calc(100vh-195px)] lg:min-h-[600px] lg:max-h-[820px]">
           {/* Filters Area */}
-          <div className="p-4 bg-slate-50/50 border-b border-slate-200 space-y-3">
+          <div className="p-3.5 bg-slate-50/70 border-b border-slate-200/80 space-y-2.5 shrink-0">
             <div className="relative">
-              <Search className="w-4.5 h-4.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input 
                 type="text" 
                 placeholder="Unvan, VKN/TCKN, cari kod veya e-posta..." 
                 value={search} onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-orange-500/20 focus:border-orange-500 transition text-sm"
+                className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/15 focus:border-orange-500 transition text-xs font-medium"
               />
             </div>
             
             <div className="grid grid-cols-2 gap-2">
               <select 
                 value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-xs font-semibold"
+                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
               >
                 <option value="ALL">Tüm Rol/Tipler</option>
                 <option value="MUSTERI">Müşteriler</option>
@@ -2136,7 +2136,7 @@ export default function CariPage() {
 
               <select 
                 value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-xs font-semibold"
+                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
               >
                 <option value="ALL">Tüm Platformlar</option>
                 <option value="PEKEFE_B2B">PEKEFE B2B</option>
@@ -2148,36 +2148,46 @@ export default function CariPage() {
           </div>
 
           {/* Accounts list */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+          <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
             {loading ? (
-              <div className="text-center py-12 text-slate-400 text-sm">Yükleniyor...</div>
+              <div className="text-center py-12 text-slate-400 text-xs font-medium">Yükleniyor...</div>
             ) : accounts.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-sm">Cari kart bulunamadı.</div>
+              <div className="text-center py-12 text-slate-400 text-xs font-medium">Cari kart bulunamadı.</div>
             ) : (
               accounts.map((acc) => {
                 const isActive = activeAccount?.id === acc.id;
                 const riskInfo = getRiskLevelColor(acc.balance, acc.riskLimit);
                 const debt = acc.balance > 0 ? acc.balance : 0;
                 const debtPercentage = acc.riskLimit ? Math.min(100, Math.round((debt / acc.riskLimit) * 100)) : 0;
+                const isCorporate = acc.cariTipi !== "INDIVIDUAL";
+                const roleLabel =
+                  acc.type === "MUSTERI" ? "Müşteri" :
+                  acc.type === "TEDARIKCI" ? "Tedarikçi" :
+                  acc.type === "B2C" ? "B2C" :
+                  acc.type || "Müşteri";
+                const platformLabel =
+                  acc.kaynakPlatform === "PEKEFE_B2C" ? "Web" :
+                  acc.kaynakPlatform === "PEKEFE_B2B" ? (isCorporate ? "B2B Portal" : "Web") :
+                  acc.kaynakPlatform || "";
 
                 return (
                   <div 
                     key={acc.id} 
-                    className={`flex items-stretch transition divide-x divide-slate-100 border-l-[3px] ${
+                    className={`flex items-stretch transition border-l-[3px] ${
                       selectedIds.includes(acc.id)
-                        ? 'border-blue-500 bg-blue-50/50'      // Checkbox seçili → mavi
+                        ? 'border-blue-500 bg-blue-50/50'
                         : isActive
-                          ? 'border-orange-400'                // Sadece detayda açık → ince turuncu kenar
-                          : 'border-transparent hover:bg-slate-50'
+                          ? 'border-orange-500 bg-orange-50/70'
+                          : 'border-transparent hover:bg-slate-50/80'
                     }`}
                   >
-                    {/* ── CHECKBOX ALANI: sadece seçim, detay açmaz ── */}
+                    {/* ── CHECKBOX ALANI ── */}
                     <div 
                       onClick={(e) => handleToggleSelect(e, acc.id)}
-                      className={`flex-shrink-0 w-10 flex items-center justify-center cursor-pointer transition ${
+                      className={`shrink-0 w-9 flex items-center justify-center cursor-pointer transition ${
                         selectedIds.includes(acc.id)
-                          ? 'text-blue-500 bg-blue-50'
-                          : 'text-slate-300 hover:text-slate-500 hover:bg-slate-50'
+                          ? 'text-blue-600'
+                          : 'text-slate-300 hover:text-slate-500'
                       }`}
                       title={selectedIds.includes(acc.id) ? 'Seçimi kaldır' : 'Seç'}
                     >
@@ -2188,58 +2198,45 @@ export default function CariPage() {
                       )}
                     </div>
 
-                    {/* ── İÇERİK ALANI: sadece detay açar, seçim yapmaz ── */}
+                    {/* ── İÇERİK ALANI ── */}
                     <div 
-                      className="flex-1 min-w-0 p-4 cursor-pointer"
+                      className="flex-1 min-w-0 py-3 pr-3.5 pl-1 cursor-pointer"
                       onClick={() => handleOpenAccount(acc.id, acc)}
                     >
-                      <div className="flex justify-between items-start">
-                        <h4 className="font-extrabold text-sm text-slate-800 truncate pr-2">{acc.name}</h4>
-                        <span className={`text-xs font-bold shrink-0 ${acc.balance <= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                      <div className="flex justify-between items-center gap-2">
+                        <h4 className={`font-bold text-[13px] truncate ${isActive ? 'text-slate-950' : 'text-slate-800'}`}>
+                          {acc.name}
+                        </h4>
+                        <span className={`text-xs font-extrabold shrink-0 tabular-nums ${acc.balance > 0.005 ? 'text-red-600' : 'text-emerald-600'}`}>
                           {formatCurrency(acc.balance, acc.currency)}
                         </span>
                       </div>
                       
-                      <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold tracking-wider uppercase">
-                          {acc.cariKod || "KODSUZ"}
-                        </span>
-                        
-                        {/* B2C / B2B tip badge */}
-                        <span className={`text-xs px-1.5 py-0.5 rounded-md font-bold ${
-                          acc.cariTipi === "INDIVIDUAL"
-                            ? "bg-blue-50 text-blue-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}>
-                          {acc.cariTipi === "INDIVIDUAL" ? "B2C Bireysel" : "B2B Kurumsal"}
-                        </span>
+                      <div className="flex items-center justify-between gap-2 mt-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                          <span className="text-[10px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold tracking-wide uppercase">
+                            {acc.cariKod || "KODSUZ"}
+                          </span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                            isCorporate
+                              ? "bg-amber-100/80 text-amber-800"
+                              : "bg-sky-50 text-sky-700"
+                          }`}>
+                            {isCorporate ? "B2B" : "B2C"} · {roleLabel}
+                          </span>
+                          {platformLabel && platformLabel !== "Web" && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-slate-100 text-slate-600">
+                              {platformLabel}
+                            </span>
+                          )}
+                        </div>
 
-                        {/* Source badges */}
-                        <span className={`text-xs px-1.5 py-0.5 rounded-md font-bold ${
-                          acc.kaynakPlatform === "Trendyol" ? "bg-orange-50 text-orange-700" :
-                          acc.kaynakPlatform === "Hepsiburada" ? "bg-amber-50 text-amber-700" :
-                          acc.kaynakPlatform === "Shopify" ? "bg-emerald-50 text-emerald-700" :
-                          acc.kaynakPlatform === "PEKEFE_B2C" ? "bg-sky-50 text-sky-700" :
-                          "bg-slate-100 text-slate-700"
-                        }`}>
-                          {acc.kaynakPlatform === "PEKEFE_B2C" ? "Web B2C" :
-                           acc.kaynakPlatform === "PEKEFE_B2B" ? "B2B Portal" :
-                           acc.kaynakPlatform}
-                        </span>
-
-                        <span className={`text-xs px-1.5 py-0.5 rounded-md font-bold bg-slate-100 text-slate-700`}>
-                          {acc.type === "MUSTERI" ? "Müşteri" : acc.type === "TEDARIKCI" ? "Tedarikçi" : acc.type}
-                        </span>
-                      </div>
-
-                      {/* Risk score gauge simulation */}
-                      <div className="mt-2.5 flex items-center justify-between text-xs text-slate-400">
-                        <span>Risk Skoru</span>
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div className={`h-full rounded-full ${riskInfo.bar}`} style={{ width: `${acc.riskLimit ? debtPercentage : 10}%` }}></div>
-                          </div>
-                          <span className="font-bold text-slate-500">{acc.riskLimit ? `%${debtPercentage}` : "Düşük"}</span>
+                        {/* Kompakt Risk Göstergesi */}
+                        <div className="flex items-center gap-1 shrink-0" title={acc.riskLimit ? `Risk Kullanımı: %${debtPercentage}` : "Risk: Düşük"}>
+                          <span className={`w-2 h-2 rounded-full ${riskInfo.bar}`} />
+                          <span className="text-[10px] font-semibold text-slate-400">
+                            {acc.riskLimit ? `%${debtPercentage}` : "Düşük"}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -2249,51 +2246,156 @@ export default function CariPage() {
             )}
           </div>
           
-          <div className="p-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
-            <span className="font-bold">{accounts.length} cari kart listelendi.</span>
+          {/* Sabit Alt Bilgi (Kesilmez) */}
+          <div className="shrink-0 px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-[11px] text-slate-500">
+            <span className="font-bold">{accounts.length} cari kart</span>
             <button 
               onClick={toggleSelectAll} 
-              className="text-orange-600 hover:text-orange-500 font-bold transition"
+              className="text-orange-600 hover:text-orange-700 font-bold transition cursor-pointer"
             >
-              {selectedIds.length === accounts.length ? "Seçimi Kaldır" : "Tümünü Seç"}
+              {selectedIds.length === accounts.length && accounts.length > 0 ? "Seçimi Kaldır" : "Tümünü Seç"}
             </button>
           </div>
         </div>
 
         {/* SAĞ PANEL - DETAILS & TAB CONSOLE */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-8 space-y-4 min-w-0">
           {activeAccount ? (
             <>
-              {/* Upper Action Bar */}
-              <div className="bg-white p-4 border border-slate-200 rounded-2xl shadow-sm flex flex-wrap gap-2 items-center justify-between">
-                {/* Hızlı İşlemler */}
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-slate-400 text-xs font-bold shrink-0">Hızlı İşlemler:</span>
+              {/* 1. SEÇİLİ CARİ KİMLİK BAŞLIĞI + YARDIMCI AKSİYONLAR */}
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
+                      {String(activeAccount.name || "C")
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w: string) => w[0]?.toUpperCase() || "")
+                        .join("") || "C"}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="text-base font-extrabold text-slate-900 truncate">
+                          {activeAccount.name}
+                        </h2>
+                        <span className="text-[11px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
+                          {activeAccount.cariKod || "KODSUZ"}
+                        </span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          activeAccount.cariTipi === "INDIVIDUAL"
+                            ? "bg-sky-50 text-sky-700 border border-sky-200/70"
+                            : "bg-amber-50 text-amber-800 border border-amber-200/70"
+                        }`}>
+                          {activeAccount.cariTipi === "INDIVIDUAL" ? "B2C Bireysel" : "B2B Kurumsal"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 flex-wrap">
+                        {activeAccount.email && (
+                          <span className="truncate">{activeAccount.email}</span>
+                        )}
+                        {activeAccount.phone && (
+                          <span>· {activeAccount.phone}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
 
-                  {/* Tahsilat Al — Her iki modda görünür */}
+                  {/* İkincil / Yardımcı Aksiyonlar (Sakin kurumsal görünüm) */}
+                  <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                    {!isMuhasebeMod && (
+                      <>
+                        <button 
+                          onClick={() => triggerCommunication("whatsapp")} 
+                          className="px-2.5 py-1.5 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                          title="WhatsApp Gönder"
+                        >
+                          <svg className="w-3.5 h-3.5 fill-emerald-600" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.453L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.963C16.578 1.98 14.116.953 11.488.953c-5.447 0-9.875 4.377-9.879 9.807-.002 1.764.467 3.49 1.357 5.021l-.993 3.627 3.71-.973zm12.1-4.708c-.329-.164-1.94-.954-2.242-1.064-.301-.11-.52-.164-.738.164-.219.329-.848 1.064-1.039 1.283-.192.219-.384.246-.712.082-1.341-.67-2.316-1.127-3.082-2.433-.204-.349-.074-.538.087-.698.145-.144.329-.383.493-.574.164-.192.219-.329.329-.548.11-.219.055-.411-.027-.575-.082-.164-.738-1.78-.997-2.41-.258-.613-.52-.53-.712-.54l-.616-.01c-.219 0-.575.082-.876.411-.301.329-1.147 1.122-1.147 2.733 0 1.61 1.174 3.167 1.339 3.387.164.22 2.307 3.523 5.59 4.946.78.339 1.39.541 1.866.692.784.248 1.498.213 2.062.129.629-.094 1.94-.793 2.214-1.56.274-.767.274-1.423.192-1.56-.082-.137-.301-.219-.629-.383z"/>
+                          </svg>
+                          WhatsApp
+                        </button>
+                        <button 
+                          onClick={() => triggerCommunication("mutabakat")} 
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                          title="Mutabakat Gönder"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-slate-500" /> Mutabakat
+                        </button>
+                        <button
+                          onClick={() => handleEkstrePrint(false)}
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                          title="Cari Hesap Ekstresi Yazdır"
+                        >
+                          <Printer className="w-3.5 h-3.5 text-slate-500" /> Ekstre
+                        </button>
+                        <button 
+                          onClick={openEditModal} 
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                          title="Düzenle"
+                        >
+                          <Edit2 className="w-3.5 h-3.5 text-slate-500" /> Düzenle
+                        </button>
+                        <button 
+                          onClick={() => setIsDeleteOpen(true)} 
+                          className="p-1.5 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg border border-transparent hover:border-red-100 transition cursor-pointer"
+                          title="Cari Kartı Sil"
+                        >
+                          <Trash className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                    {isMuhasebeMod && (
+                      <>
+                        <button 
+                          onClick={() => triggerCommunication("mutabakat")} 
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                          title="Mutabakat Gönder"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-slate-500" /> Mutabakat
+                        </button>
+                        <button 
+                          onClick={() => {
+                            setActiveTab("ledger");
+                            if (activeAccount) fetchEkstre(activeAccount.id);
+                          }}
+                          className="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 rounded-lg transition text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          title="Ekstre Görüntüle"
+                        >
+                          <FileSearch className="w-3.5 h-3.5" /> Ekstre
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Finansal İşlemler Şeridi (Sakin & Net Hiyerarşi) */}
+                <div className="pt-3 border-t border-slate-100 flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Finansal İşlem:</span>
+
                   <button 
                     onClick={() => setActionModal({ open: true, type: "tahsilat", belgeTipi: "Tahsilat" })} 
-                    className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
                   >
-                    Tahsilat Al
+                    + Tahsilat Al
                   </button>
 
-                  {/* Ödeme Yap — Her iki modda görünür */}
                   <button 
                     onClick={() => setActionModal({ open: true, type: "ödeme", belgeTipi: "Ödeme" })} 
-                    className="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
                   >
-                    Ödeme Yap
+                    − Ödeme Yap
                   </button>
 
-                  {/* Alış / Satış / Devir — Sadece CRM modunda */}
                   {!isMuhasebeMod && (
                     <>
+                      <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
+
                       {/* Alış Dropdown */}
                       <div className="relative">
                         <button
                           onClick={() => { setShowAlisMenu(p => !p); setShowSatisMenu(false); setShowDevirMenu(false); }}
-                          className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1"
+                          className="px-3 py-1.5 bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 hover:border-orange-200 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                         >
                           Alış <ChevronRight className="w-3 h-3 rotate-90" />
                         </button>
@@ -2302,7 +2404,7 @@ export default function CariPage() {
                             {["Alış Fatura","Teklif","Sipariş","İrsaliye","Kur Farkı","Müstahsil","Gider Pusulası","Serbest Meslek Makbuzu","Konsinye","Demirbaş","Satıştan İade","Sac İrsaliye"].map(tip => (
                               <button key={tip} type="button"
                                 onClick={() => { setShowAlisMenu(false); setActionModal({ open: true, type: "alis", belgeTipi: tip }); }}
-                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition"
+                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition cursor-pointer"
                               >{tip}</button>
                             ))}
                           </div>
@@ -2313,7 +2415,7 @@ export default function CariPage() {
                       <div className="relative">
                         <button
                           onClick={() => { setShowSatisMenu(p => !p); setShowAlisMenu(false); setShowDevirMenu(false); }}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1"
+                          className="px-3 py-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                         >
                           Satış <ChevronRight className="w-3 h-3 rotate-90" />
                         </button>
@@ -2322,7 +2424,7 @@ export default function CariPage() {
                             {["Satış Fatura","Teklif","Sipariş","İrsaliye","Kur Farkı","Müstahsil","Gider Pusulası","Serbest Meslek Makbuzu","Konsinye","Demirbaş","Alış İademiz"].map(tip => (
                               <button key={tip} type="button"
                                 onClick={() => { setShowSatisMenu(false); setActionModal({ open: true, type: "satis", belgeTipi: tip }); }}
-                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition"
+                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
                               >{tip}</button>
                             ))}
                           </div>
@@ -2333,7 +2435,7 @@ export default function CariPage() {
                       <div className="relative">
                         <button
                           onClick={() => { setShowDevirMenu(p => !p); setShowAlisMenu(false); setShowSatisMenu(false); }}
-                          className="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1"
+                          className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                         >
                           Devir <ChevronRight className="w-3 h-3 rotate-90" />
                         </button>
@@ -2341,13 +2443,13 @@ export default function CariPage() {
                           <div className="absolute top-full left-0 mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl py-1 min-w-[160px] animate-in fade-in slide-in-from-top-2 duration-150">
                             <button type="button"
                               onClick={() => { setShowDevirMenu(false); setActionModal({ open: true, type: "devir", devirTipi: "Alacak Devri" }); }}
-                              className="w-full text-left px-4 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition flex items-center gap-2"
+                              className="w-full text-left px-4 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition flex items-center gap-2 cursor-pointer"
                             >
                               <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>Alacak Devri
                             </button>
                             <button type="button"
                               onClick={() => { setShowDevirMenu(false); setActionModal({ open: true, type: "devir", devirTipi: "Borç Devri" }); }}
-                              className="w-full text-left px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition flex items-center gap-2"
+                              className="w-full text-left px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 transition flex items-center gap-2 cursor-pointer"
                             >
                               <span className="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>Borç Devri
                             </button>
@@ -2357,140 +2459,9 @@ export default function CariPage() {
                     </>
                   )}
                 </div>
-
-                {/* Sağ taraf butonlar */}
-                <div className="flex items-center gap-2">
-                  {!isMuhasebeMod && (
-                    <>
-                      <button 
-                        onClick={() => triggerCommunication("whatsapp")} 
-                        className="p-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-lg transition text-xs font-bold flex items-center gap-1 shadow-sm"
-                        title="WhatsApp Gönder"
-                      >
-                        <svg className="w-3.5 h-3.5 fill-emerald-600" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.453L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.963C16.578 1.98 14.116.953 11.488.953c-5.447 0-9.875 4.377-9.879 9.807-.002 1.764.467 3.49 1.357 5.021l-.993 3.627 3.71-.973zm12.1-4.708c-.329-.164-1.94-.954-2.242-1.064-.301-.11-.52-.164-.738.164-.219.329-.848 1.064-1.039 1.283-.192.219-.384.246-.712.082-1.341-.67-2.316-1.127-3.082-2.433-.204-.349-.074-.538.087-.698.145-.144.329-.383.493-.574.164-.192.219-.329.329-.548.11-.219.055-.411-.027-.575-.082-.164-.738-1.78-.997-2.41-.258-.613-.52-.53-.712-.54l-.616-.01c-.219 0-.575.082-.876.411-.301.329-1.147 1.122-1.147 2.733 0 1.61 1.174 3.167 1.339 3.387.164.22 2.307 3.523 5.59 4.946.78.339 1.39.541 1.866.692.784.248 1.498.213 2.062.129.629-.094 1.94-.793 2.214-1.56.274-.767.274-1.423.192-1.56-.082-.137-.301-.219-.629-.383z"/>
-                        </svg>
-                        WhatsApp
-                      </button>
-                      <button 
-                        onClick={() => triggerCommunication("mutabakat")} 
-                        className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-lg transition text-xs font-bold flex items-center gap-1 shadow-sm"
-                        title="Mutabakat Gönder"
-                      >
-                        <Mail className="w-3.5 h-3.5 text-slate-500" /> Mutabakat
-                      </button>
-                      <button
-                        onClick={() => handleEkstrePrint(false)}
-                        className="p-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-900 text-white rounded-lg transition text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer"
-                        title="Cari Hesap Ekstresi Yazdır"
-                      >
-                        <Printer className="w-3.5 h-3.5" /> Ekstre Yazdır
-                      </button>
-                      <button 
-                        onClick={openEditModal} 
-                        className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-lg transition text-xs font-bold flex items-center gap-1 shadow-sm"
-                        title="Düzenle"
-                      >
-                        <Edit2 className="w-3.5 h-3.5 text-slate-500" /> Düzenle
-                      </button>
-                      <button 
-                        onClick={() => setIsDeleteOpen(true)} 
-                        className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg border border-transparent hover:border-red-100 transition"
-                        title="Cari Kartı Sil"
-                      >
-                        <Trash className="w-4 h-4" />
-                      </button>
-                    </>
-                  )}
-                  {/* Muhasebe modunda: Mutabakat + Ekstre seç butonları */}
-                  {isMuhasebeMod && (
-                    <>
-                      <button 
-                        onClick={() => triggerCommunication("mutabakat")} 
-                        className="p-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-lg transition text-xs font-bold flex items-center gap-1 shadow-sm"
-                        title="Mutabakat Gönder"
-                      >
-                        <Mail className="w-3.5 h-3.5 text-slate-500" /> Mutabakat
-                      </button>
-                      <button 
-                        onClick={() => {
-                          setActiveTab("ledger");
-                          if (activeAccount) fetchEkstre(activeAccount.id);
-                        }}
-                        className="p-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 rounded-lg transition text-xs font-bold flex items-center gap-1 shadow-sm"
-                        title="Ekstre Görüntüle"
-                      >
-                        <FileSearch className="w-3.5 h-3.5" /> Ekstre
-                      </button>
-                    </>
-                  )}
-                </div>
               </div>
 
-              {/* Summary Widgets Widget Area */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
-                {/* Radial Used Risk Limit Chart Widget */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex items-center justify-between">
-                  <div className="space-y-1">
-                    <span className="text-slate-400 text-xs font-bold">Kullanılan Risk Limiti</span>
-                    <h3 className="text-2xl font-black text-slate-900">
-                      {activeAccount.riskLimit ? formatCurrency(activeAccount.balance > 0 ? activeAccount.balance : 0, activeAccount.currency) : "Limitsiz"}
-                    </h3>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      Tanımlı Limit: {activeAccount.riskLimit ? formatCurrency(activeAccount.riskLimit, activeAccount.currency) : "-"}
-                    </p>
-                  </div>
-                  
-                  {/* Circular visual metric */}
-                  <div className="relative w-18 h-18 flex items-center justify-center shrink-0">
-                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                      <path
-                        className="text-slate-100"
-                        strokeWidth="3.5"
-                        stroke="currentColor"
-                        fill="none"
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                      />
-                      <path
-                        className={getRiskLimitUsagePercentage() > 80 ? "text-red-500" : getRiskLimitUsagePercentage() > 40 ? "text-amber-500" : "text-emerald-500"}
-                        strokeDasharray={`${getRiskLimitUsagePercentage()}, 100`}
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                        stroke="currentColor"
-                        fill="none"
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                      />
-                    </svg>
-                    <span className="absolute text-xs font-bold text-slate-800">%{getRiskLimitUsagePercentage()}</span>
-                  </div>
-                </div>
-
-                {/* Overdue Debt Status Warning Box */}
-                <div className={`border rounded-3xl p-5 shadow-sm flex items-center gap-4 ${
-                  overdueDebt > 0 
-                    ? 'bg-red-50/50 border-red-100 text-red-900' 
-                    : 'bg-emerald-50/30 border-emerald-100 text-emerald-900'
-                }`}>
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                    overdueDebt > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
-                  }`}>
-                    {overdueDebt > 0 ? <AlertTriangle className="w-6 h-6 text-red-600" /> : <ShieldCheck className="w-6 h-6 text-emerald-600" />}
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-slate-500 text-xs font-bold">Vadesi Geçen Borç</span>
-                    <h3 className={`text-2xl font-black ${overdueDebt > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                      {formatCurrency(overdueDebt, activeAccount.currency)}
-                    </h3>
-                    <p className="text-[11px] text-slate-500 leading-none font-medium">
-                      {overdueDebt > 0 ? "⚠️ Sipariş girişi bloke edilebilir!" : "✅ Vadesi geçen ödeme bulunmuyor."}
-                    </p>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Cari Özet Finansal Kartları: Her Zaman Filtresiz Genel Toplam Borç / Toplam Alacak / Net Bakiye */}
+              {/* 2. TEK SATIR KOMPAKT 4'LÜ KPI ŞERİDİ (Sekmeleri ilk ekranda görünür kılar) */}
               {(() => {
                 const hasOverall = overallSummary && overallSummary.accountId === activeAccount.id;
                 const displayDebit = hasOverall ? overallSummary.totalDebit : 0;
@@ -2502,57 +2473,91 @@ export default function CariPage() {
                     : displayNet < -0.005
                     ? "Müşteri Alacaklı"
                     : "Hesap Kapalı";
+                const riskPct = getRiskLimitUsagePercentage();
                 return (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="bg-red-50/70 border border-red-100 rounded-3xl px-5 py-4 text-center shadow-sm">
-                      <div className="text-[11px] font-bold text-red-500 uppercase tracking-wider">Toplam Borç</div>
-                      <div className="text-lg font-black text-red-600 mt-0.5">
+                  <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+                    {/* Net Bakiye */}
+                    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Net Bakiye</div>
+                      <div className={`text-xl font-black mt-1 tabular-nums ${displayNet > 0.005 ? "text-red-600" : displayNet < -0.005 ? "text-emerald-600" : "text-slate-900"}`}>
+                        {formatCurrency(displayNet, activeAccount.currency)}
+                      </div>
+                      <div className="text-[11px] font-semibold text-slate-500 mt-1">{netStatusLabel}</div>
+                    </div>
+
+                    {/* Toplam Borç */}
+                    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Toplam Borç</div>
+                      <div className="text-xl font-black text-red-600 mt-1 tabular-nums">
                         {ekstreLoading && !hasOverall
                           ? "..."
                           : formatCurrency(displayDebit, activeAccount.currency)}
                       </div>
+                      <div className="text-[11px] font-medium text-slate-400 mt-1">Tüm dönem borç toplamı</div>
                     </div>
-                    <div className="bg-emerald-50/70 border border-emerald-100 rounded-3xl px-5 py-4 text-center shadow-sm">
-                      <div className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Toplam Alacak</div>
-                      <div className="text-lg font-black text-emerald-600 mt-0.5">
+
+                    {/* Toplam Alacak */}
+                    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Toplam Alacak</div>
+                      <div className="text-xl font-black text-emerald-600 mt-1 tabular-nums">
                         {ekstreLoading && !hasOverall
                           ? "..."
                           : formatCurrency(displayCredit, activeAccount.currency)}
                       </div>
+                      <div className="text-[11px] font-medium text-slate-400 mt-1">Tüm dönem tahsilat/alacak</div>
                     </div>
-                    <div className="bg-orange-50/70 border border-orange-100 rounded-3xl px-5 py-4 text-center shadow-sm">
-                      <div className="text-[11px] font-bold text-orange-600 uppercase tracking-wider">Net Bakiye</div>
-                      <div className={`text-lg font-black mt-0.5 ${displayNet > 0.005 ? "text-red-600" : displayNet < -0.005 ? "text-emerald-600" : "text-slate-700"}`}>
-                        {formatCurrency(displayNet, activeAccount.currency)}
+
+                    {/* Risk & Vade Durumu */}
+                    <div className={`border rounded-2xl p-4 shadow-xs ${
+                      overdueDebt > 0
+                        ? "bg-red-50/50 border-red-200"
+                        : "bg-white border-slate-200/90"
+                    }`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vade &amp; Risk</span>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                          riskPct > 80 ? "bg-red-100 text-red-700" : "bg-emerald-50 text-emerald-700"
+                        }`}>
+                          {activeAccount.riskLimit ? `%${riskPct}` : "Limitsiz"}
+                        </span>
                       </div>
-                      <div className="text-[10px] font-bold text-slate-500 mt-0.5">{netStatusLabel}</div>
+                      <div className={`text-xl font-black mt-1 tabular-nums ${overdueDebt > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                        {formatCurrency(overdueDebt, activeAccount.currency)}
+                      </div>
+                      <div className="text-[11px] font-medium text-slate-500 mt-1 truncate">
+                        {overdueDebt > 0 ? "Vadesi geçen borç var" : "Vadesi geçen ödeme yok"}
+                      </div>
                     </div>
                   </div>
                 );
               })()}
 
-              {/* Detail Sekmeleri Kontrol Barı */}
-              <div className="bg-white border border-slate-200 rounded-3xl p-2 shadow-sm flex flex-wrap gap-1">
-                {[
-                  { id: "general", label: "Genel Bilgiler" },
-                  { id: "commercial", label: "Ticari & Risk" },
-                  { id: "ledger", label: "Hareketler" },
-                  { id: "orders", label: "Siparişler" },
-                  { id: "files", label: "Dosyalar" },
-                  { id: "audit", label: "Günlük (Audit)" }
-                ].map(t => (
-                  <button
-                    key={t.id}
-                    onClick={() => setActiveTab(t.id as any)}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl transition ${activeTab === t.id ? 'bg-orange-500 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+              {/* 3. DETAIL SEKMELERİ VE İÇERİK KONTEYNERİ */}
+              <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+                <div className="px-4 pt-3 border-b border-slate-200/80 bg-slate-50/50 flex flex-wrap gap-1">
+                  {[
+                    { id: "general", label: "Genel Bilgiler" },
+                    { id: "commercial", label: "Ticari & Risk" },
+                    { id: "ledger", label: "Hareketler" },
+                    { id: "orders", label: "Siparişler" },
+                    { id: "files", label: "Dosyalar" },
+                    { id: "audit", label: "Günlük (Audit)" }
+                  ].map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => setActiveTab(t.id as any)}
+                      className={`px-3.5 py-2.5 text-xs font-bold border-b-2 transition cursor-pointer -mb-px ${
+                        activeTab === t.id
+                          ? 'border-orange-500 text-orange-600 bg-white rounded-t-lg'
+                          : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 rounded-t-lg'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
 
-              {/* Tabs Content Container */}
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm min-h-[400px]">
+                <div className="p-5 min-h-[380px]">
                 
                 {/* 1. TAB: GENERAL INFO */}
                 {activeTab === "general" && (
@@ -3410,6 +3415,7 @@ export default function CariPage() {
                   </div>
                 )}
 
+                </div>
               </div>
             </>
           ) : (

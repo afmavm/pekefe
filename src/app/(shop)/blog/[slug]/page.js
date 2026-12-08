@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import JsonLd from "@/components/seo/JsonLd";
 import { buildPremiumBlogPosts } from "@/lib/pekefe-premium-blogs";
+import { getPublishedProductsServer } from "@/lib/category-server";
+import BlogShareActions from "@/components/blog/BlogShareActions";
 
 export const dynamic = "force-dynamic";
 
@@ -129,6 +131,111 @@ export default async function BlogPostPage({ params }) {
 
   const formattedDate = safeFormatDate(post.createdAt);
   const isHmf = post.slug === "hmf-nedir-pekmez-uretiminde-sicakligin-onemi" || post.id === "blog-hmf";
+  const canonicalUrl = `https://www.pekefe.com/blog/${post.slug}`;
+
+  // Dinamik okuma süresi hesaplama (gerçek kelime sayısından)
+  const plainTextForStats = String(post.content || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const wordCount = plainTextForStats ? plainTextForStats.split(" ").length : 0;
+  const computedReadTime = `${Math.max(2, Math.ceil(wordCount / 190))} dk okuma`;
+
+  // Yazı içeriğinin en başında tekrar eden ana başlığı temizle + İçindekiler (TOC) başlıklarını çıkar
+  let processedHtml = String(post.content || "").trim();
+  const normTitle = String(post.title || "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[^a-z0-9çğıöşü]/gi, "");
+  if (normTitle && /<[a-z]/i.test(processedHtml)) {
+    const firstBlockMatch = processedHtml.match(
+      /^\s*<(h1|h2|h3|p|div)[^>]*>([\s\S]*?)<\/\1>\s*/i
+    );
+    if (firstBlockMatch) {
+      const firstTextNorm = firstBlockMatch[2]
+        .replace(/<[^>]+>/g, "")
+        .toLocaleLowerCase("tr-TR")
+        .replace(/[^a-z0-9çğıöşü]/gi, "");
+      if (firstTextNorm && (firstTextNorm === normTitle || firstTextNorm.includes(normTitle))) {
+        processedHtml = processedHtml.slice(firstBlockMatch[0].length).trim();
+      }
+    }
+  }
+
+  const tocItems = [];
+  let tocIdx = 0;
+  if (/<h[23]\b/i.test(processedHtml)) {
+    processedHtml = processedHtml.replace(
+      /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
+      (full, tag, attrs, inner) => {
+        const cleanLabel = inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        if (!cleanLabel || cleanLabel.length < 4) return full;
+        tocIdx += 1;
+        const anchorId = `bolum-${tocIdx}`;
+        tocItems.push({ id: anchorId, text: cleanLabel, level: tag.toLowerCase() });
+        if (/id=/i.test(attrs)) return full;
+        return `<${tag}${attrs} id="${anchorId}">${inner}</${tag}>`;
+      }
+    );
+  }
+
+  // Yazının konusuna göre canlı PEKEFE ürünlerini otomatik eşle (Sağ Sticky E-Ticaret Paneli)
+  let relatedProducts = [];
+  try {
+    const liveProducts = await getPublishedProductsServer();
+    if (Array.isArray(liveProducts) && liveProducts.length > 0) {
+      const haystack = `${post.title || ""} ${post.slug || ""} ${post.category || ""}`.toLocaleLowerCase("tr-TR");
+      const topicRules = [
+        { match: /pestil/, keys: ["pestil", "sarma", "muska"] },
+        { match: /köme|kome|sucuk/, keys: ["köme", "kome", "pestil"] },
+        { match: /kaymak|horis|peynir helva|kahvalt/, keys: ["kaymak", "horis", "peynir", "tereyağ"] },
+        { match: /fasulye/, keys: ["fasulye"] },
+        { match: /reyhan/, keys: ["reyhan", "pekmez"] },
+        { match: /dut kurusu|aşma|asma|kayısı/, keys: ["kurusu", "aşma", "asma", "dut"] },
+        { match: /karadut/, keys: ["karadut", "ceviz", "pekmez"] },
+        { match: /pekmez|hmf|gün pekmez|kargo/, keys: ["dut pekmezi", "pekmez", "pestil", "köme"] },
+        { match: /bal|yayla|kaçkar/, keys: ["bal", "pekmez", "kaymak"] },
+      ];
+      const matchedRule = topicRules.find((r) => r.match.test(haystack));
+      const scored = liveProducts
+        .filter((p) => p && (p.active !== false) && Number(p.stock ?? 1) > 0)
+        .map((p) => {
+          const pText = `${p.name || ""} ${p.category || ""}`.toLocaleLowerCase("tr-TR");
+          let score = 0;
+          if (matchedRule) {
+            matchedRule.keys.forEach((k, idx) => {
+              if (pText.includes(k)) score += 10 - idx * 2;
+            });
+          }
+          if (p.featured || p.isFeatured) score += 1;
+          return { p, score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      relatedProducts = scored.slice(0, 3).map((x) => {
+        const p = x.p;
+        const firstVariantPrice =
+          Array.isArray(p.variants) && p.variants.length > 0
+            ? Number(p.variants[0]?.price || 0)
+            : 0;
+        const displayPrice =
+          firstVariantPrice > 0
+            ? firstVariantPrice
+            : Number(p.sale_price || p.price || 0);
+        const img =
+          p.image ||
+          (Array.isArray(p.images) && p.images[0]?.url) ||
+          (Array.isArray(p.images) && typeof p.images[0] === "string" ? p.images[0] : "") ||
+          "/pekefe-dut-pekmezi-kavanoz-tr.jpg";
+        return {
+          id: p.id,
+          slug: p.slug || p.id,
+          name: p.name,
+          price: displayPrice,
+          image: img,
+        };
+      });
+    }
+  } catch {}
 
   const absPostImage = !post.image
     ? "https://www.pekefe.com/pekefe-dut-pekmezi-kavanoz-tr.jpg"
@@ -203,156 +310,382 @@ export default async function BlogPostPage({ params }) {
       : null;
 
   return (
-    <main className="max-w-4xl mx-auto px-4 md:px-8 py-12 md:py-16">
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <style>{`
+        .pekefe-blog-content {
+          color: #334155;
+          font-size: 16.5px;
+          line-height: 1.85;
+        }
+        .dark .pekefe-blog-content {
+          color: #e2e8f0;
+        }
+        .pekefe-blog-content h2 {
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: 1.65rem;
+          line-height: 1.3;
+          font-weight: 800;
+          color: #360e17;
+          margin-top: 2.25rem;
+          margin-bottom: 1rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 2px solid #f3e6da;
+          scroll-margin-top: 110px;
+        }
+        .dark .pekefe-blog-content h2 {
+          color: #fef3c7;
+          border-bottom-color: #334155;
+        }
+        .pekefe-blog-content h3 {
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: 1.25rem;
+          line-height: 1.4;
+          font-weight: 700;
+          color: #6b1d2f;
+          margin-top: 1.75rem;
+          margin-bottom: 0.65rem;
+          scroll-margin-top: 110px;
+        }
+        .dark .pekefe-blog-content h3 {
+          color: #fcd34d;
+        }
+        .pekefe-blog-content p {
+          margin-bottom: 1.15rem;
+        }
+        .pekefe-blog-content div {
+          margin-bottom: 0.65rem;
+        }
+        .pekefe-blog-content ul {
+          list-style: none;
+          padding-left: 0;
+          margin: 1.15rem 0 1.4rem 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.65rem;
+        }
+        .pekefe-blog-content ul li {
+          position: relative;
+          padding-left: 1.5rem;
+        }
+        .pekefe-blog-content ul li::before {
+          content: "";
+          position: absolute;
+          left: 0.25rem;
+          top: 0.68rem;
+          width: 7px;
+          height: 7px;
+          border-radius: 999px;
+          background: #b45309;
+        }
+        .pekefe-blog-content ol {
+          list-style: decimal;
+          padding-left: 1.5rem;
+          margin: 1.15rem 0 1.4rem 0;
+        }
+        .pekefe-blog-content ol li {
+          margin-bottom: 0.6rem;
+          padding-left: 0.35rem;
+        }
+        .pekefe-blog-content strong,
+        .pekefe-blog-content b {
+          color: #1e293b;
+          font-weight: 700;
+        }
+        .dark .pekefe-blog-content strong,
+        .dark .pekefe-blog-content b {
+          color: #ffffff;
+        }
+        .pekefe-blog-content a {
+          color: #6b1d2f;
+          font-weight: 700;
+          text-decoration: underline;
+          text-decoration-color: #d97706;
+          text-underline-offset: 3px;
+          transition: color 0.15s ease;
+        }
+        .pekefe-blog-content a:hover {
+          color: #b45309;
+        }
+        .pekefe-blog-content blockquote {
+          border-left: 4px solid #b45309;
+          background: #fdf8f4;
+          padding: 1rem 1.25rem;
+          border-radius: 0 14px 14px 0;
+          margin: 1.5rem 0;
+          font-style: italic;
+          color: #360e17;
+        }
+        .pekefe-blog-content img {
+          border-radius: 16px;
+          max-width: 100%;
+          height: auto;
+          margin: 1.5rem 0;
+        }
+        .pekefe-blog-content u {
+          text-decoration: none;
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: 1.2rem;
+          font-weight: 800;
+          color: #360e17;
+          display: inline-block;
+          margin-top: 0.75rem;
+          border-bottom: 2px solid #f3e6da;
+          padding-bottom: 0.25rem;
+        }
+      `}</style>
+
       <JsonLd data={articleSchema} />
       <JsonLd data={breadcrumbSchema} />
       {faqSchema && <JsonLd data={faqSchema} />}
 
-      {/* Geri Dön Navigasyonu */}
-      <div className="mb-8">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#b45309] hover:underline"
-        >
-          <span className="material-symbols-outlined text-lg">west</span>
-          Tüm Blog Yazılarına Dön
-        </Link>
-      </div>
+      {/* Breadcrumb (Ekmek Kırıntısı) */}
+      <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+        <Link href="/" className="hover:text-[#6b1d2f] transition-colors">Ana Sayfa</Link>
+        <span>/</span>
+        <Link href="/blog" className="hover:text-[#6b1d2f] transition-colors">Blog</Link>
+        <span>/</span>
+        <span className="text-[#b45309]">{post.category || "Rehber"}</span>
+      </nav>
 
-      {/* Başlık Bölümü */}
-      <header className="mb-8 space-y-4">
-        <div className="flex items-center gap-3">
-          <span className="px-3.5 py-1 bg-amber-100 dark:bg-amber-950/80 text-[#b45309] dark:text-amber-300 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200/60 dark:border-amber-800">
-            {post.category || "Genel"}
-          </span>
-          <span className="text-slate-400 text-xs flex items-center gap-1 font-medium">
-            <span className="material-symbols-outlined text-[16px]">schedule</span>
-            {formattedDate} · {post.readTime || "4 dk okuma"}
-          </span>
-        </div>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#360e17] dark:text-amber-100 leading-tight">
-          {post.title}
-        </h1>
-        {post.metaDesc && (
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
-            {post.metaDesc}
-          </p>
-        )}
-      </header>
-
-      {/* Kapak Görseli */}
-      {post.image && (
-        <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden mb-12 shadow-md bg-slate-100 border border-slate-200/80 dark:border-slate-800">
-          <Image
-            src={post.image}
-            alt={post.title}
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
-      )}
-
-      {/* Makale İçeriği */}
-      <article className="prose prose-lg max-w-none text-slate-700 dark:text-slate-200 leading-relaxed mb-16 space-y-6 font-sans prose-headings:font-serif prose-headings:text-[#360e17] dark:prose-headings:text-amber-100 prose-strong:text-slate-900 dark:prose-strong:text-white prose-blockquote:border-l-[#b45309] prose-blockquote:bg-amber-50/60 dark:prose-blockquote:bg-slate-800/50 prose-blockquote:py-3 prose-blockquote:px-5 prose-blockquote:rounded-r-xl">
-        {/<[a-z][\s\S]*>/i.test(post.content || "") ? (
-          <div dangerouslySetInnerHTML={{ __html: post.content }} />
-        ) : (
-          (post.content || "").split("\n\n").map((paragraph, idx) => (
-            <p key={idx} className="text-base md:text-[17.5px] leading-relaxed text-slate-700 dark:text-slate-200">
-              {paragraph}
-            </p>
-          ))
-        )}
-
-        {/* HMF Yazısına Özel 4 Aşamalı Görsel Kart & Alıntı Alanı */}
-        {isHmf && (
-          <div className="not-prose my-10 p-8 sm:p-10 rounded-3xl bg-[#FAF8F5] dark:bg-slate-900 border border-amber-900/10 dark:border-amber-500/20 shadow-sm space-y-8">
-            
-            <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#b45309] dark:text-amber-300 block">
-                ÖZET BİLİMSEL VE GELENEKSEL BAKIŞ
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-[#360e17] dark:text-amber-100">
-                4 Temel Maddede HMF ve PEKEFE Yaklaşımı
-              </h3>
+      {/* 2 Sütunlu Editoryal + E-Ticaret Mimarisi */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* SOL 8 SÜTUN — MAKALE */}
+        <div className="lg:col-span-8 min-w-0">
+          {/* Başlık & Meta */}
+          <header className="mb-7 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="px-3.5 py-1 bg-amber-100 dark:bg-amber-950/80 text-[#b45309] dark:text-amber-300 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-200/70 dark:border-amber-800">
+                  {post.category || "Genel"}
+                </span>
+                <span className="text-slate-500 text-xs flex items-center gap-1 font-medium">
+                  <span className="material-symbols-outlined text-[16px]">schedule</span>
+                  {formattedDate} · {computedReadTime}
+                </span>
+              </div>
+              <BlogShareActions title={post.title} url={canonicalUrl} />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
-                <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
-                  <span className="material-symbols-outlined text-base">biotech</span> 01 — HMF
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Şeker içeren gıdalarda yüksek sıcaklık etkisiyle oluşabilen bir bileşiktir.
-                </p>
-              </div>
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-[2.6rem] font-extrabold text-[#360e17] dark:text-amber-100 leading-[1.18] tracking-tight">
+              {post.title}
+            </h1>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
-                <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
-                  <span className="material-symbols-outlined text-base">device_thermostat</span> 02 — Sıcaklık
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Yüksek sıcaklık ve uzun süreli ısıl işlem HMF oluşumunu artırabilir.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
-                <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
-                  <span className="material-symbols-outlined text-base">wb_sunny</span> 03 — PEKEFE Yöntemi
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Dut şırasını yüksek ateşte uzun süre kaynatmak yerine güneşin doğal sıcaklığından yararlanılır.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
-                <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
-                  <span className="material-symbols-outlined text-base">eco</span> 04 — Amaç
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Dutun doğal aromasını ve geleneksel üretim karakterini korumaya odaklanılır.
-                </p>
-              </div>
-            </div>
-
-            {/* İlhan Efe Quote Callout */}
-            <blockquote className="p-6 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/40 dark:from-slate-800 dark:to-slate-800/60 border-l-4 border-[#b45309] dark:border-amber-400 space-y-3">
-              <p className="font-serif italic text-slate-800 dark:text-amber-50 text-base sm:text-lg leading-relaxed">
-                “Şırayı yakmadan, güneşin doğal sıcaklığından yararlanarak, uzun sürede yoğunlaştırmak.”
+            {post.metaDesc && (
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 font-medium leading-relaxed border-l-3 border-amber-400 pl-4">
+                {post.metaDesc}
               </p>
-              <div className="text-xs font-bold text-[#360e17] dark:text-amber-200">
-                — İlhan Efe · Geleneksel İspir Üretim Kültürü
-              </div>
-            </blockquote>
+            )}
+          </header>
 
-            {/* İlgili Ürün Yönlendirme Kartı */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-100">
-                  <Image
-                    src="/pekefe-dut-pekmezi-kavanoz-tr.jpg"
-                    alt="PEKEFE Geleneksel İspir Dut Gün Pekmezi"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">PEKEFE Geleneksel İspir Dut Gün Pekmezi</h4>
-                  <p className="text-xs text-slate-500">2200m rakımlı yayla güneşinde kontrollü yoğunlaştırılmış lezzet.</p>
-                </div>
-              </div>
-              <Link
-                href="/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz"
-                className="inline-flex items-center gap-1.5 bg-[#b45309] hover:bg-amber-800 text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-colors shrink-0 shadow-xs"
-              >
-                Ürünü İncele <span className="material-symbols-outlined text-sm">east</span>
-              </Link>
+          {/* Dengeli Kapak Görseli */}
+          {post.image && (
+            <div className="relative aspect-[16/9] max-h-[440px] w-full rounded-2xl overflow-hidden mb-9 shadow-sm bg-slate-100 border border-[#ece3de] dark:border-slate-800">
+              <Image
+                src={post.image}
+                alt={post.title}
+                fill
+                className="object-cover"
+                priority
+              />
             </div>
+          )}
 
+          {/* Makale İçeriği */}
+          <article className="pekefe-blog-content mb-12">
+            {/<[a-z][\s\S]*>/i.test(processedHtml) ? (
+              <div dangerouslySetInnerHTML={{ __html: processedHtml }} />
+            ) : (
+              processedHtml.split("\n\n").map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))
+            )}
+
+            {/* HMF Yazısına Özel 4 Aşamalı Görsel Kart & Alıntı Alanı */}
+            {isHmf && (
+              <div className="not-prose my-10 p-8 sm:p-10 rounded-3xl bg-[#FAF8F5] dark:bg-slate-900 border border-amber-900/10 dark:border-amber-500/20 shadow-sm space-y-8">
+                <div className="space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#b45309] dark:text-amber-300 block">
+                    ÖZET BİLİMSEL VE GELENEKSEL BAKIŞ
+                  </span>
+                  <h3 className="font-serif text-2xl font-bold text-[#360e17] dark:text-amber-100 !m-0">
+                    4 Temel Maddede HMF ve PEKEFE Yaklaşımı
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
+                      <span className="material-symbols-outlined text-base">biotech</span> 01 — HMF
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed !mb-0">
+                      Şeker içeren gıdalarda yüksek sıcaklık etkisiyle oluşabilen bir bileşiktir.
+                    </p>
+                  </div>
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
+                      <span className="material-symbols-outlined text-base">device_thermostat</span> 02 — Sıcaklık
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed !mb-0">
+                      Yüksek sıcaklık ve uzun süreli ısıl işlem HMF oluşumunu artırabilir.
+                    </p>
+                  </div>
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
+                      <span className="material-symbols-outlined text-base">wb_sunny</span> 03 — PEKEFE Yöntemi
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed !mb-0">
+                      Dut şırasını yüksek ateşte uzun süre kaynatmak yerine güneşin doğal sıcaklığından yararlanılır.
+                    </p>
+                  </div>
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center gap-2 text-[#b45309] font-bold text-sm">
+                      <span className="material-symbols-outlined text-base">eco</span> 04 — Amaç
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed !mb-0">
+                      Dutun doğal aromasını ve geleneksel üretim karakterini korumaya odaklanılır.
+                    </p>
+                  </div>
+                </div>
+                <blockquote className="p-6 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/40 dark:from-slate-800 dark:to-slate-800/60 border-l-4 border-[#b45309] dark:border-amber-400 space-y-3">
+                  <p className="font-serif italic text-slate-800 dark:text-amber-50 text-base sm:text-lg leading-relaxed !mb-0">
+                    “Şırayı yakmadan, güneşin doğal sıcaklığından yararlanarak, uzun sürede yoğunlaştırmak.”
+                  </p>
+                  <div className="text-xs font-bold text-[#360e17] dark:text-amber-200">
+                    — İlhan Efe · Geleneksel İspir Üretim Kültürü
+                  </div>
+                </blockquote>
+              </div>
+            )}
+          </article>
+
+          {/* E-E-A-T Üretici / Yazar Güven Kartı */}
+          <div className="mb-14 p-6 rounded-2xl bg-[#fdf8f4] dark:bg-slate-900 border border-[#ece3de] dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-white border border-amber-200 shrink-0 p-1.5 shadow-xs">
+              <Image
+                src="/logo.png"
+                alt="PEKEFE İspir Yöresel Ürünler"
+                fill
+                className="object-contain p-1"
+              />
+            </div>
+            <div className="space-y-1 flex-1">
+              <div className="text-[11px] font-black uppercase tracking-widest text-[#b45309]">
+                PEKEFE ÜRETİCİ REHBERİ · 2014&apos;TEN BERİ
+              </div>
+              <h3 className="font-serif text-lg font-bold text-[#360e17] dark:text-amber-100">
+                İlhan Efe &amp; PEKEFE İspir Üretim Ekibi
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Bu rehber, Erzurum İspir’deki kendi üretim tesisimizde 2014’ten bu yana sürdürdüğümüz geleneksel dut gün pekmezi, pestil, köme ve yöresel gıda üretim tecrübemizle hazırlanmıştır.
+              </p>
+            </div>
           </div>
-        )}
-      </article>
+        </div>
+
+        {/* SAĞ 4 SÜTUN — STICKY E-TİCARET & GEZİNME PANELİ */}
+        <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          {/* İçindekiler Kutusu */}
+          {tocItems.length >= 2 && (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#ece3de] dark:border-slate-800 p-5 shadow-xs">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#b45309] mb-3.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                <span className="material-symbols-outlined text-base">toc</span>
+                İçindekiler
+              </div>
+              <nav className="space-y-2">
+                {tocItems.slice(0, 8).map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`block text-xs leading-snug hover:text-[#6b1d2f] transition-colors ${
+                      item.level === "h3"
+                        ? "pl-3 text-slate-500 dark:text-slate-400 font-medium"
+                        : "text-slate-700 dark:text-slate-200 font-bold"
+                    }`}
+                  >
+                    {item.text}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
+
+          {/* Bu Yazıyla İlgili Canlı PEKEFE Ürünleri */}
+          {relatedProducts.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#ece3de] dark:border-slate-800 p-5 shadow-xs">
+              <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-xs font-black uppercase tracking-widest text-[#6b1d2f] dark:text-amber-300">
+                  Yazıyla İlgili Ürünler
+                </span>
+                <Link href="/kategoriler" className="text-[11px] font-bold text-[#b45309] hover:underline">
+                  Tümü →
+                </Link>
+              </div>
+              <div className="space-y-3.5">
+                {relatedProducts.map((prod) => (
+                  <Link
+                    key={prod.id}
+                    href={`/urun/${prod.slug}`}
+                    className="group flex items-center gap-3.5 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-amber-300 hover:bg-[#fdf8f4] dark:hover:bg-slate-800/70 transition-all"
+                  >
+                    <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0">
+                      <Image
+                        src={prod.image}
+                        alt={prod.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs font-bold text-[#360e17] dark:text-amber-50 line-clamp-2 group-hover:text-[#b45309] transition-colors leading-snug">
+                        {prod.name}
+                      </h4>
+                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                        {prod.price > 0 && (
+                          <span className="text-sm font-black text-[#6b1d2f] dark:text-amber-400">
+                            ₺{prod.price.toLocaleString("tr-TR")}
+                          </span>
+                        )}
+                        <span className="text-[11px] font-bold text-[#b45309] group-hover:translate-x-0.5 transition-transform">
+                          İncele →
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* PEKEFE İspir Güven & Kargo Kartı */}
+          <div className="rounded-2xl bg-gradient-to-br from-[#360e17] to-[#6b1d2f] text-white p-6 shadow-md space-y-4">
+            <div className="text-[11px] font-black uppercase tracking-widest text-amber-300">
+              İSPİR&apos;DEN DOĞRUDAN SOFRANIZA
+            </div>
+            <h3 className="font-serif text-lg font-bold leading-snug">
+              Katkısız &amp; İlave Şekersiz PEKEFE Seçkisi
+            </h3>
+            <ul className="space-y-2 text-xs text-amber-50/90">
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-amber-300 text-base">verified</span>
+                Doğrudan Erzurum İspir tesisimizden gönderim
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-amber-300 text-base">local_shipping</span>
+                Hafta içi 15:00&apos;e kadar aynı gün korumalı kargo
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-amber-300 text-base">workspace_premium</span>
+                5.000 TL üzeri siparişlerde ücretsiz kargo
+              </li>
+            </ul>
+            <Link
+              href="/kategoriler"
+              className="block w-full text-center bg-amber-400 hover:bg-amber-300 text-[#360e17] font-extrabold text-xs py-3 rounded-xl transition-colors"
+            >
+              Tüm Ürünleri Keşfet →
+            </Link>
+          </div>
+        </aside>
+      </div>
 
       {/* Önerilen Yazılar */}
       {otherPosts.length > 0 && (

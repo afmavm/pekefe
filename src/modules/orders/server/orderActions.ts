@@ -107,7 +107,8 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
               : isShippedStatus
               ? "Takip kodu kargo şubesinden tanımlandığında ayrıca iletilecektir"
               : "Henüz atanmadı",
-            tarih: orderDateStr,
+            tarih: isDeliveredStatus ? new Date().toLocaleDateString("tr-TR") : orderDateStr,
+            deliveredAt: new Date().toLocaleDateString("tr-TR"),
             detay_linki: trackingLink,
           }
         );

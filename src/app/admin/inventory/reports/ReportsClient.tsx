@@ -523,7 +523,7 @@ export default function ReportsClient({
       {reportData && (
         <div className="space-y-6">
           {/* Action Row */}
-          <div className="flex items-center justify-between no-print bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
             <h3 className="text-sm font-bold text-slate-750 flex items-center gap-2">
               <Table className="w-4 h-4 text-orange-500" />
               Rapor Çıktısı

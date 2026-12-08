@@ -2440,7 +2440,7 @@ export default function CariPage() {
                           Devir <ChevronRight className="w-3 h-3 rotate-90" />
                         </button>
                         {showDevirMenu && (
-                          <div className="absolute top-full left-0 mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl py-1 min-w-[160px] animate-in fade-in slide-in-from-top-2 duration-150">
+                          <div className="absolute top-full right-0 sm:left-0 sm:right-auto mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl py-1 min-w-[160px] animate-in fade-in slide-in-from-top-2 duration-150">
                             <button type="button"
                               onClick={() => { setShowDevirMenu(false); setActionModal({ open: true, type: "devir", devirTipi: "Alacak Devri" }); }}
                               className="w-full text-left px-4 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition flex items-center gap-2 cursor-pointer"
@@ -2475,53 +2475,53 @@ export default function CariPage() {
                     : "Hesap Kapalı";
                 const riskPct = getRiskLimitUsagePercentage();
                 return (
-                  <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
                     {/* Net Bakiye */}
-                    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+                    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs min-w-0">
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Net Bakiye</div>
-                      <div className={`text-xl font-black mt-1 tabular-nums ${displayNet > 0.005 ? "text-red-600" : displayNet < -0.005 ? "text-emerald-600" : "text-slate-900"}`}>
+                      <div className={`text-base sm:text-xl font-black mt-1 tabular-nums break-words ${displayNet > 0.005 ? "text-red-600" : displayNet < -0.005 ? "text-emerald-600" : "text-slate-900"}`}>
                         {formatCurrency(displayNet, activeAccount.currency)}
                       </div>
-                      <div className="text-[11px] font-semibold text-slate-500 mt-1">{netStatusLabel}</div>
+                      <div className="text-[11px] font-semibold text-slate-500 mt-1 truncate">{netStatusLabel}</div>
                     </div>
 
                     {/* Toplam Borç */}
-                    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+                    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs min-w-0">
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Toplam Borç</div>
-                      <div className="text-xl font-black text-red-600 mt-1 tabular-nums">
+                      <div className="text-base sm:text-xl font-black text-red-600 mt-1 tabular-nums break-words">
                         {ekstreLoading && !hasOverall
                           ? "..."
                           : formatCurrency(displayDebit, activeAccount.currency)}
                       </div>
-                      <div className="text-[11px] font-medium text-slate-400 mt-1">Tüm dönem borç toplamı</div>
+                      <div className="text-[11px] font-medium text-slate-400 mt-1 truncate">Tüm dönem borç toplamı</div>
                     </div>
 
                     {/* Toplam Alacak */}
-                    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+                    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs min-w-0">
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Toplam Alacak</div>
-                      <div className="text-xl font-black text-emerald-600 mt-1 tabular-nums">
+                      <div className="text-base sm:text-xl font-black text-emerald-600 mt-1 tabular-nums break-words">
                         {ekstreLoading && !hasOverall
                           ? "..."
                           : formatCurrency(displayCredit, activeAccount.currency)}
                       </div>
-                      <div className="text-[11px] font-medium text-slate-400 mt-1">Tüm dönem tahsilat/alacak</div>
+                      <div className="text-[11px] font-medium text-slate-400 mt-1 truncate">Tüm dönem tahsilat/alacak</div>
                     </div>
 
                     {/* Risk & Vade Durumu */}
-                    <div className={`border rounded-2xl p-4 shadow-xs ${
+                    <div className={`border rounded-2xl p-3 sm:p-4 shadow-xs min-w-0 ${
                       overdueDebt > 0
                         ? "bg-red-50/50 border-red-200"
                         : "bg-white border-slate-200/90"
                     }`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vade &amp; Risk</span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Vade &amp; Risk</span>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                           riskPct > 80 ? "bg-red-100 text-red-700" : "bg-emerald-50 text-emerald-700"
                         }`}>
                           {activeAccount.riskLimit ? `%${riskPct}` : "Limitsiz"}
                         </span>
                       </div>
-                      <div className={`text-xl font-black mt-1 tabular-nums ${overdueDebt > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                      <div className={`text-base sm:text-xl font-black mt-1 tabular-nums break-words ${overdueDebt > 0 ? "text-red-600" : "text-emerald-600"}`}>
                         {formatCurrency(overdueDebt, activeAccount.currency)}
                       </div>
                       <div className="text-[11px] font-medium text-slate-500 mt-1 truncate">

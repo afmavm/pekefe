@@ -436,11 +436,33 @@ export default async function BlogPostPage({ params }) {
         .pekefe-blog-content .pekefe-table-wrap {
           width: 100%;
           overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
           margin: 1.75rem 0 2rem 0;
           border-radius: 16px;
           border: 1px solid #e7dcd4;
           background: #ffffff;
           box-shadow: 0 1px 3px rgba(54, 14, 23, 0.04);
+        }
+        @media (max-width: 640px) {
+          .pekefe-blog-content {
+            font-size: 15.5px;
+            line-height: 1.78;
+          }
+          .pekefe-blog-content h2 {
+            font-size: 1.35rem;
+            margin-top: 2rem;
+          }
+          .pekefe-blog-content h3 {
+            font-size: 1.12rem;
+          }
+          .pekefe-blog-content table {
+            min-width: 440px;
+          }
+          .pekefe-blog-content th,
+          .pekefe-blog-content td {
+            padding: 10px 12px !important;
+            font-size: 13.5px !important;
+          }
         }
         .dark .pekefe-blog-content .pekefe-table-wrap {
           border-color: #334155;

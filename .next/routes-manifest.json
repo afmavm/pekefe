@@ -1664,6 +1664,12 @@
       "namedRegex": "^/api/integrations/blogger/callback(?:/)?$"
     },
     {
+      "page": "/api/integrations/blogger/restore",
+      "regex": "^/api/integrations/blogger/restore(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/integrations/blogger/restore(?:/)?$"
+    },
+    {
       "page": "/api/integrations/blogger/sync",
       "regex": "^/api/integrations/blogger/sync(?:/)?$",
       "routeKeys": {},

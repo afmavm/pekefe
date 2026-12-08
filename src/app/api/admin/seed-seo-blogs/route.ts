@@ -18,6 +18,12 @@ export async function POST(req: Request) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
+  let overwriteExisting = false;
+  try {
+    const body = await req.json().catch(() => ({}));
+    overwriteExisting = Boolean(body?.overwriteExisting === true);
+  } catch {}
+
   try {
     // KRİTİK: MySQL'de BlogPost.content sütunu Prisma varsayılanı olarak VARCHAR(191) oluşmuş olabilir.
     // Yazıların 191 karakterde kesilmesini kalıcı olarak önlemek için sütunları otomatik LONGTEXT/TEXT'e yükselt.
@@ -39,7 +45,6 @@ export async function POST(req: Request) {
 
     const premiumPosts = buildPremiumBlogPosts(liveProducts);
     const results: Array<{ slug: string; title: string; status: string; image: string }> = [];
-    const updatedDisk: any[] = [];
 
     for (const post of premiumPosts) {
       let savedPost: any = {
@@ -51,27 +56,53 @@ export async function POST(req: Request) {
 
       try {
         const existing = await prisma.blogPost.findUnique({ where: { slug: post.slug } });
-        // Kullanıcının özel yüklediği geçerli /uploads/ kapak görsellerini koru,
-        // kırık (/images/mega-menu/...), Unsplash veya boş görselleri doğrulanmış PEKEFE kapaklarıyla değiştir.
-        const keepCustomUpload =
-          existing?.image &&
-          existing.image.startsWith('/uploads/') &&
-          !existing.image.includes('unsplash');
-        const finalImage = keepCustomUpload ? existing!.image : post.image;
+        // Kullanıcının özel yüklediği veya geçerli kapak görsellerini koru;
+        // yalnızca boş, kırık (/images/mega-menu/...), Unsplash veya eski placeholder kapağı güncelle.
+        const existingImg = String(existing?.image || '').trim();
+        const isBrokenOrOldCover =
+          !existingImg ||
+          existingImg.includes('unsplash') ||
+          existingImg.includes('/images/mega-menu/') ||
+          (post.slug === 'pekefe-ile-dogrudan-ureticiden-sofraniza-guvenli-kargo' &&
+            existingImg === '/ispir-paketleme-boutique.png');
+        const finalImage = isBrokenOrOldCover ? post.image : existingImg;
 
         if (existing) {
-          savedPost = await prisma.blogPost.update({
-            where: { id: existing.id },
-            data: {
-              title: post.title,
-              content: post.content,
-              category: post.category,
-              image: finalImage,
-              metaDesc: post.metaDesc,
-              isActive: true,
-            },
-          });
-          status = 'updated';
+          const hasCustomContent =
+            typeof existing.content === 'string' && existing.content.trim().length > 250;
+
+          if (!overwriteExisting && hasCustomContent) {
+            // MEVCUT YAZI METNİNİ KORU: Kullanıcının özel yazdığı/düzenlediği başlık ve metni ASLA ezme!
+            // Yalnızca kırık kapak veya boş metaDesc varsa güvenli biçimde tamamla.
+            const needsPatch = isBrokenOrOldCover || !existing.metaDesc;
+            if (needsPatch) {
+              savedPost = await prisma.blogPost.update({
+                where: { id: existing.id },
+                data: {
+                  image: finalImage,
+                  metaDesc: existing.metaDesc || post.metaDesc,
+                  isActive: true,
+                },
+              });
+              status = 'preserved_meta_updated';
+            } else {
+              savedPost = existing;
+              status = 'preserved';
+            }
+          } else {
+            savedPost = await prisma.blogPost.update({
+              where: { id: existing.id },
+              data: {
+                title: post.title,
+                content: post.content,
+                category: post.category,
+                image: finalImage,
+                metaDesc: post.metaDesc,
+                isActive: true,
+              },
+            });
+            status = 'updated';
+          }
         } else {
           savedPost = await prisma.blogPost.create({
             data: {
@@ -90,7 +121,6 @@ export async function POST(req: Request) {
         console.warn('[SEED SEO BLOGS] DB fallback:', dbErr);
       }
 
-      updatedDisk.push({ ...savedPost, isFeatured: post.isFeatured, isActive: true });
       results.push({
         slug: savedPost.slug,
         title: savedPost.title,
@@ -99,7 +129,13 @@ export async function POST(req: Request) {
       });
     }
 
-    writeLocalBlogPostsFallback(updatedDisk);
+    // Tüm canlı DB bloglarını okuyup fallback dosyasına yaz (özel yazılar dahil hiçbiri kaybolmaz)
+    try {
+      const allDbPosts = await prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } });
+      if (Array.isArray(allDbPosts) && allDbPosts.length > 0) {
+        writeLocalBlogPostsFallback(allDbPosts);
+      }
+    } catch {}
 
     // Yeni/güncellenen tüm blog URL'lerini Bing & Copilot (IndexNow) servisine arka planda bildir
     import('@/lib/indexnow')

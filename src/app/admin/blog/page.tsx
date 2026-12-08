@@ -75,17 +75,22 @@ export default function AdminBlogPage() {
   const [bloggerConfig, setBloggerConfig] = useState<PublicBloggerConfig | null>(null);
   const [syncingPostId, setSyncingPostId] = useState<string | null>(null);
   const [seedingSeo, setSeedingSeo] = useState(false);
+  const [restoringBlogger, setRestoringBlogger] = useState(false);
 
   const handleSeedSeoBlogs = async () => {
     setSeedingSeo(true);
-    const t = toast.loading("Tüm 16 blog yazısı PEKEFE Marka Anayasası, kapak görselleri ve canlı ürün linkleriyle güncelleniyor...");
+    const t = toast.loading("Eksik blog yazıları ekleniyor (mevcut özel metinleriniz korunur)...");
     try {
-      const res = await fetch("/api/admin/seed-seo-blogs", { method: "POST" });
+      const res = await fetch("/api/admin/seed-seo-blogs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ overwriteExisting: false }),
+      });
       const data = await res.json();
       toast.dismiss(t);
       if (res.ok && data.success) {
         toast.success(
-          `${data.count} blog yazısı yayına alındı, premium SEO, canlı ürün linkleri ve doğru kapak görselleriyle güncellendi!`
+          `İşlem tamamlandı (${data.count} kayıt kontrol edildi; mevcut düzenlediğiniz yazılar korundu)!`
         );
         fetchPosts();
       } else {
@@ -96,6 +101,30 @@ export default function AdminBlogPage() {
       toast.error("Bağlantı hatası.");
     } finally {
       setSeedingSeo(false);
+    }
+  };
+
+  const handleRestoreFromBlogger = async () => {
+    if (!confirm("Google Blogger'da kayıtlı tüm eşleşmiş blog yazılarınızın metin ve başlıkları site veritabanına geri yüklenecek. Devam edilsin mi?")) {
+      return;
+    }
+    setRestoringBlogger(true);
+    const t = toast.loading("Google Blogger'daki yazılarınız geri yükleniyor...");
+    try {
+      const res = await fetch("/api/integrations/blogger/restore", { method: "POST" });
+      const data = await res.json();
+      toast.dismiss(t);
+      if (res.ok && data.success) {
+        toast.success(`${data.restoredCount} blog yazısı Google Blogger'dan başarıyla geri yüklendi!`);
+        fetchPosts();
+      } else {
+        toast.error(data.error || "Blogger'dan geri yükleme başarısız.");
+      }
+    } catch {
+      toast.dismiss(t);
+      toast.error("Bağlantı hatası.");
+    } finally {
+      setRestoringBlogger(false);
     }
   };
 
@@ -421,14 +450,25 @@ export default function AdminBlogPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          {bloggerConfig?.isConnected && (
+            <button
+              onClick={handleRestoreFromBlogger}
+              disabled={restoringBlogger}
+              className="px-4 py-3 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              title="Google Blogger'da kayıtlı olan kendi yazdığınız blog metinlerini veritabanına geri yükle"
+            >
+              {restoringBlogger ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4 text-orange-600" />}
+              Blogger&apos;dan Metinleri Geri Yükle
+            </button>
+          )}
           <button
             onClick={handleSeedSeoBlogs}
             disabled={seedingSeo}
             className="px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-            title="Tüm 16 blog yazısını PEKEFE Marka Anayasası, doğrulanmış kapak görselleri ve canlı ürün satın alma linkleriyle yeniden derle ve yayına al"
+            title="Yalnızca eksik yeni blog yazılarını ekler ve kırık kapakları onarır; mevcut özel metinlerinizi asla ezmez"
           >
             {seedingSeo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Star className="w-4 h-4 text-emerald-600" />}
-            Tüm Blogları SEO &amp; Anayasaya Yükselt (16)
+            Eksik Blogları Ekle (Mevcutları Korur)
           </button>
           <button
             onClick={fetchPosts}

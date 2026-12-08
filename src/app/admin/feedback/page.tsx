@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { 
   MessageSquare, Star, Trash2, CheckCircle2, XCircle, 
   Send, Reply, Loader2, Search, Filter, AlertCircle, Sparkles,
-  Inbox, TrendingUp, ThumbsUp, RefreshCw
+  Inbox, TrendingUp, Mail, RefreshCw, Download, Copy, Package
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,16 +14,33 @@ interface Feedback {
   email: string;
   rating: number;
   message: string;
-  status: "PENDING" | "APPROVED" | "REJECTED";
+  status: "PENDING" | "APPROVED" | "REJECTED" | "ACTIVE" | string;
   reply: string | null;
   createdAt: string;
+}
+
+const PRODUCT_TAG_REGEX = /^\[product:([a-z0-9-]+)\]\s*/i;
+
+function isNewsletterItem(item: Feedback): boolean {
+  const status = String(item.status || "").toUpperCase();
+  const msg = String(item.message || "").trim().toLocaleLowerCase("tr-TR");
+  return status === "ACTIVE" || msg === "bülten aboneliği" || msg === "bulten aboneligi";
+}
+
+function parseReviewMessage(raw: string): { productSlug: string | null; cleanText: string } {
+  const match = String(raw || "").match(PRODUCT_TAG_REGEX);
+  if (!match) return { productSlug: null, cleanText: raw };
+  return {
+    productSlug: match[1].toLowerCase(),
+    cleanText: raw.replace(PRODUCT_TAG_REGEX, "").trim(),
+  };
 }
 
 export default function AdminFeedbackPage() {
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("ALL");
+  const [activeTab, setActiveTab] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED" | "NEWSLETTER">("ALL");
   const [ratingFilter, setRatingFilter] = useState<number | "ALL">("ALL");
   
   // Reply modal/drawer state
@@ -124,35 +141,88 @@ export default function AdminFeedbackPage() {
     }
   };
 
-  // Telemetry Metrics
+  // Müşteri yorumları ve bülten abonelerini birbirinden ayır
+  const { reviews, newsletters } = useMemo(() => {
+    const rev: Feedback[] = [];
+    const news: Feedback[] = [];
+    for (const f of feedbacks) {
+      if (isNewsletterItem(f)) news.push(f);
+      else rev.push(f);
+    }
+    return { reviews: rev, newsletters: news };
+  }, [feedbacks]);
+
+  // Telemetry Metrics (yalnızca gerçek müşteri yorumlarından hesaplanır)
   const metrics = useMemo(() => {
-    const total = feedbacks.length;
-    const pending = feedbacks.filter(f => f.status === "PENDING").length;
-    const approved = feedbacks.filter(f => f.status === "APPROVED").length;
-    const replied = feedbacks.filter(f => f.reply !== null).length;
+    const total = reviews.length;
+    const pending = reviews.filter(f => f.status === "PENDING").length;
+    const approved = reviews.filter(f => f.status === "APPROVED").length;
+    const rejected = reviews.filter(f => f.status === "REJECTED").length;
+    const replied = reviews.filter(f => f.reply !== null && f.reply.trim() !== "").length;
     
-    const sumRatings = feedbacks.reduce((acc, curr) => acc + curr.rating, 0);
+    const sumRatings = reviews.reduce((acc, curr) => acc + Number(curr.rating || 0), 0);
     const avgRating = total > 0 ? (sumRatings / total).toFixed(1) : "0.0";
     
     const replyRate = total > 0 ? Math.round((replied / total) * 100) : 0;
 
-    return { total, pending, approved, avgRating, replyRate };
-  }, [feedbacks]);
+    return { total, pending, approved, rejected, avgRating, replyRate, newsletterCount: newsletters.length };
+  }, [reviews, newsletters]);
 
   // Filters & Search
   const filteredFeedbacks = useMemo(() => {
-    return feedbacks.filter(f => {
-      const matchesSearch = 
-        f.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        f.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        f.message.toLowerCase().includes(searchTerm.toLowerCase());
+    const source = activeTab === "NEWSLETTER" ? newsletters : reviews;
+    const q = searchTerm.trim().toLocaleLowerCase("tr-TR");
+    return source.filter(f => {
+      const matchesSearch =
+        !q ||
+        f.name.toLocaleLowerCase("tr-TR").includes(q) ||
+        f.email.toLocaleLowerCase("tr-TR").includes(q) ||
+        f.message.toLocaleLowerCase("tr-TR").includes(q);
       
-      const matchesTab = activeTab === "ALL" || f.status === activeTab;
-      const matchesRating = ratingFilter === "ALL" || f.rating === ratingFilter;
+      const matchesTab =
+        activeTab === "NEWSLETTER" || activeTab === "ALL" || f.status === activeTab;
+      const matchesRating =
+        activeTab === "NEWSLETTER" || ratingFilter === "ALL" || f.rating === ratingFilter;
 
       return matchesSearch && matchesTab && matchesRating;
     });
-  }, [feedbacks, searchTerm, activeTab, ratingFilter]);
+  }, [reviews, newsletters, searchTerm, activeTab, ratingFilter]);
+
+  const handleCopyNewsletterEmails = async () => {
+    const emails = newsletters.map((n) => n.email).filter(Boolean).join(", ");
+    if (!emails) {
+      toast.info("Kopyalanacak bülten abonesi bulunamadı.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(emails);
+      toast.success(`${newsletters.length} bülten e-postası panoya kopyalandı.`);
+    } catch {
+      toast.error("Kopyalama başarısız oldu.");
+    }
+  };
+
+  const handleExportNewsletterCsv = () => {
+    if (newsletters.length === 0) {
+      toast.info("Dışa aktarılacak bülten abonesi bulunamadı.");
+      return;
+    }
+    const header = "Ad,E-posta,Kayit Tarihi,Durum\n";
+    const rows = newsletters
+      .map((n) => {
+        const d = new Date(n.createdAt).toLocaleString("tr-TR");
+        return `"${(n.name || "").replace(/"/g, '""')}","${(n.email || "").replace(/"/g, '""')}","${d}","Aktif"`;
+      })
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pekefe-bulten-aboneleri-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Bülten abone listesi CSV olarak indirildi.");
+  };
 
   return (
     <div className="space-y-6 pb-12 max-w-7xl mx-auto">
@@ -188,7 +258,7 @@ export default function AdminFeedbackPage() {
           </div>
           <div className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-slate-500">
             <Inbox className="w-4 h-4 text-slate-400" />
-            <span>Gelen kutusu hacmi</span>
+            <span>Yanıtlanma: %{metrics.replyRate}</span>
           </div>
         </div>
 
@@ -218,22 +288,26 @@ export default function AdminFeedbackPage() {
           </div>
           <div className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-slate-500">
             <TrendingUp className="w-4 h-4 text-emerald-600" />
-            <span>Müşteri memnuniyeti</span>
+            <span>Gerçek ürün yorumları</span>
           </div>
         </div>
 
-        {/* Metric 4 */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Yanıtlanma Oranı</p>
+        {/* Metric 4 — Bülten Aboneleri */}
+        <button
+          type="button"
+          onClick={() => setActiveTab("NEWSLETTER")}
+          className="text-left bg-white hover:border-indigo-300 rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden transition cursor-pointer"
+        >
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Bülten Aboneleri</p>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-blue-600">%{metrics.replyRate}</span>
-            <span className="text-xs font-semibold text-slate-400">Cevaplandı</span>
+            <span className="text-3xl font-black text-indigo-600">{metrics.newsletterCount}</span>
+            <span className="text-xs font-semibold text-slate-400">Aktif Abone</span>
           </div>
-          <div className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-slate-500">
-            <ThumbsUp className="w-4 h-4 text-blue-500" />
-            <span>Marka etkileşimi</span>
+          <div className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-indigo-600">
+            <Mail className="w-4 h-4 text-indigo-500" />
+            <span>Abone listesini gör →</span>
           </div>
-        </div>
+        </button>
 
       </div>
 
@@ -246,17 +320,20 @@ export default function AdminFeedbackPage() {
           {/* Tab buttons */}
           <div className="flex flex-wrap gap-1.5 w-full lg:w-auto">
             {[
-              { id: "ALL", label: "TÜMÜ", count: metrics.total },
+              { id: "ALL", label: "TÜM YORUMLAR", count: metrics.total },
               { id: "PENDING", label: "BEKLEYENLER", count: metrics.pending },
               { id: "APPROVED", label: "ONAYLI", count: metrics.approved },
-              { id: "REJECTED", label: "REDDEDİLENLER", count: feedbacks.filter(f => f.status === "REJECTED").length }
+              { id: "REJECTED", label: "REDDEDİLENLER", count: metrics.rejected },
+              { id: "NEWSLETTER", label: "BÜLTEN ABONELERİ", count: metrics.newsletterCount }
             ].map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   activeTab === tab.id 
-                    ? "bg-[#b45309] text-white shadow-xs" 
+                    ? tab.id === "NEWSLETTER"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "bg-[#b45309] text-white shadow-xs" 
                     : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                 }`}
               >
@@ -275,29 +352,48 @@ export default function AdminFeedbackPage() {
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="İsim, email veya mesaj..."
+                placeholder={activeTab === "NEWSLETTER" ? "Abone adı veya e-posta..." : "İsim, email veya mesaj..."}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#b45309]"
               />
             </div>
 
-            {/* Rating Dropdown */}
-            <div className="relative flex items-center border border-slate-200 rounded-xl bg-white px-3 py-2">
-              <Filter className="w-3.5 h-3.5 text-slate-400 mr-2" />
-              <select
-                value={ratingFilter}
-                onChange={(e) => setRatingFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))}
-                className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
-              >
-                <option value="ALL">TÜM PUANLAR</option>
-                <option value="5">5 YILDIZ</option>
-                <option value="4">4 YILDIZ</option>
-                <option value="3">3 YILDIZ</option>
-                <option value="2">2 YILDIZ</option>
-                <option value="1">1 YILDIZ</option>
-              </select>
-            </div>
+            {activeTab === "NEWSLETTER" ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyNewsletterEmails}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" /> E-postaları Kopyala
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportNewsletterCsv}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" /> CSV İndir
+                </button>
+              </div>
+            ) : (
+              /* Rating Dropdown */
+              <div className="relative flex items-center border border-slate-200 rounded-xl bg-white px-3 py-2">
+                <Filter className="w-3.5 h-3.5 text-slate-400 mr-2" />
+                <select
+                  value={ratingFilter}
+                  onChange={(e) => setRatingFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))}
+                  className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+                >
+                  <option value="ALL">TÜM PUANLAR</option>
+                  <option value="5">5 YILDIZ</option>
+                  <option value="4">4 YILDIZ</option>
+                  <option value="3">3 YILDIZ</option>
+                  <option value="2">2 YILDIZ</option>
+                  <option value="1">1 YILDIZ</option>
+                </select>
+              </div>
+            )}
           </div>
 
         </div>
@@ -306,25 +402,83 @@ export default function AdminFeedbackPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 space-y-3">
             <Loader2 className="w-8 h-8 animate-spin text-[#b45309]" />
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Geri bildirimler çekiliyor...</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Veriler yükleniyor...</p>
           </div>
         ) : (
           <div className="p-5">
             {filteredFeedbacks.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 space-y-3 text-center">
                 <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400">
-                  <Inbox className="w-7 h-7" />
+                  {activeTab === "NEWSLETTER" ? <Mail className="w-7 h-7" /> : <Inbox className="w-7 h-7" />}
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-800">Geri Bildirim Bulunamadı</h3>
-                  <p className="text-xs text-slate-400 mt-1 max-w-[280px] mx-auto font-medium">
-                    Filtrelere veya arama kriterinize uygun herhangi bir yorum bulunmamaktadır.
+                  <h3 className="text-sm font-bold text-slate-800">
+                    {activeTab === "NEWSLETTER" ? "Bülten Abonesi Bulunamadı" : "Müşteri Yorumu Bulunamadı"}
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1 max-w-[320px] mx-auto font-medium">
+                    {activeTab === "NEWSLETTER"
+                      ? "Arama kriterinize uygun bülten abonesi bulunmamaktadır."
+                      : metrics.newsletterCount > 0 && activeTab === "ALL"
+                        ? `Henüz ürün yorumu gelmedi. ${metrics.newsletterCount} bülten abonenizi "Bülten Aboneleri" sekmesinde görüntüleyebilirsiniz.`
+                        : "Filtrelere veya arama kriterinize uygun herhangi bir yorum bulunmamaktadır."}
                   </p>
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredFeedbacks.map(item => (
+                {filteredFeedbacks.map(item => {
+                  const isNewsletter = isNewsletterItem(item);
+                  const { productSlug, cleanText } = parseReviewMessage(item.message);
+
+                  if (isNewsletter) {
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-white border border-slate-200 hover:border-indigo-300 rounded-2xl p-4 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                            <Mail className="w-4.5 h-4.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-extrabold text-sm text-slate-900 truncate">{item.email}</span>
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Bülten Abonesi (Aktif)
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400 font-medium mt-0.5">
+                              Kullanıcı: {item.name} • Kayıt: {new Date(item.createdAt).toLocaleDateString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(item.email);
+                                toast.success(`${item.email} kopyalandı.`);
+                              } catch {}
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5" /> Kopyala
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-xl transition cursor-pointer"
+                            title="Aboneyi Sil"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
                   <div 
                     key={item.id} 
                     className={`bg-white border rounded-2xl p-5 transition-all flex flex-col md:flex-row md:items-start justify-between gap-5 hover:border-amber-300 shadow-xs ${
@@ -350,6 +504,12 @@ export default function AdminFeedbackPage() {
                           {item.status === 'PENDING' ? 'Beklemede' :
                            item.status === 'APPROVED' ? 'Yayında (Onaylı)' : 'Reddedildi'}
                         </span>
+
+                        {productSlug && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-[#6b1d2f] border border-amber-200">
+                            <Package className="w-3 h-3" /> {productSlug}
+                          </span>
+                        )}
                       </div>
 
                       {/* Stars rating visual */}
@@ -366,7 +526,7 @@ export default function AdminFeedbackPage() {
 
                       {/* Client Comment Message */}
                       <p className="text-slate-700 text-xs leading-relaxed font-medium">
-                        "{item.message}"
+                        &ldquo;{cleanText}&rdquo;
                       </p>
 
                       {/* Admin Response Block */}
@@ -458,7 +618,8 @@ export default function AdminFeedbackPage() {
                     </div>
 
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

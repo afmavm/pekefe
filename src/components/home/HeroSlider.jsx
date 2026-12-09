@@ -152,21 +152,26 @@ export function HeroSlider({ customSlides }) {
     return () => clearInterval(timer);
   }, [isPaused, slides?.length]);
 
-  // Touch Swipe Handlers for Mobile
+  // Touch Swipe Handlers for Mobile (reset touchEndX on every new touch so taps never misfire)
   const handleTouchStart = (e) => {
-    touchStartX.current = e.targetTouches[0].clientX;
+    const x = e.targetTouches[0]?.clientX ?? 0;
+    touchStartX.current = x;
+    touchEndX.current = x;
   };
 
   const handleTouchMove = (e) => {
-    touchEndX.current = e.targetTouches[0].clientX;
+    touchEndX.current = e.targetTouches[0]?.clientX ?? touchEndX.current;
   };
 
   const handleTouchEnd = () => {
-    if (touchStartX.current - touchEndX.current > 50) {
+    const delta = touchStartX.current - touchEndX.current;
+    if (delta > 50) {
       nextSlide(); // Swipe left -> next
-    } else if (touchEndX.current - touchStartX.current > 50) {
+    } else if (delta < -50) {
       prevSlide(); // Swipe right -> prev
     }
+    touchStartX.current = 0;
+    touchEndX.current = 0;
   };
 
   const safeIndex = currentIndex % (slides.length || 1);
@@ -249,22 +254,28 @@ export function HeroSlider({ customSlides }) {
           </p>
 
           {/* Action Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-            <Link href={currentSlide.primaryCta.href} className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto shadow-2xl shadow-primary/40 font-bold px-6 h-11 sm:h-12 text-xs sm:text-sm cursor-pointer hover:scale-102 transition-transform justify-center">
-                {currentSlide.primaryCta.text}
-              </Button>
-            </Link>
-            <Link href={currentSlide.secondaryCta.href} className="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto border-white/30 text-white hover:bg-white/20 backdrop-blur-md px-6 h-11 sm:h-12 text-xs sm:text-sm cursor-pointer hover:scale-102 transition-transform bg-black/30 justify-center"
-              >
-                {currentSlide.secondaryCta.text}
-              </Button>
-            </Link>
-          </div>
+          {(currentSlide?.primaryCta?.href || currentSlide?.secondaryCta?.href) && (
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+              {currentSlide?.primaryCta?.href && (
+                <Link href={currentSlide.primaryCta.href} className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto shadow-2xl shadow-primary/40 font-bold px-6 h-11 sm:h-12 text-xs sm:text-sm cursor-pointer hover:scale-102 transition-transform justify-center">
+                    {currentSlide.primaryCta.text || "Keşfet"}
+                  </Button>
+                </Link>
+              )}
+              {currentSlide?.secondaryCta?.href && (
+                <Link href={currentSlide.secondaryCta.href} className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/20 backdrop-blur-md px-6 h-11 sm:h-12 text-xs sm:text-sm cursor-pointer hover:scale-102 transition-transform bg-black/30 justify-center"
+                  >
+                    {currentSlide.secondaryCta.text || "İncele"}
+                  </Button>
+                </Link>
+              )}
+            </div>
+          )}
 
         </div>
       </div>

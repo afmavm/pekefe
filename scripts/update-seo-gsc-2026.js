@@ -145,6 +145,18 @@ const BLOG_4_EXTRA_SECTION = `
 </section>
 `.trim();
 
+const BLOG_6_FAQ_SECTION = `
+<section data-seo-section="ispir-fasulyesi-sss">
+<h2>İspir Fasulyesi Hakkında Sıkça Sorulan Sorular</h2>
+<h3>İspir fasulyesi şeker fasulye mi? Arasındaki fark nedir?</h3>
+<p>Evet, hakiki İspir fasulyesi şeker fasulyesi grubundandır. Ancak her şeker fasulyesi İspir fasulyesi değildir; Erzurum İspir’in Çoruh Vadisi toprağı, gece-gündüz sıcaklık farkı ve yayla kar sularıyla yetişen <strong>Coğrafi İşaretli İspir Şeker Fasulyesi</strong> çok daha ince kabuklu, kabuk atmayan ve kremamsı su bağlayan yapısıyla sıradan şeker fasulyelerinden ayrılır.</p>
+<h3>İspir fasulyesi hangi yöreye aittir ve yeni mahsul ne zaman çıkar?</h3>
+<p>İspir fasulyesi, <strong>Erzurum’un İspir ilçesine</strong> özgü tescilli (Coğrafi İşaretli) bir yöresel bakliyattır. İspir yayla ikliminde yaz boyunca yetişen fasulyelerin hasadı genellikle <strong>Eylül–Ekim</strong> aylarında yapılır ve yeni mahsul kuru fasulye sonbahar itibarıyla sofralara ulaşır.</p>
+<h3>Gerçek İspir fasulyesi nasıl anlaşılır?</h3>
+<p>Hakiki İspir şeker fasulyesi taneleri yuvarlak-oval ve dolgun formdadır; parlak değil doğal mat beyaz tona sahiptir. Islatıldığında şişer ama dağılmaz, pişerken kabuğunu atmaz ve kısa sürede lokum kıvamına gelir.</p>
+</section>
+`.trim();
+
 async function main() {
   let updatedProducts = 0;
   let fixedTypos = 0;
@@ -238,10 +250,32 @@ async function main() {
     console.log('[ATLANDI] Blog bulunamadi: blog-seo-cevizli-kome-rehberi');
   }
 
+  // blog-6 (yukselen URL'nin slug/baslik/govdesine dokunmadan CTA oncesine 3 kisa SSS ekler)
+  const blog6 = await prisma.blogPost.findUnique({ where: { id: 'blog-6' }, select: { id: true, content: true } });
+  if (blog6) {
+    const raw = blog6.content || '';
+    const hasFaq = raw.includes('data-seo-section="ispir-fasulyesi-sss"');
+    if (hasFaq) {
+      console.log('[ZATEN GUNCEL] blog-6 SSS bolumu zaten mevcut.');
+    } else {
+      const ctaMarker = '<div style="background:linear-gradient';
+      const idx = raw.lastIndexOf(ctaMarker);
+      const nextContent =
+        idx !== -1
+          ? `${raw.slice(0, idx).trim()}\n\n${BLOG_6_FAQ_SECTION}\n\n${raw.slice(idx)}`
+          : `${raw.trim()}\n\n${BLOG_6_FAQ_SECTION}`;
+      await prisma.blogPost.update({ where: { id: 'blog-6' }, data: { content: nextContent } });
+      updatedBlogs++;
+      console.log('[OK] Blog guncellendi: blog-6 (CTA oncesine 3 kisa SSS eklendi, baslik/slug korundu)');
+    }
+  } else {
+    console.log('[ATLANDI] Blog bulunamadi: blog-6');
+  }
+
   console.log('\n=== OZET ===');
   console.log(`Guncellenen urun SEO: ${updatedProducts}/7`);
   console.log(`Duzeltilen keyword typo: ${fixedTypos}/4`);
-  console.log(`Guncellenen blog: ${updatedBlogs}/3`);
+  console.log(`Guncellenen blog: ${updatedBlogs}/4`);
 }
 
 main()

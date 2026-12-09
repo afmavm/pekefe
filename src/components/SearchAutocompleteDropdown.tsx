@@ -15,6 +15,23 @@ interface SearchAutocompleteDropdownProps {
   onClose: () => void;
 }
 
+function normalizeSearchText(text: unknown): string {
+  return String(text ?? "")
+    .replace(/İ/g, "i")
+    .replace(/I/g, "ı")
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ı/g, "i")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ş/g, "s")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export default function SearchAutocompleteDropdown({
   searchTerm,
   onSelect,
@@ -33,14 +50,15 @@ export default function SearchAutocompleteDropdown({
   }, []);
 
   useEffect(() => {
-    if (isOpen && searchTerm.trim().length >= 3) {
-      const query = searchTerm.toLowerCase();
-      const filtered = products.filter(
-        (p) =>
-          (p.name ?? "").toLowerCase().includes(query) ||
-          (p.sku ?? "").toLowerCase().includes(query) ||
-          (p.category ?? "").toLowerCase().includes(query)
-      );
+    const normalizedQuery = normalizeSearchText(searchTerm);
+    if (isOpen && normalizedQuery.length >= 2) {
+      const tokens = normalizedQuery.split(" ").filter(Boolean);
+      const filtered = products.filter((p) => {
+        const haystack = normalizeSearchText(
+          [p.name, p.sku, p.category, p.seoKeywords].filter(Boolean).join(" ")
+        );
+        return tokens.every((token) => haystack.includes(token));
+      });
       setResults(filtered.slice(0, 6));
     } else {
       setResults([]);

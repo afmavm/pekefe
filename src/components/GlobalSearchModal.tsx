@@ -33,6 +33,23 @@ const CATEGORY_LINKS = [
   { name: "Yöresel Tatlılar", slug: "tatli", icon: "✨" },
 ];
 
+function normalizeSearchText(text: unknown): string {
+  return String(text ?? "")
+    .replace(/İ/g, "i")
+    .replace(/I/g, "ı")
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ı/g, "i")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ş/g, "s")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -93,27 +110,42 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
     }
   }, [isOpen]);
 
-  // Live Auto-Index Search Engine
+  // Live Auto-Index Search Engine (Turkish-aware & diacritic-insensitive)
   const searchResults = useMemo(() => {
-    if (!query.trim()) return [];
-    const q = query.toLowerCase().trim();
+    const normalizedQuery = normalizeSearchText(query);
+    if (!normalizedQuery) return [];
+    const tokens = normalizedQuery.split(" ").filter(Boolean);
 
     return products.filter((p) => {
       if (!p || p.active === false || p.isDeleted === true) return false;
-      const nameMatch = (p.name || "").toLowerCase().includes(q);
-      const categoryMatch = (p.category || "").toLowerCase().includes(q) || (p.categoryDisplay || "").toLowerCase().includes(q);
-      const descMatch = (p.desc || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q);
-      const skuMatch = (p.sku || "").toLowerCase().includes(q);
-      const metaMatch = (p.meta || "").toLowerCase().includes(q);
-      return nameMatch || categoryMatch || descMatch || skuMatch || metaMatch;
+      const haystack = normalizeSearchText(
+        [
+          p.name,
+          p.category,
+          p.categoryDisplay,
+          p.desc,
+          p.description,
+          p.sku,
+          p.meta,
+          p.seoKeywords,
+          p.seoTitle,
+        ]
+          .filter(Boolean)
+          .join(" ")
+      );
+      return tokens.every((token) => haystack.includes(token));
     });
   }, [query, products]);
 
   // Category Matches
   const categoryResults = useMemo(() => {
-    if (!query.trim()) return [];
-    const q = query.toLowerCase().trim();
-    return CATEGORY_LINKS.filter(c => c.name.toLowerCase().includes(q) || c.slug.includes(q));
+    const normalizedQuery = normalizeSearchText(query);
+    if (!normalizedQuery) return [];
+    return CATEGORY_LINKS.filter(
+      (c) =>
+        normalizeSearchText(c.name).includes(normalizedQuery) ||
+        normalizeSearchText(c.slug).includes(normalizedQuery)
+    );
   }, [query]);
 
   const handleAddToCart = (e: React.MouseEvent, product: any) => {

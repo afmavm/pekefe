@@ -139,12 +139,13 @@ export function HeroSlider({ customSlides }) {
     setProgressKey((prev) => prev + 1);
   };
 
-  // Dynamic Infinite Autoplay Timer for ANY number of slides (N >= 1)
+  // Dynamic Infinite Autoplay Timer — pauses when browser tab is hidden (battery saver)
   useEffect(() => {
     const slideCount = Array.isArray(slides) ? slides.length : 0;
     if (isPaused || slideCount <= 1) return;
 
     const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       setCurrentIndex((prevIndex) => (prevIndex + 1) % slideCount);
       setProgressKey((prevKey) => prevKey + 1);
     }, SLIDE_DURATION);
@@ -175,20 +176,22 @@ export function HeroSlider({ customSlides }) {
   };
 
   const safeIndex = currentIndex % (slides.length || 1);
+  const nextIndex = (safeIndex + 1) % (slides.length || 1);
   const currentSlide = slides[safeIndex] || slides[0];
 
   return (
     <section
-      className="relative h-[calc(100vh-80px)] min-h-[520px] max-h-[780px] sm:max-h-[850px] flex items-end justify-start overflow-hidden bg-slate-950 select-none group/slider"
+      className="relative h-[76svh] sm:h-[calc(100svh-80px)] min-h-[460px] sm:min-h-[520px] max-h-[760px] sm:max-h-[850px] flex items-end justify-start overflow-hidden bg-slate-950 select-none group/slider"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* ─── SLIDE BACKGROUND IMAGES (CRYSTAL CLEAR HIGH-RES & KEN BURNS EFFECT) ─── */}
+      {/* ─── SLIDE BACKGROUND IMAGES (Lazy-mounted: only active + next slide to save mobile data & RAM) ─── */}
       {slides.map((slide, index) => {
         const isActive = index === safeIndex;
+        const shouldLoadImage = isActive || index === nextIndex;
         return (
           <div
             key={slide.id || index}
@@ -197,25 +200,27 @@ export function HeroSlider({ customSlides }) {
             }`}
           >
             <div className="relative w-full h-full overflow-hidden">
-              <Image
-                src={slide.image}
-                alt={slide.title || "Pekefe Hasat Görseli"}
-                fill
-                priority={index === 0}
-                quality={100}
-                unoptimized
-                style={{
-                  objectPosition: `${slide.objectPositionX ?? 50}% ${slide.objectPositionY ?? 50}%`,
-                  transform: `scale(${slide.imageScale ?? 1.0}) translateZ(0)`,
-                  imageRendering: "high-quality",
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
-                }}
-                className={`object-cover filter brightness-100 contrast-[1.02] saturate-[1.05] ${
-                  isActive ? "animate-ken-burns" : ""
-                }`}
-                sizes="100vw"
-              />
+              {shouldLoadImage && (
+                <Image
+                  src={slide.image}
+                  alt={slide.title || "Pekefe Hasat Görseli"}
+                  fill
+                  priority={index === 0}
+                  quality={85}
+                  unoptimized
+                  style={{
+                    objectPosition: `${slide.objectPositionX ?? 50}% ${slide.objectPositionY ?? 50}%`,
+                    transform: `scale(${slide.imageScale ?? 1.0}) translateZ(0)`,
+                    imageRendering: "high-quality",
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                  }}
+                  className={`object-cover filter brightness-100 contrast-[1.02] saturate-[1.05] ${
+                    isActive ? "animate-ken-burns" : ""
+                  }`}
+                  sizes="100vw"
+                />
+              )}
             </div>
 
             {/* Ultra-Soft Subtle Ambient Overlay — Keeps Photo 100% Clear & Text Perfectly Readable */}

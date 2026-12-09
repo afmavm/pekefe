@@ -32,7 +32,10 @@ function CardCountdownTimer({ endDate }) {
     };
 
     calculateTime();
-    const interval = setInterval(calculateTime, 1000);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      calculateTime();
+    }, 1000);
     return () => clearInterval(interval);
   }, [endDate]);
 

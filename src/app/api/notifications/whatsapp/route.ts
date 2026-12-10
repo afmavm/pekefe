@@ -91,7 +91,15 @@ export async function POST(request: Request) {
     const result = await WhatsAppNotificationService.sendWhatsApp(to, finalMessage);
 
     if (!result.success) {
-      return NextResponse.json({ error: result.error, provider: result.provider }, { status: 500 });
+      return NextResponse.json(
+        {
+          error: result.error,
+          provider: result.provider,
+          fallbackLink: result.fallbackLink,
+          message: finalMessage,
+        },
+        { status: 500 }
+      );
     }
 
     const { success: _, ...otherResult } = result;

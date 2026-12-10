@@ -95,26 +95,26 @@ export class WhatsAppNotificationService {
   /**
    * Belirtilen numaraya genel WhatsApp mesajı gönderir (Sağlayıcı ayarlarına göre).
    */
-  public static async sendWhatsApp(to: string, message: string): Promise<{ success: boolean; provider: string; link?: string; sid?: string; messageId?: string; error?: string }> {
+  public static async sendWhatsApp(to: string, message: string): Promise<{ success: boolean; provider: string; link?: string; fallbackLink?: string; sid?: string; messageId?: string; error?: string }> {
     const provider = getLiveEnv("WHATSAPP_PROVIDER", "wame");
 
     if (!to) {
       return { success: false, provider, error: "Telefon numarası belirtilmemiş." };
     }
 
+    const fallbackLink = this.buildWaLink(to, message);
+
     if (provider === "twilio") {
       const result = await this.sendViaTwilio(to, message);
-      return { ...result, provider };
+      return { ...result, provider, fallbackLink: result.success ? undefined : fallbackLink };
     } else if (provider === "meta") {
       const result = await this.sendViaMeta(to, message);
-      return { ...result, provider };
+      return { ...result, provider, fallbackLink: result.success ? undefined : fallbackLink };
     } else {
-      const link = this.buildWaLink(to, message);
       return {
         success: true,
         provider: "wame",
-        link,
-        error: "Gerçek gönderim için Twilio veya Meta Cloud API entegrasyonu seçilmelidir. deep-link üretildi."
+        link: fallbackLink,
       };
     }
   }

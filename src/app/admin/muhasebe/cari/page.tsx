@@ -1763,14 +1763,21 @@ export default function CariPage() {
 
       const tid = toast.loading("WhatsApp gönderiliyor...");
       try {
+        const numericBalance = Number(activeAccount.balance || 0);
+        const customMessage =
+          numericBalance > 0
+            ? undefined
+            : `Sayın ${activeAccount.name}, PEKEFE cari hesabınız (${activeAccount.code}) hakkında bilgi paylaşmak isteriz. Güncel bakiyeniz: ${numericBalance.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL. İyi çalışmalar dileriz.\n_PEKEFE E-Ticaret_`;
+
         const res = await fetch("/api/notifications/whatsapp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             to: phone.startsWith("+") ? phone : `+90${phone.replace(/^0/, "")}`,
-            type: "reminder",
+            type: numericBalance > 0 ? "reminder" : "custom",
+            message: customMessage,
             accountName: activeAccount.name,
-            amount: activeAccount.balance,
+            amount: numericBalance,
           }),
         });
         const data = await res.json();
@@ -1778,12 +1785,16 @@ export default function CariPage() {
 
         if (data.success) {
           if (data.link) {
-            // wa.me deep-link — yeni sekmede aç
-            window.open(data.link, "_blank");
+            window.open(data.link, "_blank", "noopener,noreferrer");
             toast.success("💬 WhatsApp penceresi açıldı.");
           } else {
             toast.success("✅ WhatsApp mesajı gönderildi.");
           }
+        } else if (data.fallbackLink) {
+          window.open(data.fallbackLink, "_blank", "noopener,noreferrer");
+          toast.warning(
+            `WhatsApp API (${data.provider || "API"}) kimlik/bağlantı hatası verdi — WhatsApp Web sohbeti açıldı.`
+          );
         } else {
           toast.error(data.error || "WhatsApp gönderilemedi.");
         }

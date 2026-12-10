@@ -155,9 +155,21 @@ export default function Kayit() {
         </div>
       </section>
 
-      {/* Sağ Panel: Form */}
-      <section className="flex-1 flex flex-col justify-center items-center px-6 md:px-10 lg:px-14 bg-white min-h-screen py-10">
-        <div className="w-full max-w-[400px]">
+      {/* Sağ Panel: Sıcak Cam (Light-Glass) Form */}
+      <section className="flex-1 flex flex-col justify-center items-center px-6 md:px-10 lg:px-14 bg-gradient-to-br from-[#fdf8f6] via-white to-[#fffbeb] min-h-screen py-10">
+        <div className="w-full max-w-[440px] bg-white/85 backdrop-blur-xl border border-[#6b1d2f]/10 shadow-[0_20px_60px_rgba(97,0,0,0.06)] rounded-3xl p-6 sm:p-8">
+          {/* Giriş Yap / Kayıt Ol Segmentli Cam Geçiş Çubuğu */}
+          <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70 mb-6">
+            <Link
+              href="/giris"
+              className="py-2 text-center text-xs font-bold rounded-xl text-slate-500 hover:text-[#6b1d2f] transition"
+            >
+              Giriş Yap
+            </Link>
+            <span className="py-2 text-center text-xs font-extrabold rounded-xl bg-white text-[#6b1d2f] shadow-xs">
+              Kayıt Ol
+            </span>
+          </div>
 
           {/* Mobil Logo */}
           <div className="md:hidden flex items-center gap-2.5 mb-8">

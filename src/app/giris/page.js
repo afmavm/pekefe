@@ -37,10 +37,19 @@ function GirisForm() {
   const [resetCurrentPassword, setResetCurrentPassword] = useState("");
   const [resetCode, setResetCode] = useState("");
   const [resetCodeSending, setResetCodeSending] = useState(false);
+  const [resetCooldown, setResetCooldown] = useState(0);
   const [resetNewPassword, setResetNewPassword] = useState("");
   const [resetConfirmPassword, setResetConfirmPassword] = useState("");
   const [showResetPassword, setShowResetPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const t = setInterval(() => {
+      setResetCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [resetCooldown]);
 
   const showNotification = (message, type = "info") => {
     setToast({ isOpen: true, message, type });
@@ -60,6 +69,7 @@ function GirisForm() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        setResetCooldown(60);
         showNotification("6 haneli doğrulama kodu e-posta adresinize gönderildi.", "success");
       } else {
         showNotification(data.error || "Doğrulama kodu gönderilemedi.", "error");
@@ -244,12 +254,26 @@ function GirisForm() {
         </div>
       </section>
 
-      {/* Sağ Panel: Form */}
-      <section className="flex-1 flex flex-col justify-center items-center px-6 md:px-12 lg:px-16 bg-white dark:bg-slate-900 min-h-screen">
-        <div className="w-full max-w-[420px] flex flex-col justify-center flex-grow py-12">
+      {/* Sağ Panel: Sıcak Cam (Light-Glass) Form */}
+      <section className="flex-1 flex flex-col justify-center items-center px-6 md:px-12 lg:px-16 bg-gradient-to-br from-[#fdf8f6] via-white to-[#fffbeb] dark:bg-slate-900 min-h-screen">
+        <div className="w-full max-w-[440px] flex flex-col justify-center flex-grow py-10">
+          <div className="bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl border border-[#6b1d2f]/10 shadow-[0_20px_60px_rgba(97,0,0,0.06)] rounded-3xl p-6 sm:p-8">
+
+          {/* Giriş Yap / Kayıt Ol Segmentli Cam Geçiş Çubuğu */}
+          <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70 mb-6">
+            <span className="py-2 text-center text-xs font-extrabold rounded-xl bg-white text-[#6b1d2f] shadow-xs">
+              Giriş Yap
+            </span>
+            <Link
+              href="/kayit"
+              className="py-2 text-center text-xs font-bold rounded-xl text-slate-500 hover:text-[#6b1d2f] transition"
+            >
+              Kayıt Ol
+            </Link>
+          </div>
 
           {/* Logo + Marka */}
-          <div className="text-center mb-8">
+          <div className="text-center mb-6">
             <Link href="/" className="inline-flex flex-col items-center gap-3 group mb-4">
               <div className="relative">
                 <div className="w-20 h-20 rounded-3xl bg-[#6b1d2f] text-white flex items-center justify-center shadow-xl shadow-[#6b1d2f]/20 group-hover:scale-105 transition-all overflow-hidden p-2">
@@ -362,7 +386,7 @@ function GirisForm() {
           </form>
 
           {/* Kayıt linki & B2B Başvuru */}
-          <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center space-y-3">
+          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center space-y-2.5">
             <p className="text-xs text-slate-500">
               Henüz bir hesabınız yok mu?{" "}
               <Link className="text-[#6b1d2f] dark:text-rose-400 font-bold hover:underline" href="/kayit">
@@ -375,6 +399,7 @@ function GirisForm() {
                 B2B Bayilik Başvurusu Yap
               </Link>
             </p>
+          </div>
           </div>
         </div>
 
@@ -426,26 +451,77 @@ function GirisForm() {
                   />
                   <button
                     type="button"
-                    disabled={resetCodeSending}
+                    disabled={resetCodeSending || resetCooldown > 0}
                     onClick={handleSendResetCode}
                     className="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer border-none disabled:opacity-50"
                   >
-                    {resetCodeSending ? "Gönderiliyor..." : "Kod Gönder"}
+                    {resetCodeSending ? "Gönderiliyor..." : resetCooldown > 0 ? `Tekrar (${resetCooldown}s)` : "Kod Gönder"}
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">6 Haneli E-posta Doğrulama Kodu (veya Mevcut Şifre)</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  placeholder="E-postanıza gelen 6 haneli kod"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold tracking-[0.2em] text-slate-900 placeholder:tracking-normal focus:bg-white focus:border-[#6b1d2f] outline-none"
-                />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    6 Haneli Doğrulama Kodu (veya Mevcut Şifre)
+                  </label>
+                  {resetCode.length === 6 && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3 h-3" /> Kod Hazır
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-6 gap-2">
+                  {Array.from({ length: 6 }).map((_, idx) => {
+                    const digit = resetCode[idx] || "";
+                    const isComplete = resetCode.length === 6;
+                    return (
+                      <input
+                        key={idx}
+                        id={`pekefe-otp-${idx}`}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={digit}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\D/g, "");
+                          if (!raw) {
+                            const arr = resetCode.padEnd(6, " ").split("");
+                            arr[idx] = " ";
+                            setResetCode(arr.join("").replace(/\s+$/g, "").replace(/\s/g, ""));
+                            return;
+                          }
+                          if (raw.length > 1) {
+                            const pasted = raw.slice(0, 6);
+                            setResetCode(pasted);
+                            const nextEl = document.getElementById(`pekefe-otp-${Math.min(5, pasted.length - 1)}`);
+                            nextEl?.focus();
+                            return;
+                          }
+                          const chars = Array.from({ length: 6 }, (_, i) => resetCode[i] || "");
+                          chars[idx] = raw;
+                          const nextVal = chars.join("").slice(0, 6);
+                          setResetCode(nextVal);
+                          if (idx < 5) {
+                            document.getElementById(`pekefe-otp-${idx + 1}`)?.focus();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Backspace" && !digit && idx > 0) {
+                            document.getElementById(`pekefe-otp-${idx - 1}`)?.focus();
+                          }
+                        }}
+                        className={`h-12 text-center text-lg font-black rounded-xl border transition-all outline-none ${
+                          isComplete
+                            ? "border-emerald-500 bg-emerald-50/70 text-emerald-800 ring-2 ring-emerald-400/20"
+                            : digit
+                              ? "border-amber-500 bg-amber-50/40 text-slate-900 ring-2 ring-amber-400/20"
+                              : "border-slate-200 bg-slate-50/80 text-slate-900 focus:bg-white focus:border-[#6b1d2f] focus:ring-2 focus:ring-[#6b1d2f]/15"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="space-y-1.5">

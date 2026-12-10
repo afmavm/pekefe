@@ -1080,8 +1080,8 @@ export default function AdminLayout({
       <aside
         className={[
           "fixed md:relative z-50 md:z-auto shrink-0 no-print",
-          isCollapsed ? "w-[72px]" : "w-[240px]",
-          "bg-white border-r border-slate-200",
+          isCollapsed ? "w-[76px]" : "w-[248px]",
+          "bg-white/95 backdrop-blur-xl border-r border-slate-200/80 shadow-[4px_0_24px_rgba(15,23,42,0.03)]",
           "flex flex-col h-full",
           "transform transition-all duration-300 ease-in-out",
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
@@ -1199,7 +1199,7 @@ export default function AdminLayout({
                     <div key={item.name} className="relative group/tooltip">
                       <button
                         onClick={() => {
-                          if (isCollapsed) toggleSidebarCollapse();
+                          if (isCollapsed && item.subItems) toggleSidebarCollapse();
                           if (item.subItems) {
                             toggleItemExpand(item.name);
                           } else if (item.href) {
@@ -1208,21 +1208,28 @@ export default function AdminLayout({
                           }
                         }}
                         className={[
-                          "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150",
+                          "w-full flex items-center rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer",
+                          isCollapsed ? "justify-center p-2.5" : "justify-between px-3 py-2.5",
                           isParentActive
-                            ? "bg-orange-50 text-orange-600"
-                            : "text-slate-500 hover:bg-slate-50 hover:text-slate-700",
+                            ? isCollapsed
+                              ? "bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25"
+                              : "bg-orange-50/90 text-orange-600 ring-1 ring-orange-200/70"
+                            : "text-slate-500 hover:bg-slate-100/80 hover:text-slate-800",
                         ].join(" ")}
                       >
-                        <div className="flex items-center gap-3 min-w-0">
+                        <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 min-w-0"}`}>
                           <ItemIcon
                             className={[
                               "w-4 h-4 shrink-0",
-                              isParentActive ? "text-orange-500" : "text-slate-400",
+                              isParentActive
+                                ? isCollapsed
+                                  ? "text-white"
+                                  : "text-orange-500"
+                                : "text-slate-400 group-hover/tooltip:text-slate-700",
                             ].join(" ")}
                           />
                           {!isCollapsed && (
-                            <span className="truncate text-[13px]">{item.name}</span>
+                            <span className="truncate text-[13px] font-semibold">{item.name}</span>
                           )}
                         </div>
                         {!isCollapsed && item.subItems && (
@@ -1234,6 +1241,16 @@ export default function AdminLayout({
                           />
                         )}
                       </button>
+
+                      {/* Floating Hover Tooltip when Sidebar is Collapsed (Glassy Sidebar V10) */}
+                      {isCollapsed && (
+                        <div className="pointer-events-none opacity-0 group-hover/tooltip:opacity-100 translate-x-1 group-hover/tooltip:translate-x-0 transition-all duration-150 fixed md:absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 z-[60] w-max max-w-[210px] bg-slate-900/95 backdrop-blur-md text-white px-3 py-2 rounded-xl shadow-xl border border-white/10">
+                          <div className="text-xs font-bold leading-tight">{item.name}</div>
+                          {item.description && (
+                            <div className="text-[10px] text-slate-300 mt-0.5 leading-snug">{item.description}</div>
+                          )}
+                        </div>
+                      )}
 
                       {/* Sub-items */}
                       {!isCollapsed && item.subItems && (

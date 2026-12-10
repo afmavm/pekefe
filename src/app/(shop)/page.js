@@ -518,6 +518,7 @@ export default function Home() {
               image={p.image}
               tag={p.tag}
               stock={p.stock}
+              createdAt={p.createdAt}
               onAddToCart={(selectedVar) => {
                 const effectivePrice =
                   parseNumericPrice(selectedVar?.price) ||

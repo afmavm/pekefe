@@ -136,6 +136,7 @@ export function ProductCard(props) {
   const image = props.image || p.image;
   const tag = props.tag || p.tag;
   const stock = props.stock ?? p.stock;
+  const createdAt = props.createdAt || p.createdAt;
   const onAddToCart = props.onAddToCart;
   const className = props.className || "";
 
@@ -240,8 +241,24 @@ export function ProductCard(props) {
           className="block w-full aspect-square bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 relative group/img shadow-xs cursor-pointer"
         >
           
-          {/* Top Left: Badges (Badge 1 & Badge 2 & Tag) */}
+          {/* Top Left: Auto 14-Day NEW Badge & Custom Badges */}
           <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5 max-w-[70%] pointer-events-none">
+            {(() => {
+              const createdTs = createdAt ? new Date(createdAt).getTime() : NaN;
+              const ageMs = Number.isFinite(createdTs) ? Date.now() - createdTs : Infinity;
+              const isNewAuto =
+                !isOutOfStock &&
+                ageMs >= 0 &&
+                ageMs <= 14 * 24 * 60 * 60 * 1000 &&
+                !/^yeni$/i.test(String(finalBadge1 || "").trim()) &&
+                !/^yeni$/i.test(String(finalBadge2 || "").trim());
+              return isNewAuto ? (
+                <span className="bg-emerald-600 text-white font-black text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
+                  YENİ
+                </span>
+              ) : null;
+            })()}
             {finalBadge1 && (
               <span className="bg-amber-500 text-amber-950 font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md backdrop-blur-xs uppercase tracking-wider truncate">
                 {finalBadge1}

@@ -194,6 +194,9 @@ export default function CariPage() {
   // Active Detail Account
   const [activeAccount, setActiveAccount] = useState<CurrentAccount | null>(null);
   const [activeTab, setActiveTab] = useState<"general" | "commercial" | "ledger" | "orders" | "files" | "audit">("general");
+  const [commLoading, setCommLoading] = useState<string | null>(null);
+  const commInFlightRef = useRef(false);
+  const lastCommSentRef = useRef<Record<string, number>>({});
 
   // Muhasebe modu: /muhasebe/cari (view parametresi yok)
   // CRM modu: /admin/dealers?view=general veya ?view=b2b
@@ -1749,9 +1752,10 @@ export default function CariPage() {
   };
 
 
-  // Statement notifications triggering
+  // Statement notifications triggering (çift tıklama ve peş peşe istek korumalı)
   const triggerCommunication = async (action: "mutabakat" | "sms" | "email" | "whatsapp") => {
     if (!activeAccount) return;
+    if (commInFlightRef.current) return;
 
     // WhatsApp özel işlemi
     if (action === "whatsapp") {
@@ -1761,6 +1765,8 @@ export default function CariPage() {
         return;
       }
 
+      commInFlightRef.current = true;
+      setCommLoading("whatsapp");
       const tid = toast.loading("WhatsApp gönderiliyor...");
       try {
         const numericBalance = Number(activeAccount.balance || 0);
@@ -1801,30 +1807,55 @@ export default function CariPage() {
       } catch {
         toast.dismiss(tid);
         toast.error("WhatsApp bağlantısı kurulamadı.");
+      } finally {
+        commInFlightRef.current = false;
+        setCommLoading(null);
       }
       return;
     }
 
-    toast.loading("Talep gönderiliyor...");
-    fetch(`/api/accounting/current-accounts/${activeAccount.id}/actions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action })
-    })
-      .then(res => res.json())
-      .then(resData => {
-        toast.dismiss();
-        if (resData.error) {
-          toast.error(resData.error);
-        } else {
-          toast.success(resData.message || "İşlem başarıyla tamamlandı.");
-          fetchActiveDetails(activeAccount.id);
-        }
-      })
-      .catch(() => {
-        toast.dismiss();
-        toast.error("İletişim isteği başarısız oldu.");
+    // Peş peşe aynı hesaba tekrar mutabakat/e-posta gönderimini engelle (15 sn)
+    const cooldownKey = `${activeAccount.id}:${action}`;
+    const lastSentAt = lastCommSentRef.current[cooldownKey] || 0;
+    const elapsedMs = Date.now() - lastSentAt;
+    if (elapsedMs < 15000) {
+      const waitSec = Math.ceil((15000 - elapsedMs) / 1000);
+      toast.info(`Bu işlem az önce gönderildi. Tekrar göndermek için ${waitSec} sn bekleyin.`);
+      return;
+    }
+
+    commInFlightRef.current = true;
+    setCommLoading(action);
+    const tid = toast.loading(action === "mutabakat" ? "Mutabakat gönderiliyor..." : "Talep gönderiliyor...");
+    try {
+      const res = await fetch(`/api/accounting/current-accounts/${activeAccount.id}/actions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
       });
+      const rawText = await res.text();
+      let resData: any = {};
+      try {
+        resData = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        resData = { error: `Sunucu beklenmeyen yanıt döndürdü (HTTP ${res.status}).` };
+      }
+
+      toast.dismiss(tid);
+      if (!res.ok || resData.error) {
+        toast.error(resData.error || `İletişim isteği başarısız oldu (HTTP ${res.status}).`);
+      } else {
+        lastCommSentRef.current[cooldownKey] = Date.now();
+        toast.success(resData.message || "İşlem başarıyla tamamlandı.");
+        fetchActiveDetails(activeAccount.id);
+      }
+    } catch {
+      toast.dismiss(tid);
+      toast.error("İletişim isteği başarısız oldu. Lütfen birkaç saniye sonra tekrar deneyin.");
+    } finally {
+      commInFlightRef.current = false;
+      setCommLoading(null);
+    }
   };
 
 
@@ -2316,22 +2347,35 @@ export default function CariPage() {
                   <div className="flex items-center gap-1.5 flex-wrap shrink-0">
                     {!isMuhasebeMod && (
                       <>
-                        <button 
-                          onClick={() => triggerCommunication("whatsapp")} 
-                          className="px-2.5 py-1.5 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                        <button
+                          type="button"
+                          disabled={commLoading !== null}
+                          onClick={() => triggerCommunication("whatsapp")}
+                          className="px-2.5 py-1.5 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           title="WhatsApp Gönder"
                         >
-                          <svg className="w-3.5 h-3.5 fill-emerald-600" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.453L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.963C16.578 1.98 14.116.953 11.488.953c-5.447 0-9.875 4.377-9.879 9.807-.002 1.764.467 3.49 1.357 5.021l-.993 3.627 3.71-.973zm12.1-4.708c-.329-.164-1.94-.954-2.242-1.064-.301-.11-.52-.164-.738.164-.219.329-.848 1.064-1.039 1.283-.192.219-.384.246-.712.082-1.341-.67-2.316-1.127-3.082-2.433-.204-.349-.074-.538.087-.698.145-.144.329-.383.493-.574.164-.192.219-.329.329-.548.11-.219.055-.411-.027-.575-.082-.164-.738-1.78-.997-2.41-.258-.613-.52-.53-.712-.54l-.616-.01c-.219 0-.575.082-.876.411-.301.329-1.147 1.122-1.147 2.733 0 1.61 1.174 3.167 1.339 3.387.164.22 2.307 3.523 5.59 4.946.78.339 1.39.541 1.866.692.784.248 1.498.213 2.062.129.629-.094 1.94-.793 2.214-1.56.274-.767.274-1.423.192-1.56-.082-.137-.301-.219-.629-.383z"/>
-                          </svg>
+                          {commLoading === "whatsapp" ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+                          ) : (
+                            <svg className="w-3.5 h-3.5 fill-emerald-600" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.453L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.963C16.578 1.98 14.116.953 11.488.953c-5.447 0-9.875 4.377-9.879 9.807-.002 1.764.467 3.49 1.357 5.021l-.993 3.627 3.71-.973zm12.1-4.708c-.329-.164-1.94-.954-2.242-1.064-.301-.11-.52-.164-.738.164-.219.329-.848 1.064-1.039 1.283-.192.219-.384.246-.712.082-1.341-.67-2.316-1.127-3.082-2.433-.204-.349-.074-.538.087-.698.145-.144.329-.383.493-.574.164-.192.219-.329.329-.548.11-.219.055-.411-.027-.575-.082-.164-.738-1.78-.997-2.41-.258-.613-.52-.53-.712-.54l-.616-.01c-.219 0-.575.082-.876.411-.301.329-1.147 1.122-1.147 2.733 0 1.61 1.174 3.167 1.339 3.387.164.22 2.307 3.523 5.59 4.946.78.339 1.39.541 1.866.692.784.248 1.498.213 2.062.129.629-.094 1.94-.793 2.214-1.56.274-.767.274-1.423.192-1.56-.082-.137-.301-.219-.629-.383z"/>
+                            </svg>
+                          )}
                           WhatsApp
                         </button>
-                        <button 
-                          onClick={() => triggerCommunication("mutabakat")} 
-                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                        <button
+                          type="button"
+                          disabled={commLoading !== null}
+                          onClick={() => triggerCommunication("mutabakat")}
+                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           title="Mutabakat Gönder"
                         >
-                          <Mail className="w-3.5 h-3.5 text-slate-500" /> Mutabakat
+                          {commLoading === "mutabakat" ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-500" />
+                          ) : (
+                            <Mail className="w-3.5 h-3.5 text-slate-500" />
+                          )}
+                          {commLoading === "mutabakat" ? "Gönderiliyor..." : "Mutabakat"}
                         </button>
                         <button
                           onClick={() => handleEkstrePrint(false)}

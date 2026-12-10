@@ -21,6 +21,8 @@ import { emailNotificationService } from "@/lib/email-notification-service";
  */
 
 // Tüm desteklenen işlem tipleri ve bakiye etkileri
+const recentCommLocks = new Map<string, number>();
+
 const ACTION_CONFIG: Record<string, { label: string; balanceMultiplier: number; type: string }> = {
   tahsilat:       { label: "Tahsilat",        balanceMultiplier: -1, type: "TAHSILAT" },
   ödeme:          { label: "Ödeme",           balanceMultiplier: +1, type: "ODEME" },
@@ -105,6 +107,26 @@ export async function POST(
       };
 
       if (action === "mutabakat" || action === "email") {
+        const lockKey = `${accountId}:${action}`;
+        const prevTs = recentCommLocks.get(lockKey) || 0;
+        const diffMs = Date.now() - prevTs;
+        if (diffMs < 15000) {
+          const waitSec = Math.ceil((15000 - diffMs) / 1000);
+          return NextResponse.json(
+            {
+              error: `Bu cari hesap için az önce ${action === "mutabakat" ? "mutabakat" : "ekstre"} gönderildi. Lütfen ${waitSec} saniye bekleyin.`,
+            },
+            { status: 429 }
+          );
+        }
+        recentCommLocks.set(lockKey, Date.now());
+        if (recentCommLocks.size > 500) {
+          const cutoff = Date.now() - 60000;
+          for (const [k, v] of recentCommLocks.entries()) {
+            if (v < cutoff) recentCommLocks.delete(k);
+          }
+        }
+
         if (!account.email) {
           return NextResponse.json({ 
             error: "Cari hesaba tanımlı bir e-posta adresi bulunamadı. Lütfen önce e-posta adresi giriniz." 

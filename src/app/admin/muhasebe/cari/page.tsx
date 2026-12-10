@@ -195,6 +195,8 @@ export default function CariPage() {
   const [activeAccount, setActiveAccount] = useState<CurrentAccount | null>(null);
   const [activeTab, setActiveTab] = useState<"general" | "commercial" | "ledger" | "orders" | "files" | "audit">("general");
   const [commLoading, setCommLoading] = useState<string | null>(null);
+  const [ekstreMenuOpen, setEkstreMenuOpen] = useState(false);
+  const ekstreMenuTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commInFlightRef = useRef(false);
   const lastCommSentRef = useRef<Record<string, number>>({});
 
@@ -658,8 +660,11 @@ export default function CariPage() {
   };
 
   const handleEkstreExcel = () => {
-    if (!ekstreData || !activeAccount) return;
-    const rows: any[] = ekstreData.rows || [];
+    if (!ekstreData || !activeAccount) {
+      toast.error("Ekstre verisi henüz yüklenmedi. Lütfen bekleyin.");
+      return;
+    }
+    const rows: any[] = getSortedEkstreRows(ekstreData.rows || []);
     const s = ekstreData.summary || {};
     const now = new Date().toLocaleString("tr-TR");
     const sep = ";";
@@ -699,7 +704,158 @@ export default function CariPage() {
     a.download = `ekstre_${activeAccount.cariKod || activeAccount.id}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Excel dosyas\u0131 indirildi.");
+    toast.success("Excel dosyası indirildi.");
+  };
+
+  const handleEkstrePdf = () => {
+    if (!ekstreData || !activeAccount) {
+      toast.error("Ekstre verisi henüz yüklenmedi. Lütfen bekleyin.");
+      return;
+    }
+    const tr = (str: any) =>
+      String(str ?? "-")
+        .replace(/ğ/g, "g").replace(/Ğ/g, "G")
+        .replace(/ü/g, "u").replace(/Ü/g, "U")
+        .replace(/ş/g, "s").replace(/Ş/g, "S")
+        .replace(/ı/g, "i").replace(/İ/g, "I")
+        .replace(/ö/g, "o").replace(/Ö/g, "O")
+        .replace(/ç/g, "c").replace(/Ç/g, "C");
+
+    const rows: any[] = getSortedEkstreRows(ekstreData.rows || []);
+    const s = ekstreData.summary || {};
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pageW = 210;
+    const margin = 14;
+    let y = 16;
+
+    // Header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(97, 0, 0);
+    doc.text(tr(companyPrintInfo?.companyName || companyPrintInfo?.siteName || "PEKEFE ISPIR YORESEL URUNLER"), margin, y);
+    doc.setFontSize(10);
+    doc.setTextColor(71, 85, 105);
+    doc.text("CARI HESAP EKSTRESI", pageW - margin, y, { align: "right" });
+    y += 5;
+    doc.setDrawColor(226, 232, 240);
+    doc.line(margin, y, pageW - margin, y);
+    y += 6;
+
+    // Account Info
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(30, 41, 59);
+    doc.text(`Cari Unvan : ${tr(activeAccount.name)}`, margin, y);
+    doc.text(`Tarih : ${tr(new Date().toLocaleDateString("tr-TR"))}`, pageW - margin, y, { align: "right" });
+    y += 5;
+    doc.text(`Cari Kod   : ${tr(activeAccount.cariKod || "-")}`, margin, y);
+    doc.text(`VKN / TCKN : ${tr(activeAccount.taxNo || activeAccount.tckn || "-")}`, pageW - margin, y, { align: "right" });
+    y += 5;
+    doc.text(`Iletisim   : ${tr([activeAccount.phone, activeAccount.email].filter(Boolean).join(" | ") || "-")}`, margin, y);
+    y += 7;
+
+    // Summary Box
+    doc.setFillColor(248, 250, 252);
+    doc.rect(margin, y, pageW - margin * 2, 14, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    const colW = (pageW - margin * 2) / 3;
+    const totalDebit = Number(s.totalDebit || 0);
+    const totalCredit = Number(s.totalCredit || 0);
+    const currentBalance = Number(s.currentBalance ?? activeAccount.balance ?? 0);
+    doc.setTextColor(185, 28, 28);
+    doc.text(`Toplam Borc: ${totalDebit.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL`, margin + 3, y + 8.5);
+    doc.setTextColor(21, 128, 61);
+    doc.text(`Toplam Alacak: ${totalCredit.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL`, margin + colW + 3, y + 8.5);
+    doc.setTextColor(15, 23, 42);
+    const balLabel = currentBalance > 0 ? "Borclu" : currentBalance < 0 ? "Alacakli" : "Mutabik";
+    doc.text(
+      `Net Bakiye: ${Math.abs(currentBalance).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL (${balLabel})`,
+      margin + colW * 2 + 3,
+      y + 8.5
+    );
+    y += 20;
+
+    // Table Header
+    const drawTableHeader = () => {
+      doc.setFillColor(30, 41, 59);
+      doc.rect(margin, y, pageW - margin * 2, 7, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Tarih", margin + 2, y + 4.8);
+      doc.text("Tur", margin + 24, y + 4.8);
+      doc.text("Aciklama", margin + 48, y + 4.8);
+      doc.text("Borc", margin + 128, y + 4.8, { align: "right" });
+      doc.text("Alacak", margin + 154, y + 4.8, { align: "right" });
+      doc.text("Bakiye", pageW - margin - 2, y + 4.8, { align: "right" });
+      y += 9;
+    };
+
+    drawTableHeader();
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(30, 41, 59);
+
+    if (rows.length === 0) {
+      doc.text("Bu cari hesap icin hareket kaydi bulunmamaktadir.", margin + 2, y + 2);
+    } else {
+      rows.forEach((row, idx) => {
+        if (y > 276) {
+          doc.addPage();
+          y = 16;
+          drawTableHeader();
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8);
+          doc.setTextColor(30, 41, 59);
+        }
+        if (idx % 2 === 1) {
+          doc.setFillColor(248, 250, 252);
+          doc.rect(margin, y - 4, pageW - margin * 2, 6.5, "F");
+        }
+        const dateStr = row.date ? new Date(row.date).toLocaleDateString("tr-TR") : "-";
+        const descStr = tr(row.description || "-").slice(0, 38);
+        doc.text(dateStr, margin + 2, y);
+        doc.text(tr(row.type || "-").slice(0, 14), margin + 24, y);
+        doc.text(descStr, margin + 48, y);
+        doc.text(row.debit > 0 ? Number(row.debit).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) : "-", margin + 128, y, { align: "right" });
+        doc.text(row.credit > 0 ? Number(row.credit).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) : "-", margin + 154, y, { align: "right" });
+        doc.text(Number(row.runningBalance || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }), pageW - margin - 2, y, { align: "right" });
+        y += 6.5;
+      });
+    }
+
+    const fileName = `ekstre_${activeAccount.cariKod || activeAccount.id}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    doc.save(fileName);
+    toast.success("PDF ekstre indirildi.");
+  };
+
+  const handleEkstreWhatsAppSummary = () => {
+    if (!activeAccount) return;
+    const phone = activeAccount.phone?.replace(/[^0-9]/g, "");
+    if (!phone || phone.length < 10) {
+      toast.error("Bu cari hesap için geçerli bir telefon numarası yok.");
+      return;
+    }
+    const normalizedPhone = phone.startsWith("90") ? phone : `90${phone.replace(/^0/, "")}`;
+    const s = ekstreData?.summary || {};
+    const totalDebit = Number(s.totalDebit ?? activeAccount.totalDebit ?? 0);
+    const totalCredit = Number(s.totalCredit ?? activeAccount.totalCredit ?? 0);
+    const bal = Number(s.currentBalance ?? activeAccount.balance ?? 0);
+    const balStatus = bal > 0 ? "Borçlu" : bal < 0 ? "Alacaklı" : "Mutabık";
+    const cariCode = activeAccount.cariKod ? ` (${activeAccount.cariKod})` : "";
+    const msg = [
+      `Sayın ${activeAccount.name},`,
+      `PEKEFE Cari Hesap Ekstre Özetiniz${cariCode}:`,
+      `• Toplam Borç: ${totalDebit.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL`,
+      `• Toplam Alacak: ${totalCredit.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL`,
+      `• Net Bakiye: ${Math.abs(bal).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL (${balStatus})`,
+      `Tarih: ${new Date().toLocaleDateString("tr-TR")}`,
+      `İyi çalışmalar dileriz.`,
+      `_PEKEFE E-Ticaret_`,
+    ].join("\n");
+    window.open(`https://wa.me/${normalizedPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    toast.success("💬 WhatsApp ekstre özeti açıldı.");
   };
 
   const handlePrintReceipt = (data: any, account: any) => {
@@ -2387,13 +2543,90 @@ export default function CariPage() {
                           )}
                           {commLoading === "mutabakat" ? "Gönderiliyor..." : "Mutabakat"}
                         </button>
-                        <button
-                          onClick={() => handleEkstrePrint(false)}
-                          className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                          title="Cari Hesap Ekstresi Yazdır"
+                        <div
+                          className="relative"
+                          onMouseEnter={() => {
+                            if (ekstreMenuTimerRef.current) clearTimeout(ekstreMenuTimerRef.current);
+                            setEkstreMenuOpen(true);
+                          }}
+                          onMouseLeave={() => {
+                            ekstreMenuTimerRef.current = setTimeout(() => setEkstreMenuOpen(false), 160);
+                          }}
                         >
-                          <Printer className="w-3.5 h-3.5 text-slate-500" /> Ekstre
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => setEkstreMenuOpen((prev) => !prev)}
+                            className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                            title="Cari Hesap Ekstresi İşlemleri"
+                            aria-expanded={ekstreMenuOpen}
+                          >
+                            <Printer className="w-3.5 h-3.5 text-slate-500" />
+                            Ekstre
+                            <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform ${ekstreMenuOpen ? "rotate-90" : ""}`} />
+                          </button>
+
+                          {ekstreMenuOpen && (
+                            <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 text-left animate-in fade-in zoom-in-95 duration-150">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEkstreMenuOpen(false);
+                                  handleEkstrePrint(false);
+                                }}
+                                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <Printer className="w-3.5 h-3.5 text-slate-500" />
+                                Yazdır
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEkstreMenuOpen(false);
+                                  handleEkstrePdf();
+                                }}
+                                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <FileText className="w-3.5 h-3.5 text-rose-500" />
+                                PDF Olarak Kaydet
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEkstreMenuOpen(false);
+                                  handleEkstreExcel();
+                                }}
+                                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <Download className="w-3.5 h-3.5 text-emerald-600" />
+                                Excel Olarak Kaydet
+                              </button>
+                              <div className="my-1 border-t border-slate-100" />
+                              <button
+                                type="button"
+                                disabled={commLoading !== null}
+                                onClick={() => {
+                                  setEkstreMenuOpen(false);
+                                  triggerCommunication("email");
+                                }}
+                                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
+                              >
+                                <Mail className="w-3.5 h-3.5 text-sky-600" />
+                                E-posta Gönder
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEkstreMenuOpen(false);
+                                  handleEkstreWhatsAppSummary();
+                                }}
+                                className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                                WhatsApp Özet Gönder
+                              </button>
+                            </div>
+                          )}
+                        </div>
                         <button 
                           onClick={openEditModal} 
                           className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer"

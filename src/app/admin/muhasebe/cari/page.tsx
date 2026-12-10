@@ -1770,10 +1770,20 @@ export default function CariPage() {
       const tid = toast.loading("WhatsApp gönderiliyor...");
       try {
         const numericBalance = Number(activeAccount.balance || 0);
+        const cariCode = activeAccount.cariKod || (activeAccount as any).code || "";
+        const codePart = cariCode ? ` (${cariCode})` : "";
+        const absFormatted = Math.abs(numericBalance).toLocaleString("tr-TR", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+        const balanceStatusText =
+          numericBalance < 0
+            ? `${absFormatted} TL (Alacaklı)`
+            : `0,00 TL (Mutabık)`;
         const customMessage =
           numericBalance > 0
             ? undefined
-            : `Sayın ${activeAccount.name}, PEKEFE cari hesabınız (${activeAccount.code}) hakkında bilgi paylaşmak isteriz. Güncel bakiyeniz: ${numericBalance.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL. İyi çalışmalar dileriz.\n_PEKEFE E-Ticaret_`;
+            : `Sayın ${activeAccount.name}, PEKEFE cari hesabınız${codePart} hakkında bilgi paylaşmak isteriz. Güncel bakiyeniz: ${balanceStatusText}. İyi çalışmalar dileriz.\n_PEKEFE E-Ticaret_`;
 
         const res = await fetch("/api/notifications/whatsapp", {
           method: "POST",

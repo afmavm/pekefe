@@ -9,6 +9,7 @@ import { addToCart } from "@/utils/cartStorage";
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { DealSection } from "@/components/home/DealSection";
 import { IspirBundlesSection } from "@/components/home/IspirBundlesSection";
+import { CategoryMedallionStrip } from "@/components/home/CategoryMedallionStrip";
 
 const CATEGORY_ORDER = [
   "Pekmez Çeşitleri",
@@ -387,11 +388,11 @@ export default function Home() {
       {/* ─── 1. HERO SECTION (Cinematic Image Slider) ─── */}
       <HeroSlider />
 
-      {/* ─── 2. QUICK CATEGORY & TRUST BAR (Hibrit Huni — Alıma Hazır Ziyaretçi İçin Hızlı Erişim) ─── */}
-      <section className="bg-white border-b border-outline-variant/15 relative z-20">
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-4 md:py-5 space-y-3">
+      {/* ─── 2. QUICK CATEGORY & TRUST BAR (Hibrit Huni — Başlığa Özel Mikro-Animasyonlu Medalyonlar) ─── */}
+      <section className="bg-[#FDFBF7] border-b border-outline-variant/15 relative z-20">
+        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-4 md:py-5 space-y-4">
           {/* Trust micro-bar */}
-          <div className="flex flex-wrap items-center justify-center md:justify-between gap-x-6 gap-y-2 text-[11px] sm:text-xs font-semibold text-on-surface-variant">
+          <div className="flex flex-wrap items-center justify-center md:justify-between gap-x-6 gap-y-2 text-[11px] sm:text-xs font-semibold text-on-surface-variant pb-3 border-b border-outline-variant/10">
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
               <span className="inline-flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px] text-secondary">local_shipping</span>
@@ -416,28 +417,12 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Quick Category Pills */}
-          {categories.length > 1 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {categories.map((cat) => (
-                <button
-                  key={cat.name}
-                  type="button"
-                  onClick={() => handleQuickCategoryJump(cat.name)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                    activeCategory === cat.name
-                      ? "bg-primary text-white border-primary shadow-xs"
-                      : "bg-surface-container-low text-on-surface-variant border-outline-variant/25 hover:border-primary/40 hover:text-primary"
-                  }`}
-                >
-                  {cat.name}
-                  <span className={`ml-1.5 text-[10px] ${activeCategory === cat.name ? "text-white/80" : "text-on-surface-variant/60"}`}>
-                    {cat.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Bespoke Artisanal Category Medallions */}
+          <CategoryMedallionStrip
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelect={handleQuickCategoryJump}
+          />
         </div>
       </section>
 

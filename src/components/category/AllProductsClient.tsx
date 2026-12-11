@@ -12,6 +12,7 @@ import {
   type CategoryRecord,
 } from "@/lib/category-utils";
 import { Search, SlidersHorizontal, ArrowRight, PackageCheck, ChevronDown } from "lucide-react";
+import { CategoryMiniIcon } from "@/components/ui/PekefeArtisanIcons";
 
 interface AllProductsClientProps {
   initialProducts: any[];
@@ -235,7 +236,7 @@ export default function AllProductsClient({
             </button>
           </div>
 
-          {/* Mobil Ana Kategori Hapları (Ürün Sayılı) */}
+          {/* Mobil Ana Kategori Hapları (PEKEFE Özel Çift Tonlu İkonlu) */}
           <div
             className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4"
             style={{ scrollbarWidth: "none" }}
@@ -243,13 +244,16 @@ export default function AllProductsClient({
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                 selectedCategoryId === "all"
-                  ? "bg-[#5D1924] text-white border-[#5D1924]"
-                  : "bg-white text-stone-700 border-stone-200"
+                  ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-xs"
+                  : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20"
               }`}
             >
-              Tüm Ürünler ({safeProducts.length})
+              <span className={`w-6 h-6 rounded-full flex items-center justify-center ${selectedCategoryId === "all" ? "bg-white/15" : "bg-[#FAF0E2]"}`}>
+                <CategoryMiniIcon name="Tümü" isActive={selectedCategoryId === "all"} className="w-3.5 h-3.5" />
+              </span>
+              <span>Tüm Ürünler ({safeProducts.length})</span>
             </button>
             {mainCategories.map((cat) => {
               const subs = getSubCategories(cat.id);
@@ -262,13 +266,16 @@ export default function AllProductsClient({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#5D1924] text-white border-[#5D1924]"
-                      : "bg-white text-stone-700 border-stone-200"
+                      ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-xs"
+                      : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20"
                   }`}
                 >
-                  {cat.name} ({count})
+                  <span className={`w-6 h-6 rounded-full flex items-center justify-center ${isSelected ? "bg-white/15" : "bg-[#FAF0E2]"}`}>
+                    <CategoryMiniIcon name={cat.name} isActive={isSelected} className="w-3.5 h-3.5" />
+                  </span>
+                  <span>{cat.name} ({count})</span>
                 </button>
               );
             })}
@@ -355,17 +362,22 @@ export default function AllProductsClient({
                 <button
                   type="button"
                   onClick={() => setSelectedCategoryId("all")}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`group w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                     selectedCategoryId === "all"
-                      ? "bg-[#5D1924] text-white"
-                      : "text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                      ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white shadow-xs"
+                      : "text-stone-700 dark:text-stone-300 hover:bg-[#FAF5EC] dark:hover:bg-stone-800"
                   }`}
                 >
-                  <span>Tüm Ürünler</span>
+                  <span className="inline-flex items-center gap-2.5">
+                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${selectedCategoryId === "all" ? "bg-white/15" : "bg-[#FAF0E2]"}`}>
+                      <CategoryMiniIcon name="Tümü" isActive={selectedCategoryId === "all"} className="w-4 h-4" />
+                    </span>
+                    <span>Tüm Ürünler</span>
+                  </span>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded-full ${
+                    className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                       selectedCategoryId === "all"
-                        ? "bg-white/20 text-white"
+                        ? "bg-[#FED488] text-[#4E050E]"
                         : "bg-stone-100 dark:bg-stone-800 text-stone-500"
                     }`}
                   >
@@ -391,19 +403,24 @@ export default function AllProductsClient({
                               setExpandedMainIds((prev) => ({ ...prev, [cat.id]: true }));
                             }
                           }}
-                          className={`flex-1 flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                          className={`group flex-1 flex items-center justify-between text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                             isActive
-                              ? "bg-[#5D1924] text-white"
+                              ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white shadow-xs"
                               : hasActiveChild
-                              ? "bg-[#5D1924]/10 text-[#5D1924]"
-                              : "text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                              ? "bg-[#FAF0E2] text-[#5D1924]"
+                              : "text-stone-700 dark:text-stone-300 hover:bg-[#FAF5EC] dark:hover:bg-stone-800"
                           }`}
                         >
-                          <span className="truncate pr-2">{cat.name}</span>
+                          <span className="inline-flex items-center gap-2.5 min-w-0 pr-2">
+                            <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${isActive ? "bg-white/15" : "bg-[#FAF0E2]"}`}>
+                              <CategoryMiniIcon name={cat.name} isActive={isActive} className="w-4 h-4" />
+                            </span>
+                            <span className="truncate">{cat.name}</span>
+                          </span>
                           <span
-                            className={`text-[11px] px-1.5 py-0.5 rounded-full shrink-0 ${
+                            className={`text-[11px] px-1.5 py-0.5 rounded-full shrink-0 font-bold ${
                               isActive
-                                ? "bg-white/20 text-white"
+                                ? "bg-[#FED488] text-[#4E050E]"
                                 : "bg-stone-100 dark:bg-stone-800 text-stone-500"
                             }`}
                           >

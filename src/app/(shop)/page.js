@@ -10,6 +10,16 @@ import { HeroSlider } from "@/components/home/HeroSlider";
 import { DealSection } from "@/components/home/DealSection";
 import { IspirBundlesSection } from "@/components/home/IspirBundlesSection";
 import { CategoryMedallionStrip } from "@/components/home/CategoryMedallionStrip";
+import {
+  ExpressCargoIcon,
+  ProtectedShippingIcon,
+  IspirOriginSunIcon,
+  CraftStepsIcon,
+  SeasonCalendarIcon,
+  MicroclimateIcon,
+  QualityStandardIcon,
+  CategoryMiniIcon,
+} from "@/components/ui/PekefeArtisanIcons";
 
 const CATEGORY_ORDER = [
   "Pekmez Çeşitleri",
@@ -391,29 +401,44 @@ export default function Home() {
       {/* ─── 2. QUICK CATEGORY & TRUST BAR (Hibrit Huni — Başlığa Özel Mikro-Animasyonlu Medalyonlar) ─── */}
       <section className="bg-[#FDFBF7] border-b border-outline-variant/15 relative z-20">
         <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-4 md:py-5 space-y-4">
-          {/* Trust micro-bar */}
-          <div className="flex flex-wrap items-center justify-center md:justify-between gap-x-6 gap-y-2 text-[11px] sm:text-xs font-semibold text-on-surface-variant pb-3 border-b border-outline-variant/10">
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-secondary">local_shipping</span>
-                Hafta İçi 15:00&apos;e Kadar Aynı Gün Kargo
+          {/* Trust micro-bar — PEKEFE Özel Çift Tonlu Güven Rozetleri */}
+          <div className="flex flex-wrap items-center justify-center md:justify-between gap-x-4 gap-y-2.5 text-[11px] sm:text-xs font-semibold text-on-surface-variant pb-3.5 border-b border-outline-variant/10">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-2">
+              <span className="group inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#8B5E3C]/15 shadow-[0_1px_4px_rgba(97,0,0,0.03)] hover:border-[#9A4E10]/35 transition-all">
+                <span className="w-7 h-7 rounded-full bg-[#FBF0DF] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+                  <ExpressCargoIcon className="w-4 h-4" />
+                </span>
+                <span className="text-[#4A2F26] font-bold">Hafta İçi 15:00&apos;e Kadar Aynı Gün Kargo</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-secondary">inventory_2</span>
-                5.000 TL Üzeri Ücretsiz &amp; Korumalı Kargo
+
+              <span className="group inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#8B5E3C]/15 shadow-[0_1px_4px_rgba(97,0,0,0.03)] hover:border-[#9A4E10]/35 transition-all">
+                <span className="w-7 h-7 rounded-full bg-[#F7ECE0] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+                  <ProtectedShippingIcon className="w-4 h-4" />
+                </span>
+                <span className="text-[#4A2F26] font-bold">5.000 TL Üzeri Ücretsiz &amp; Korumalı Kargo</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-secondary">wb_sunny</span>
-                Doğrudan Erzurum İspir Üreticisinden
+
+              <span className="group pekefe-medallion-pekmez inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#8B5E3C]/15 shadow-[0_1px_4px_rgba(97,0,0,0.03)] hover:border-[#8B1D2C]/35 transition-all">
+                <span className="w-7 h-7 rounded-full bg-[#F8E8EA] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+                  <IspirOriginSunIcon className="w-4 h-4" />
+                </span>
+                <span className="text-[#4A2F26] font-bold">Doğrudan Erzurum İspir Üreticisinden</span>
               </span>
             </div>
+
             <button
               type="button"
               onClick={() => handleQuickCategoryJump("Tümü")}
-              className="hidden lg:inline-flex items-center gap-1 text-primary font-bold hover:underline cursor-pointer"
+              className="group relative overflow-hidden hidden lg:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#7A1422] to-[#5D0B16] text-white text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
             >
-              Tüm Ürünlere İn ({products.length})
-              <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+              <span className="pekefe-medallion-sheen" />
+              <span className="relative z-10">Tüm Ürünlere İn</span>
+              <span className="relative z-10 px-1.5 py-0.5 rounded-full bg-[#FED488] text-[#4E050E] text-[10px] font-extrabold leading-none">
+                {products.length}
+              </span>
+              <span className="relative z-10 material-symbols-outlined text-[15px] transition-transform duration-300 group-hover:translate-y-0.5">
+                arrow_downward
+              </span>
             </button>
           </div>
 
@@ -495,29 +520,46 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Category Filter Tabs — Özel Çift Tonlu İkonlu Zanaat Hapları */}
         {categories.length > 1 && (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat.name}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(cat.name);
-                  setShowAllProducts(false);
-                }}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
-                  activeCategory === cat.name
-                    ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-white text-on-surface-variant border-outline-variant/30 hover:border-primary/40 hover:text-primary"
-                }`}
-              >
-                {cat.name}
-                <span className={`ml-1.5 text-[11px] ${activeCategory === cat.name ? "text-white/80" : "text-on-surface-variant/60"}`}>
-                  ({cat.count})
-                </span>
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {categories.map((cat) => {
+              const isAct = activeCategory === cat.name;
+              return (
+                <button
+                  key={cat.name}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat.name);
+                    setShowAllProducts(false);
+                  }}
+                  className={`group relative overflow-hidden inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-all duration-300 cursor-pointer ${
+                    isAct
+                      ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-[0_6px_16px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
+                      : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20 hover:border-[#610000]/45 hover:text-[#610000] hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(97,0,0,0.03)]"
+                  }`}
+                >
+                  <span className="pekefe-medallion-sheen" />
+                  <span
+                    className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                      isAct ? "bg-white/15" : "bg-[#FAF2E6]"
+                    }`}
+                  >
+                    <CategoryMiniIcon name={cat.name} isActive={isAct} className="w-4 h-4" />
+                  </span>
+                  <span className="relative z-10">{cat.name}</span>
+                  <span
+                    className={`relative z-10 min-w-[20px] h-[20px] px-1.5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center ${
+                      isAct
+                        ? "bg-[#FED488] text-[#4E050E]"
+                        : "bg-[#F5ECE0] text-[#7A5430] group-hover:bg-[#610000]/10 group-hover:text-[#610000]"
+                    }`}
+                  >
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -628,26 +670,46 @@ export default function Home() {
             <div className="w-12 h-[1px] bg-[#9A5B13] mx-auto"></div>
           </div>
 
-          {/* 3 Clean Editorial Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          {/* 3 Clean Editorial Tabs — Özel Çift Tonlu İkonlu Zanaat Sekmeleri */}
+          <div className="flex flex-wrap items-center justify-center gap-3">
             {[
-              { key: "uretim", label: "5 Adımda Üretim" },
-              { key: "hasat", label: "4 Mevsim Hasat Takvimi" },
-              { key: "mikroklima", label: "İspir Mikrokliması" },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveStoryTab(tab.key)}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
-                  activeStoryTab === tab.key
-                    ? "bg-[#610000] text-white border-[#610000] shadow-sm"
-                    : "bg-[#FFFDF9] text-[#5a403c] border-[#8B5E3C]/25 hover:border-[#610000]/50 hover:text-[#610000]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+              { key: "uretim", label: "5 Adımda Üretim", sub: "Hasattan Kavanoza", anim: "pekefe-medallion-seal" },
+              { key: "hasat", label: "4 Mevsim Hasat Takvimi", sub: "12 Aylık Döngü", anim: "pekefe-medallion-pop" },
+              { key: "mikroklima", label: "İspir Mikrokliması", sub: "2200m Rakım", anim: "pekefe-medallion-pekmez" },
+            ].map((tab) => {
+              const isAct = activeStoryTab === tab.key;
+              const stroke = isAct ? "#FFFDF8" : "#610000";
+              const accent = isAct ? "rgba(254, 212, 136, 0.34)" : "rgba(180, 120, 42, 0.22)";
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveStoryTab(tab.key)}
+                  className={`group relative overflow-hidden inline-flex items-center gap-2.5 pl-2 pr-5 py-2 rounded-full border transition-all duration-300 cursor-pointer ${tab.anim} ${
+                    isAct
+                      ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-[0_8px_20px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
+                      : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/25 hover:border-[#610000]/50 hover:text-[#610000] hover:-translate-y-0.5 shadow-xs"
+                  }`}
+                >
+                  <span className="pekefe-medallion-sheen" />
+                  <span
+                    className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                      isAct ? "bg-white/15" : "bg-[#FAF0E2]"
+                    }`}
+                  >
+                    {tab.key === "uretim" && <CraftStepsIcon stroke={stroke} accent={accent} className="w-5 h-5" />}
+                    {tab.key === "hasat" && <SeasonCalendarIcon stroke={stroke} accent={accent} className="w-5 h-5" />}
+                    {tab.key === "mikroklima" && <MicroclimateIcon stroke={stroke} accent={accent} className="w-5 h-5" />}
+                  </span>
+                  <span className="relative z-10 text-left">
+                    <span className="block text-xs sm:text-sm font-bold leading-tight">{tab.label}</span>
+                    <span className={`block text-[10px] font-semibold leading-tight mt-0.5 ${isAct ? "text-[#FED488]" : "text-[#9A5B13]/80"}`}>
+                      {tab.sub}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* TAB 1: 5 Adımda Üretim */}
@@ -847,31 +909,45 @@ export default function Home() {
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {qualityStandards.map((item, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveLabCard(idx)}
-                  className={`text-left p-5 rounded-2xl border transition-all cursor-pointer space-y-2.5 ${
-                    activeLabCard === idx
-                      ? "bg-[#FAF5EC] border-[#610000]/40 shadow-sm"
-                      : "bg-white border-[#8B5E3C]/15 hover:border-[#610000]/30"
-                  }`}
-                >
-                  <div className="flex justify-between items-center gap-2">
-                    <span className="material-symbols-outlined text-[#610000] text-2xl">{item.icon}</span>
-                    <span className="text-[11px] font-bold text-[#9A5B13] bg-amber-100/80 px-2.5 py-0.5 rounded-full">
-                      {item.value}
-                    </span>
-                  </div>
-                  <h4 className="font-display-lg text-[#5D1924] text-sm font-bold">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-[#5a403c] leading-relaxed">
-                    {item.desc}
-                  </p>
-                </button>
-              ))}
+              {qualityStandards.map((item, idx) => {
+                const isAct = activeLabCard === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveLabCard(idx)}
+                    className={`group pekefe-medallion-pekmez text-left p-5 rounded-2xl border transition-all duration-300 cursor-pointer space-y-3 ${
+                      isAct
+                        ? "bg-[#FAF5EC] border-[#610000]/45 shadow-md -translate-y-0.5 is-active"
+                        : "bg-white border-[#8B5E3C]/15 hover:border-[#610000]/35 hover:-translate-y-0.5 shadow-xs"
+                    }`}
+                  >
+                    <div className="flex justify-between items-center gap-2">
+                      <span
+                        className={`relative overflow-hidden w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-105 ${
+                          isAct
+                            ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-sm"
+                            : "bg-[#FAF0E2] border border-[#8B5E3C]/15"
+                        }`}
+                      >
+                        <span className="pekefe-medallion-sheen" />
+                        <span className="relative z-10">
+                          <QualityStandardIcon type={item.icon} isActive={isAct} />
+                        </span>
+                      </span>
+                      <span className="text-[11px] font-bold text-[#9A5B13] bg-amber-100/80 px-2.5 py-0.5 rounded-full">
+                        {item.value}
+                      </span>
+                    </div>
+                    <h4 className="font-display-lg text-[#5D1924] text-sm font-bold">
+                      {item.title}
+                    </h4>
+                    <p className="text-xs text-[#5a403c] leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

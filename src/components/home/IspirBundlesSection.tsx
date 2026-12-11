@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, Sparkles, Check, Package } from "lucide-react";
+import { ShoppingBag, Check } from "lucide-react";
 import { parseNumericPrice } from "@/utils/productsStorage";
+import { HarvestSparkleIcon, ProtectedShippingIcon } from "@/components/ui/PekefeArtisanIcons";
 
 const BUNDLE_DEFINITIONS = [
   {
@@ -108,10 +109,12 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop space-y-8 md:space-y-10">
         {/* Warm Editorial Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#9A5B13]">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              İspir&apos;den Hazır Sofralar
+          <div className="space-y-2.5">
+            <span className="group pekefe-medallion-seal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#9A5B13]/20 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A5B13] shadow-[0_1px_6px_rgba(154,91,19,0.06)]">
+              <span className="w-5 h-5 rounded-full bg-[#FBF0DF] flex items-center justify-center">
+                <HarvestSparkleIcon className="w-3.5 h-3.5" />
+              </span>
+              <span>İspir&apos;den Hazır Sofralar</span>
             </span>
             <h2 className="font-display-lg text-2xl sm:text-3xl md:text-4xl font-bold text-[#5D1924] leading-tight">
               Özenle Eşleştirilmiş Yöresel Paketler
@@ -121,9 +124,12 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#8B5E3C]/20 text-xs font-bold text-[#5D1924] shadow-xs w-fit">
-            <Package className="w-4 h-4 text-amber-600" />
-            <span>5.000 ₺ üzeri ücretsiz korumalı kargo</span>
+          <div className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-[#FFFDF9] border border-[#8B5E3C]/25 text-xs font-bold text-[#5D1924] shadow-[0_3px_12px_rgba(97,0,0,0.05)] hover:border-[#9A4E10]/45 transition-all w-fit">
+            <span className="pekefe-medallion-sheen" />
+            <span className="relative z-10 w-8 h-8 rounded-full bg-[#FBF0DF] border border-[#9A4E10]/15 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+              <ProtectedShippingIcon className="w-4 h-4" />
+            </span>
+            <span className="relative z-10">5.000 ₺ üzeri ücretsiz korumalı kargo</span>
           </div>
         </div>
 

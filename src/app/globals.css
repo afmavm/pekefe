@@ -419,65 +419,128 @@ img, video {
   }
 }
 
-/* ─── PEKEFE Interactive Category Medallion Micro-Animations (GPU-only, zero loop) ─── */
-@keyframes pekefeDropPulse {
+/* ─── PEKEFE Bespoke Artisanal Medallion Choreographed Animations (GPU-only, zero loop) ─── */
+@keyframes pekefeSheenSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  35% { opacity: 0.65; }
+  100% { transform: translateX(180%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes pekefeDropGlide {
   0% { transform: translateY(0) scale(1); }
-  45% { transform: translateY(1.8px) scale(1.06); }
+  40% { transform: translateY(2.2px) scale(1.07); }
+  75% { transform: translateY(-0.6px) scale(0.98); }
   100% { transform: translateY(0) scale(1); }
 }
 
-@keyframes pekefeGentleSway {
+@keyframes pekefeSunGlow {
+  0% { transform: scale(1) translateY(0); opacity: 0.75; }
+  50% { transform: scale(1.14) translateY(-1.2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 0.85; }
+}
+
+@keyframes pekefePendulumSway {
   0% { transform: rotate(0deg); }
-  30% { transform: rotate(-7deg); }
-  65% { transform: rotate(5deg); }
+  25% { transform: rotate(-9deg); }
+  55% { transform: rotate(6.5deg); }
+  80% { transform: rotate(-3deg); }
   100% { transform: rotate(0deg); }
 }
 
-@keyframes pekefeSoftTilt {
+@keyframes pekefeSpiralUnfurl {
   0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(-6deg) scale(1.08); }
+  45% { transform: rotate(-7deg) scale(1.09); }
   100% { transform: rotate(0deg) scale(1); }
 }
 
-@keyframes pekefeSoftPop {
+@keyframes pekefeSealRotate {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(22deg) scale(1.07); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes pekefeArtisanPop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.1); }
+  40% { transform: scale(1.12) translateY(-1px); }
+  75% { transform: scale(0.97); }
   100% { transform: scale(1); }
 }
 
-.pekefe-icon-drop:hover .pekefe-svg-part,
-.pekefe-icon-drop.is-active .pekefe-svg-part {
-  animation: pekefeDropPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+.pekefe-medallion-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+  transform: translateX(-140%) skewX(-24deg);
+  opacity: 0;
+}
+
+.group:hover .pekefe-medallion-sheen,
+.group.is-active .pekefe-medallion-sheen {
+  animation: pekefeSheenSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Seal (Tüm Ürünler) */
+.pekefe-medallion-seal:hover .pekefe-svg-ring,
+.pekefe-medallion-seal.is-active .pekefe-svg-ring {
+  animation: pekefeSealRotate 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center;
+}
+.pekefe-medallion-seal:hover .pekefe-svg-primary,
+.pekefe-medallion-seal.is-active .pekefe-svg-primary {
+  animation: pekefeArtisanPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: center;
 }
 
-.pekefe-icon-sway:hover .pekefe-svg-wrap,
-.pekefe-icon-sway.is-active .pekefe-svg-wrap {
-  animation: pekefeGentleSway 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transform-origin: top center;
+/* Pekmez & Bal */
+.pekefe-medallion-pekmez:hover .pekefe-svg-drop,
+.pekefe-medallion-pekmez.is-active .pekefe-svg-drop {
+  animation: pekefeDropGlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center;
 }
-
-.pekefe-icon-tilt:hover .pekefe-svg-wrap,
-.pekefe-icon-tilt.is-active .pekefe-svg-wrap {
-  animation: pekefeSoftTilt 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+.pekefe-medallion-pekmez:hover .pekefe-svg-sun,
+.pekefe-medallion-pekmez.is-active .pekefe-svg-sun {
+  animation: pekefeSunGlow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: center;
 }
 
-.pekefe-icon-pop:hover .pekefe-svg-wrap,
-.pekefe-icon-pop.is-active .pekefe-svg-wrap {
-  animation: pekefeSoftPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Pestil & Et */
+.pekefe-medallion-pestil:hover .pekefe-svg-wrap,
+.pekefe-medallion-pestil.is-active .pekefe-svg-wrap {
+  animation: pekefeSpiralUnfurl 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center;
+}
+
+/* Köme, Yöresel Fasulye, İspir Başak */
+.pekefe-medallion-kome:hover .pekefe-svg-pendulum,
+.pekefe-medallion-kome.is-active .pekefe-svg-pendulum {
+  animation: pekefePendulumSway 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 22px 10px;
+}
+
+/* Süt Ürünleri */
+.pekefe-medallion-pop:hover .pekefe-svg-wrap,
+.pekefe-medallion-pop.is-active .pekefe-svg-wrap {
+  animation: pekefeArtisanPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pekefe-icon-drop:hover .pekefe-svg-part,
-  .pekefe-icon-drop.is-active .pekefe-svg-part,
-  .pekefe-icon-sway:hover .pekefe-svg-wrap,
-  .pekefe-icon-sway.is-active .pekefe-svg-wrap,
-  .pekefe-icon-tilt:hover .pekefe-svg-wrap,
-  .pekefe-icon-tilt.is-active .pekefe-svg-wrap,
-  .pekefe-icon-pop:hover .pekefe-svg-wrap,
-  .pekefe-icon-pop.is-active .pekefe-svg-wrap {
+  .group:hover .pekefe-medallion-sheen,
+  .group.is-active .pekefe-medallion-sheen,
+  .pekefe-medallion-seal:hover .pekefe-svg-ring,
+  .pekefe-medallion-seal.is-active .pekefe-svg-ring,
+  .pekefe-medallion-seal:hover .pekefe-svg-primary,
+  .pekefe-medallion-seal.is-active .pekefe-svg-primary,
+  .pekefe-medallion-pekmez:hover .pekefe-svg-drop,
+  .pekefe-medallion-pekmez.is-active .pekefe-svg-drop,
+  .pekefe-medallion-pekmez:hover .pekefe-svg-sun,
+  .pekefe-medallion-pekmez.is-active .pekefe-svg-sun,
+  .pekefe-medallion-pestil:hover .pekefe-svg-wrap,
+  .pekefe-medallion-pestil.is-active .pekefe-svg-wrap,
+  .pekefe-medallion-kome:hover .pekefe-svg-pendulum,
+  .pekefe-medallion-kome.is-active .pekefe-svg-pendulum,
+  .pekefe-medallion-pop:hover .pekefe-svg-wrap,
+  .pekefe-medallion-pop.is-active .pekefe-svg-wrap {
     animation: none !important;
   }
 }

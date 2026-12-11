@@ -11,6 +11,13 @@ import { useSession, signOut } from "next-auth/react";
 import GlobalSearchModal from "@/components/GlobalSearchModal";
 import { useCMS } from "@/context/CMSContext";
 import { PEKEFE_DEFAULT_CATEGORIES } from "@/lib/category-utils";
+import {
+  CategoryMiniIcon,
+  HomeEstateIcon,
+  HeritageBookIcon,
+  ArtisanSearchIcon,
+  ArtisanBagIcon,
+} from "@/components/ui/PekefeArtisanIcons";
 
 const NAV_SHORT_LABELS = {
   "yoresel-urunler": "Yöresel Ürünler",
@@ -253,21 +260,21 @@ export default function Header() {
   const subtotal = safeItems.reduce((acc, item) => acc + item.price * (item.quantity || 1), 0);
   const cartCount = safeItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
 
-  const getLinkClass = (path, isMenuOpen = false) => {
-    const base = "whitespace-nowrap shrink-0 transition-colors duration-150 pb-1 text-[13px] xl:text-sm font-medium border-b-2";
+  const isLinkActive = (path, isMenuOpen = false) => {
     const isActive = path === "/" ? pathname === "/" : pathname.startsWith(path);
     const hasAnotherMenuOpen = Boolean(openDropdownSlug) && !isMenuOpen;
+    return isMenuOpen || (isActive && !hasAnotherMenuOpen);
+  };
 
-    if (isMenuOpen) {
-      return `${base} text-[#6b1d2f] dark:text-amber-400 border-[#6b1d2f] dark:border-amber-400 font-bold`;
+  const getLinkClass = (path, isMenuOpen = false) => {
+    const base =
+      "group relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-1.5 rounded-full text-[13px] xl:text-sm font-semibold transition-all duration-200 border";
+    const active = isLinkActive(path, isMenuOpen);
+
+    if (active) {
+      return `${base} bg-[#FAF0E2] text-[#610000] border-[#8B5E3C]/25 font-bold shadow-[0_2px_8px_rgba(97,0,0,0.06)]`;
     }
-    if (isActive && !hasAnotherMenuOpen) {
-      return `${base} text-[#6b1d2f] dark:text-amber-400 border-[#6b1d2f] dark:border-amber-400 font-bold`;
-    }
-    if (isActive && hasAnotherMenuOpen) {
-      return `${base} text-on-surface/75 border-transparent hover:text-[#6b1d2f]`;
-    }
-    return `${base} text-on-surface border-transparent hover:text-[#6b1d2f] dark:hover:text-amber-400`;
+    return `${base} bg-transparent text-[#3D261F] border-transparent hover:bg-[#FAF2E6]/85 hover:border-[#8B5E3C]/15 hover:text-[#610000]`;
   };
 
   const handleSignOut = async () => {
@@ -282,8 +289,8 @@ export default function Header() {
 
   return (
     <>
-      <nav className="bg-surface/95 backdrop-blur-md sticky top-0 z-50 transition-all premium-shadow border-b border-outline-variant/10" aria-label="Ana Navigasyon">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-4 w-full">
+      <nav className="bg-[#FDFBF7]/95 backdrop-blur-md sticky top-0 z-50 transition-all shadow-[0_4px_20px_rgba(97,0,0,0.04)] border-b border-[#8B5E3C]/15" aria-label="Ana Navigasyon">
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3 w-full">
 
           {/* Brand Logo */}
           <div className="flex items-center shrink-0 z-10 py-1.5">
@@ -303,15 +310,28 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Desktop Navigation Links */}
-          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-4 xl:gap-6 flex-1 min-w-0 h-full" role="menubar" aria-label="Birincil Menü">
-            <Link href="/" className={getLinkClass("/")}>Ana Sayfa</Link>
+          {/* Desktop Navigation Links — PEKEFE Özel Çift Tonlu İkonlu Zanaat Menüsü */}
+          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-1.5 xl:gap-2.5 flex-1 min-w-0 h-full" role="menubar" aria-label="Birincil Menü">
+            <Link href="/" className={getLinkClass("/")}>
+              <span className="pekefe-medallion-sheen" />
+              <span
+                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                  isLinkActive("/")
+                    ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
+                    : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
+                }`}
+              >
+                <HomeEstateIcon isActive={isLinkActive("/")} className="w-3.5 h-3.5" />
+              </span>
+              <span className="relative z-10">Ana Sayfa</span>
+            </Link>
 
             {desktopNavCategories.map((cat, idx) => {
               const subs = getSubCategories(cat.id);
               const catHref = `/${cat.slug}`;
               const label = NAV_SHORT_LABELS[cat.slug] || cat.name;
               const isDropdownOpen = openDropdownSlug === cat.slug;
+              const isCatActive = isLinkActive(catHref, isDropdownOpen);
               const panelAlignClass =
                 idx === 0
                   ? "left-0"
@@ -328,7 +348,17 @@ export default function Header() {
               if (subs.length === 0) {
                 return (
                   <Link key={cat.id} href={catHref} className={getLinkClass(catHref)}>
-                    {label}
+                    <span className="pekefe-medallion-sheen" />
+                    <span
+                      className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                        isCatActive
+                          ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
+                          : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
+                      }`}
+                    >
+                      <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="relative z-10">{label}</span>
                   </Link>
                 );
               }
@@ -340,14 +370,24 @@ export default function Header() {
                   onMouseEnter={() => handleDropdownEnter(cat.slug)}
                   onMouseLeave={handleDropdownLeave}
                 >
-                  <div className="inline-flex items-center gap-0.5 whitespace-nowrap">
+                  <div className={getLinkClass(catHref, isDropdownOpen)}>
+                    <span className="pekefe-medallion-sheen" />
                     <Link
                       href={catHref}
                       onClick={() => setOpenDropdownSlug(null)}
-                      className={getLinkClass(catHref, isDropdownOpen)}
                       onFocus={() => handleDropdownEnter(cat.slug)}
+                      className="relative z-10 inline-flex items-center gap-1.5"
                     >
-                      {label}
+                      <span
+                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                          isCatActive
+                            ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
+                            : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
+                        }`}
+                      >
+                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3.5 h-3.5" />
+                      </span>
+                      <span>{label}</span>
                     </Link>
                     <button
                       type="button"
@@ -359,10 +399,10 @@ export default function Header() {
                       aria-label={`${label} alt kategorilerini aç`}
                       aria-haspopup="true"
                       aria-expanded={isDropdownOpen}
-                      className={`p-0.5 transition-colors cursor-pointer shrink-0 ${
+                      className={`relative z-10 p-0.5 transition-colors cursor-pointer shrink-0 ${
                         isDropdownOpen
-                          ? "text-[#6b1d2f] dark:text-amber-400"
-                          : "text-on-surface/55 hover:text-[#6b1d2f]"
+                          ? "text-[#610000]"
+                          : "text-[#8B5E3C]/70 hover:text-[#610000]"
                       }`}
                     >
                       <svg
@@ -371,7 +411,7 @@ export default function Header() {
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                       >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 9l-7 7-7-7" />
                       </svg>
                     </button>
                   </div>
@@ -522,31 +562,46 @@ export default function Header() {
               );
             })}
 
-            <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>Hikâyemiz</Link>
+            <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>
+              <span className="pekefe-medallion-sheen" />
+              <span
+                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                  isLinkActive("/hikayemiz")
+                    ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
+                    : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
+                }`}
+              >
+                <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3.5 h-3.5" />
+              </span>
+              <span className="relative z-10">Hikâyemiz</span>
+            </Link>
           </div>
 
-          {/* Trailing Actions */}
+          {/* Trailing Actions — PEKEFE Özel Çift Tonlu Madalyon Aksiyonları */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
             {/* User Profile Button */}
             <div className="relative" ref={profileRef}>
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-1.5 p-2 rounded-full hover:bg-surface-container-low active:bg-surface-container-high transition-all relative group cursor-pointer"
+                className="group relative overflow-hidden flex items-center gap-1.5 p-1.5 rounded-full bg-[#FAF2E6]/80 border border-[#8B5E3C]/20 hover:border-[#610000]/40 hover:bg-[#FAF0E2] transition-all cursor-pointer active:scale-95"
                 aria-label="Kullanıcı Menüsü"
                 aria-expanded={profileOpen}
               >
+                <span className="pekefe-medallion-sheen" />
                 {isLoggedIn ? (
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary text-white text-xs md:text-sm font-bold flex items-center justify-center ring-2 ring-primary/20 group-hover:ring-primary/40 transition-all">
+                  <div className="relative z-10 flex items-center gap-1.5 pr-1">
+                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-[#7A1422] to-[#520610] text-[#FFFDF8] text-xs md:text-sm font-bold flex items-center justify-center ring-2 ring-[#FED488]/55 shadow-xs transition-transform duration-300 group-hover:scale-105">
                       {userInitial}
                     </div>
-                    <svg className={`w-3 h-3 text-primary transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <svg className={`w-3 h-3 text-[#610000] transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </div>
                 ) : (
-                  <span className="material-symbols-outlined text-primary text-xl md:text-2xl">person</span>
+                  <span className="relative z-10 w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[#610000] text-xl">person</span>
+                  </span>
                 )}
               </button>
 
@@ -641,22 +696,30 @@ export default function Header() {
             {/* Compact Search Icon Button (opens ⌘K modal) */}
             <button
               onClick={() => setSearchOpen(true)}
-              className="p-2 rounded-full border border-outline-variant/25 hover:bg-surface-container-low hover:border-primary/40 transition-all cursor-pointer text-primary flex items-center justify-center shrink-0 active:scale-95"
+              className="group relative overflow-hidden w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#FAF2E6]/85 border border-[#8B5E3C]/25 hover:border-[#610000]/45 hover:bg-[#FAF0E2] hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(97,0,0,0.04)] transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95"
               aria-label="Ürün Ara"
               title="Ürün Ara (⌘K)"
             >
-              <span className="material-symbols-outlined text-primary text-xl md:text-[22px]">search</span>
+              <span className="pekefe-medallion-sheen" />
+              <span className="relative z-10 transition-transform duration-300 group-hover:scale-110">
+                <ArtisanSearchIcon className="w-[18px] h-[18px] md:w-5 md:h-5" />
+              </span>
             </button>
 
             {/* Cart Button */}
             <button
               onClick={() => setCartOpen(true)}
-              className="p-2 rounded-full hover:bg-surface-container-low transition-all relative cursor-pointer active:scale-95 shrink-0"
+              className="group relative overflow-visible w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#FAF2E6]/85 border border-[#8B5E3C]/25 hover:border-[#610000]/45 hover:bg-[#FAF0E2] hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(97,0,0,0.04)] transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95"
               aria-label="Sepet Çekmecesini Aç"
             >
-              <span className="material-symbols-outlined text-primary text-xl md:text-2xl">shopping_bag</span>
+              <span className="pointer-events-none absolute inset-0 rounded-full overflow-hidden">
+                <span className="pekefe-medallion-sheen" />
+              </span>
+              <span className="relative z-10 transition-transform duration-300 group-hover:scale-110">
+                <ArtisanBagIcon className="w-[18px] h-[18px] md:w-5 md:h-5" />
+              </span>
               {cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 bg-secondary text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-label-sm font-bold shadow-sm">
+                <span className="absolute -top-1 -right-1 z-20 bg-gradient-to-br from-[#7A1422] to-[#520610] text-[#FED488] text-[10px] min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full font-extrabold shadow-sm border border-[#FDFBF7]">
                   {cartCount}
                 </span>
               )}
@@ -691,11 +754,13 @@ export default function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                   pathname === "/"
-                    ? "bg-[#6b1d2f]/10 text-[#6b1d2f] font-bold"
-                    : "text-on-surface hover:bg-surface-container-low"
+                    ? "bg-[#FAF0E2] text-[#610000] font-bold"
+                    : "text-on-surface hover:bg-[#FAF5EC]"
                 }`}
               >
-                <span className="material-symbols-outlined text-lg text-[#6b1d2f]">home</span>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center ${pathname === "/" ? "bg-gradient-to-br from-[#7A1422] to-[#520610]" : "bg-[#F6ECDD]"}`}>
+                  <HomeEstateIcon isActive={pathname === "/"} className="w-4 h-4" />
+                </span>
                 <span>Ana Sayfa</span>
               </Link>
 
@@ -704,11 +769,13 @@ export default function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                   pathname.startsWith("/kategoriler")
-                    ? "bg-[#6b1d2f]/10 text-[#6b1d2f] font-bold"
-                    : "text-on-surface hover:bg-surface-container-low"
+                    ? "bg-[#FAF0E2] text-[#610000] font-bold"
+                    : "text-on-surface hover:bg-[#FAF5EC]"
                 }`}
               >
-                <span className="material-symbols-outlined text-lg text-[#6b1d2f]">grid_view</span>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center ${pathname.startsWith("/kategoriler") ? "bg-gradient-to-br from-[#7A1422] to-[#520610]" : "bg-[#F6ECDD]"}`}>
+                  <CategoryMiniIcon name="Tümü" isActive={pathname.startsWith("/kategoriler")} className="w-4 h-4" />
+                </span>
                 <span>Tüm Ürünler</span>
               </Link>
 

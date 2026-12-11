@@ -324,3 +324,104 @@ export function CategoryMiniIcon({
     </svg>
   );
 }
+
+/** 10. Navbar — Ana Sayfa (İspir Konağı & Güneş) */
+export function HomeEstateIcon({
+  isActive = false,
+  className = "w-4 h-4",
+}: {
+  isActive?: boolean;
+  className?: string;
+}) {
+  const s = isActive ? "#FFFDF8" : "#610000";
+  const accent = isActive ? "rgba(254, 212, 136, 0.36)" : "rgba(180, 120, 42, 0.24)";
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3.5 11L12 4L20.5 11"
+        stroke={s}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 10V19C6 19.6 6.4 20 7 20H17C17.6 20 18 19.6 18 19V10"
+        fill={accent}
+        stroke={s}
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+      <path d="M10 20V14.5C10 13.9 10.4 13.5 11 13.5H13C13.6 13.5 14 13.9 14 14.5V20" stroke={s} strokeWidth="1.55" />
+    </svg>
+  );
+}
+
+/** 11. Navbar — Hikâyemiz (Miras Parşömeni & Altın Mühür) */
+export function HeritageBookIcon({
+  isActive = false,
+  className = "w-4 h-4",
+}: {
+  isActive?: boolean;
+  className?: string;
+}) {
+  const s = isActive ? "#FFFDF8" : "#610000";
+  const accent = isActive ? "rgba(254, 212, 136, 0.36)" : "rgba(180, 120, 42, 0.24)";
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4.5 6.5C4.5 5.7 5.2 5 6 5H10.5C11.3 5 12 5.7 12 6.5V19C12 18.2 11.3 17.5 10.5 17.5H6C5.2 17.5 4.5 18.2 4.5 19V6.5Z"
+        fill={accent}
+        stroke={s}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M19.5 6.5C19.5 5.7 18.8 5 18 5H13.5C12.7 5 12 5.7 12 6.5V19C12 18.2 12.7 17.5 13.5 17.5H18C18.8 17.5 19.5 18.2 19.5 19V6.5Z"
+        fill={accent}
+        stroke={s}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M7.2 9H9.5M14.5 9H16.8M7.2 12H9.5M14.5 12H16.8" stroke={s} strokeWidth="1.4" strokeLinecap="round" opacity="0.75" />
+    </svg>
+  );
+}
+
+/** 12. Navbar — Özel Çift Tonlu Arama İkonu */
+export function ArtisanSearchIcon({
+  className = "w-4 h-4",
+  stroke = "#610000",
+  accent = "rgba(180, 120, 42, 0.22)",
+}: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" fill={accent} stroke={stroke} strokeWidth="1.75" />
+      <path d="M16 16L20.5 20.5" stroke={stroke} strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** 13. Navbar — Özel Çift Tonlu Alışveriş Çantası İkonu */
+export function ArtisanBagIcon({
+  className = "w-4 h-4",
+  stroke = "#610000",
+  accent = "rgba(180, 120, 42, 0.24)",
+}: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M5.5 8.5H18.5L19.5 19C19.6 20 18.8 20.8 17.8 20.8H6.2C5.2 20.8 4.4 20 4.5 19L5.5 8.5Z"
+        fill={accent}
+        stroke={stroke}
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.8 8.5V6.8C8.8 5 10.2 3.6 12 3.6C13.8 3.6 15.2 5 15.2 6.8V8.5"
+        stroke={stroke}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

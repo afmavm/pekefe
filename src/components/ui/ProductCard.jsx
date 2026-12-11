@@ -107,6 +107,8 @@ function stripHtmlTags(str) {
   if (!str || typeof str !== "string") return "";
   return str
     .replace(/<[^>]*>?/gm, " ")
+    .replace(/\(\$SO_2\$\)/gi, "(SO₂)")
+    .replace(/\$SO_2\$/gi, "SO₂")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -141,7 +143,14 @@ export function ProductCard(props) {
   const className = props.className || "";
 
   const [imgError, setImgError] = useState(false);
+  const [isNewAuto, setIsNewAuto] = useState(false);
   const { data: session } = useSession();
+
+  useEffect(() => {
+    const createdTs = createdAt ? new Date(createdAt).getTime() : NaN;
+    const ageMs = Number.isFinite(createdTs) ? Date.now() - createdTs : Infinity;
+    setIsNewAuto(ageMs >= 0 && ageMs <= 14 * 24 * 60 * 60 * 1000);
+  }, [createdAt]);
 
   const cardDesc = shortDesc || desc || "";
   const userRole = String(session?.user?.role || "").toUpperCase();
@@ -241,39 +250,40 @@ export function ProductCard(props) {
           className="block w-full aspect-square bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant/10 relative group/img shadow-xs cursor-pointer"
         >
           
-          {/* Top Left: Auto 14-Day NEW Badge & Custom Badges */}
+          {/* Top Left: Max 2 High-Signal Badges (Hydration-safe 14-Day NEW + 1 primary badge) */}
           <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5 max-w-[70%] pointer-events-none">
             {(() => {
-              const createdTs = createdAt ? new Date(createdAt).getTime() : NaN;
-              const ageMs = Number.isFinite(createdTs) ? Date.now() - createdTs : Infinity;
-              const isNewAuto =
+              const showNew =
+                isNewAuto &&
                 !isOutOfStock &&
-                ageMs >= 0 &&
-                ageMs <= 14 * 24 * 60 * 60 * 1000 &&
                 !/^yeni$/i.test(String(finalBadge1 || "").trim()) &&
                 !/^yeni$/i.test(String(finalBadge2 || "").trim());
-              return isNewAuto ? (
-                <span className="bg-emerald-600 text-white font-black text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider inline-flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
-                  YENİ
-                </span>
-              ) : null;
+              return (
+                <>
+                  {showNew && (
+                    <span className="bg-emerald-600 text-white font-black text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider inline-flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
+                      YENİ
+                    </span>
+                  )}
+                  {finalBadge1 && (
+                    <span className="bg-amber-500 text-amber-950 font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md backdrop-blur-xs uppercase tracking-wider truncate">
+                      {finalBadge1}
+                    </span>
+                  )}
+                  {!showNew && finalBadge2 && (
+                    <span className="bg-[#6b1d2f] text-white font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md backdrop-blur-xs uppercase tracking-wider truncate">
+                      {finalBadge2}
+                    </span>
+                  )}
+                  {!showNew && tag && !finalBadge1 && !finalBadge2 && (
+                    <span className="bg-[#6b1d2f] text-white font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md tracking-wider uppercase">
+                      {tag}
+                    </span>
+                  )}
+                </>
+              );
             })()}
-            {finalBadge1 && (
-              <span className="bg-amber-500 text-amber-950 font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md backdrop-blur-xs uppercase tracking-wider truncate">
-                {finalBadge1}
-              </span>
-            )}
-            {finalBadge2 && (
-              <span className="bg-[#6b1d2f] text-white font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md backdrop-blur-xs uppercase tracking-wider truncate">
-                {finalBadge2}
-              </span>
-            )}
-            {tag && !finalBadge1 && !finalBadge2 && (
-              <span className="bg-[#6b1d2f] text-white font-bold text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md tracking-wider uppercase">
-                {tag}
-              </span>
-            )}
           </div>
 
           {/* Top Right: Discount Badge & Out of Stock */}
@@ -343,12 +353,12 @@ export function ProductCard(props) {
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer border ${
                       isSelected
                         ? "border-[#6b1d2f] bg-[#6b1d2f] text-white font-bold shadow-sm"
-                        : "border-outline-variant/30 bg-surface-container-low text-on-surface hover:border-[#6b1d2f]/40 font-medium"
+                        : "border-[#8B5E3C]/25 bg-[#FAF5EC] text-slate-800 hover:border-[#6b1d2f]/50 font-medium"
                     }`}
                   >
                     <span>{label}</span>
                     {vPrice ? (
-                      <span className={`font-bold ${isSelected ? "text-amber-300" : "text-[#c5a059]"}`}>
+                      <span className={`font-bold ${isSelected ? "text-amber-200" : "text-[#6b1d2f]"}`}>
                         ₺{vPrice.toLocaleString("tr-TR")}
                       </span>
                     ) : null}

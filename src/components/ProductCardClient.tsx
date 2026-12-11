@@ -232,27 +232,8 @@ export default function ProductCardClient({
           />
         </button>
 
-        {/* Sol Üst Rozetler (Otomatik 14 Gün YENİ, Badge 1, Badge 2 & İndirim) */}
+        {/* Sol Üst Rozetler (Badge 1, Badge 2 & İndirim) */}
         <div className="absolute top-4 left-4 z-20 flex flex-col items-start gap-1.5 max-w-[70%] pointer-events-none">
-          {(() => {
-            const rawCreated = (product as any).createdAt;
-            const createdTs = rawCreated ? new Date(rawCreated).getTime() : NaN;
-            const ageMs = Number.isFinite(createdTs) ? Date.now() - createdTs : Infinity;
-            const b1 = String((product as any).badgeText1 || product.attributes?.badgeText1 || "").trim();
-            const b2 = String((product as any).badgeText2 || product.attributes?.badgeText2 || "").trim();
-            const isNewAuto =
-              !isOutOfStock &&
-              ageMs >= 0 &&
-              ageMs <= 14 * 24 * 60 * 60 * 1000 &&
-              !/^yeni$/i.test(b1) &&
-              !/^yeni$/i.test(b2);
-            return isNewAuto ? (
-              <span className="bg-emerald-600 text-white font-black text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider inline-flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
-                YENİ
-              </span>
-            ) : null;
-          })()}
           {((product as any).badgeText1 || product.attributes?.badgeText1) && (
             <span className="bg-amber-500 text-amber-950 font-black text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full shadow-md backdrop-blur-xs uppercase tracking-wider truncate">
               {(product as any).badgeText1 || product.attributes?.badgeText1}

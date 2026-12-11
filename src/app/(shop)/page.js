@@ -24,6 +24,7 @@ const INITIAL_VISIBLE_COUNT = 9;
 
 export default function Home() {
   const [activeRecipe, setActiveRecipe] = useState("tahin");
+  const [activeStoryTab, setActiveStoryTab] = useState("uretim");
   const [activeCategory, setActiveCategory] = useState("Tümü");
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [email, setEmail] = useState("");
@@ -196,8 +197,28 @@ export default function Home() {
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    if (activeCategory === "Tümü") return products;
-    return products.filter((p) => (p.category || "Diğer İspir Lezzetleri").trim() === activeCategory);
+    if (activeCategory !== "Tümü") {
+      return products.filter((p) => (p.category || "Diğer İspir Lezzetleri").trim() === activeCategory);
+    }
+    // Amiral gemisi öncelik sırası: Pekmez -> Pestil -> Köme -> İspir Fasulyesi -> Horis & Kuru Kaymak -> Bal -> Süt -> Diğer
+    const getFlagshipRank = (p) => {
+      const n = String(p.name || "").toLocaleLowerCase("tr-TR");
+      const c = String(p.category || "").toLocaleLowerCase("tr-TR");
+      if (n.includes("dut pekmezi") && !n.includes("karadut")) return 1;
+      if (n.includes("karadut pekmezi")) return 2;
+      if (n.includes("cevizli dut pestili") || n.includes("sade dut pestili")) return 3;
+      if (n.includes("tek çekim") && n.includes("köme")) return 4;
+      if (n.includes("fasulye")) return 5;
+      if (n.includes("horis")) return 6;
+      if (n.includes("kuru kaymak")) return 7;
+      if (c.includes("pestil")) return 8;
+      if (c.includes("köme")) return 9;
+      if (c.includes("bal")) return 10;
+      if (c.includes("süt")) return 11;
+      if (n.includes("ceviz")) return 12;
+      return 20;
+    };
+    return [...products].sort((a, b) => getFlagshipRank(a) - getFlagshipRank(b));
   }, [products, activeCategory]);
 
   const visibleProducts = useMemo(() => {
@@ -461,7 +482,7 @@ export default function Home() {
                   alt="İlhan Efe Geleneksel Hasat"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-700 hover:scale-105"
+                  className="object-cover object-top transition-transform duration-700 hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-10"></div>
                 <span className="absolute bottom-6 left-6 text-white font-display-lg text-lg font-bold z-20 drop-shadow">İlhan Efe Hasadı</span>
@@ -609,314 +630,270 @@ export default function Home() {
         )}
       </section>
 
-      {/* ─── 5. PRODUCTION PROCESS SECTION (Derin İkna Katmanı — Timeline) ─── */}
-      <section className="bg-surface-container-low border-y border-outline-variant/10 py-section-gap reveal-element">
-        <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-16">
+      {/* ─── 5. İSPİR'İN HİKAYESİ — KOMPAKT 3 SEKMELİ DERİN İKNA KATMANI (Üretim · Hasat · Mikroklima) ─── */}
+      <section className="bg-[#FAF5EC] border-y border-[#8B5E3C]/15 py-14 md:py-20 reveal-element">
+        <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-10">
           <div className="text-center space-y-3">
-            <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold">
-              Adım Adım Gelenek
+            <span className="text-[#9A5B13] font-label-md text-xs sm:text-sm uppercase tracking-[0.2em] font-bold">
+              İspir&apos;den Kavanoza Zanaat
             </span>
-            <h2 className="font-display-lg text-primary text-3xl md:text-headline-lg font-bold">
-              Geleneksel El Yapımı Üretim Sürecimiz
+            <h2 className="font-display-lg text-[#5D1924] text-2xl sm:text-3xl md:text-headline-lg font-bold">
+              Üretimimiz, Hasat Takvimimiz &amp; Mikroklima
             </h2>
-            <div className="w-12 h-[1px] bg-secondary mx-auto"></div>
+            <div className="w-12 h-[1px] bg-[#9A5B13] mx-auto"></div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Timeline Controls */}
-            <div className="lg:col-span-4 space-y-3">
-              {steps.map((step, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setActiveStep(idx);
-                    setStepImageOverride(null);
-                  }}
-                  className={`w-full text-left p-4 sm:p-5 rounded-xl border transition-all duration-350 cursor-pointer flex items-start gap-4 ${
-                    activeStep === idx
-                      ? "bg-white border-primary shadow-md text-primary ring-1 ring-primary/20"
-                      : "bg-white/50 border-outline-variant/30 text-on-surface-variant hover:bg-white hover:border-primary/40"
-                  }`}
-                >
-                  <span
-                    className={`w-8 h-8 rounded-full font-bold text-xs flex-shrink-0 flex items-center justify-center border transition-colors ${
+          {/* 3 Clean Editorial Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {[
+              { key: "uretim", label: "5 Adımda Üretim" },
+              { key: "hasat", label: "4 Mevsim Hasat Takvimi" },
+              { key: "mikroklima", label: "İspir Mikrokliması" },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveStoryTab(tab.key)}
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                  activeStoryTab === tab.key
+                    ? "bg-[#610000] text-white border-[#610000] shadow-sm"
+                    : "bg-[#FFFDF9] text-[#5a403c] border-[#8B5E3C]/25 hover:border-[#610000]/50 hover:text-[#610000]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* TAB 1: 5 Adımda Üretim */}
+          {activeStoryTab === "uretim" && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-4 space-y-2.5">
+                {steps.map((step, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setActiveStep(idx);
+                      setStepImageOverride(null);
+                    }}
+                    className={`w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer flex items-center gap-3.5 ${
                       activeStep === idx
-                        ? "bg-primary text-white border-primary shadow-sm"
-                        : "bg-surface text-on-surface-variant border-outline-variant/60"
+                        ? "bg-[#FFFDF9] border-[#610000] shadow-sm text-[#5D1924] ring-1 ring-[#610000]/15"
+                        : "bg-white/60 border-[#8B5E3C]/15 text-[#5a403c] hover:bg-white hover:border-[#610000]/30"
                     }`}
                   >
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-label-md font-bold text-xs sm:text-sm uppercase tracking-wider text-primary">{step.title}</h4>
-                    <p className="text-[11px] text-on-surface-variant/90 mt-1 line-clamp-2 leading-relaxed">{step.desc}</p>
+                    <span
+                      className={`w-7 h-7 rounded-full font-bold text-xs flex-shrink-0 flex items-center justify-center border transition-colors ${
+                        activeStep === idx
+                          ? "bg-[#610000] text-white border-[#610000]"
+                          : "bg-[#FAF5EC] text-[#5a403c] border-[#8B5E3C]/30"
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <h4 className="font-bold text-xs sm:text-sm text-[#5D1924] leading-snug">{step.title}</h4>
+                  </button>
+                ))}
+              </div>
+
+              <div className="lg:col-span-8">
+                <div className="bg-[#FFFDF9] rounded-2xl overflow-hidden border border-[#8B5E3C]/20 shadow-sm grid grid-cols-1 md:grid-cols-2">
+                  <div className="h-72 md:h-full min-h-[320px] relative">
+                    <Image
+                      src={stepImageOverride || steps[activeStep].image}
+                      alt={steps[activeStep].title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-all duration-500"
+                    />
                   </div>
-                </button>
-              ))}
-            </div>
+                  <div className="p-7 md:p-10 flex flex-col justify-center space-y-4">
+                    <span className="text-xs text-[#9A5B13] uppercase tracking-widest font-bold">Aşama {activeStep + 1} / 5</span>
+                    <h3 className="font-display-lg text-[#5D1924] text-2xl font-bold leading-snug">{steps[activeStep].title}</h3>
+                    <p className="text-sm text-[#5a403c] leading-relaxed">{steps[activeStep].desc}</p>
 
-            {/* Timeline Visual Display */}
-            <div className="lg:col-span-8">
-              <div className="bg-white rounded-2xl overflow-hidden border border-outline-variant/20 shadow-sm grid grid-cols-1 md:grid-cols-2">
-                <div className="h-80 md:h-full min-h-[340px] relative">
-                  <Image
-                    src={stepImageOverride || steps[activeStep].image}
-                    alt={steps[activeStep].title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-all duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/15 to-transparent z-10"></div>
-                </div>
-                <div className="p-8 md:p-12 flex flex-col justify-center space-y-5">
-                  <span className="text-xs text-secondary uppercase font-label-sm tracking-widest font-bold">Aşama {activeStep + 1}</span>
-                  <h3 className="font-display-lg text-primary text-2xl font-bold leading-snug">{steps[activeStep].title}</h3>
-                  <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-                    {steps[activeStep].desc}
-                  </p>
-
-                  {/* Interactive Sub-Gallery for Aşama 5 */}
-                  {steps[activeStep].gallery && (
-                    <div className="space-y-2 pt-2 border-t border-outline-variant/10">
-                      <span className="text-[10px] text-secondary font-bold uppercase tracking-wider block">Otantik Ambalaj Çeşitlerimiz</span>
-                      <div className="grid grid-cols-3 gap-3">
-                        {steps[activeStep].gallery.map((g, gIdx) => (
-                          <button
-                            key={gIdx}
-                            onClick={() => setStepImageOverride(g.src)}
-                            className={`relative aspect-square rounded-lg overflow-hidden border transition-all cursor-pointer ${
-                              (stepImageOverride || steps[activeStep].image) === g.src
-                                ? "border-primary ring-2 ring-primary/20 shadow-sm"
-                                : "border-outline-variant/30 opacity-70 hover:opacity-100"
-                            }`}
-                            title={g.label}
-                          >
-                            <Image src={g.src} alt={g.label} fill sizes="60px" className="object-cover" />
-                          </button>
-                        ))}
+                    {steps[activeStep].gallery && (
+                      <div className="space-y-2 pt-2 border-t border-[#8B5E3C]/15">
+                        <span className="text-[10px] text-[#9A5B13] font-bold uppercase tracking-wider block">Otantik Ambalaj Çeşitlerimiz</span>
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {steps[activeStep].gallery.map((g, gIdx) => (
+                            <button
+                              key={gIdx}
+                              type="button"
+                              onClick={() => setStepImageOverride(g.src)}
+                              className={`relative aspect-square rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                                (stepImageOverride || steps[activeStep].image) === g.src
+                                  ? "border-[#610000] ring-2 ring-[#610000]/20"
+                                  : "border-[#8B5E3C]/25 opacity-75 hover:opacity-100"
+                              }`}
+                              title={g.label}
+                            >
+                              <Image src={g.src} alt={g.label} fill sizes="60px" className="object-cover" />
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  <div className="flex items-center gap-1.5 text-xs text-secondary font-semibold pt-1">
-                    <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                    Kimyasal Katkı ve Yapay Koruyucu Yoktur
+                    <div className="flex items-center gap-1.5 text-xs text-[#9A5B13] font-semibold pt-1">
+                      <span className="material-symbols-outlined text-[18px]">verified_user</span>
+                      Kimyasal Katkı ve Yapay Koruyucu Yoktur
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* TAB 2: 4 Mevsim Hasat Takvimi */}
+          {activeStoryTab === "hasat" && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-5 space-y-5">
+                <p className="text-sm text-[#5a403c] leading-relaxed">
+                  Toprağın uyanışından kış dinlenmesine kadar, PEKEFE mahsullerinin lezzetini oluşturan mevsimsel döngüyü keşfedin.
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {Object.keys(seasons).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setActiveSeason(key)}
+                      className={`px-4 py-3 rounded-xl border text-left cursor-pointer transition-all ${
+                        activeSeason === key
+                          ? "bg-[#610000] border-[#610000] text-white shadow-sm"
+                          : "bg-[#FFFDF9] border-[#8B5E3C]/20 text-[#5a403c] hover:border-[#610000]/40"
+                      }`}
+                    >
+                      <span className="block text-[10px] uppercase tracking-wider font-semibold opacity-75">
+                        {seasons[key].months}
+                      </span>
+                      <span className="font-display-lg text-sm font-bold block mt-0.5">
+                        {seasons[key].label || key}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 bg-[#FFFDF9] rounded-2xl border border-[#8B5E3C]/20 p-6 md:p-10 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div className="space-y-4">
+                  <div className="inline-block px-3 py-1 rounded-full bg-amber-100 text-[#9A5B13] text-[11px] font-bold">
+                    {seasons[activeSeason].action}
+                  </div>
+                  <h3 className="font-display-lg text-[#5D1924] text-2xl font-bold leading-tight">
+                    {seasons[activeSeason].name}
+                  </h3>
+                  <p className="text-xs text-[#9A5B13] font-semibold border-b border-[#8B5E3C]/15 pb-3">
+                    {seasons[activeSeason].climate}
+                  </p>
+                  <p className="text-sm text-[#5a403c] leading-relaxed">
+                    {seasons[activeSeason].story}
+                  </p>
+                </div>
+                <div className="aspect-[4/5] rounded-xl overflow-hidden relative shadow-inner">
+                  <Image
+                    src={seasons[activeSeason].image}
+                    alt={seasons[activeSeason].name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: İspir Mikrokliması */}
+          {activeStoryTab === "mikroklima" && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#FFFDF9] rounded-2xl border border-[#8B5E3C]/20 p-6 md:p-10 shadow-sm">
+              <div className="lg:col-span-7">
+                <div className="relative rounded-xl overflow-hidden aspect-[16/9]">
+                  <Image
+                    src="/uploads/ispir-yedi-goller-kackar-manzara.webp"
+                    alt="İspir Kaçkar Yedi Göller & Çoruh Vadisi Mikrokliması"
+                    fill
+                    sizes="(max-width: 1200px) 100vw, 58vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+              <div className="lg:col-span-5 space-y-4">
+                <span className="text-[#9A5B13] text-xs uppercase tracking-[0.2em] font-bold block">
+                  Coğrafi Vatan · 2200m Rakım
+                </span>
+                <h3 className="font-display-lg text-[#5D1924] text-2xl md:text-3xl font-bold">
+                  İspir&apos;in Benzersiz Mikrokliması
+                </h3>
+                <p className="text-sm text-[#5a403c] leading-relaxed">
+                  Erzurum&apos;un kuzeyinde yer alan İspir, Çoruh vadisinin korunaklı konumu sayesinde sıra dışı bir mikroklimaya sahiptir. Yüksek rakımdaki yoğun güneş ışığı ve geceleri esen serin dağ esintileri, bölgedeki dut, ceviz ve coğrafi işaretli şeker fasulyesinin karakteristik aromasını oluşturur.
+                </p>
+                <p className="text-sm text-[#5a403c] leading-relaxed">
+                  PEKEFE ürünleri gücünü işte bu sert ama cömert coğrafi koşullardan ve nesillerdir korunan geleneksel üretim tekniklerinden alır.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* ─── 6. INTERACTIVE HARVEST CALENDAR & MICRO-CLIMATE EXPLORER ─── */}
-      <section className="py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-element">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-6">
-            <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold block">
-              Doğal Döngü
-            </span>
-            <h2 className="font-display-lg text-primary text-3xl md:text-headline-lg font-bold">
-              İspir Hasat Takvimi <br />
-              <span className="text-on-surface italic font-serif font-normal">&amp; Mevsimsel Mikroklima</span>
-            </h2>
-            <div className="w-12 h-[1px] bg-secondary"></div>
-            <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-              Toprağın uyanışından soğuk kış dinlenmesine kadar, PEKEFE mahsullerinin lezzetini oluşturan mevsimsel döngüyü keşfedin. Her mevsim, zanaatkarlarımızın asırlık ritüelleriyle şekillenir.
-            </p>
-
-            {/* Season Toggles */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              {Object.keys(seasons).map((key) => (
-                <button
-                  key={key}
-                  onClick={() => setActiveSeason(key)}
-                  className={`px-4 py-3 rounded-lg border text-left cursor-pointer transition-all ${
-                    activeSeason === key
-                      ? "bg-primary border-primary text-white shadow-sm"
-                      : "bg-white border-outline-variant/30 text-on-surface-variant hover:bg-surface-container"
-                  }`}
-                >
-                  <span className="block text-[10px] uppercase tracking-wider font-semibold opacity-70">
-                    {seasons[key].months}
-                  </span>
-                  <span className="font-display-lg text-sm font-bold block mt-0.5">
-                    {seasons[key].label || key}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-outline-variant/15 p-8 md:p-12 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div className="space-y-6">
-              <div className="inline-block px-3 py-1 rounded-full bg-secondary/10 text-secondary font-mono text-[10px] tracking-wider uppercase font-bold">
-                {seasons[activeSeason].action}
-              </div>
-              <h3 className="font-display-lg text-primary text-2xl font-bold leading-tight">
-                {seasons[activeSeason].name}
-              </h3>
-              <p className="text-xs text-on-surface-variant font-mono uppercase tracking-widest border-b border-outline-variant/10 pb-4">
-                {seasons[activeSeason].climate}
-              </p>
-              <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-                {seasons[activeSeason].story}
-              </p>
-            </div>
-            <div className="aspect-[4/5] rounded-xl overflow-hidden relative shadow-inner">
-              <Image
-                src={seasons[activeSeason].image}
-                alt={seasons[activeSeason].name}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/20 via-transparent to-transparent z-10"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 7. WHY PEKEFE (Brand Pillars) ─── */}
-      <section className="bg-surface-container-lowest border-y border-outline-variant/10 py-section-gap reveal-element">
-        <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-16">
-          <div className="text-center space-y-3">
-            <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold">
-              Karakteristik Özellikler
-            </span>
-            <h2 className="font-display-lg text-primary text-3xl md:text-headline-lg font-bold">
-              Neden PEKEFE?
-            </h2>
-            <div className="w-12 h-[1px] bg-secondary mx-auto"></div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center p-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-primary/5 border border-primary/10 flex items-center justify-center mx-auto text-primary">
-                <span className="material-symbols-outlined text-3xl">nature_people</span>
-              </div>
-              <h4 className="font-display-lg text-primary text-lg font-bold">Glikoz Şurubu İçermez</h4>
-              <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-                Dut gün pekmezi ve pestil çeşitlerimizde sadece dut meyvesinin kendi doğal şekeri bulunur. İlave beyaz şeker veya glikoz şurubu eklenmez.
-              </p>
-            </div>
-            <div className="text-center p-6 space-y-4 border-y md:border-y-0 md:border-x border-outline-variant/30">
-              <div className="w-16 h-16 rounded-full bg-secondary/5 border border-secondary/10 flex items-center justify-center mx-auto text-secondary">
-                <span className="material-symbols-outlined text-3xl">wb_sunny</span>
-              </div>
-              <h4 className="font-display-lg text-primary text-lg font-bold">Güneşte Doğal Kurutma</h4>
-              <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-                Pestil ve kömelerimiz, fırınlama veya kimyasal şoklama işlemine uğramadan, İspir vadisinin kuru rüzgarlarında doğal güneşle kurutulur.
-              </p>
-            </div>
-            <div className="text-center p-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-primary/5 border border-primary/10 flex items-center justify-center mx-auto text-primary">
-                <span className="material-symbols-outlined text-3xl">verified_user</span>
-              </div>
-              <h4 className="font-display-lg text-primary text-lg font-bold">Katkı ve Koruyucu Yok</h4>
-              <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-                Güneşte doğal yoğunlaştırma ve hijyenik paketleme standartlarıyla koruyucu ve kıvam arttırıcı içermeyen geleneksel üretim.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 8. PRODUCTION TRANSPARENCY SECTION ─── */}
-      <section className="py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-element">
-        <div className="bg-surface-container-low border border-outline-variant/10 rounded-2xl p-8 md:p-12 space-y-12">
+      {/* ─── 6. NEDEN PEKEFE & ŞEFFAF ÜRETİM İLKELERİMİZ (Birleştirilmiş Tek Güven Bloğu) ─── */}
+      <section className="py-14 md:py-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-element">
+        <div className="bg-[#FFFDF9] border border-[#8B5E3C]/20 rounded-3xl p-6 sm:p-10 md:p-12 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-6">
-              <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold block">
-                Üretim Standartlarımız
+            <div className="lg:col-span-5 space-y-5">
+              <span className="text-[#9A5B13] text-xs uppercase tracking-[0.2em] font-bold block">
+                Neden PEKEFE?
               </span>
-              <h2 className="font-display-lg text-primary text-3xl md:text-4xl font-bold leading-tight">
+              <h2 className="font-display-lg text-[#5D1924] text-2xl sm:text-3xl md:text-4xl font-bold leading-tight">
                 Şeffaf Üretim <br />
                 <span className="text-on-surface italic font-serif font-normal">&amp; Kalite İlkelerimiz</span>
               </h2>
-              <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-                Hasattan kavanoza kadar her aşamada katkısız, izlenebilir ve hijyenik üretim ilkeleriyle çalışıyoruz. Kartlara tıklayarak PEKEFE üretim standartlarını inceleyebilirsiniz.
+              <p className="text-sm text-[#5a403c] leading-relaxed">
+                Hasattan kavanoza kadar her aşamada katkısız, glikozsuz, güneşte kurutma ve hijyenik paketleme ilkeleriyle çalışıyoruz.
               </p>
-              <div className="pt-4 flex items-center gap-3">
-                <span className="material-symbols-outlined text-green-700 text-3xl">verified</span>
+              <div className="pt-2 flex items-center gap-3">
+                <span className="material-symbols-outlined text-emerald-700 text-3xl">verified</span>
                 <div>
-                  <h4 className="font-label-md font-bold text-xs text-on-surface uppercase tracking-wider">Hijyenik Tesis &amp; Güvenli Ambalaj</h4>
-                  <p className="text-[10px] text-on-surface-variant">T.C. Tarım ve Orman Bakanlığı &amp; Türk Gıda Kodeksi Standartlarına Uygun</p>
+                  <h4 className="font-bold text-xs text-[#5D1924] uppercase tracking-wider">Hijyenik Tesis &amp; Güvenli Ambalaj</h4>
+                  <p className="text-[11px] text-[#5a403c]">T.C. Tarım ve Orman Bakanlığı &amp; Türk Gıda Kodeksi Standartlarına Uygun</p>
                 </div>
               </div>
             </div>
 
-            {/* Standards Grid */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {qualityStandards.map((item, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setActiveLabCard(idx)}
-                  className={`text-left p-6 rounded-xl border transition-all cursor-pointer space-y-3 ${
+                  className={`text-left p-5 rounded-2xl border transition-all cursor-pointer space-y-2.5 ${
                     activeLabCard === idx
-                      ? "bg-white border-primary shadow-md"
-                      : "bg-white/50 border-outline-variant/20 hover:bg-white"
+                      ? "bg-[#FAF5EC] border-[#610000]/40 shadow-sm"
+                      : "bg-white border-[#8B5E3C]/15 hover:border-[#610000]/30"
                   }`}
                 >
                   <div className="flex justify-between items-center gap-2">
-                    <span className="material-symbols-outlined text-primary text-2xl">{item.icon}</span>
-                    <span className="font-mono text-[11px] font-bold text-secondary uppercase bg-secondary/10 px-2 py-0.5 rounded">
+                    <span className="material-symbols-outlined text-[#610000] text-2xl">{item.icon}</span>
+                    <span className="text-[11px] font-bold text-[#9A5B13] bg-amber-100/80 px-2.5 py-0.5 rounded-full">
                       {item.value}
                     </span>
                   </div>
-                  <h4 className="font-display-lg text-primary text-sm font-bold uppercase tracking-wide">
+                  <h4 className="font-display-lg text-[#5D1924] text-sm font-bold">
                     {item.title}
                   </h4>
-                  <p className="text-[10px] text-on-surface-variant/80 font-mono">
-                    {item.normal}
+                  <p className="text-xs text-[#5a403c] leading-relaxed">
+                    {item.desc}
                   </p>
-                  {activeLabCard === idx && (
-                    <p className="text-xs text-on-surface-variant leading-relaxed mt-2 pt-2 border-t border-outline-variant/10 animate-fade-in font-body-sm">
-                      {item.desc}
-                    </p>
-                  )}
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 9. İSPİR HERITAGE SECTION ─── */}
-      <section className="py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-element">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7">
-            <div className="relative rounded-2xl overflow-hidden border border-outline-variant/20 shadow-sm aspect-[16/9]">
-              <Image
-                src="/uploads/ispir-yedi-goller-kackar-manzara.webp"
-                alt="İspir Kaçkar Yedi Göller & Çoruh Vadisi Mikrokliması"
-                fill
-                sizes="(max-width: 1200px) 100vw, 58vw"
-                className="object-cover transition-transform duration-700 hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/35 to-transparent z-10"></div>
-            </div>
-          </div>
-          <div className="lg:col-span-5 space-y-6">
-            <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold block">
-              Coğrafi Vatan
-            </span>
-            <h2 className="font-display-lg text-primary text-3xl md:text-headline-lg font-bold">
-              İspir&apos;in Benzersiz Mikrokliması
-            </h2>
-            <div className="w-12 h-[1px] bg-secondary"></div>
-            <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-              Erzurum&apos;un kuzeyinde yer alan İspir, Çoruh vadisinin korunaklı konumu sayesinde sıra dışı bir mikroklimaya sahiptir. Yüksek rakımdaki yoğun güneş ışığı ve geceleri esen serin dağ esintileri, bölgedeki dut, ceviz ve coğrafi işaretli şeker fasulyesinin karakteristik aromasını oluşturur.
-            </p>
-            <p className="text-sm text-on-surface-variant leading-relaxed font-body-md">
-              PEKEFE ürünleri gücünü işte bu sert ama cömert coğrafi koşullardan ve nesillerdir korunan geleneksel üretim tekniklerinden alır.
-            </p>
           </div>
         </div>
       </section>
 
       {/* ─── 10. RECIPES & SERVING SUGGESTIONS SECTION ─── */}
-      <section className="bg-surface-container-low border-y border-outline-variant/10 py-section-gap reveal-element">
+      <section className="bg-[#FAF5EC] border-y border-[#8B5E3C]/15 py-14 md:py-20 reveal-element">
         <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-16">
           <div className="text-center space-y-3">
             <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold">
@@ -1090,7 +1067,7 @@ export default function Home() {
       </section>
 
       {/* ─── 12. GALLERY SECTION (8 Hücrelik Dengeli Masaüstü Grid — Boş Hücre Yok) ─── */}
-      <section className="py-section-gap border-t border-outline-variant/15 bg-surface-container-low reveal-element">
+      <section className="py-14 md:py-20 border-t border-[#8B5E3C]/15 bg-[#FAF5EC] reveal-element">
         <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-12">
           <div className="text-center space-y-3">
             <span className="text-secondary font-label-md text-sm uppercase tracking-[0.2em] font-semibold">

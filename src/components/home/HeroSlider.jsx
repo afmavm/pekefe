@@ -285,8 +285,8 @@ export function HeroSlider({ customSlides }) {
         </div>
       </div>
 
-      {/* ─── FIT-TO-VIEWPORT NAVIGATION & COUNTER CONTROLS (EKRANA TAM OTURAN OKLAR & SAYAÇ) ─── */}
-      <div className="absolute bottom-6 left-0 right-0 z-30 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto flex items-center justify-between gap-4 pointer-events-none">
+      {/* ─── FIT-TO-VIEWPORT NAVIGATION & COUNTER CONTROLS (SupportWidget ile çakışmaması için sağ boşluklu) ─── */}
+      <div className="absolute bottom-6 left-0 right-0 z-30 px-margin-mobile md:px-margin-desktop md:pr-24 max-w-container-max mx-auto flex items-center justify-between gap-4 pointer-events-none">
         
         {/* Slide Counter & Dots */}
         <div className="flex items-center gap-3 bg-black/50 backdrop-blur-md border border-white/15 px-4 py-2 rounded-full pointer-events-auto shadow-xl">

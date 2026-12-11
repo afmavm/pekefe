@@ -366,11 +366,12 @@ export function CategoryMedallionStrip({
   if (!categories || categories.length <= 1) return null;
 
   return (
-    <div
-      className="flex items-start justify-start md:justify-center gap-3.5 sm:gap-5 md:gap-7 overflow-x-auto pb-2 pt-1.5 px-1 no-scrollbar snap-x snap-mandatory"
-      role="tablist"
-      aria-label="Hızlı Kategori Seçimi"
-    >
+    <div className="relative">
+      <div
+        className="flex items-start justify-start md:justify-center gap-3.5 sm:gap-5 md:gap-7 overflow-x-auto pb-2 pt-1.5 px-1 pr-8 md:pr-1 no-scrollbar snap-x snap-mandatory"
+        role="tablist"
+        aria-label="Hızlı Kategori Seçimi"
+      >
       {categories.map((cat) => {
         const isActive = activeCategory === cat.name;
         const theme = getCategoryTheme(cat.name);
@@ -465,6 +466,12 @@ export function CategoryMedallionStrip({
           </button>
         );
       })}
+      </div>
+      {/* Mobile subtle right-edge fade indicating horizontal scroll */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none md:hidden absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#FDFBF7] via-[#FDFBF7]/75 to-transparent z-20"
+      />
     </div>
   );
 }

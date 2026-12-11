@@ -177,6 +177,7 @@ export function HeroSlider({ customSlides }) {
 
   const safeIndex = currentIndex % (slides.length || 1);
   const nextIndex = (safeIndex + 1) % (slides.length || 1);
+  const prevIndex = (safeIndex - 1 + (slides.length || 1)) % (slides.length || 1);
   const currentSlide = slides[safeIndex] || slides[0];
 
   return (
@@ -188,10 +189,10 @@ export function HeroSlider({ customSlides }) {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* ─── SLIDE BACKGROUND IMAGES (Lazy-mounted: only active + next slide to save mobile data & RAM) ─── */}
+      {/* ─── SLIDE BACKGROUND IMAGES (Active + Prev + Next mounted so crossfade never flashes blank) ─── */}
       {slides.map((slide, index) => {
         const isActive = index === safeIndex;
-        const shouldLoadImage = isActive || index === nextIndex;
+        const shouldLoadImage = isActive || index === nextIndex || index === prevIndex;
         return (
           <div
             key={slide.id || index}
@@ -223,9 +224,9 @@ export function HeroSlider({ customSlides }) {
               )}
             </div>
 
-            {/* Ultra-Soft Subtle Ambient Overlay — Keeps Photo 100% Clear & Text Perfectly Readable */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/50 via-black/10 to-transparent"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent h-1/3 bottom-0 top-auto"></div>
+            {/* Stronger Bottom-Left Contrast Scrim — Guarantees WCAG Readability Over Bright Photos */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-black/75 via-black/30 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent h-3/5 bottom-0 top-auto"></div>
           </div>
         );
       })}
@@ -254,7 +255,7 @@ export function HeroSlider({ customSlides }) {
           </h1>
 
           {/* Subtitle */}
-          <p className="font-body-lg text-xs sm:text-sm md:text-base text-white/90 leading-relaxed font-light max-w-lg drop-shadow-md line-clamp-2 sm:line-clamp-none">
+          <p className="font-body-lg text-xs sm:text-sm md:text-base text-white/95 leading-relaxed font-normal max-w-lg drop-shadow-md line-clamp-3 sm:line-clamp-none">
             {currentSlide.subtitle}
           </p>
 

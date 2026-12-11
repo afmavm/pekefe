@@ -268,13 +268,26 @@ export default function Header() {
 
   const getLinkClass = (path, isMenuOpen = false) => {
     const base =
-      "group relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-1.5 rounded-full text-[13px] xl:text-sm font-semibold transition-all duration-200 border";
+      "group relative overflow-hidden inline-flex items-center gap-1 xl:gap-1.5 whitespace-nowrap shrink-0 px-2 xl:px-2.5 py-1.5 rounded-full text-[12px] xl:text-[13px] font-semibold transition-all duration-200 border";
     const active = isLinkActive(path, isMenuOpen);
 
     if (active) {
       return `${base} bg-[#FAF0E2] text-[#610000] border-[#8B5E3C]/25 font-bold shadow-[0_2px_8px_rgba(97,0,0,0.06)]`;
     }
     return `${base} bg-transparent text-[#3D261F] border-transparent hover:bg-[#FAF2E6]/85 hover:border-[#8B5E3C]/15 hover:text-[#610000]`;
+  };
+
+  const renderResponsiveLabel = (label) => {
+    if (label.endsWith(" Çeşitleri")) {
+      const baseWord = label.slice(0, -" Çeşitleri".length);
+      return (
+        <>
+          {baseWord}
+          <span className="hidden xl:inline"> Çeşitleri</span>
+        </>
+      );
+    }
+    return label;
   };
 
   const handleSignOut = async () => {
@@ -290,11 +303,11 @@ export default function Header() {
   return (
     <>
       <nav className="bg-[#FDFBF7]/95 backdrop-blur-md sticky top-0 z-50 transition-all shadow-[0_4px_20px_rgba(97,0,0,0.04)] border-b border-[#8B5E3C]/15" aria-label="Ana Navigasyon">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3 w-full">
+        <div className="max-w-[1400px] mx-auto px-4 lg:px-6 h-16 md:h-20 flex items-center justify-between gap-2 xl:gap-4 w-full">
 
           {/* Brand Logo */}
           <div className="flex items-center shrink-0 z-10 py-1.5">
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 font-display-lg text-headline-md tracking-tight text-primary hover:opacity-90 transition-opacity whitespace-nowrap">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 font-display-lg text-headline-md tracking-tight text-primary hover:opacity-90 transition-opacity whitespace-nowrap">
               <Image
                 src={logoSrc}
                 onError={() => setLogoSrc("/logo.png")}
@@ -302,26 +315,26 @@ export default function Header() {
                 width={52}
                 height={52}
                 priority
-                className="h-8 sm:h-9 md:h-11 w-auto object-contain drop-shadow-sm hover:scale-105 transition-transform"
+                className="h-8 sm:h-9 md:h-10 w-auto object-contain drop-shadow-sm hover:scale-105 transition-transform"
               />
-              <span className="font-bold text-lg sm:text-xl md:text-2xl tracking-tight text-[#6b1d2f] dark:text-amber-400 leading-none">
+              <span className="font-bold text-lg sm:text-xl md:text-[22px] tracking-tight text-[#6b1d2f] dark:text-amber-400 leading-none">
                 {cmsData?.siteName ? cmsData.siteName.split(" ")[0] : "Pekefe"}
               </span>
             </Link>
           </div>
 
           {/* Desktop Navigation Links — PEKEFE Özel Çift Tonlu İkonlu Zanaat Menüsü */}
-          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-1.5 xl:gap-2.5 flex-1 min-w-0 h-full" role="menubar" aria-label="Birincil Menü">
+          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 2xl:gap-2.5 flex-1 min-w-0 h-full" role="menubar" aria-label="Birincil Menü">
             <Link href="/" className={getLinkClass("/")}>
               <span className="pekefe-medallion-sheen" />
               <span
-                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                className={`relative z-10 w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
                   isLinkActive("/")
                     ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
                     : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
                 }`}
               >
-                <HomeEstateIcon isActive={isLinkActive("/")} className="w-3.5 h-3.5" />
+                <HomeEstateIcon isActive={isLinkActive("/")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
               </span>
               <span className="relative z-10">Ana Sayfa</span>
             </Link>
@@ -350,15 +363,15 @@ export default function Header() {
                   <Link key={cat.id} href={catHref} className={getLinkClass(catHref)}>
                     <span className="pekefe-medallion-sheen" />
                     <span
-                      className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                      className={`relative z-10 w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
                         isCatActive
                           ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
                           : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
                       }`}
                     >
-                      <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3.5 h-3.5" />
+                      <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
                     </span>
-                    <span className="relative z-10">{label}</span>
+                    <span className="relative z-10">{renderResponsiveLabel(label)}</span>
                   </Link>
                 );
               }
@@ -376,18 +389,18 @@ export default function Header() {
                       href={catHref}
                       onClick={() => setOpenDropdownSlug(null)}
                       onFocus={() => handleDropdownEnter(cat.slug)}
-                      className="relative z-10 inline-flex items-center gap-1.5"
+                      className="relative z-10 inline-flex items-center gap-1 xl:gap-1.5"
                     >
                       <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                        className={`w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
                           isCatActive
                             ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
                             : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
                         }`}
                       >
-                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3.5 h-3.5" />
+                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
                       </span>
-                      <span>{label}</span>
+                      <span>{renderResponsiveLabel(label)}</span>
                     </Link>
                     <button
                       type="button"
@@ -565,13 +578,13 @@ export default function Header() {
             <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>
               <span className="pekefe-medallion-sheen" />
               <span
-                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                className={`relative z-10 w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
                   isLinkActive("/hikayemiz")
                     ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
                     : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
                 }`}
               >
-                <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3.5 h-3.5" />
+                <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
               </span>
               <span className="relative z-10">Hikâyemiz</span>
             </Link>

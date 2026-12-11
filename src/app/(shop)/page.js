@@ -520,9 +520,9 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Category Filter Tabs — Özel Çift Tonlu İkonlu Zanaat Hapları */}
+        {/* Category Filter Tabs — Özel Çift Tonlu İkonlu Zanaat Hapları (Mobilde tek satır kaydırmalı) */}
         {categories.length > 1 && (
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex md:flex-wrap items-center justify-start md:justify-center gap-2 md:gap-2.5 overflow-x-auto md:overflow-visible no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0 snap-x snap-mandatory">
             {categories.map((cat) => {
               const isAct = activeCategory === cat.name;
               return (
@@ -533,7 +533,7 @@ export default function Home() {
                     setActiveCategory(cat.name);
                     setShowAllProducts(false);
                   }}
-                  className={`group relative overflow-hidden inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-all duration-300 cursor-pointer ${
+                  className={`group shrink-0 snap-start relative overflow-hidden inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-all duration-300 cursor-pointer ${
                     isAct
                       ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-[0_6px_16px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
                       : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20 hover:border-[#610000]/45 hover:text-[#610000] hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(97,0,0,0.03)]"

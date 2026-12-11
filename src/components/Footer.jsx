@@ -266,7 +266,7 @@ export default function Footer() {
         </address>
       </div>
 
-      <div className="px-margin-mobile md:px-margin-desktop py-6 sm:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
+      <div className="px-margin-mobile md:px-margin-desktop md:pr-24 pt-6 pb-24 md:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
         <p className="text-[11px] sm:text-label-sm text-on-surface-variant/80 font-label-sm">
           &copy; 2026 Pekefe Geleneksel Ürünler. Tüm hakları saklıdır.
         </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Check } from "lucide-react";
@@ -63,9 +63,65 @@ const BUNDLE_DEFINITIONS = [
 ];
 
 export function IspirBundlesSection({ products = [], onAddBundle }) {
+  const [sectionActive, setSectionActive] = useState(true);
+  const [adminBundles, setAdminBundles] = useState<any[] | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/bundles", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!mounted || !data) return;
+        if (typeof data.active === "boolean") setSectionActive(data.active);
+        if (Array.isArray(data.bundles) && data.bundles.length > 0) {
+          setAdminBundles(data.bundles);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const resolvedBundles = useMemo(() => {
     if (!Array.isArray(products) || products.length === 0) return [];
 
+    // 1. Eğer admin panelinden paket tanımlandıysa onları canlı katalogla eşleştir
+    if (Array.isArray(adminBundles) && adminBundles.length > 0) {
+      const byId = new Map(products.map((p) => [String(p.id), p]));
+      return adminBundles
+        .filter((b) => b && b.active !== false && Array.isArray(b.productIds))
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map((def) => {
+          const matchedItems = def.productIds
+            .map((pid: string) => byId.get(String(pid)))
+            .filter(Boolean)
+            .map((found: any) => ({
+              product: found,
+              label: found.name,
+              unitPrice: found.numericPrice || parseNumericPrice(found.price) || 0,
+            }));
+
+          if (matchedItems.length < 2) return null;
+
+          const discountPct = Math.min(60, Math.max(0, Number(def.discountPct) || 0));
+          const originalTotal = matchedItems.reduce((sum: number, item: any) => sum + item.unitPrice, 0);
+          const discountedTotal = Math.round(originalTotal * (1 - discountPct / 100));
+          const savings = Math.max(0, originalTotal - discountedTotal);
+
+          return {
+            ...def,
+            discountPct,
+            items: matchedItems,
+            originalTotal,
+            discountedTotal,
+            savings,
+          };
+        })
+        .filter(Boolean);
+    }
+
+    // 2. Henüz admin kaydı yoksa varsayılan 4 PEKEFE paketini eşleştir
     return BUNDLE_DEFINITIONS.map((def) => {
       const matchedItems = [];
       for (const m of def.matchers) {
@@ -97,9 +153,9 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
         savings,
       };
     }).filter(Boolean);
-  }, [products]);
+  }, [products, adminBundles]);
 
-  if (resolvedBundles.length === 0) return null;
+  if (!sectionActive || resolvedBundles.length === 0) return null;
 
   return (
     <section

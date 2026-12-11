@@ -196,10 +196,11 @@ const navGroups: NavGroup[] = [
       {
         name: "Pazarlama & Büyüme",
         icon: Megaphone,
-        description: "Kampanyalar, Fırsatlar, Retention ve Sosyal Medya",
+        description: "Kampanyalar, Fırsatlar, Yöresel Paketler, Retention ve Sosyal Medya",
         subItems: [
           { name: "Kampanyalar & Kuponlar", href: "/admin/campaigns", icon: SlidersHorizontal },
           { name: "Fırsat Ürünleri", href: "/admin/deals", icon: Tags },
+          { name: "Yöresel Paketler", href: "/admin/bundles", icon: Package },
           { name: "Müşteri Tutma (Retention)", href: "/admin/retention", icon: Mail },
           { name: "Sosyal Medya Otomasyonu", href: "/admin/social-media", icon: Globe },
         ],

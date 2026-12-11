@@ -668,6 +668,12 @@
       "namedRegex": "^/admin/blog(?:/)?$"
     },
     {
+      "page": "/admin/bundles",
+      "regex": "^/admin/bundles(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/bundles(?:/)?$"
+    },
+    {
       "page": "/admin/campaigns",
       "regex": "^/admin/campaigns(?:/)?$",
       "routeKeys": {},
@@ -1470,6 +1476,12 @@
       "regex": "^/api/branches(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/branches(?:/)?$"
+    },
+    {
+      "page": "/api/bundles",
+      "regex": "^/api/bundles(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/bundles(?:/)?$"
     },
     {
       "page": "/api/campaigns",

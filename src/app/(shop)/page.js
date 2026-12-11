@@ -8,6 +8,7 @@ import { getProducts, fetchProductsFromApi, parseNumericPrice } from "@/utils/pr
 import { addToCart } from "@/utils/cartStorage";
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { DealSection } from "@/components/home/DealSection";
+import { IspirBundlesSection } from "@/components/home/IspirBundlesSection";
 
 const CATEGORY_ORDER = [
   "Pekmez Çeşitleri",
@@ -213,6 +214,26 @@ export default function Home() {
     }
   };
 
+  const handleAddBundleToCart = (bundle) => {
+    if (!bundle?.items?.length) return;
+    const factor = 1 - (bundle.discountPct || 0) / 100;
+    bundle.items.forEach(({ product, unitPrice }) => {
+      const discountedUnit = Math.max(1, Math.round((unitPrice || 0) * factor));
+      addToCart({
+        id: String(product.id),
+        productId: String(product.id),
+        name: product.name,
+        price: discountedUnit,
+        stock: product.stock,
+        sku: product.sku || String(product.id),
+        image: product.image,
+        quantity: 1,
+      });
+    });
+    setToastMsg(`${bundle.title} (${bundle.items.length} ürün) paket avantajıyla sepete eklendi!`);
+    setToastOpen(true);
+  };
+
   const steps = [
     {
       title: "Hasavan İle Doğal Hasat",
@@ -340,9 +361,9 @@ export default function Home() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-background text-on-surface overflow-hidden">
-      {/* Subtle background grain grid */}
-      <div className="absolute inset-0 bg-[#F9F9FF] pointer-events-none opacity-40 mix-blend-multiply"></div>
+    <div className="relative w-full min-h-screen bg-[#FDFBF7] text-on-surface overflow-hidden">
+      {/* Subtle warm artisanal parchment backdrop */}
+      <div className="absolute inset-0 bg-[#FDFBF7] pointer-events-none opacity-60"></div>
 
       {/* ─── 1. HERO SECTION (Cinematic Image Slider) ─── */}
       <HeroSlider />
@@ -451,6 +472,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ─── 3.5. İSPİR'DEN HAZIR SOFRALAR & PAKETLER (Bundle Satış Kurgusu) ─── */}
+      <IspirBundlesSection products={products} onAddBundle={handleAddBundleToCart} />
 
       {/* ─── 4. FEATURED PRODUCTS SECTION (Kategori Sekmeli — Hikaye Sonrası Doğrudan Dönüşüm) ─── */}
       <section id="koleksiyon" className="py-12 md:py-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto space-y-8 md:space-y-12 scroll-mt-24">

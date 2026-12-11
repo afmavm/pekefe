@@ -1,0 +1,226 @@
+"use client";
+
+import { useMemo } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ShoppingBag, Sparkles, Check, Package } from "lucide-react";
+import { parseNumericPrice } from "@/utils/productsStorage";
+
+const BUNDLE_DEFINITIONS = [
+  {
+    id: "bundle-kahvalti",
+    eyebrow: "Sabahların en özel ritüeli",
+    title: "İspir Kahvaltı Sofrası",
+    badge: "En Çok Tercih Edilen",
+    discountPct: 10,
+    matchers: [
+      { label: "İspir Dut Gün Pekmezi", test: (n) => n.includes("dut pekmezi") && !n.includes("karadut") },
+      { label: "İspir Kuru Kaymak", test: (n) => n.includes("kuru kaymak") },
+      { label: "İspir Peynir Helvası (Horis)", test: (n) => n.includes("horis") },
+      { label: "İspir Yayla Tereyağı", test: (n) => n.includes("yayla tereya") },
+    ],
+  },
+  {
+    id: "bundle-kis-enerji",
+    eyebrow: "Katkısız & ilave şekersiz",
+    title: "İspir Kış & İkram Paketi",
+    badge: "%10 Paket Avantajı",
+    discountPct: 10,
+    matchers: [
+      { label: "İspir Dut Gün Pekmezi", test: (n) => n.includes("dut pekmezi") && !n.includes("karadut") },
+      { label: "Tek Çekim Cevizli Köme", test: (n) => n.includes("tek çekim") && n.includes("köme") },
+      { label: "Sade Dut Pestili", test: (n) => n.includes("sade dut pestili") },
+      { label: "İspir Ceviz İçi", test: (n) => n.includes("ceviz içi") },
+    ],
+  },
+  {
+    id: "bundle-peynir",
+    eyebrow: "Yayla sütünden olgunlaşmış",
+    title: "Erzurum Peynir & Tereyağı Seçkisi",
+    badge: "Yöresel Seçki",
+    discountPct: 10,
+    matchers: [
+      { label: "Geleneksel Civil Peynir", test: (n) => n.includes("civil peynir") && !n.includes("göğermiş") },
+      { label: "Göğermiş Peynir", test: (n) => n.includes("göğermiş") },
+      { label: "Geleneksel Eski Kaşar", test: (n) => n.includes("eski kaşar") },
+      { label: "İspir Köy (Yayık) Tereyağı", test: (n) => n.includes("köy") && n.includes("tereya") },
+    ],
+  },
+  {
+    id: "bundle-kiler",
+    eyebrow: "Çoruh Vadisi'nden mutfağınıza",
+    title: "İspir Yöresel Kiler Paketi",
+    badge: "Coğrafi İşaretli Seçki",
+    discountPct: 10,
+    matchers: [
+      { label: "Coğrafi İşaretli İspir Fasulyesi", test: (n) => n.includes("fasulye") },
+      { label: "İspir Dağ Reyhanı", test: (n) => n.includes("reyhan") },
+      { label: "İspir Tatlı Aşma (Kayısı)", test: (n) => n.includes("tatlı aşma") },
+      { label: "İspir Dut Kurusu", test: (n) => n.includes("dut kurusu") && !n.includes("karadut") },
+    ],
+  },
+];
+
+export function IspirBundlesSection({ products = [], onAddBundle }) {
+  const resolvedBundles = useMemo(() => {
+    if (!Array.isArray(products) || products.length === 0) return [];
+
+    return BUNDLE_DEFINITIONS.map((def) => {
+      const matchedItems = [];
+      for (const m of def.matchers) {
+        const found = products.find((p) => {
+          const lower = String(p.name || "").toLocaleLowerCase("tr-TR");
+          return m.test(lower);
+        });
+        if (found) {
+          const unitPrice = found.numericPrice || parseNumericPrice(found.price) || 0;
+          matchedItems.push({
+            product: found,
+            label: m.label,
+            unitPrice,
+          });
+        }
+      }
+
+      if (matchedItems.length < 2) return null;
+
+      const originalTotal = matchedItems.reduce((sum, item) => sum + item.unitPrice, 0);
+      const discountedTotal = Math.round(originalTotal * (1 - def.discountPct / 100));
+      const savings = Math.max(0, originalTotal - discountedTotal);
+
+      return {
+        ...def,
+        items: matchedItems,
+        originalTotal,
+        discountedTotal,
+        savings,
+      };
+    }).filter(Boolean);
+  }, [products]);
+
+  if (resolvedBundles.length === 0) return null;
+
+  return (
+    <section
+      id="paketler"
+      className="py-12 md:py-16 bg-gradient-to-b from-[#FAF5EC] via-[#FDFBF7] to-[#FAF5EC] border-y border-[#8B5E3C]/15 scroll-mt-24"
+    >
+      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop space-y-8 md:space-y-10">
+        {/* Warm Editorial Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#9A5B13]">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              İspir&apos;den Hazır Sofralar
+            </span>
+            <h2 className="font-display-lg text-2xl sm:text-3xl md:text-4xl font-bold text-[#5D1924] leading-tight">
+              Özenle Eşleştirilmiş Yöresel Paketler
+            </h2>
+            <p className="text-xs sm:text-sm text-[#5a403c] max-w-xl leading-relaxed">
+              Birbirini tamamlayan hakiki İspir lezzetlerini tek tıkla sepetinize ekleyin; paket avantajıyla sofranızı eksiksiz kurun.
+            </p>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#8B5E3C]/20 text-xs font-bold text-[#5D1924] shadow-xs w-fit">
+            <Package className="w-4 h-4 text-amber-600" />
+            <span>5.000 ₺ üzeri ücretsiz korumalı kargo</span>
+          </div>
+        </div>
+
+        {/* 4 Warm Artisanal Bundle Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          {resolvedBundles.map((bundle) => (
+            <div
+              key={bundle.id}
+              className="group bg-[#FFFDF9] rounded-2xl border border-[#8B5E3C]/20 hover:border-[#610000]/40 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden"
+            >
+              <div>
+                {/* 2x2 Real Product Photo Collage */}
+                <div className="relative p-3 bg-[#F6EFE4]/70 border-b border-[#8B5E3C]/10">
+                  <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#610000] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                    {bundle.badge}
+                  </div>
+                  {bundle.savings > 0 && (
+                    <div className="absolute top-4 right-4 z-10 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow-sm">
+                      -%{bundle.discountPct}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-1.5 rounded-xl overflow-hidden">
+                    {bundle.items.slice(0, 4).map((item, idx) => (
+                      <div key={item.product.id || idx} className="relative aspect-square bg-white overflow-hidden">
+                        <Image
+                          src={item.product.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                          alt={item.label}
+                          fill
+                          sizes="(max-width: 768px) 45vw, 15vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bundle Details */}
+                <div className="p-5 space-y-3">
+                  <div>
+                    <p className="font-serif italic text-xs text-[#9A5B13] font-medium">
+                      {bundle.eyebrow}
+                    </p>
+                    <h3 className="font-display-lg text-lg font-bold text-[#5D1924] mt-0.5 leading-snug">
+                      {bundle.title}
+                    </h3>
+                  </div>
+
+                  {/* Included Items Checklist */}
+                  <ul className="space-y-1.5 pt-1">
+                    {bundle.items.map((item) => (
+                      <li key={item.product.id} className="flex items-start gap-2 text-xs text-[#5a403c]">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <Link
+                          href={`/urun/${item.product.id}`}
+                          className="hover:text-[#610000] hover:underline leading-snug"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Price & 1-Click Add Bundle CTA */}
+              <div className="px-5 pb-5 pt-3 border-t border-[#8B5E3C]/10 bg-[#FAF6EE]/50 space-y-3">
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    {bundle.originalTotal > bundle.discountedTotal && (
+                      <span className="block text-xs text-slate-400 line-through font-semibold">
+                        ₺{bundle.originalTotal.toLocaleString("tr-TR")}
+                      </span>
+                    )}
+                    <span className="text-xl font-black text-[#610000]">
+                      ₺{bundle.discountedTotal.toLocaleString("tr-TR")}
+                    </span>
+                  </div>
+                  {bundle.savings > 0 && (
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
+                      ₺{bundle.savings.toLocaleString("tr-TR")} kazanç
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onAddBundle?.(bundle)}
+                  className="w-full py-3 px-4 rounded-xl bg-[#610000] hover:bg-[#7d1212] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  Paketi Sepete Ekle ({bundle.items.length} Ürün)
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

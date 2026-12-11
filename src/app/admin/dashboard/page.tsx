@@ -392,6 +392,7 @@ async function getInitialDashboardData() {
       },
       kpis: {
         totalRevenue,
+        totalProducts: finalProducts.length,
         orderCount: monthOrders.length,
         cancelledOrderCount,
         averageOrderValue,

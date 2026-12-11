@@ -444,12 +444,12 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
             href="/admin/finance"
             className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between"
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Net Likidite</span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Aylık Ciro</span>
             <div className="mt-2 flex items-baseline justify-between gap-1">
-              <span className={`text-lg sm:text-xl font-black tabular-nums truncate ${netLiquidity >= 0 ? "text-emerald-700" : "text-rose-600"}`}>
-                ₺{Math.abs(netLiquidity).toLocaleString("tr-TR", { maximumFractionDigits: 0 })}
+              <span className="text-lg sm:text-xl font-black tabular-nums truncate text-emerald-700">
+                ₺{Number(kpis.totalRevenue || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 })}
               </span>
-              <span className="text-[10px] font-bold text-slate-500">{netLiquidity >= 0 ? "+" : "-"}</span>
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">Bu Ay</span>
             </div>
           </Link>
         </div>

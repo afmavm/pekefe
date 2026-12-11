@@ -60,7 +60,7 @@ export default function MobileGlassBottomNav() {
       className="md:hidden fixed bottom-3 left-3 right-3 z-40 pointer-events-none"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="pointer-events-auto max-w-md mx-auto bg-white/88 dark:bg-slate-900/90 backdrop-blur-xl border border-[#610000]/12 dark:border-white/10 shadow-[0_12px_32px_rgba(97,0,0,0.14)] rounded-full px-2 py-1.5 grid grid-cols-5 items-center">
+      <div className="pointer-events-auto max-w-md mx-auto bg-[#FFFDF9]/95 dark:bg-slate-900/95 backdrop-blur-md border border-[#8B5E3C]/20 dark:border-white/10 shadow-[0_10px_28px_rgba(93,25,36,0.12)] rounded-full px-2 py-1.5 grid grid-cols-5 items-center">
         {/* 1. Ana Sayfa */}
         <Link
           href="/"

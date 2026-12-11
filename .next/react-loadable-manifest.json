@@ -33,11 +33,11 @@
   "app\\admin\\AdminLayoutContent.tsx -> @/modules/cms/super-admin/superActions": {
     "id": 11,
     "files": [
-      "static/chunks/11.b0f296227b260591.js"
+      "static/chunks/11.b2813044b059f956.js"
     ]
   },
   "app\\admin\\orders\\[type]\\page.tsx -> @/modules/orders/components/OrderCommandCenter": {
-    "id": 54135,
+    "id": 9642,
     "files": [
       "static/chunks/164f4fb6-c2471475e8fc40d2.js",
       "static/chunks/2f0b94e8-42b78e3e2fa16a91.js",
@@ -46,11 +46,11 @@
       "static/chunks/4233-0e26f2761d4498e2.js",
       "static/chunks/3280-154515182f185cfe.js",
       "static/chunks/6827.425d9e2b482afeb4.js",
-      "static/chunks/2336.fa512a6901c62a01.js"
+      "static/chunks/9573.2fde47f6bbbe670a.js"
     ]
   },
   "app\\admin\\orders\\page.tsx -> @/modules/orders/components/OrderCommandCenter": {
-    "id": 54135,
+    "id": 9642,
     "files": [
       "static/chunks/164f4fb6-c2471475e8fc40d2.js",
       "static/chunks/2f0b94e8-42b78e3e2fa16a91.js",
@@ -59,7 +59,7 @@
       "static/chunks/4233-0e26f2761d4498e2.js",
       "static/chunks/3280-154515182f185cfe.js",
       "static/chunks/6827.425d9e2b482afeb4.js",
-      "static/chunks/2336.fa512a6901c62a01.js"
+      "static/chunks/9573.2fde47f6bbbe670a.js"
     ]
   },
   "app\\admin\\stock\\form\\page.tsx -> jspdf": {
@@ -90,7 +90,7 @@
   "modules\\cms\\builder\\workspace.tsx -> ./cmsBuilderActions": {
     "id": 46358,
     "files": [
-      "static/chunks/6358.26aa04dbb5f85b86.js"
+      "static/chunks/6358.98e73e4c0855112b.js"
     ]
   },
   "utils\\cartStorage.js -> sonner": {

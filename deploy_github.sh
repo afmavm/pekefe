@@ -47,6 +47,7 @@ done
 echo "[1/4] GitHub üzerinden güncel PEKEFE paketi çekiliyor..."
 git fetch origin main 2>/dev/null || true
 git reset --hard origin/main 2>/dev/null || true
+git clean -fd .next 2>/dev/null || true
 git pull origin main --force 2>/dev/null || true
 
 # Yedeklenen canlı .env ve canlı veritabanlarını güvenli birleştirerek geri yükle

@@ -4,11 +4,11 @@
   ],
   "devFiles": [],
   "lowPriorityFiles": [
-    "static/86V3qv3f94JpuvEhyFB-x/_buildManifest.js",
-    "static/86V3qv3f94JpuvEhyFB-x/_ssgManifest.js"
+    "static/uiOXIhe6Fq_cZaraz3wRe/_buildManifest.js",
+    "static/uiOXIhe6Fq_cZaraz3wRe/_ssgManifest.js"
   ],
   "rootMainFiles": [
-    "static/chunks/webpack-e09582b16068c8ab.js",
+    "static/chunks/webpack-fb5275a195272780.js",
     "static/chunks/4bd1b696-e356ca5ba0218e27.js",
     "static/chunks/3794-c66b3d8325973459.js",
     "static/chunks/main-app-f616c5179a816d1f.js"

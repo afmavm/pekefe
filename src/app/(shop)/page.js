@@ -362,8 +362,6 @@ export default function Home() {
 
   return (
     <div className="relative w-full min-h-screen bg-[#FDFBF7] text-on-surface overflow-hidden">
-      {/* Subtle warm artisanal parchment backdrop */}
-      <div className="absolute inset-0 bg-[#FDFBF7] pointer-events-none opacity-60"></div>
 
       {/* ─── 1. HERO SECTION (Cinematic Image Slider) ─── */}
       <HeroSlider />

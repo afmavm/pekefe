@@ -24,7 +24,7 @@ const BUNDLE_DEFINITIONS = [
     id: "bundle-kis-enerji",
     eyebrow: "Katkısız & ilave şekersiz",
     title: "İspir Kış & İkram Paketi",
-    badge: "%10 Paket Avantajı",
+    badge: "Kış Favorisi",
     discountPct: 10,
     matchers: [
       { label: "İspir Dut Gün Pekmezi", test: (n) => n.includes("dut pekmezi") && !n.includes("karadut") },
@@ -36,7 +36,7 @@ const BUNDLE_DEFINITIONS = [
   {
     id: "bundle-peynir",
     eyebrow: "Yayla sütünden olgunlaşmış",
-    title: "Erzurum Peynir & Tereyağı Seçkisi",
+    title: "Erzurum Peynir Seçkisi",
     badge: "Yöresel Seçki",
     discountPct: 10,
     matchers: [
@@ -103,7 +103,7 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
   return (
     <section
       id="paketler"
-      className="py-12 md:py-16 bg-gradient-to-b from-[#FAF5EC] via-[#FDFBF7] to-[#FAF5EC] border-y border-[#8B5E3C]/15 scroll-mt-24"
+      className="relative z-10 py-12 md:py-16 bg-gradient-to-b from-[#FAF5EC] via-[#FDFBF7] to-[#FAF5EC] border-y border-[#8B5E3C]/15 scroll-mt-24"
     >
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop space-y-8 md:space-y-10">
         {/* Warm Editorial Header */}
@@ -135,25 +135,29 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
               className="group bg-[#FFFDF9] rounded-2xl border border-[#8B5E3C]/20 hover:border-[#610000]/40 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden"
             >
               <div>
-                {/* 2x2 Real Product Photo Collage */}
-                <div className="relative p-3 bg-[#F6EFE4]/70 border-b border-[#8B5E3C]/10">
-                  <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#610000] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                {/* Top Badge Strip (Fotoğrafların üstüne binmeden temiz görünüm) */}
+                <div className="px-3.5 pt-3 pb-2 bg-[#F6EFE4]/70 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#610000] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs truncate">
                     {bundle.badge}
-                  </div>
+                  </span>
                   {bundle.savings > 0 && (
-                    <div className="absolute top-4 right-4 z-10 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow-sm">
+                    <span className="shrink-0 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow-xs">
                       -%{bundle.discountPct}
-                    </div>
+                    </span>
                   )}
+                </div>
+
+                {/* 2x2 Real Product Photo Collage (object-contain ile kırpma yok) */}
+                <div className="px-3 pb-3 bg-[#F6EFE4]/70 border-b border-[#8B5E3C]/10">
                   <div className="grid grid-cols-2 gap-1.5 rounded-xl overflow-hidden">
                     {bundle.items.slice(0, 4).map((item, idx) => (
-                      <div key={item.product.id || idx} className="relative aspect-square bg-white overflow-hidden">
+                      <div key={item.product.id || idx} className="relative aspect-square bg-white rounded-lg overflow-hidden border border-[#8B5E3C]/10">
                         <Image
                           src={item.product.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                           alt={item.label}
                           fill
                           sizes="(max-width: 768px) 45vw, 15vw"
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="object-contain p-1.5 group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
                     ))}
@@ -211,10 +215,10 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
                 <button
                   type="button"
                   onClick={() => onAddBundle?.(bundle)}
-                  className="w-full py-3 px-4 rounded-xl bg-[#610000] hover:bg-[#7d1212] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl bg-[#610000] hover:bg-[#7d1212] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 whitespace-nowrap shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                 >
-                  <ShoppingBag className="w-4 h-4" />
-                  Paketi Sepete Ekle ({bundle.items.length} Ürün)
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  <span>Paketi Sepete Ekle</span>
                 </button>
               </div>
             </div>

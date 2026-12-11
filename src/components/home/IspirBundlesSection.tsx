@@ -7,6 +7,99 @@ import { ShoppingBag, Check } from "lucide-react";
 import { parseNumericPrice } from "@/utils/productsStorage";
 import { HarvestSparkleIcon, ProtectedShippingIcon } from "@/components/ui/PekefeArtisanIcons";
 
+const MEASURE_REGEX = /\b\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|l|adet|paket|kavanoz)\b/i;
+
+function normalizeUnitText(raw: string): string {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const upper = s.toLocaleUpperCase("tr-TR");
+  if (upper === "KG" || upper === "KILOGRAM") return "1 Kg";
+  if (upper === "ADET" || upper === "AD") return "1 Adet";
+  if (upper === "PKT" || upper === "PAKET") return "1 Paket";
+  if (upper === "LT" || upper === "LITRE") return "1 Lt";
+  if (upper === "GR" || upper === "GRAM") return "Gram";
+  return s;
+}
+
+function resolveProductMeasure(product: any): { measure: string; variant: any | null } {
+  if (!product) return { measure: "", variant: null };
+
+  // 1. Varyant varsa varsayılan / fiyatı eşleşen varyantın gramajını al
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  if (variants.length > 0) {
+    const baseNum = product.numericPrice || parseNumericPrice(product.price) || 0;
+    const matchedVar =
+      variants.find((v: any) => parseNumericPrice(v?.price) === baseNum) || variants[0];
+    if (matchedVar) {
+      let vAttrs = matchedVar.attributes;
+      if (typeof vAttrs === "string") {
+        try {
+          vAttrs = JSON.parse(vAttrs);
+        } catch {
+          vAttrs = {};
+        }
+      }
+      const rawVarLabel = String(
+        vAttrs?.size ||
+          vAttrs?.gramaj ||
+          vAttrs?.weight ||
+          matchedVar.size ||
+          matchedVar.weight ||
+          matchedVar.name ||
+          ""
+      ).trim();
+      if (rawVarLabel) {
+        return { measure: rawVarLabel, variant: matchedVar };
+      }
+    }
+  }
+
+  // 2. Ürün attributes veya weight + unit alanları
+  let attrs = product.attributes;
+  if (typeof attrs === "string") {
+    try {
+      attrs = JSON.parse(attrs);
+    } catch {
+      attrs = {};
+    }
+  }
+  const attrMeasure = String(
+    attrs?.gramaj || attrs?.weight || attrs?.size || attrs?.olcu || ""
+  ).trim();
+  if (attrMeasure) {
+    return { measure: attrMeasure, variant: null };
+  }
+
+  if (product.weight && Number(product.weight) > 0) {
+    const u = String(product.unit || "gr").trim();
+    const uClean = u.toLocaleLowerCase("tr-TR") === "kg" ? "kg" : u.toLocaleLowerCase("tr-TR") === "g" ? "gr" : u;
+    return { measure: `${product.weight} ${uClean}`, variant: null };
+  }
+
+  // 3. Meta veya ürün adında geçen gramaj/ölçü (örn. "800 gr", "1 kg", "500 g")
+  const metaMatch = String(product.meta || "").match(MEASURE_REGEX);
+  if (metaMatch) return { measure: metaMatch[0].trim(), variant: null };
+
+  const nameMatch = String(product.name || "").match(MEASURE_REGEX);
+  if (nameMatch) return { measure: nameMatch[0].trim(), variant: null };
+
+  // 4. Birim alanı (KG / ADET / PKT)
+  if (product.unit) {
+    return { measure: normalizeUnitText(product.unit), variant: null };
+  }
+
+  return { measure: "1 Adet", variant: null };
+}
+
+function formatCleanBundleItemName(rawName: string): string {
+  const s = String(rawName || "").trim();
+  if (!s) return "";
+  // Uzun SEO eklerini (– / - sonrası) ve baştaki tekrar eden "PEKEFE " önekini sadeleştir
+  const withoutBrand = s.replace(/^PEKEFE\s+/i, "").trim();
+  const beforeDash = withoutBrand.split(/\s+[–—-]\s+/)[0]?.trim();
+  return beforeDash || withoutBrand;
+}
+
 const BUNDLE_DEFINITIONS = [
   {
     id: "bundle-kahvalti",
@@ -96,11 +189,20 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
           const matchedItems = def.productIds
             .map((pid: string) => byId.get(String(pid)))
             .filter(Boolean)
-            .map((found: any) => ({
-              product: found,
-              label: found.name,
-              unitPrice: found.numericPrice || parseNumericPrice(found.price) || 0,
-            }));
+            .map((found: any) => {
+              const { measure, variant } = resolveProductMeasure(found);
+              return {
+                product: found,
+                label: formatCleanBundleItemName(found.name),
+                measure,
+                variant,
+                unitPrice:
+                  (variant && parseNumericPrice(variant.price)) ||
+                  found.numericPrice ||
+                  parseNumericPrice(found.price) ||
+                  0,
+              };
+            });
 
           if (matchedItems.length < 2) return null;
 
@@ -130,10 +232,17 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
           return m.test(lower);
         });
         if (found) {
-          const unitPrice = found.numericPrice || parseNumericPrice(found.price) || 0;
+          const { measure, variant } = resolveProductMeasure(found);
+          const unitPrice =
+            (variant && parseNumericPrice(variant.price)) ||
+            found.numericPrice ||
+            parseNumericPrice(found.price) ||
+            0;
           matchedItems.push({
             product: found,
             label: m.label,
+            measure,
+            variant,
             unitPrice,
           });
         }
@@ -237,17 +346,24 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
                     </h3>
                   </div>
 
-                  {/* Included Items Checklist */}
-                  <ul className="space-y-1.5 pt-1">
+                  {/* Included Items Checklist — Net Ürün Adı + Gramaj / Ölçü Birimi */}
+                  <ul className="space-y-2 pt-1">
                     {bundle.items.map((item) => (
-                      <li key={item.product.id} className="flex items-start gap-2 text-xs text-[#5a403c]">
-                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                        <Link
-                          href={`/urun/${item.product.id}`}
-                          className="hover:text-[#610000] hover:underline leading-snug"
-                        >
-                          {item.label}
-                        </Link>
+                      <li key={item.product.id} className="flex items-start justify-between gap-2 text-xs text-[#4A2F26]">
+                        <span className="flex items-start gap-1.5 min-w-0">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <Link
+                            href={`/urun/${item.product.id}`}
+                            className="hover:text-[#610000] hover:underline leading-snug font-medium"
+                          >
+                            {item.label}
+                          </Link>
+                        </span>
+                        {item.measure && (
+                          <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[#FAF0E2] border border-[#8B5E3C]/20 text-[10px] font-bold text-[#7A4410] whitespace-nowrap mt-0.5">
+                            {item.measure}
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>

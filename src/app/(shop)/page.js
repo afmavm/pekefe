@@ -249,15 +249,24 @@ export default function Home() {
   const handleAddBundleToCart = (bundle) => {
     if (!bundle?.items?.length) return;
     const factor = 1 - (bundle.discountPct || 0) / 100;
-    bundle.items.forEach(({ product, unitPrice }) => {
+    bundle.items.forEach(({ product, unitPrice, measure, variant }) => {
       const discountedUnit = Math.max(1, Math.round((unitPrice || 0) * factor));
+      const variantId =
+        variant?.id && String(variant.id) !== String(product.id) ? String(variant.id) : undefined;
+      const uniqueId = variantId
+        ? `${product.id}__${variantId}`
+        : measure
+          ? `${product.id}__${String(measure).toLocaleLowerCase("tr-TR").replace(/[^a-z0-9ğüşıöç]+/gi, "-")}`
+          : String(product.id);
       addToCart({
-        id: String(product.id),
+        id: uniqueId,
         productId: String(product.id),
+        variantId,
+        variantLabel: measure || "",
         name: product.name,
         price: discountedUnit,
-        stock: product.stock,
-        sku: product.sku || String(product.id),
+        stock: variant?.stock ?? product.stock,
+        sku: variant?.sku || product.sku || uniqueId,
         image: product.image,
         quantity: 1,
       });

@@ -42,6 +42,35 @@ const trNorm = (str: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/ı/g, "i");
 
+const MEASURE_REGEX = /\b\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|l|adet|paket|kavanoz)\b/i;
+
+function getProductMeasure(product: any): string {
+  if (!product) return "";
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  if (variants.length > 0) {
+    const v = variants[0];
+    let vAttrs = v?.attributes;
+    if (typeof vAttrs === "string") {
+      try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
+    }
+    const lbl = String(vAttrs?.size || vAttrs?.gramaj || vAttrs?.weight || v?.size || v?.name || "").trim();
+    if (lbl) return lbl;
+  }
+  if (product.weight && Number(product.weight) > 0) {
+    return `${product.weight} ${product.unit || "gr"}`;
+  }
+  const m = String(product.meta || product.name || "").match(MEASURE_REGEX);
+  if (m) return m[0].trim();
+  if (product.unit) {
+    const u = String(product.unit).toLocaleUpperCase("tr-TR");
+    if (u === "KG") return "1 Kg";
+    if (u === "ADET") return "1 Adet";
+    if (u === "PKT" || u === "PAKET") return "1 Paket";
+    return String(product.unit);
+  }
+  return "1 Adet";
+}
+
 function buildDefaultBundlesFromCatalog(catalog: any[]): BundleConfigItem[] {
   const findId = (pred: (lower: string) => boolean) => {
     const found = catalog.find((p) => pred(String(p.name || "").toLocaleLowerCase("tr-TR")));
@@ -729,7 +758,12 @@ export default function AdminBundlesPage() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-bold text-slate-900 truncate">{p.name}</p>
-                              <p className="text-[11px] text-slate-500 truncate">{p.category}</p>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/70">
+                                  {getProductMeasure(p)}
+                                </span>
+                                <span className="text-[11px] text-slate-500 truncate">{p.category}</span>
+                              </div>
                               <p className="text-xs font-extrabold text-[#610000] mt-0.5">
                                 ₺{priceNum.toLocaleString("tr-TR")}
                               </p>

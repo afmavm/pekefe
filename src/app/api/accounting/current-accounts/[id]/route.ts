@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, withTimeout } from "@/lib/prisma";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/authOptions";
+import { requireAuth, requireERPRole, isAdminRole } from "@/lib/auth-helpers";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
 import { readLocalAccounts, updateLocalAccount, deleteLocalAccount } from "@/lib/jsonCurrentAccountsDb";
 
@@ -15,6 +14,13 @@ const NO_CACHE_HEADERS = {
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    // 🛡️ P0 IDOR Koruması: Oturum zorunlu; ERP personeli değilse yalnızca kendi cari hesabını görebilir
+    const auth = await requireAuth(request);
+    if (!auth.ok) return auth.response;
+    const isAdmin = isAdminRole(auth.session.user.role);
+    const sessionEmail = String(auth.session.user.email || "").trim().toLowerCase();
+    const sessionUserId = String(auth.session.user.id || "").trim();
+
     const resolvedParams = await params;
     const targetId = resolvedParams.id;
 
@@ -158,6 +164,21 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       };
     }
 
+    // 🛡️ P0 IDOR Sahiplik Kontrolü: ERP personeli değilse yalnızca kendi cari hesabına erişebilir
+    if (!isAdmin) {
+      const accEmail = String(account?.email || "").trim().toLowerCase();
+      const targetLower = String(targetId || "").trim().toLowerCase();
+      const isOwner =
+        (Boolean(sessionEmail) && (accEmail === sessionEmail || targetLower === sessionEmail)) ||
+        (Boolean(sessionUserId) && (String(account?.id || "") === sessionUserId || targetId === sessionUserId));
+      if (!isOwner) {
+        return NextResponse.json(
+          { error: "Bu cari hesaba erişim yetkiniz bulunmamaktadır.", code: "FORBIDDEN" },
+          { status: 403, headers: NO_CACHE_HEADERS }
+        );
+      }
+    }
+
     // Enrich missing cariKod / phone / address / adresler
     if (account) {
       const patchData: any = {};
@@ -295,11 +316,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireERPRole(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const resolvedParams = await params;
     const data = await request.json();
-    const session = await getServerSession(authOptions);
-    const updatedBy = session?.user?.name || session?.user?.email || "Yönetici";
+    const updatedBy = auth.session.user.name || auth.session.user.email || "Yönetici";
 
     let existing: any = null;
     try {
@@ -446,6 +469,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireERPRole(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const resolvedParams = await params;
     const targetId = resolvedParams.id;

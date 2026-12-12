@@ -7,6 +7,7 @@
  */
 import { NextResponse } from "next/server";
 import { prisma, withTimeout } from "@/lib/prisma";
+import { requireERPRole } from "@/lib/auth-helpers";
 import { readLocalAccounts, updateLocalAccount } from "@/lib/jsonCurrentAccountsDb";
 import { findLocalUser, upsertLocalUser } from "@/lib/jsonUserDb";
 import bcrypt from "bcryptjs";
@@ -15,6 +16,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireERPRole(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const { id: accountId } = await params;
     const body = await request.json();

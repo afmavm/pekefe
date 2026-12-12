@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma, withTimeout } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/auth-helpers';
+import { requireAdmin, requireAuth, isAdminRole } from '@/lib/auth-helpers';
 import { cancelOrderWithSideEffects } from '@/lib/orderCancellation';
 import { readLocalOrders, updateLocalOrderStatus } from '@/lib/jsonOrderDb';
 import { emailNotificationService } from '@/lib/email-notification-service';
@@ -19,6 +19,9 @@ function buildOrderIdCandidates(rawId: string): string[] {
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireAuth(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const resolvedParams = await params;
     const orderId = resolvedParams.id;
@@ -31,7 +34,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         date: true,
         total: true,
         type: true,
-        shippingFee: true
+        shippingFee: true,
+        currentAccount: { select: { email: true } },
       }
     });
 
@@ -39,7 +43,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: 'Sipariş bulunamadı.' }, { status: 404 });
     }
 
-    return NextResponse.json(order);
+    if (!isAdminRole(auth.session.user.role)) {
+      const sessionEmail = String(auth.session.user.email || '').trim().toLowerCase();
+      const orderEmail = String(order.currentAccount?.email || '').trim().toLowerCase();
+      if (!sessionEmail || !orderEmail || sessionEmail !== orderEmail) {
+        return NextResponse.json({ error: 'Bu siparişe erişim yetkiniz yok.' }, { status: 403 });
+      }
+    }
+
+    return NextResponse.json({
+      id: order.id,
+      status: order.status,
+      date: order.date,
+      total: order.total,
+      type: order.type,
+      shippingFee: order.shippingFee,
+    });
   } catch (error) {
     console.error('Error fetching single order:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -11,6 +11,8 @@ import path from 'path';
 export const dynamic = 'force-dynamic';
 
 const PENDING_PAYTR_PATH = path.join(process.cwd(), 'data', 'paytr_pending_orders.json');
+// 🛡️ P0 Idempotency Lock: Aynı merchant_oid için eşzamanlı (concurrent) çift PayTR webhook'unu tek akışta kilitle
+const inFlightPaytrOids = new Set<string>();
 
 function getPendingPayTROrder(merchantOid: string, baseOrderId: string) {
   try {
@@ -91,7 +93,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    console.log('[PAYTR WEBHOOK NOTIFICATION RECEIVED]:', postData);
+    console.log('[PAYTR WEBHOOK NOTIFICATION RECEIVED]:', {
+      merchant_oid: postData.merchant_oid || '',
+      status: postData.status || '',
+      payment_type: postData.payment_type || '',
+    });
 
     // 1. PayTR Test ping / Canlıya geçiş kontrolü
     if (!postData.merchant_oid || !postData.hash) {
@@ -101,7 +107,9 @@ export async function POST(request: NextRequest) {
     // 2. Hash Doğrulaması
     const isValid = validatePayTRCallback(postData);
     if (!isValid) {
-      console.warn('[PAYTR WEBHOOK HASH MISMATCH] Responding OK 200:', postData);
+      console.warn('[PAYTR WEBHOOK HASH MISMATCH] Responding OK 200:', {
+        merchant_oid: postData.merchant_oid || '',
+      });
       return okResponse();
     }
 
@@ -110,6 +118,14 @@ export async function POST(request: NextRequest) {
     const status = postData.status; // 'success' or 'failed'
     const paidTotalTl = Number(postData.total_amount || 0) / 100;
 
+    // 🛡️ Eşzamanlı çift bildirim koruması
+    const lockKey = `${baseOrderId || merchantOid}:${status}`;
+    if (inFlightPaytrOids.has(lockKey)) {
+      return okResponse();
+    }
+    inFlightPaytrOids.add(lockKey);
+
+    try {
     // 3. Siparişi veritabanında veya bekleyen siparişlerde bul
     let order: any = await withTimeout(
       prisma.order.findFirst({
@@ -125,6 +141,13 @@ export async function POST(request: NextRequest) {
     const pendingOrder = getPendingPayTROrder(merchantOid, baseOrderId);
 
     if (status === 'success') {
+      // 🛡️ Idempotency: Daha önce doğrulanıp işlenmiş PayTR bildirimi tekrar gelirse çift stok/cari/mail önle
+      const alreadyFinalized =
+        Boolean(pendingOrder?.webhookVerified) &&
+        Boolean(order && order.status && order.status !== 'Ödeme Bekleniyor');
+      if (alreadyFinalized) {
+        return okResponse();
+      }
       markPendingPayTRVerified(merchantOid, baseOrderId);
       const finalOrderId = order?.id || pendingOrder?.orderId || baseOrderId || merchantOid;
       const customerName = order?.currentAccount?.name || pendingOrder?.name || 'PayTR Müşterisi';
@@ -349,6 +372,9 @@ export async function POST(request: NextRequest) {
         );
       }
       return okResponse();
+    }
+    } finally {
+      inFlightPaytrOids.delete(lockKey);
     }
   } catch (error: any) {
     console.error('[PAYTR WEBHOOK EXCEPTION]:', error);

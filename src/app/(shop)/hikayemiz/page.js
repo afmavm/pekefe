@@ -60,7 +60,7 @@ export default function Hikayemiz() {
       <div className="absolute inset-0 bg-surface-container-lowest pointer-events-none opacity-40 mix-blend-multiply z-0"></div>
 
       {/* ─── HERO SECTION (Cinematic Editorial Header) ─── */}
-      <header className="relative h-[65vh] min-h-[500px] max-h-[700px] flex items-center justify-center overflow-hidden">
+      <header className="relative h-[65vh] min-h-[500px] max-h-[700px] flex items-center justify-center overflow-hidden bg-[#2B0E14]">
         <Image
           src="/uploads/ispir-yedi-goller-kackar-manzara.webp"
           alt="İspir Kaçkar Yaylaları Manzarası"

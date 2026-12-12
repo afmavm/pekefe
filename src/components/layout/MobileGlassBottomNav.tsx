@@ -24,16 +24,22 @@ export default function MobileGlassBottomNav() {
     };
 
     syncCart();
+    window.addEventListener("pekefe_cart_changed", syncCart);
     window.addEventListener("pekefe_cart_updated", syncCart);
     window.addEventListener("storage", syncCart);
     return () => {
+      window.removeEventListener("pekefe_cart_changed", syncCart);
       window.removeEventListener("pekefe_cart_updated", syncCart);
       window.removeEventListener("storage", syncCart);
     };
-  }, []);
+  }, [pathname]);
 
-  // Odeme ve siparis onay ekranlarinda odak dagitmamak icin gizle
-  if (pathname?.startsWith("/sepet/odeme") || pathname?.startsWith("/sepet/onay")) {
+  // Urun detay (alt yapiskan Sepete Ekle bari var), odeme ve siparis onay ekranlarinda cakismayi onlemek icin gizle
+  if (
+    pathname?.startsWith("/urun/") ||
+    pathname?.startsWith("/sepet/odeme") ||
+    pathname?.startsWith("/sepet/onay")
+  ) {
     return null;
   }
 

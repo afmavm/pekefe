@@ -261,6 +261,7 @@ export default function AllProductsClient({
                 selectedCategoryId === cat.id ||
                 subs.some((s) => s.id === selectedCategoryId);
               const count = categoryCounts[cat.id] ?? 0;
+              if (count === 0 && !isSelected) return null;
               return (
                 <button
                   key={cat.id}
@@ -391,10 +392,11 @@ export default function AllProductsClient({
                   const hasActiveChild = subs.some((s) => s.id === selectedCategoryId);
                   const isExpanded = Boolean(expandedMainIds[cat.id]) || isActive || hasActiveChild;
                   const count = categoryCounts[cat.id] ?? 0;
+                  if (count === 0 && !isActive && !hasActiveChild) return null;
 
                   return (
                     <div key={cat.id} className="space-y-0.5">
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 min-w-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -403,7 +405,7 @@ export default function AllProductsClient({
                               setExpandedMainIds((prev) => ({ ...prev, [cat.id]: true }));
                             }
                           }}
-                          className={`group flex-1 flex items-center justify-between text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                          className={`group flex-1 min-w-0 flex items-center justify-between text-left px-2.5 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                             isActive
                               ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white shadow-xs"
                               : hasActiveChild
@@ -437,7 +439,7 @@ export default function AllProductsClient({
                               }))
                             }
                             aria-label={`${cat.name} alt kategorileri`}
-                            className="p-2 rounded-lg text-stone-400 hover:text-[#5D1924] hover:bg-stone-100 transition-colors cursor-pointer"
+                            className="shrink-0 p-1.5 rounded-lg text-stone-400 hover:text-[#5D1924] hover:bg-stone-100 transition-colors cursor-pointer"
                           >
                             <ChevronDown
                               className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -449,7 +451,7 @@ export default function AllProductsClient({
                         <Link
                           href={`/${cat.slug}`}
                           title={`${cat.name} sayfasına git`}
-                          className="p-2 rounded-lg text-stone-400 hover:text-[#5D1924] hover:bg-stone-100 transition-colors"
+                          className="shrink-0 p-1.5 rounded-lg text-stone-400 hover:text-[#5D1924] hover:bg-stone-100 transition-colors"
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>

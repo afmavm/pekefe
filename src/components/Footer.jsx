@@ -259,14 +259,17 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors whitespace-pre-line"
               >
-                {settings.address || "Çamlıca Mahallesi, İspir / Erzurum"}
+                {String(settings.address || "Çamlıca Mahallesi, İspir / Erzurum")
+                  .replace(/\bNo\s*:\s*0+\b/gi, "")
+                  .replace(/\s{2,}/g, " ")
+                  .trim()}
               </a>
             </li>
           </ul>
         </address>
       </div>
 
-      <div className="px-margin-mobile md:px-margin-desktop md:pr-24 pt-6 pb-24 md:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
+      <div className="px-margin-mobile md:px-margin-desktop md:pr-24 pt-6 pb-28 md:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
         <p className="text-[11px] sm:text-label-sm text-on-surface-variant/80 font-label-sm">
           &copy; 2026 Pekefe Geleneksel Ürünler. Tüm hakları saklıdır.
         </p>
@@ -302,10 +305,10 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Back to top button */}
+      {/* Back to top button — Mobilde SupportWidget ustunde net boslukla */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-[148px] right-4 lg:bottom-28 lg:right-9 bg-primary text-on-primary w-10 h-10 lg:w-14 lg:h-14 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-40 ${
+        className={`fixed bottom-[168px] right-4 lg:bottom-28 lg:right-9 bg-primary text-on-primary w-10 h-10 lg:w-14 lg:h-14 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
           showBackToTop ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-90 pointer-events-none"
         }`}
         aria-label="Yukarı Git"

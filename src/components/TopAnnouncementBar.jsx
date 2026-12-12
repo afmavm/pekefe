@@ -33,8 +33,8 @@ export default function TopAnnouncementBar() {
   const showPhone = cmsData?.contactPhoneEnabled !== false && cmsData?.contactPhoneEnabled !== "false" && cmsData?.contactPhoneEnabled !== 0;
   const showWhatsapp = cmsData?.socialWhatsappEnabled !== false && cmsData?.socialWhatsappEnabled !== "false" && cmsData?.socialWhatsappEnabled !== 0;
 
-  const text1 = showAnn1 ? (cmsData?.announcement !== undefined ? cmsData.announcement : "Tüm Türkiye'ye Aynı Gün Kargo ve Fabrika Fiyatları!") : "";
-  const text2 = showAnn2 ? (cmsData?.announcement2 !== undefined ? cmsData.announcement2 : "🔥 %100 Yerli İmalat Paslanmaz Arı Körükleri ve Ekipmanları") : "";
+  const text1 = showAnn1 ? (cmsData?.announcement !== undefined ? cmsData.announcement : "Hafta İçi 15:00'e Kadar Aynı Gün Korumalı Kargo!") : "";
+  const text2 = showAnn2 ? (cmsData?.announcement2 !== undefined ? cmsData.announcement2 : "Erzurum İspir'den Katkısız Doğal Lezzetler") : "";
   const phone = showPhone ? (cmsData?.contactPhone || "0544 149 48 51") : "";
   const whatsapp = showWhatsapp ? (cmsData?.socialWhatsapp || "05441494851") : "";
 

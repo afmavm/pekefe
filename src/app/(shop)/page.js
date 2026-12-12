@@ -117,10 +117,14 @@ export default function Home() {
     };
   }, []);
 
-  const [productsState, setProductsState] = useState(() => getProducts());
+  const [productsState, setProductsState] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
+    const cached = getProducts();
+    if (Array.isArray(cached) && cached.length > 0) {
+      setProductsState(cached);
+    }
 
     const refreshLive = () => {
       fetchProductsFromApi().then((live) => {
@@ -696,8 +700,8 @@ export default function Home() {
                   onClick={() => setActiveStoryTab(tab.key)}
                   className={`group relative overflow-hidden inline-flex items-center gap-2.5 pl-2 pr-5 py-2 rounded-full border transition-all duration-300 cursor-pointer ${tab.anim} ${
                     isAct
-                      ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-[0_8px_20px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
-                      : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/25 hover:border-[#610000]/50 hover:text-[#610000] hover:-translate-y-0.5 shadow-xs"
+                      ? "bg-[#610000] bg-gradient-to-r from-[#7A1422] to-[#560712] !text-white border-[#610000] shadow-[0_8px_20px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
+                      : "bg-[#FFFDF9] !text-[#4A2F26] border-[#8B5E3C]/25 hover:border-[#610000]/50 hover:!text-[#610000] hover:-translate-y-0.5 shadow-xs"
                   }`}
                 >
                   <span className="pekefe-medallion-sheen" />
@@ -711,8 +715,8 @@ export default function Home() {
                     {tab.key === "mikroklima" && <MicroclimateIcon stroke={stroke} accent={accent} className="w-5 h-5" />}
                   </span>
                   <span className="relative z-10 text-left">
-                    <span className="block text-xs sm:text-sm font-bold leading-tight">{tab.label}</span>
-                    <span className={`block text-[10px] font-semibold leading-tight mt-0.5 ${isAct ? "text-[#FED488]" : "text-[#9A5B13]/80"}`}>
+                    <span className={`block text-xs sm:text-sm font-bold leading-tight ${isAct ? "!text-white" : "!text-[#4A2F26] group-hover:!text-[#610000]"}`}>{tab.label}</span>
+                    <span className={`block text-[10px] font-semibold leading-tight mt-0.5 ${isAct ? "!text-[#FED488]" : "!text-[#9A5B13]"}`}>
                       {tab.sub}
                     </span>
                   </span>

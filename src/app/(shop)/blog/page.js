@@ -40,15 +40,15 @@ const DEFAULT_CLIENT_POSTS = [
     createdAt: new Date().toISOString(),
   },
   {
-    id: "blog-saglik-faydalari",
-    title: "Dut Pekmezinin Kanıtlanmış 9 Şifa Faydası ve Besin Değerleri",
-    slug: "dut-pekmezinin-kanitlanmis-9-sifa-faydasi",
-    category: "Sağlık & Beslenme",
+    id: "blog-gun-pekmezi-rehberi",
+    title: "İspir Dut Gün Pekmezi Nedir? Geleneksel Üretim ve Tadım Rehberi",
+    slug: "ispir-dut-gun-pekmezi-uretim-ve-tadim-rehberi",
+    category: "Geleneksel Üretim",
     image: "/uploads/ispir_hikayemiz_ilhan_efe_beyaz_dut.jpg",
-    metaDesc: "2 yemek kaşığı (20g) dut pekmezinde 2mg demir, 80mg kalsiyum! Kansızlıktan mide ülserine, astımdan çocuk gelişimine dut pekmezinin kanıtlanmış 9 şifası.",
-    content: "Hakiki dut pekmezi mineral bakımından son derece yüksek değerde olup kadim tıptan günümüze şifa kaynağıdır. Yalnızca 2 yemek kaşığı (20 gram) pekmez; 2 mg demir ve 80 mg kalsiyum içerir.",
+    metaDesc: "Erzurum İspir'de dut şırasının ateşte yakılmadan, güneşin doğal sıcaklığıyla yoğunlaştırılmasıyla elde edilen katkısız Dut Gün Pekmezi'nin tüm incelikleri.",
+    content: "Erzurum İspir'in yüksek rakımlı bahçelerinde hasat edilen beyaz dutların şırası, yüksek ateşte yakılmadan güneş altında sabırla yoğunlaştırılarak açık kehribar renkli ve saf aromalı Gün Pekmezi'ne dönüşür.",
     readTime: "4 dk okuma",
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-08-06T09:00:00.000Z",
   },
   {
     id: "blog-hasavan-hasat",
@@ -56,21 +56,10 @@ const DEFAULT_CLIENT_POSTS = [
     slug: "hasavandan-sofraya-ispir-beyaz-dut-hasadi",
     category: "Geleneksel Üretim & Bilim",
     image: "/uploads/ispir_hikayemiz_baba_ogul_beyaz_dut.jpg",
-    metaDesc: "Dört kişi tarafından tutulan geleneksel hasavan bezinden kazanlara, oradan da posaların hayvan yemine dönüştüğü sıfır atıklı İspir dut hasadı kültürü.",
+    metaDesc: "Dört kişi tarafından tutulan geleneksel hasavan bezinden hijyenik tesise, oradan da posaların hayvan yemine dönüştüğü sıfır atıklı İspir dut hasadı kültürü.",
     content: "Dört kişinin köşelerinden tuttuğu 'hasavan' dokuma bezi üzerine dutların silkelenmesiyle toprağa değmeden toplanan beyaz dutlar ve posaların hayvan yemine dönüştüğü sıfır atık modeli.",
     readTime: "4 dk okuma",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "blog-dut-sirkesi",
-    title: "Doğal Fermantasyon İspir Dut Sirkesi ve Sağlığa Benzersiz Faydaları",
-    slug: "dogal-fermantasyon-ispir-dut-sirkesi-faydalari",
-    category: "Geleneksel Üretim & Bilim",
-    image: "/uploads/ispir-dut-sirkesi-fermantasyon.jpg",
-    metaDesc: "İlhan Efe'nin İspir tesisinde başlattığı doğal fermantasyon dut sirkesi üretimi, sirke anası ile olgunlaşan probiyotik şifa kaynağının incelikleri.",
-    content: "Doğal sirke anası ile meşe fıçılarda aylarca fermente edilen canlı probiyotik dut sirkesi, sindirimi rahatlatır ve bağışıklığı güçlendirir.",
-    readTime: "3 dk okuma",
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-08-05T09:00:00.000Z",
   }
 ];
 
@@ -175,7 +164,7 @@ export default function Blog() {
         {/* Hero Section - Öne Çıkan Yazı */}
         {heroArticle && (
           <section className="mb-section-gap">
-            <div className="relative w-full aspect-[21/9] rounded-xl overflow-hidden shadow-sm group min-h-[350px]">
+            <div className="relative w-full aspect-[21/9] rounded-xl overflow-hidden shadow-sm group min-h-[350px] bg-[#2B0E14]">
               <div
                 className="absolute inset-0 bg-cover bg-center transform group-hover:scale-105 transition-transform duration-[2000ms]"
                 style={{

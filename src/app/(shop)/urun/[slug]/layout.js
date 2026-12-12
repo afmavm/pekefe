@@ -32,7 +32,7 @@ export async function generateMetadata({ params }) {
     return {
       title: "Geleneksel İspir Yöresel Ürünleri",
       description:
-        "PEKEFE geleneksel İspir dut pekmezi, yaprak dut pestili, cevizli İspir kömesi ve doğal dut sirkesi koleksiyonu.",
+        "PEKEFE geleneksel İspir dut gün pekmezi, yaprak dut pestili, cevizli İspir kömesi ve coğrafi işaretli İspir şeker fasulyesi koleksiyonu.",
       alternates: {
         canonical: `https://www.pekefe.com/urun/${slug}`,
       },

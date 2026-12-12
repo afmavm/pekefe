@@ -83,7 +83,7 @@ function sanitizeBundles(raw: any): BundleConfigItem[] {
       active: b.active !== false,
       sortOrder: Number.isFinite(Number(b.sortOrder)) ? Number(b.sortOrder) : idx,
       productIds: Array.isArray(b.productIds)
-        ? Array.from(new Set(b.productIds.map((id: any) => String(id).trim()).filter(Boolean))).slice(0, 4)
+        ? Array.from(new Set<string>(b.productIds.map((id: any) => String(id).trim()).filter(Boolean))).slice(0, 4)
         : [],
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -125,8 +125,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const { error } = await requireAdmin();
-  if (error) return error;
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
 
   try {
     const body = await request.json();

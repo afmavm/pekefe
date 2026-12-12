@@ -87,6 +87,7 @@ interface Branch {
   code: string;
   address?: string;
   phone?: string;
+  warehouses?: any[];
 }
 
 interface XmlFeed {
@@ -552,7 +553,8 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
 
   // Main Tab State
-  const [activeTab, setActiveTab] = useState<"genel" | "hikaye_analiz" | "diger" | "birimler" | "sube" | "b2b">("genel");
+  const [activeTab, setActiveTab] = useState<string>("genel");
+  const [editingMarketplaceId, setEditingMarketplaceId] = useState<string | null>(null);
   
   // Secondary Bottom Tab State
   const [activeSubTab, setActiveSubTab] = useState<"varyantlar" | "xml">("varyantlar");
@@ -1228,7 +1230,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
 
   // Form Fields
   // Form Fields
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<Record<string, any>>({
     name: "",
     sku: "",
     barcode: "",
@@ -1782,7 +1784,7 @@ function EnterpriseStockFormPage({ productId: propProductId }: EnterpriseStockFo
         // Set variants if exist
         if (product.variants && Array.isArray(product.variants) && product.variants.length > 0) {
           setVariants(product.variants.map((v: any) => {
-            let variantAttrs = {};
+            let variantAttrs: Record<string, any> = {};
             try {
               variantAttrs = typeof v.attributes === "string"
                 ? JSON.parse(v.attributes)

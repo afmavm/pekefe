@@ -65,7 +65,7 @@ export async function GET(request: Request) {
       console.warn('[BLOGGER CALLBACK] fetchUserBlogs warning:', e);
     }
 
-    let selectedBlog =
+    let selectedBlog: any =
       availableBlogs.find((b) => b.id === config.blogId) ||
       availableBlogs.find(
         (b) => config.blogUrl && b.url.toLowerCase().includes(config.blogUrl.toLowerCase())

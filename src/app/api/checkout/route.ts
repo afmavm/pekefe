@@ -235,7 +235,9 @@ export async function POST(request: NextRequest) {
 
       const cmsSettings = await prisma.cMSData.findUnique({ where: { id: 'singleton' } });
       if (cmsSettings) {
-        globalPricingRules = cmsSettings.pricingRules || "[]";
+        globalPricingRules = typeof cmsSettings.pricingRules === "string"
+          ? cmsSettings.pricingRules
+          : JSON.stringify(cmsSettings.pricingRules || []);
         discountSettings.cartDiscountType = (cmsSettings.cartDiscountType || "none") as any;
         discountSettings.cartDiscountValue = cmsSettings.cartDiscountValue || 0;
         discountSettings.cartDiscountMinAmount = cmsSettings.cartDiscountMinAmount || 0;
@@ -810,10 +812,10 @@ export async function POST(request: NextRequest) {
             const cms = await prisma.cMSData.findUnique({ where: { id: "singleton" } }).catch(() => null);
             if (cms?.companyName) legalHolder = cms.companyName;
 
-            const dbBanks = await prisma.bankAccount.findMany({
+            const dbBanks = await ((prisma as any).bankAccount?.findMany({
               where: { status: "active" },
               orderBy: { createdAt: "desc" },
-            }).catch(() => []);
+            }) ?? Promise.resolve([])).catch(() => []);
 
             if (Array.isArray(dbBanks) && dbBanks.length > 0) {
               activeBanks = dbBanks

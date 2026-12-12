@@ -839,8 +839,8 @@ export default function CariPage() {
     }
     const normalizedPhone = phone.startsWith("90") ? phone : `90${phone.replace(/^0/, "")}`;
     const s = ekstreData?.summary || {};
-    const totalDebit = Number(s.totalDebit ?? activeAccount.totalDebit ?? 0);
-    const totalCredit = Number(s.totalCredit ?? activeAccount.totalCredit ?? 0);
+    const totalDebit = Number(s.totalDebit ?? (activeAccount as any).totalDebit ?? 0);
+    const totalCredit = Number(s.totalCredit ?? (activeAccount as any).totalCredit ?? 0);
     const bal = Number(s.currentBalance ?? activeAccount.balance ?? 0);
     const balStatus = bal > 0 ? "Borçlu" : bal < 0 ? "Alacaklı" : "Mutabık";
     const cariCode = activeAccount.cariKod ? ` (${activeAccount.cariKod})` : "";

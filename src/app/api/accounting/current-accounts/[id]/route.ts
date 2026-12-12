@@ -69,7 +69,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           const user = await withTimeout(
             prisma.user.findUnique({
               where: { id: targetId },
-              select: { email: true, name: true, createdAt: true }
+              select: { email: true, name: true }
             }),
             1500,
             null

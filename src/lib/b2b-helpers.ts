@@ -90,7 +90,7 @@ export async function generateNextOrderId(typeOrTx?: any, tx?: any): Promise<str
     const db = activeTx || prisma;
     const [count, recentOrders] = await Promise.all([
       withTimeout(db.order.count({ where: { type: type } }), 1500, 0),
-      withTimeout(db.order.findMany({ select: { id: true }, orderBy: { date: "desc" }, take: 200 }), 1500, []),
+      withTimeout<Array<{ id: string }>>(db.order.findMany({ select: { id: true }, orderBy: { date: "desc" }, take: 200 }), 1500, []),
     ]);
 
     for (const o of recentOrders || []) {

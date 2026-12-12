@@ -348,19 +348,19 @@ export async function GET(
         <div class="party-title">📦 Gönderen (Satıcı)</div>
         <div class="party-name">${cmsData?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER"}</div>
         <div class="party-detail">
-          ${cmsData?.contactAddress?.replace(/\n/g, "<br>") || "Çamlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          ${cmsData?.contactAddress?.replace(/\n/g, "<br>") || "Çamlıca Mah.<br>İspir / ERZURUM"}<br>
           VKN: ${cmsData?.companyTaxNo || "3250088534"}<br>
           Tel: ${cmsData?.contactPhone || "+90 534 270 91 40"}
         </div>
       </div>
       <div class="party-box">
         <div class="party-title">🏢 Alıcı (Müşteri)</div>
-        <div class="party-name">${account.cariTipi === "KURUMSAL" ? (account.name || `${account.ad || ""} ${account.soyad || ""}`.trim()) : `${account.ad || ""} ${account.soyad || ""}`.trim()}</div>
+        <div class="party-name">${account?.cariTipi === "KURUMSAL" ? (account?.name || `${account?.ad || ""} ${account?.soyad || ""}`.trim()) : `${account?.ad || ""} ${account?.soyad || ""}`.trim() || "Müşteri"}</div>
         <div class="party-detail">
-          ${account.address ? account.address.replace(/\n/g, "<br>") : "—"}<br>
-          ${account.taxNo ? `VKN/TCKN: ${account.taxNo}<br>` : ""}
-          ${account.taxOffice ? `Vergi Dairesi: ${account.taxOffice}<br>` : ""}
-          Tel: ${account.phone || "—"} | E-Posta: ${account.email || "—"}
+          ${account?.address ? account.address.replace(/\n/g, "<br>") : "—"}<br>
+          ${account?.taxNo ? `VKN/TCKN: ${account.taxNo}<br>` : ""}
+          ${account?.taxOffice ? `Vergi Dairesi: ${account.taxOffice}<br>` : ""}
+          Tel: ${account?.phone || "—"} | E-Posta: ${account?.email || "—"}
         </div>
       </div>
     </div>

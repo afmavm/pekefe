@@ -536,7 +536,7 @@ export async function getReorderCandidates(config?: RetentionConfig): Promise<Re
   try {
     orders = await withTimeout(
       prisma.order.findMany({
-        orderBy: { createdAt: 'desc' },
+        orderBy: { date: 'desc' },
         take: 250,
       }),
       2000,

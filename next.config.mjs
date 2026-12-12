@@ -32,7 +32,7 @@ const nextConfig = {
   compress: true,
   serverExternalPackages: ["iyzipay", "@prisma/client"],
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   experimental: {
     cpus: 1,

@@ -469,7 +469,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: result.error.issues[0].message }, { status: 400 });
     }
 
-    const data = result.data;
+    const data: any = result.data;
 
     const existingSku = await prisma.product.findUnique({
       where: { sku: data.sku }

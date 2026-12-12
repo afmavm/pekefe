@@ -96,7 +96,7 @@ function normalizeOrderKey(rawId?: string): string {
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
   const isDev = process.env.NODE_ENV === "development";
-  const userRole = session?.user?.role;
+  const userRole = session?.user?.role || "";
   const isAuthorized = isDev || (session && isAdminRole(userRole));
 
   if (!isAuthorized) {
@@ -212,7 +212,7 @@ export async function GET(request: NextRequest) {
       const dealersPromise = prisma.user.findMany({
         where: { role: "DEALER", isApproved: false },
         take: 10,
-        orderBy: { createdAt: "desc" },
+        orderBy: { id: "desc" },
       });
       const pendingDealers = await withTimeout(dealersPromise, 1500, []);
       pendingDealers.forEach((d: any) => {
@@ -263,7 +263,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
   const isDev = process.env.NODE_ENV === "development";
-  const userRole = session?.user?.role;
+  const userRole = session?.user?.role || "";
   const isAuthorized = isDev || (session && isAdminRole(userRole));
 
   if (!isAuthorized) {

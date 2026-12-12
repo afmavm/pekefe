@@ -262,8 +262,8 @@ export async function POST(request: NextRequest) {
               const newerOrder = await withTimeout(
                 prisma.order.findFirst({
                   where: {
-                    customerEmail: sessionEmail,
-                    createdAt: { gt: sentTime },
+                    currentAccount: { email: sessionEmail },
+                    date: { gt: sentTime },
                   },
                   select: { id: true },
                 }),

@@ -583,7 +583,7 @@ export async function getShelvesData(warehouseId?: string) {
         rack: null,
         product: { id: p.id, name: p.name, sku: p.sku, image: p.image },
         warehouse: defaultWarehouse[0]
-      }));
+      })) as any;
     }
 
     return {

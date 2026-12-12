@@ -154,7 +154,7 @@ export async function POST(request: NextRequest) {
     console.error("Error creating bank:", error);
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { success: false, error: error.errors.map(e => e.message).join(", ") },
+        { success: false, error: error.issues.map((e: any) => e.message).join(", ") },
         { status: 400 }
       );
     }

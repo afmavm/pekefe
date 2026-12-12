@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       const accessToken = await getValidAccessToken(current);
       const blogs = await fetchUserBlogs(accessToken);
 
-      let selectedBlog = blogs.find((b) => b.id === current.blogId) || blogs[0] || null;
+      let selectedBlog: any = blogs.find((b) => b.id === current.blogId) || blogs[0] || null;
       if (!selectedBlog && current.blogUrl) {
         selectedBlog = await fetchBlogByUrl(accessToken, current.blogUrl);
       }

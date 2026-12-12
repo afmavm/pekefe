@@ -6,4 +6,4 @@ Sayın ${G},
 
 `+(B?`💳 Kredi kartı \xf6demeniz i\xe7in iade s\xfcreci bankanıza bağlı olarak 1-7 iş g\xfcn\xfc i\xe7inde kartınıza yansıyacaktır.
 
-`:"")+"Detaylar i\xe7in hesabınızı inceleyebilirsiniz: https://www.pekefe.com/hesap";h.b.sendTextMessage(String(F),b).catch(()=>{})}let I=s?!!t:!!D;return{id:a,dbId:s?.id||null,success:I,dbUpdated:!!t,localUpdated:!!D,alreadyCancelled:v,stockRestoredCount:x,ledgerReversed:w,loyaltyReversedPoints:y,invoicesCancelled:z,requiresPaymentRefund:B,error:I?void 0:n||"Sipariş veritabanında g\xfcncellenemedi."}}}};
+`:"")+"Detaylar i\xe7in hesabınızı inceleyebilirsiniz: https://www.pekefe.com/hesap";h.b.sendWhatsApp(String(F),b).catch(()=>{})}let I=s?!!t:!!D;return{id:a,dbId:s?.id||null,success:I,dbUpdated:!!t,localUpdated:!!D,alreadyCancelled:v,stockRestoredCount:x,ledgerReversed:w,loyaltyReversedPoints:y,invoicesCancelled:z,requiresPaymentRefund:B,error:I?void 0:n||"Sipariş veritabanında g\xfcncellenemedi."}}}};

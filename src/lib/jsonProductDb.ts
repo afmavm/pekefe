@@ -15,11 +15,13 @@ export interface LocalProduct {
   model?: string | null;
   category: string;
   stock: number;
-  stock_quantity?: number;
+  stock_quantity?: number | null;
+  criticalLimit?: number | null;
   price: number;
   oldPrice?: number | null;
   list_price?: number | null;
   sale_price?: number | null;
+  b2b_base_price?: number | null;
   cost: number;
   active?: boolean;
   isPublished?: boolean;
@@ -206,14 +208,15 @@ function adjustLocalProductStock(itemInfo: any, quantity: number = 1, mode: "ded
       products[idx].stock_quantity = newStock;
 
       // Varyant stoğunu güncelle
-      if (Array.isArray(products[idx].variants) && products[idx].variants.length > 0) {
+      const productVariants = products[idx].variants;
+      if (Array.isArray(productVariants) && productVariants.length > 0) {
         const targetVariantId = typeof itemInfo === 'object' ? String(itemInfo.variantId || '').trim() : '';
         const targetVariantSku = typeof itemInfo === 'object' ? String(itemInfo.variantSku || itemInfo.sku || '').trim() : '';
         const targetGramaj = typeof itemInfo === 'object'
           ? String(itemInfo.variantLabel || itemInfo.weight || itemInfo.gramaj || itemInfo.variant || '').toLowerCase().trim()
           : '';
 
-        products[idx].variants = products[idx].variants.map((v: any) => {
+        products[idx].variants = productVariants.map((v: any) => {
           const vId = String(v.id || '').trim();
           const vSku = String(v.sku || v.variantSku || '').trim();
           let vAttrs: any = v.attributes;

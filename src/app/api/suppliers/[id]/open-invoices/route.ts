@@ -44,7 +44,7 @@ export async function GET(
         status: { notIn: ["ODENDI", "PAID", "IPTAL"] }
       },
       orderBy: { date: 'asc' }
-    }).then(list => list.map(inv => ({
+    }).then(list => list.map((inv: any) => ({
       invoice_id: inv.id,
       invoice_no: inv.invoiceNumber || inv.id,
       ettn_no: inv.id,

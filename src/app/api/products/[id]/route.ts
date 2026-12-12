@@ -654,7 +654,7 @@ export async function PUT(
     };
 
     // Keep local JSON DB & FALLBACK_PRODUCTS synced in memory & disk
-    saveLocalProduct(formattedResponse, true);
+    saveLocalProduct(formattedResponse as any, true);
 
     const fallbackIdx = FALLBACK_PRODUCTS.findIndex((p: any) => p.id === realId || p.sku === realId);
     if (fallbackIdx !== -1) {
@@ -819,9 +819,7 @@ export async function PATCH(
                   warehouseId: primaryWarehouseId,
                   type: 'ADJUSTMENT',
                   quantity: delta,
-                  previousStock,
-                  newStock: resolvedStock,
-                  reason: 'Hızlı Stok Düzenleme (Ürün Kataloğu)',
+                  description: `Hızlı Stok Düzenleme (Ürün Kataloğu) [${previousStock} -> ${resolvedStock}]`,
                 }
               });
             }

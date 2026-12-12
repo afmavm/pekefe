@@ -25,8 +25,8 @@ export async function GET(request: NextRequest) {
       }).then(list => list.map(s => ({ id: s.id, name: s.name, tax_no: s.taxNo || "" }))).catch(() => []);
 
       const stocks = await prisma.product.findMany({
-        select: { id: true, name: true, sku: true, barcode: true, cost: true }
-      }).then(list => list.map(p => ({ id: p.id, name: p.name, code: p.sku || "", barcode: p.barcode || "", current_cost: Number(p.cost || 0) }))).catch(() => []);
+        select: { id: true, name: true, sku: true, attributes: true, cost: true }
+      }).then(list => list.map((p: any) => ({ id: p.id, name: p.name, code: p.sku || "", barcode: (p.attributes as any)?.barcode || "", current_cost: Number(p.cost || 0) }))).catch(() => []);
 
       return NextResponse.json({ suppliers, stocks, warehouses: [] });
     }
@@ -36,19 +36,11 @@ export async function GET(request: NextRequest) {
         type: { in: ["ALIS", "ALIS_FATURA", "e-Fatura"] },
         ...(status !== "All" ? { status } : {})
       },
-      select: {
-        id: true,
-        invoiceNumber: true,
-        date: true,
-        totalAmount: true,
-        currency: true,
-        exchangeRate: true,
-        status: true,
-        notes: true,
+      include: {
         currentAccount: { select: { taxNo: true } }
       },
       orderBy: { date: 'desc' }
-    }).then(list => list.map(inv => ({
+    }).then(list => list.map((inv: any) => ({
       ettn_no: inv.id,
       invoice_no: inv.invoiceNumber || inv.id,
       supplier_vkn: inv.currentAccount?.taxNo || "-",

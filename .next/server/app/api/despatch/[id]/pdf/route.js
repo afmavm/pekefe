@@ -276,19 +276,19 @@
         <div class="party-title">📦 G\xf6nderen (Satıcı)</div>
         <div class="party-name">${i?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
         <div class="party-detail">
-          ${i?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          ${i?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah.<br>İspir / ERZURUM"}<br>
           VKN: ${i?.companyTaxNo||"3250088534"}<br>
           Tel: ${i?.contactPhone||"+90 534 270 91 40"}
         </div>
       </div>
       <div class="party-box">
         <div class="party-title">🏢 Alıcı (M\xfcşteri)</div>
-        <div class="party-name">${"KURUMSAL"===l.cariTipi&&l.name||`${l.ad||""} ${l.soyad||""}`.trim()}</div>
+        <div class="party-name">${l?.cariTipi==="KURUMSAL"?l?.name||`${l?.ad||""} ${l?.soyad||""}`.trim():`${l?.ad||""} ${l?.soyad||""}`.trim()||"M\xfcşteri"}</div>
         <div class="party-detail">
-          ${l.address?l.address.replace(/\n/g,"<br>"):"—"}<br>
-          ${l.taxNo?`VKN/TCKN: ${l.taxNo}<br>`:""}
-          ${l.taxOffice?`Vergi Dairesi: ${l.taxOffice}<br>`:""}
-          Tel: ${l.phone||"—"} | E-Posta: ${l.email||"—"}
+          ${l?.address?l.address.replace(/\n/g,"<br>"):"—"}<br>
+          ${l?.taxNo?`VKN/TCKN: ${l.taxNo}<br>`:""}
+          ${l?.taxOffice?`Vergi Dairesi: ${l.taxOffice}<br>`:""}
+          Tel: ${l?.phone||"—"} | E-Posta: ${l?.email||"—"}
         </div>
       </div>
     </div>

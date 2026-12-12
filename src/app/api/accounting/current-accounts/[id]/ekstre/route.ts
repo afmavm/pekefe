@@ -75,7 +75,7 @@ export async function GET(
         const user = await withTimeout(
           prisma.user.findUnique({
             where: { id: accountId },
-            select: { email: true, name: true, createdAt: true }
+            select: { email: true, name: true }
           }),
           1500,
           null
@@ -109,7 +109,7 @@ export async function GET(
               balance: 0,
               currency: "TRY",
               openingBalance: 0,
-              createdAt: user.createdAt,
+              createdAt: new Date(),
             };
           }
         }

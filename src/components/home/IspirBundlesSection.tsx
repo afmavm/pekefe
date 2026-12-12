@@ -108,10 +108,10 @@ const BUNDLE_DEFINITIONS = [
     badge: "En Çok Tercih Edilen",
     discountPct: 10,
     matchers: [
-      { label: "İspir Dut Gün Pekmezi", test: (n) => n.includes("dut pekmezi") && !n.includes("karadut") },
-      { label: "İspir Kuru Kaymak", test: (n) => n.includes("kuru kaymak") },
-      { label: "İspir Peynir Helvası (Horis)", test: (n) => n.includes("horis") },
-      { label: "İspir Yayla Tereyağı", test: (n) => n.includes("yayla tereya") },
+      { label: "İspir Dut Gün Pekmezi", test: (n: string) => n.includes("dut pekmezi") && !n.includes("karadut") },
+      { label: "İspir Kuru Kaymak", test: (n: string) => n.includes("kuru kaymak") },
+      { label: "İspir Peynir Helvası (Horis)", test: (n: string) => n.includes("horis") },
+      { label: "İspir Yayla Tereyağı", test: (n: string) => n.includes("yayla tereya") },
     ],
   },
   {
@@ -121,10 +121,10 @@ const BUNDLE_DEFINITIONS = [
     badge: "Kış Favorisi",
     discountPct: 10,
     matchers: [
-      { label: "İspir Dut Gün Pekmezi", test: (n) => n.includes("dut pekmezi") && !n.includes("karadut") },
-      { label: "Tek Çekim Cevizli Köme", test: (n) => n.includes("tek çekim") && n.includes("köme") },
-      { label: "Sade Dut Pestili", test: (n) => n.includes("sade dut pestili") },
-      { label: "İspir Ceviz İçi", test: (n) => n.includes("ceviz içi") },
+      { label: "İspir Dut Gün Pekmezi", test: (n: string) => n.includes("dut pekmezi") && !n.includes("karadut") },
+      { label: "Tek Çekim Cevizli Köme", test: (n: string) => n.includes("tek çekim") && n.includes("köme") },
+      { label: "Sade Dut Pestili", test: (n: string) => n.includes("sade dut pestili") },
+      { label: "İspir Ceviz İçi", test: (n: string) => n.includes("ceviz içi") },
     ],
   },
   {
@@ -134,10 +134,10 @@ const BUNDLE_DEFINITIONS = [
     badge: "Yöresel Seçki",
     discountPct: 10,
     matchers: [
-      { label: "Geleneksel Civil Peynir", test: (n) => n.includes("civil peynir") && !n.includes("göğermiş") },
-      { label: "Göğermiş Peynir", test: (n) => n.includes("göğermiş") },
-      { label: "Geleneksel Eski Kaşar", test: (n) => n.includes("eski kaşar") },
-      { label: "İspir Köy (Yayık) Tereyağı", test: (n) => n.includes("köy") && n.includes("tereya") },
+      { label: "Geleneksel Civil Peynir", test: (n: string) => n.includes("civil peynir") && !n.includes("göğermiş") },
+      { label: "Göğermiş Peynir", test: (n: string) => n.includes("göğermiş") },
+      { label: "Geleneksel Eski Kaşar", test: (n: string) => n.includes("eski kaşar") },
+      { label: "İspir Köy (Yayık) Tereyağı", test: (n: string) => n.includes("köy") && n.includes("tereya") },
     ],
   },
   {
@@ -147,15 +147,21 @@ const BUNDLE_DEFINITIONS = [
     badge: "Coğrafi İşaretli Seçki",
     discountPct: 10,
     matchers: [
-      { label: "Coğrafi İşaretli İspir Fasulyesi", test: (n) => n.includes("fasulye") },
-      { label: "İspir Dağ Reyhanı", test: (n) => n.includes("reyhan") },
-      { label: "İspir Tatlı Aşma (Kayısı)", test: (n) => n.includes("tatlı aşma") },
-      { label: "İspir Dut Kurusu", test: (n) => n.includes("dut kurusu") && !n.includes("karadut") },
+      { label: "Coğrafi İşaretli İspir Fasulyesi", test: (n: string) => n.includes("fasulye") },
+      { label: "İspir Dağ Reyhanı", test: (n: string) => n.includes("reyhan") },
+      { label: "İspir Tatlı Aşma (Kayısı)", test: (n: string) => n.includes("tatlı aşma") },
+      { label: "İspir Dut Kurusu", test: (n: string) => n.includes("dut kurusu") && !n.includes("karadut") },
     ],
   },
 ];
 
-export function IspirBundlesSection({ products = [], onAddBundle }) {
+export function IspirBundlesSection({
+  products = [],
+  onAddBundle,
+}: {
+  products?: any[];
+  onAddBundle?: (bundle: any) => void;
+}) {
   const [sectionActive, setSectionActive] = useState(true);
   const [adminBundles, setAdminBundles] = useState<any[] | null>(null);
 
@@ -321,7 +327,7 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
                 {/* 2x2 Real Product Photo Collage (object-contain ile kırpma yok) */}
                 <div className="px-3 pb-3 bg-[#F6EFE4]/70 border-b border-[#8B5E3C]/10">
                   <div className="grid grid-cols-2 gap-1.5 rounded-xl overflow-hidden">
-                    {bundle.items.slice(0, 4).map((item, idx) => (
+                    {bundle.items.slice(0, 4).map((item: any, idx: number) => (
                       <div key={item.product.id || idx} className="relative aspect-square bg-white rounded-lg overflow-hidden border border-[#8B5E3C]/10">
                         <Image
                           src={item.product.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
@@ -348,7 +354,7 @@ export function IspirBundlesSection({ products = [], onAddBundle }) {
 
                   {/* Included Items Checklist — Net Ürün Adı + Gramaj / Ölçü Birimi */}
                   <ul className="space-y-2 pt-1">
-                    {bundle.items.map((item) => (
+                    {bundle.items.map((item: any) => (
                       <li key={item.product.id} className="flex items-start justify-between gap-2 text-xs text-[#4A2F26]">
                         <span className="flex items-start gap-1.5 min-w-0">
                           <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />

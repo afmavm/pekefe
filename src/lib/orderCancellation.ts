@@ -515,7 +515,7 @@ export async function cancelOrderWithSideEffects({
         : "") +
       `Detaylar için hesabınızı inceleyebilirsiniz: https://www.pekefe.com/hesap`;
 
-    WhatsAppNotificationService.sendTextMessage(String(customerPhone), waText).catch(() => {});
+    WhatsAppNotificationService.sendWhatsApp(String(customerPhone), waText).catch(() => {});
   }
 
   // Eğer sipariş MySQL'de mevcutsa, MySQL güncellemesi başarısız olduğunda sahte "başarılı" döndürme!

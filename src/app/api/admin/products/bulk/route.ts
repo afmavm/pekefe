@@ -168,6 +168,7 @@ export async function POST(request: NextRequest) {
                 cost: p.cost,
                 desc: p.desc || null,
                 image: p.image || null,
+                images: p.images || [],
                 attributes: p.attributes,
                 isDeleted: false
               }

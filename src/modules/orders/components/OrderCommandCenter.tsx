@@ -2268,7 +2268,7 @@ export default function OrderCommandCenter() {
                 paginatedOrders.map((order) => {
                   const isSelected = selectedRows.has(order.id);
                   const clientAcc = findClientAccount(order.client);
-                  const cariCode = order.cariKod || clientAcc?.cariKod;
+                  const cariCode = (order as any).cariKod || (clientAcc as any)?.cariKod;
                   const formattedDate = (() => {
                     if (!order.date) return "—";
                     if (typeof order.date === "string" && /^\d{2}\.\d{2}\.\d{4}/.test(order.date)) return order.date;
@@ -2472,9 +2472,9 @@ export default function OrderCommandCenter() {
                                 <span className={`px-2 py-0.5 rounded-full text-[9px] border inline-block ${tierColor}`}>
                                   {tierBadge}
                                 </span>
-                                {(order.cariKod || clientAcc?.cariKod) && (
+                                {((order as any).cariKod || (clientAcc as any)?.cariKod) && (
                                   <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-orange-50 text-orange-700 border border-orange-200 inline-block">
-                                    {order.cariKod || clientAcc?.cariKod}
+                                    {(order as any).cariKod || (clientAcc as any)?.cariKod}
                                   </span>
                                 )}
                               </div>

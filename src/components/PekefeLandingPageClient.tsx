@@ -134,7 +134,7 @@ export default function PekefeLandingPageClient({
         images: heroProduct.images || [],
         stock: heroProduct.stock ?? 0
       }
-    : findProduct("PEKEFE-KORUK-01", 850, "Pekefe Pro Paslanmaz Arı Körüğü");
+    : findProduct("PEKEFE-PEKMEZ-01", 650, "PEKEFE İspir Dut Gün Pekmezi");
 
   return (
     <div>
@@ -171,7 +171,7 @@ export default function PekefeLandingPageClient({
               "@context": "https://schema.org",
               "@type": "ItemList",
               "name": "Popüler yöresel ürünler",
-              "description": "PEKEFE Geleneksel & Doğal Lezzetler patentli arı körükleri ve profesyonel Geleneksel & Doğal Lezzetler.",
+              "description": "PEKEFE Geleneksel & Doğal Lezzetler — Erzurum İspir dut gün pekmezi, dut pestili, cevizli köme ve coğrafi işaretli İspir şeker fasulyesi.",
               "numberOfItems": products.length,
               "itemListElement": products.map((p, idx) => {
                 const pImage = p.image && p.image.trim() !== "" ? p.image : "https://placehold.co/400x400?text=Gorsel+Yok";

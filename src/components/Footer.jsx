@@ -36,6 +36,13 @@ export default function Footer() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const cleanAddress = String(settings.address || "Çamlıca Mahallesi, İspir / Erzurum")
+    .replace(/\bNo\s*:\s*0+\b/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  const cleanMapsLink = String(settings.mapsLink || "https://maps.google.com/?q=Çamlıca+Mahallesi+İspir+Erzurum")
+    .replace(/No(?:%3A|:)(?:%20|\s)*0+(?:%20|\s)*/gi, "");
+
   return (
     <footer className="bg-surface-container-lowest border-t border-outline-variant mt-auto" aria-label="Site Alt Bilgisi">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-gutter px-margin-mobile md:px-margin-desktop py-10 md:py-section-gap max-w-container-max mx-auto">
@@ -142,7 +149,7 @@ export default function Footer() {
               {/* Location Map Pin */}
               <a
                 className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-[#6b1d2f] hover:text-white hover:bg-[#EA4335] hover:border-[#EA4335] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
-                href={settings.mapsLink}
+                href={cleanMapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Pekefe Harita Konumu"
@@ -254,15 +261,12 @@ export default function Footer() {
             <li className="flex gap-3 text-on-surface-variant items-start">
               <span className="material-symbols-outlined text-primary text-lg shrink-0 mt-0.5" aria-hidden="true">location_on</span>
               <a
-                href={settings.mapsLink || "https://maps.google.com"}
+                href={cleanMapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors whitespace-pre-line"
               >
-                {String(settings.address || "Çamlıca Mahallesi, İspir / Erzurum")
-                  .replace(/\bNo\s*:\s*0+\b/gi, "")
-                  .replace(/\s{2,}/g, " ")
-                  .trim()}
+                {cleanAddress}
               </a>
             </li>
           </ul>

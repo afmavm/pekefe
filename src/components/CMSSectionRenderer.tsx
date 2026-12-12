@@ -306,8 +306,8 @@ export const CMSSectionRenderer: React.FC<SectionProps> = ({ type, content, prim
 
     case "testimonials":
       const reviews = Array.isArray(content.reviews) ? content.reviews : [
-        { author: "Hasan Polat", role: "Polat geleneksel lezzetler Çiftliği", text: "Erzurum'dan gelen paslanmaz arı körükleri tam istediğimiz kalitede. Uzun süre sönmeden çalışıyor." },
-        { author: "Zeynep Demir", role: "Demir geleneksel lezzetler Kooperatifi", text: "B2B portalı üzerinden sipariş vermek çok kolay. Vade süreleri ve bayi iskonto oranları çok avantajlı." }
+        { author: "Hasan Polat", role: "Şarküteri İşletmecisi", text: "Erzurum İspir'den gelen güneşte yoğunlaşan dut pekmezi ve cevizli kömeler tam istediğimiz tazelikte ve kalitede." },
+        { author: "Zeynep Demir", role: "Yöresel Lezzetler Bayisi", text: "B2B portalı üzerinden sipariş vermek çok kolay. Korumalı kargo ve bayi iskonto oranları çok avantajlı." }
       ];
       return (
         <Wrapper baseClass="py-20 bg-zinc-950 text-white" wrapperId={wrapperId} wrapperClass={wrapperClass} wrapperStyle={wrapperStyle} customCss={customCss}>

@@ -48,7 +48,7 @@ const CATEGORY_OPTIONS = [
   { id: "hasat", label: "Hasat & Doğal Yaşam" },
   { id: "uretim", label: "Geleneksel Üretim" },
   { id: "dolum", label: "Hijyen & Dolum" },
-  { id: "aricilik", label: "Arıcılık & Kovanlar" },
+  { id: "yayla", label: "İspir Yaylası & Hasat" },
   { id: "b2b", label: "B2B & Ekipmanlar" },
 ];
 

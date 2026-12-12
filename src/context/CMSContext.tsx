@@ -81,8 +81,8 @@ interface CMSContextType {
 }
 
 const defaultCMSData: CMSData = {
-  heroTitle: "Arıcılığın Gücünü Hissedin.",
-  heroSubtitle: "Fabrikadan direkt, PEKEFE profesyonel körük ve ekipmanlarıyla kovanlarınızı ustaca yönetin.",
+  heroTitle: "İspir'in Doğal Mirası.",
+  heroSubtitle: "Erzurum İspir'den güneşte yoğunlaşan Dut Gün Pekmezi, katkısız pestil, cevizli köme ve coğrafi işaretli İspir şeker fasulyesi.",
   buttonText: "Ürünleri Keşfet",
   announcement: "Tüm Türkiye'ye Aynı Gün Kargo ve Fabrika Fiyatları!",
   announcement2: "🔥 %100 Yerli İmalat & 304 Paslanmaz Çelik Garantisi",

@@ -1722,13 +1722,13 @@ export default function OrderCommandCenter() {
     const query = aiInput.toLowerCase();
 
     if (query.includes("satış") || query.includes("neden düştü")) {
-      reply = "Son 7 günlük B2B sipariş havuzuna göre, İç Anadolu bölgesindeki soğuk hava dalgası sebebiyle kovan lojistiğinde geçici bir yavaşlama mevcuttur. Bugün gelen sipariş hacmi dünkü güne kıyasla %4.2 geride görünmektedir ancak ortalama sepet tutarı (AOV) ₺12.450 seviyesinde sabit kalmıştır.";
+      reply = "Son 7 günlük sipariş havuzu analiz ediliyor. Güncel sipariş hacmi ve ortalama sepet tutarı (AOV) için canlı sipariş özet kartlarını inceleyebilirsiniz.";
     } else if (query.includes("risk") || query.includes("riskli")) {
-      reply = "Analiz sonuçlarına göre en kritik risk limitine sahip cari hesap: **'Kayseri Bal Üreticileri Birliği'**. Limit kullanımı %92 seviyesinde olup, vadesi geçmiş 2 adet fatura (toplam ₺18.500) bulunmaktadır. Bu birliğin yeni siparişleri 'Ödeme Bekleniyor' durumuna alınmıştır.";
-    } else if (query.includes("körük") || query.includes("en çok satılan")) {
-      reply = "Son 30 günde en çok satılan model: **'Galvaniz Paslanmaz Derili Arıcı Körüğü (Model XL)'**. Toplam 428 adet sevk edilmiş olup, iade oranı %0.4 ile mükemmel durumdadır.";
+      reply = "Cari hesap risk limitleri ve vadesi geçen faturalar için Muhasebe → Cari Hesaplar ekranındaki risk durumu filtresini kontrol edebilirsiniz.";
+    } else if (query.includes("pekmez") || query.includes("pestil") || query.includes("en çok satılan")) {
+      reply = "En çok tercih edilen ürünler arasında İspir Dut Gün Pekmezi, Cevizli Dut Pestili ve Coğrafi İşaretli İspir Şeker Fasulyesi öne çıkmaktadır.";
     } else if (query.includes("iade")) {
-      reply = "Son 30 günlük verilerde iade oranı en yüksek ürün grubu: **'Standart Arıcı Maskesi'**. İade sebebi çoğunlukla dikiş kalitesi / boyut uyumsuzluğu olarak bildirilmiştir. İnceleme başlatılması önerilir.";
+      reply = "İade ve iptal oranlarını Raporlama Merkezi üzerinden dönemsel olarak inceleyebilirsiniz.";
     }
 
     setTimeout(() => {
@@ -3099,7 +3099,7 @@ export default function OrderCommandCenter() {
               {[
                 "Bugün neden satış düştü?",
                 "En riskli bayileri göster.",
-                "En çok satılan arıcı körüğü?"
+                "En çok satılan İspir ürünü?"
               ].map(cmd => (
                 <button 
                   key={cmd}

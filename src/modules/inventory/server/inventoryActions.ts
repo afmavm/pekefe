@@ -712,7 +712,7 @@ export async function getTransfersData(filters?: {
     ];
 
     const defaultProducts = products.length > 0 ? products : [
-      { id: "sample-prod-1", name: "Örnek Ekipman / Körük", sku: "PKF-SAMPLE" }
+      { id: "sample-prod-1", name: "İspir Dut Gün Pekmezi (800 gr)", sku: "PKF-SAMPLE" }
     ];
 
     return {

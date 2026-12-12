@@ -253,7 +253,7 @@ export async function GET() {
         id: 'singleton',
         siteName: 'PEKEFE Geleneksel & Doğal Lezzetler',
         announcement: '🔥 5000 TL ve Üzeri Alışverişlerde Kargo Ücretsiz!',
-        announcement2: '🔥 %100 Yerli İmalat Paslanmaz Arı Körükleri ve Ekipmanları',
+        announcement2: "Erzurum İspir'den Katkısız Doğal Lezzetler",
         contactPhone: '+90 532 000 00 00',
         contactEmail: 'info@pekefe.com',
         announcementActive: true,

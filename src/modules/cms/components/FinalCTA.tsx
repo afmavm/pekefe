@@ -19,7 +19,7 @@ export default function FinalCTA({ whatsappUrl }: FinalCTAProps) {
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <Image 
-          src="/uploads/beekeeping_harvest_process.jpg" 
+          src="/uploads/ispir-kackar-yaylalari-manzara.webp" 
           alt="PEKEFE Geleneksel & Doğal Lezzetler Hasat Süreci" 
           fill
           sizes="100vw"

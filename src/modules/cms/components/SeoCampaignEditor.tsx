@@ -70,12 +70,12 @@ export default function SeoCampaignEditor({
             </button>
           </div>
           <div>
-            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Körük Kampanya Metni</label>
+            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Kampanya Duyuru Metni</label>
             <input
               type="text"
               value={values.announcement || ""}
               onChange={(e) => onChange("announcement", e.target.value)}
-              placeholder="Örn: Paslanmaz Körüklerde Dev Fırsat!"
+              placeholder="Örn: Yeni Mahsul İspir Dut Gün Pekmezinde Fırsat!"
               className={inputClass}
             />
           </div>

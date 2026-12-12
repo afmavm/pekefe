@@ -51,7 +51,7 @@ const SECTION_DEFINITIONS: SectionBlock[] = [
     icon: "🦸",
     visible: true,
     fields: {
-      heroTitle: "PEKEFE Geleneksel & Doğal Lezzetler Körükleri",
+      heroTitle: "PEKEFE İspir Geleneksel & Doğal Lezzetler",
       heroSubtitle: "Profesyonel Paslanmaz yöresel ürünler",
       buttonText: "Siparişe Başla",
       heroAlignment: "center",
@@ -122,7 +122,7 @@ const SECTION_DEFINITIONS: SectionBlock[] = [
     visible: true,
     fields: {
       contactPhone: "0 (444) 00 00",
-      contactEmail: "info@atakb2b.com",
+      contactEmail: "info@pekefe.com",
       contactAddress: "Kayseri Organize Sanayi Bölgesi",
     }
   },
@@ -137,7 +137,7 @@ const SECTION_DEFINITIONS: SectionBlock[] = [
       siteDescription: "Fabrikadan Direkt Paslanmaz yöresel ürünler",
       footerSlogan: "GELENEKSEL LEZZET VE KALİTE",
       contactPhone: "0 (444) 00 00",
-      contactEmail: "info@atakb2b.com",
+      contactEmail: "info@pekefe.com",
       contactAddress: "Kayseri OSB",
       socialInstagram: "https://instagram.com/...",
       socialWhatsapp: "+90 500 000 00 00",

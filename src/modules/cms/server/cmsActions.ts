@@ -16,7 +16,7 @@ function getFallbackCmsData() {
       heroTitle: "Erzurum'dan Türkiye'ye yöresel ürünler",
       heroSubtitle: "%100 Doğal İspir Dut Gün Pekmezi, Pestil & Cevizli Köme",
       buttonText: "Ürünleri İncele",
-      announcement: "Yeni Sezon Körük Modellerimiz Satışta!",
+      announcement: "Yeni Mahsul İspir Dut Gün Pekmezi ve Cevizli Köme Satışta!",
       announcement2: "☀️ Güneşin Doğal Sıcaklığıyla Yoğunlaştırılan %100 Katkısız İspir Lezzetleri",
       maintenanceMode: false,
       announcementActive: true,

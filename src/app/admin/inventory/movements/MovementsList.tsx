@@ -429,7 +429,7 @@ export default function MovementsList({
 
         exportToPDF({
           title: "Stok Hareketleri Audit Log Raporu",
-          subtitle: "Pekefe Aricilik ERP Envanter Takip Sistemi",
+          subtitle: "PEKEFE ERP Envanter Takip Sistemi",
           filename: "stok_hareketleri_tumu",
           headers,
           rows,

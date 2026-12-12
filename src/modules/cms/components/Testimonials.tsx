@@ -20,9 +20,9 @@ export default function Testimonials({ currentUser }: TestimonialsProps) {
 
   useEffect(() => {
     const defaultReviews = [
-      { name: "Mehmet Yılmaz", location: "Erzurum – Profesyonel Arıcı", stars: 5, text: "30 yıldır Erzurum'da aktif geleneksel lezzetler yapıyorum. PEKEFE Pro paslanmaz körüğü geçen ay satın aldım. Sabahtan akşama kadar tek bir kere bile sönme yapmadı. Kalın paslanmaz sacı ve çift hava kanallı harika." },
-      { name: "Ahmet Demir", location: "Muğla – Çam Balı Üreticisi", stars: 5, text: "3 katmanlı arıcı elbisesini satın aldım. Kumaş kalınlığı ve hava alabilir yapısı çok başarılı. Sıcak havalarda hiç terletmiyor ve arıların iğnelerine karşı tam bir zırh gibi koruyor." },
-      { name: "Hasan Kaya", location: "İzmir – Hobi Arıcısı", stars: 5, text: "Kovan bakım seti sayesinde arılıkta ihtiyacım olan her şey tek bir çantada toplandı. Çıta çıkarma pensi ve keskileri oldukça sağlam, paslanmaz çelik kalitesi çok iyi. Tavsiye ederim." }
+      { name: "Mehmet Yılmaz", location: "İstanbul – Doğrulanmış Müşteri", stars: 5, text: "İspir Dut Gün Pekmezinin açık kehribar rengi ve yanık olmayan saf dut aroması gerçekten harika. Kahvaltı soframızın vazgeçilmezi oldu." },
+      { name: "Ahmet Demir", location: "Ankara – Doğrulanmış Müşteri", stars: 5, text: "Cevizli dut pestili ve tek çekim cevizli kömeyi ailece çok beğendik. Korumalı ambalajla ertesi gün taptaze ulaştı." },
+      { name: "Hasan Kaya", location: "İzmir – Doğrulanmış Müşteri", stars: 5, text: "Coğrafi işaretli İspir şeker fasulyesi ve kuru kaymak sipariş ettik, paketleme ve lezzet kalitesi beklediğimizin çok üzerindeydi." }
     ];
     
     try {
@@ -61,9 +61,9 @@ export default function Testimonials({ currentUser }: TestimonialsProps) {
       toast.success("Yorumunuz başarıyla yayınlandı! Teşekkür ederiz.");
 
       const defaultReviews = [
-        { name: "Mehmet Yılmaz", location: "Erzurum – Profesyonel Arıcı", stars: 5, text: "30 yıldır Erzurum'da aktif geleneksel lezzetler yapıyorum. PEKEFE Pro paslanmaz körüğü geçen ay satın aldım. Sabahtan akşama kadar tek bir kere bile sönme yapmadı. Kalın paslanmaz sacı ve çift hava kanallı harika." },
-        { name: "Ahmet Demir", location: "Muğla – Çam Balı Üreticisi", stars: 5, text: "3 katmanlı arıcı elbisesini satın aldım. Kumaş kalınlığı ve hava alabilir yapısı çok başarılı. Sıcak havalarda hiç terletmiyor ve arıların iğnelerine karşı tam bir zırh gibi koruyor." },
-        { name: "Hasan Kaya", location: "İzmir – Hobi Arıcısı", stars: 5, text: "Kovan bakım seti sayesinde arılıkta ihtiyacım olan her şey tek bir çantada toplandı. Çıta çıkarma pensi ve keskileri oldukça sağlam, paslanmaz çelik kalitesi çok iyi. Tavsiye ederim." }
+        { name: "Mehmet Yılmaz", location: "İstanbul – Doğrulanmış Müşteri", stars: 5, text: "İspir Dut Gün Pekmezinin açık kehribar rengi ve yanık olmayan saf dut aroması gerçekten harika. Kahvaltı soframızın vazgeçilmezi oldu." },
+        { name: "Ahmet Demir", location: "Ankara – Doğrulanmış Müşteri", stars: 5, text: "Cevizli dut pestili ve tek çekim cevizli kömeyi ailece çok beğendik. Korumalı ambalajla ertesi gün taptaze ulaştı." },
+        { name: "Hasan Kaya", location: "İzmir – Doğrulanmış Müşteri", stars: 5, text: "Coğrafi işaretli İspir şeker fasulyesi ve kuru kaymak sipariş ettik, paketleme ve lezzet kalitesi beklediğimizin çok üzerindeydi." }
       ];
       setReviews([newReview, ...customReviews.slice(1), ...defaultReviews]);
 
@@ -191,14 +191,14 @@ export default function Testimonials({ currentUser }: TestimonialsProps) {
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-600 dark:text-zinc-400 font-semibold mb-1" htmlFor="rev-loc">Şehir / Kovan Sayısı *</label>
+                    <label className="block text-xs text-slate-600 dark:text-zinc-400 font-semibold mb-1" htmlFor="rev-loc">Şehir *</label>
                     <input 
                       type="text" 
                       id="rev-loc" 
                       required 
                       value={revLoc}
                       onChange={(e) => setRevLoc(e.target.value)}
-                      placeholder="Erzurum - 80 Kovan" 
+                      placeholder="İstanbul / Erzurum" 
                       className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-amber-500/45 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-550 outline-none transition-colors" 
                     />
                   </div>

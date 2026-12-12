@@ -327,7 +327,7 @@ model CMSData {
   heroSubtitle             String
   buttonText               String
   announcement             String
-  announcement2            String  @default("🔥 %100 Yerli İmalat Paslanmaz Arı Körükleri ve Ekipmanları")
+  announcement2            String  @default("Erzurum İspir'den Katkısız Doğal Lezzetler")
   maintenanceMode          Boolean @default(false)
   siteName                 String  @default("PEKEFE Geleneksel & Doğal Lezzetler")
   primaryColor             String  @default("#b45309")

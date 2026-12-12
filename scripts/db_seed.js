@@ -2046,7 +2046,7 @@ async function main() {
       heroSubtitle: 'İspir Fasulyesi, Erzurum Göğermiş Peyniri ve Doğal Yöresel Lezzetler',
       buttonText: 'Hemen Alışverişe Başla',
       announcement: '🔥 5000 TL ve Üzeri Alışverişlerde Kargo Ücretsiz!',
-      announcement2: '🔥 %100 Yerli İmalat Paslanmaz Arı Körükleri ve Ekipmanları',
+      announcement2: "Erzurum İspir'den Katkısız Doğal Lezzetler",
       siteName: 'PEKEFE Geleneksel & Doğal Lezzetler',
       paytrConfig: paytrConfigJson,
       paymentMethodsConfig: paymentMethodsConfigJson

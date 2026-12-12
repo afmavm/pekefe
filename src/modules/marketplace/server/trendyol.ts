@@ -28,7 +28,7 @@ async function ensureCurrentAccount(): Promise<string> {
         id: "CARI-001",
         name: "B2C Perakende Cari",
         type: "Müşteri",
-        email: "retail-customer@atakb2b.com"
+        email: "retail-customer@pekefe.com"
       }
     });
     return created.id;
@@ -105,7 +105,7 @@ export class TrendyolService {
           totalPrice: 420.00, 
           customerFirstName: "Can", 
           customerLastName: "Demir", 
-          lines: [{ sku: "PEKEFE-ELBISE-01", quantity: 2, productName: "Tam Koruma Arıcı Elbisesi" }] 
+          lines: [{ sku: "PKF-PESTIL-01", quantity: 2, productName: "PEKEFE Cevizli Dut Pestili (500 gr)" }] 
         }
       ];
 
@@ -210,7 +210,7 @@ export class HepsiburadaService {
       const currentAccountId = await ensureCurrentAccount();
 
       const mockHBOrders = [
-        { id: "HB-99341", total: 650, items: "Pekefe Pro Paslanmaz Arı Körüğü", sku: "PEKEFE-KORUK-01", quantity: 1 }
+        { id: "HB-99341", total: 650, items: "PEKEFE İspir Dut Gün Pekmezi (800 gr)", sku: "PKF-PEKMEZ-01", quantity: 1 }
       ];
 
       let newCount = 0;
@@ -331,7 +331,7 @@ export class XmlSupplierService {
       await logActivity(integrationId, "XML verisi indiriliyor ve parse ediliyor...", "info");
       
       const newProductsMock = [
-        { name: "Premium Arıcı Maskesi", sku: "PEKEFE-MASKE-01", price: 1200, stock: 40 }
+        { name: "PEKEFE Tek Çekim Cevizli Köme (500 gr)", sku: "PKF-KOME-01", price: 450, stock: 40 }
       ];
 
       for (const item of newProductsMock) {

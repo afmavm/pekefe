@@ -11,6 +11,14 @@
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { prisma } from '@/lib/prisma';
+import {
+  detectMutationIntent,
+  matchFastWhitelistedTool,
+  runWhitelistedTool,
+  VALID_WHITELISTED_TOOLS,
+  WHITELISTED_TOOL_CATALOG,
+  type WhitelistedToolName,
+} from './whitelisted-tools';
 
 // ─── Tip Tanımları ────────────────────────────────────────────────────────────
 
@@ -673,12 +681,60 @@ export class AIAssistantService {
   }
 
   /**
-   * Ana Pipeline: Soru → SQL → Sonuç → Türkçe Özet
+   * Gemini ile izin listeli (whitelisted) araç seçici — ASLA serbest SQL üretmez/çalıştırmaz.
+   */
+  private async selectWhitelistedTool(
+    question: string
+  ): Promise<{ tool: WhitelistedToolName; params: Record<string, any> }> {
+    const fast = matchFastWhitelistedTool(question);
+    if (fast) return fast;
+
+    if (this.genAI) {
+      try {
+        const model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+        const prompt = `Sen PEKEFE ERP Patron Asistanı yönlendiricisisin.
+Kullanıcının sorusunu yanıtlamak için SADECE aşağıdaki izin listeli salt-okunur araçlardan BİRİNİ seç ve SADECE geçerli JSON döndür:
+${WHITELISTED_TOOL_CATALOG}
+
+Çıktı formatı (başka hiçbir şey yazma):
+{"tool":"<araç_adı>","params":{}}
+
+Kullanıcı sorusu: "${question}"`;
+
+        const res = await model.generateContent(prompt);
+        const raw = res.response.text().trim();
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
+          const candidate = String(parsed?.tool || '') as WhitelistedToolName;
+          if (VALID_WHITELISTED_TOOLS.has(candidate)) {
+            return {
+              tool: candidate,
+              params: parsed?.params && typeof parsed.params === 'object' ? parsed.params : {},
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('[AI_ASSISTANT] Whitelisted tool selector fallback:', err);
+      }
+    }
+
+    // Güvenli varsayılan: ürün veya cari araması gibi görünüyorsa ilgili araca yönlendir
+    const cleanQ = question.replace(/[?!.,]/g, '').trim();
+    if (cleanQ.length >= 2 && cleanQ.length <= 40) {
+      return { tool: 'getTopProducts', params: { search: cleanQ, limit: 15 } };
+    }
+    return { tool: 'getExecutiveSnapshot', params: {} };
+  }
+
+  /**
+   * Ana Pipeline (Whitelisted Read-Only): Soru → İzin Listeli Prisma Aracı → Türkçe Özet
+   * Serbest SQL ($queryRawUnsafe) KESİNLİKLE çalıştırılmaz.
    */
   async askAssistant(request: AssistantRequest): Promise<AssistantResponse> {
     const startTime = Date.now();
 
-    // Input validation
+    // 1. Input validation
     if (!request.question || request.question.trim().length === 0) {
       return {
         success: false,
@@ -703,56 +759,33 @@ export class AIAssistantService {
       };
     }
 
+    // 2. Yazma / Silme / Stok Düzeltme Koruması (İnsan Onayı Zorunluluğu)
+    if (detectMutationIntent(request.question)) {
+      return {
+        success: false,
+        answer:
+          'Güvenlik politikası gereği AI Patron Asistanı yalnızca salt-okunur (read-only) analiz ve raporlama yapabilir. Finansal kayıt silme, stok düzeltme, fiyat değiştirme veya sipariş iptali gibi işlemler yalnızca yetkili ERP ekranlarından insan onayı ile gerçekleştirilebilir.',
+        sql: null,
+        rows: [],
+        rowCount: 0,
+        executionMs: Date.now() - startTime,
+        blocked: true,
+        error: 'Salt-okunur güvenlik sınırı',
+      };
+    }
+
     try {
-      // 1. NL → SQL
-      console.log(`[AI_ASSISTANT] Soru: "${request.question}"`);
-      const { sql, explanation, blocked, instantSummary } = await this.translateToSQL(request.question);
-
-      if (blocked || !sql) {
-        return {
-          success: false,
-          answer: explanation || 'Bu soru güvenlik politikası gereği yanıtlanamıyor.',
-          sql: null,
-          rows: [],
-          rowCount: 0,
-          executionMs: Date.now() - startTime,
-          blocked: true
-        };
-      }
-
-      console.log(`[AI_ASSISTANT] Üretilen SQL: ${sql}`);
-
-      // 2. SQL Güvenlik Doğrulaması (ikinci katman)
-      const validation = validateSQL(sql);
-      if (!validation.valid) {
-        console.warn(`[AI_ASSISTANT_SECURITY] SQL engellendi: ${validation.reason}`);
-        return {
-          success: false,
-          answer: `Güvenlik politikası gereği bu sorgu çalıştırılamıyor. (${validation.reason})`,
-          sql: sql,
-          rows: [],
-          rowCount: 0,
-          executionMs: Date.now() - startTime,
-          blocked: true,
-          error: validation.reason
-        };
-      }
-
-      // 3. SQL Çalıştır
-      const rows = await this.executeSQL(sql);
-      console.log(`[AI_ASSISTANT] ${rows.length} satır döndü.`);
-
-      // 4. Özet Oluştur (hazır sorguda anlık özet, serbest sorguda hızlı Gemini Lite)
-      const answer = instantSummary
-        ? instantSummary(rows)
-        : await this.summarizeResults(request.question, rows, sql);
+      // 3. Yalnızca izin listeli (whitelisted) salt-okunur Prisma aracını seç ve çalıştır
+      const selection = await this.selectWhitelistedTool(request.question);
+      const result = await runWhitelistedTool(selection.tool, selection.params);
+      const toolTrace = `[WHITELISTED_READ_ONLY] ${selection.tool}(${JSON.stringify(selection.params || {})})`;
 
       return {
         success: true,
-        answer,
-        sql,
-        rows,
-        rowCount: rows.length,
+        answer: result.summary,
+        sql: toolTrace,
+        rows: result.rows,
+        rowCount: result.rows.length,
         executionMs: Date.now() - startTime
       };
 
@@ -760,7 +793,7 @@ export class AIAssistantService {
       console.error('[AI_ASSISTANT_ERROR]:', error);
       return {
         success: false,
-        answer: 'Sorgu çalıştırılırken bir sorun oluştu. Lütfen sorunuzu biraz daha sadeleştirerek tekrar deneyin.',
+        answer: 'Rapor hazırlanırken bir sorun oluştu. Lütfen sorunuzu biraz daha sadeleştirerek tekrar deneyin.',
         sql: null,
         rows: [],
         rowCount: 0,

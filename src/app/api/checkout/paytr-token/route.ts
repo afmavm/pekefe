@@ -358,24 +358,6 @@ export async function POST(request: NextRequest) {
 
     // ====== PAYTR DIAGNOSTIC LOGGING ======
     const basketSum = paytrBasket.reduce((sum: number, item: any) => sum + (Number(item.price) * Number(item.quantity)), 0);
-    const basketSumKurus = Math.round(basketSum * 100);
-    const grandTotalKurus = Math.round(grandTotal * 100);
-    
-    console.log('===== [PAYTR DIAGNOSTIC] =====');
-    console.log('clientIp from browser:', clientIp);
-    console.log('cfIp:', cfIp, '| realIp:', realIp, '| forwardedFor:', forwardedFor, '| clientIpHeader:', clientIpHeader);
-    console.log('FINAL userIp sent to PayTR:', userIp);
-    console.log('merchantOid:', paytrMerchantOid);
-    console.log('email:', customerEmail);
-    console.log('grandTotal (TL):', grandTotal, '| grandTotalKurus:', grandTotalKurus);
-    console.log('basketSum (TL):', basketSum, '| basketSumKurus:', basketSumKurus);
-    console.log('MATCH?:', grandTotalKurus === basketSumKurus ? '✅ YES' : '❌ NO - MISMATCH!');
-    console.log('basket items:', JSON.stringify(paytrBasket));
-    console.log('shippingFee:', shippingFee);
-    console.log('okUrl:', targetOkUrl);
-    console.log('failUrl:', targetFailUrl);
-    console.log('host header:', request.headers.get('host'));
-    console.log('==============================');
 
     // FIX: Force payment_amount to match basket sum exactly
     const correctedPaymentAmount = basketSum;
@@ -394,9 +376,8 @@ export async function POST(request: NextRequest) {
       failUrl: targetFailUrl,
     });
 
-    console.log('[PAYTR TOKEN RESULT]:', JSON.stringify(paytrResult));
-
     if (!paytrResult.success || !paytrResult.token) {
+      console.error('[PAYTR TOKEN ERROR]:', paytrMerchantOid, paytrResult.error || 'Token üretilemedi');
       return NextResponse.json(
         { error: paytrResult.error || 'PayTR ödeme jetonu üretilemedi.' },
         { status: 500 }

@@ -8,7 +8,19 @@ const AUTH_ROUTES = ['/dashboard', '/orders', '/account', '/hesap', '/cart', '/c
 const ADMIN_ROUTES = ['/admin', '/management'];
 const PENDING_ROUTE = '/pending-approval';
 const PUBLIC_ONLY_ROUTES = ['/giris', '/kayit'];
-const ERP_ROLES = ['SUPER_ADMIN', 'ADMIN', 'BRANCH_MANAGER', 'WAREHOUSE_SUPERVISOR', 'SALES_STAFF'];
+const ERP_ROLES = [
+  'SUPER_ADMIN',
+  'ADMIN',
+  'BRANCH_MANAGER',
+  'WAREHOUSE_SUPERVISOR',
+  'SALES_STAFF',
+  'STOCK_MANAGER',
+  'ORDER_MANAGER',
+  'ACCOUNTANT',
+  'PRODUCTION_MANAGER',
+  'CONTENT_EDITOR',
+  'SUPPORT_AGENT',
+];
 
 // Hassas ERP/Admin API önekleri — merkezi JWT + ERP rol koruması
 const ADMIN_API_PREFIXES = [

@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useProduct } from "@/context/ProductContext";
-import { fetchProductsFromApi } from "@/utils/productsStorage";
+import { fetchProductsFromApi, getProducts, updateProductInStorage } from "@/utils/productsStorage";
 import { isVideoUrl } from "@/lib/utils";
 import ProductSeoPreviewCard from "@/components/admin/ProductSeoPreviewCard";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";

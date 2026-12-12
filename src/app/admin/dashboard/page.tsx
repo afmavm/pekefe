@@ -297,8 +297,12 @@ async function getInitialDashboardData() {
     // Top Selling Products compilation from active orders
     const salesMap: Record<string, { name: string; quantity: number; revenue: number }> = {};
     for (const order of activeOrders) {
-      if (Array.isArray(order.items)) {
-        for (const item of order.items) {
+      const rawItems = (order as any).items;
+      const parsedItems = typeof rawItems === 'string'
+        ? (() => { try { return JSON.parse(rawItems); } catch { return []; } })()
+        : rawItems;
+      if (Array.isArray(parsedItems)) {
+        for (const item of parsedItems) {
           const name = item.name || item.productName || 'Ürün';
           const qty = Number(item.quantity || 1);
           const rev = Number(item.price || item.total || 0) * qty;

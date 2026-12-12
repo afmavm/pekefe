@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helpers';
-import { readLocalBlogPostsFallback, writeLocalBlogPostsFallback } from '../route';
+import { readLocalBlogPostsFallback, writeLocalBlogPostsFallback } from '@/lib/blog-fallback';
 import { deletePostFromBlogger, syncPostToBlogger } from '@/lib/blogger-sync';
 
 // PUT /api/blog/[id] — Blog yazısını güncelle

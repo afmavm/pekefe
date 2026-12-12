@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helpers';
-import { readLocalBlogPostsFallback } from '@/app/api/blog/route';
+import { readLocalBlogPostsFallback } from '@/lib/blog-fallback';
 import { getBloggerConfig, getPublicBloggerConfig, syncPostToBlogger } from '@/lib/blogger-sync';
 
 export const dynamic = 'force-dynamic';

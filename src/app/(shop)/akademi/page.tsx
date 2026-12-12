@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import AcademyClient from "@/modules/academy/components/AcademyClient";
 
 export const metadata: Metadata = {
-  title: "PEKEFE Lezzet Akademisi | Geleneksel Yöresel Lezzetler & Doğal Gıda Eğitimi",
+  title: { absolute: "PEKEFE Lezzet Akademisi | Geleneksel Yöresel Lezzetler & Doğal Gıda Eğitimi" },
   description: "İspir yaylasında usta arıcılar ve geleneksel pekmez ustaları tarafından verilen sertifikalı gıda ve zanaat akademi programları.",
 };
 

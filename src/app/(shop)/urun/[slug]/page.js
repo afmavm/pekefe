@@ -61,7 +61,8 @@ export async function generateMetadata({ params }) {
 
   const canonicalSlug = product.slug || slugifyTr(product.name) || product.id;
   const canonicalUrl = `${BASE_URL}/urun/${canonicalSlug}`;
-  const title = product.seoTitle || `${product.name} | PEKEFE İspir Yöresel Ürünler`;
+  const title = product.seoTitle || `${product.name} | PEKEFE`;
+  const metadataTitle = /pekefe/i.test(title) ? { absolute: title } : title;
   const cleanDesc = stripHtml(product.seoDesc || product.shortDesc || product.desc || "");
   const description =
     cleanDesc.length >= 40
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }) {
   const imageUrl = toAbsoluteUrl(product.image);
 
   return {
-    title,
+    title: metadataTitle,
     description,
     alternates: {
       canonical: canonicalUrl,

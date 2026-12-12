@@ -31,7 +31,8 @@ export async function generateMetadata({
     };
   }
 
-  const title = category.metaTitle || `${category.name} | PEKEFE Geleneksel Ürünler`;
+  const title = category.metaTitle || `${category.name} | PEKEFE`;
+  const metadataTitle = /pekefe/i.test(title) ? { absolute: title } : title;
   const description =
     category.metaDescription ||
     category.shortDesc ||
@@ -46,7 +47,7 @@ export async function generateMetadata({
   const hasFilterParams = Object.keys(resolvedSearchParams || {}).length > 0;
 
   return {
-    title,
+    title: metadataTitle,
     description,
     alternates: {
       canonical: canonicalUrl,

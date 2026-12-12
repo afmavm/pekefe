@@ -8,9 +8,9 @@ import AllProductsClient from "@/components/category/AllProductsClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Tüm Ürünler | İspir Dut Pestili, Pekmez ve Köme | PEKEFE",
+  title: "Tüm Ürünler | İspir Dut Pekmezi, Pestil, Köme, Horis & Fasulye",
   description:
-    "Erzurum İspir'in geleneksel dut pestili, dut ve karadut pekmezi, cevizli köme ve doğal yöresel ürünlerini PEKEFE kalitesiyle keşfedin.",
+    "Erzurum İspir'in güneşte yoğunlaşan dut gün pekmezi, yaprak dut pestili, cevizli köme, Horis (peynir helvası), kuru kaymak ve Coğrafi İşaretli İspir fasulyesini PEKEFE güvencesiyle keşfedin.",
   alternates: {
     canonical: "https://www.pekefe.com/kategoriler",
   },

@@ -186,7 +186,13 @@ export function trackPurchase(order: {
   w.dataLayer = w.dataLayer || [];
 
   try {
-    if (Object.keys(userData).length > 0 && typeof w.gtag === "function") {
+    if (Object.keys(userData).length > 0) {
+      if (typeof w.gtag !== "function") {
+        w.gtag = function gtag() {
+          // eslint-disable-next-line prefer-rest-params
+          w.dataLayer.push(arguments);
+        };
+      }
       w.gtag("set", "user_data", userData);
     }
   } catch {}

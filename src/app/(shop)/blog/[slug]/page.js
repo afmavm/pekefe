@@ -44,10 +44,11 @@ export async function generateMetadata({ params }) {
   }
 
   if (!post) {
-    return { title: "Yazı Bulunamadı | Pekefe" };
+    return { title: "Yazı Bulunamadı" };
   }
 
-  const title = `${post.title} | PEKEFE Geleneksel Bilgi`;
+  const title = `${post.title} | PEKEFE`;
+  const metadataTitle = /pekefe/i.test(title) ? { absolute: title } : title;
   const description = post.metaDesc || post.title;
   const canonicalUrl = `https://www.pekefe.com/blog/${post.slug}`;
   const rawImg = post.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg";
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }) {
     : `https://www.pekefe.com${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
 
   return {
-    title,
+    title: metadataTitle,
     description,
     alternates: {
       canonical: canonicalUrl,

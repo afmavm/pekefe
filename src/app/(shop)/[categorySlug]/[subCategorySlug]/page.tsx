@@ -35,6 +35,7 @@ export async function generateMetadata({
 
   const { parent, sub } = match;
   const title = sub.metaTitle || `${sub.name} | ${parent.name} | PEKEFE`;
+  const metadataTitle = /pekefe/i.test(title) ? { absolute: title } : title;
   const description =
     sub.metaDescription ||
     sub.shortDesc ||
@@ -48,7 +49,7 @@ export async function generateMetadata({
   const hasFilterParams = Object.keys(resolvedSearchParams || {}).length > 0;
 
   return {
-    title,
+    title: metadataTitle,
     description,
     alternates: {
       canonical: canonicalUrl,

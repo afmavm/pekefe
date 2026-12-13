@@ -545,6 +545,31 @@ img, video {
   }
 }
 
+/* ============================================================================
+   PRIZMA — TERRACOTTA EDITORIAL STUDIO TOKENS (Scoped for Admin Social Studio)
+   ============================================================================ */
+.prizma-studio {
+  --prizma-primary: #973311;
+  --prizma-primary-hover: #b84a27;
+  --prizma-secondary: #884f3e;
+  --prizma-tertiary: #005c7a;
+  --prizma-surface: #fff8f6;
+  --prizma-surface-low: #fff1ed;
+  --prizma-surface-card: #ffffff;
+  --prizma-ink: #241916;
+  --prizma-ink-muted: #57423c;
+  --prizma-outline: #dec0b8;
+  --prizma-espresso: #2c221e;
+}
+
+.prizma-card {
+  background-color: var(--prizma-surface-card, #ffffff);
+  border-radius: 16px;
+  border: 1px solid rgba(222, 192, 184, 0.55);
+  box-shadow: 0 8px 24px -4px rgba(36, 25, 22, 0.06);
+}
+
+
 
 
 

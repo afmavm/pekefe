@@ -70,10 +70,10 @@ const defaults: SeoState = {
   googleVerificationCode: "QTYkkg0-x4Z8s5nuv0Qg3T0ePXA35ZhKuLp0ryCXS2s",
   bingVerificationCode: "",
   robotsIndex: true,
-  socialInstagram: "https://instagram.com/pekefe",
+  socialInstagram: "https://www.instagram.com/pekefe.ispir/",
   socialWhatsapp: "05342709140",
   socialFacebook: "",
-  socialYoutube: "",
+  socialYoutube: "https://www.youtube.com/@pekefeispir",
   contactPhone: "+90 534 270 91 40",
   contactEmail: "info@pekefe.com",
   contactAddress: "Çamlıca Mahallesi, 25900 İspir / Erzurum, Türkiye",
@@ -433,7 +433,7 @@ export default function SeoAdminPage() {
                     value={seo.socialInstagram}
                     onChange={(e) => update("socialInstagram", e.target.value)}
                     className={inputClass + " pl-10"}
-                    placeholder="https://instagram.com/pekefe"
+                    placeholder="https://www.instagram.com/pekefe.ispir/"
                   />
                 </div>
               </div>

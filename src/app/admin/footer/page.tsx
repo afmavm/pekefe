@@ -39,7 +39,7 @@ export default function FooterAdminPage() {
       setContactPhone(cmsData.contactPhone ?? "+90 (442) 511 00 00");
       setContactEmail(cmsData.contactEmail ?? "info@pekefe.com");
       setContactAddress(cmsData.contactAddress ?? "Atatürk Cad. No:42, İspir, Erzurum, Türkiye");
-      setSocialInstagram(cmsData.socialInstagram ?? "https://instagram.com/pekefe");
+      setSocialInstagram(cmsData.socialInstagram ?? "https://www.instagram.com/pekefe.ispir/");
       setSocialFacebook(cmsData.socialFacebook ?? "https://facebook.com/pekefe");
       setSocialYoutube(cmsData.socialYoutube ?? "https://www.youtube.com/@pekefeispir");
       setSocialWhatsapp(cmsData.socialWhatsapp ?? "https://wa.me/904425110000");
@@ -244,7 +244,7 @@ export default function FooterAdminPage() {
                 value={socialInstagram}
                 onChange={(e) => setSocialInstagram(e.target.value)}
                 className={inputClass}
-                placeholder="instagram.com/pekefe"
+                placeholder="https://www.instagram.com/pekefe.ispir/"
               />
             </div>
 

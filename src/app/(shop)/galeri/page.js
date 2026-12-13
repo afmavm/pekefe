@@ -32,10 +32,26 @@ export default function Galeri() {
   }, []);
 
   const instagramPosts = [
-    { src: "/uploads/ispir_hikayemiz_baba_ogul_beyaz_dut.jpg", likes: 482, caption: "İspirin bereketli topraklarında şafak vakti baba-oğul dut hasadı." },
-    { src: "/ispir-kome-gercek-hasat.jpg", likes: 620, caption: "Yerli İspir cevizleriyle saf dut şırasından hazırlanan geleneksel dut kömesi." },
-    { src: "/ispir-pestil-kurutma-gercek.png", likes: 534, caption: "İspir güneşi altında keten bezlerde kuruyan ipeksi dut pestili." },
-    { src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg", likes: 710, caption: "Katkısız %100 saf İspir dut gün pekmezi cam kavanozlarımız." },
+    {
+      src: "/uploads/ispir_hikayemiz_baba_ogul_beyaz_dut.jpg",
+      title: "İspir Dut Hasadı",
+      caption: "İspir'in bereketli topraklarında şafak vakti baba-oğul beyaz dut hasadı.",
+    },
+    {
+      src: "/ispir-kome-gercek-hasat.jpg",
+      title: "Geleneksel Dut Kömesi",
+      caption: "Yerli İspir cevizleriyle saf dut şırasından hazırlanan geleneksel dut kömesi.",
+    },
+    {
+      src: "/ispir-pestil-kurutma-gercek.png",
+      title: "Güneşte Keten Bez Kurutma",
+      caption: "İspir güneşi altında keten bezlerde kuruyan ipeksi yaprak dut pestili.",
+    },
+    {
+      src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
+      title: "Dut Gün Pekmezi",
+      caption: "Yüksek ateşte yakılmadan güneşte yoğunlaştırılan %100 saf İspir dut gün pekmezi.",
+    },
   ];
 
   const featuredMedia = mediaItems.find((item) => item.isFeatured) || mediaItems[0];
@@ -94,7 +110,7 @@ export default function Galeri() {
             Geleneksel Zanaat ve Üretim Galerisi
           </h1>
           <p className="font-body-md text-amber-100/90 text-sm sm:text-base leading-relaxed max-w-xl mx-auto font-light">
-            Erzurum İspir yaylalarındaki doğal meşe ateşinden hijyenik ambalajlama tesislerimize uzanan lezzet belgeseli.
+            Erzurum İspir yaylalarında güneş ve geleneksel ustalıkla şekillenen üretimden hijyenik ambalajlama tesislerimize uzanan lezzet belgeseli.
           </p>
           <div className="w-16 h-[1px] bg-secondary mx-auto rounded-full pt-1"></div>
         </div>
@@ -226,50 +242,69 @@ export default function Galeri() {
           </div>
         </section>
 
-        {/* ─── INSTAGRAM SOCIAL GALLERY ─── */}
+        {/* ─── INSTAGRAM & YOUTUBE SOCIAL GALLERY ─── */}
         <section className="bg-white p-8 md:p-12 rounded-3xl border border-outline-variant/15 shadow-sm space-y-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-outline-variant/10 pb-6">
             <div>
               <span className="text-secondary font-label-md text-xs uppercase tracking-[0.25em] font-bold block">
-                CANLI TOPLULUK AKIŞI
+                PEKEFE SOSYAL MEDYA VİTRİNİ
               </span>
               <h2 className="font-display-lg text-primary text-2xl sm:text-3xl font-bold mt-1">
-                @pekefegida Instagram Kareleri
+                @pekefe.ispir Instagram Kareleri
               </h2>
             </div>
-            <button
-              onClick={() => setToast({ isOpen: true, message: "@pekefegida Instagram sayfamıza yönlendiriliyorsunuz...", type: "info" })}
-              className="inline-flex items-center gap-2 bg-primary text-white hover:bg-primary/90 font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full transition-all cursor-pointer shadow-sm"
-            >
-              <span className="material-symbols-outlined text-base">photo_camera</span>
-              <span>Bizi Takip Edin</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://www.instagram.com/pekefe.ispir/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-primary text-white hover:bg-primary/90 font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full transition-all shadow-sm"
+              >
+                <span className="material-symbols-outlined text-base">photo_camera</span>
+                <span>Bizi Takip Edin</span>
+              </a>
+              <a
+                href="https://www.youtube.com/@pekefeispir"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-amber-50 text-primary border border-primary/20 hover:bg-amber-100 font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-full transition-all"
+              >
+                <span className="material-symbols-outlined text-base text-red-600">play_circle</span>
+                <span>YouTube (@pekefeispir)</span>
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {instagramPosts.map((post, idx) => (
-              <div
+              <button
                 key={idx}
-                onClick={() => setToast({ isOpen: true, message: `@pekefegida: ${post.caption}`, type: "info" })}
-                className="relative aspect-square rounded-2xl overflow-hidden group cursor-pointer border border-outline-variant/15 shadow-sm"
+                type="button"
+                onClick={() =>
+                  setSelectedMedia({
+                    title: post.title,
+                    categoryLabel: "@pekefe.ispir · PEKEFE Galeri",
+                    src: post.src,
+                    type: "image",
+                    desc: post.caption,
+                  })
+                }
+                className="relative aspect-square rounded-2xl overflow-hidden group cursor-pointer border border-outline-variant/15 shadow-sm text-left"
               >
                 <Image
                   src={post.src}
-                  alt={`Pekefe Instagram Paylaşımı ${idx + 1}`}
+                  alt={`PEKEFE @pekefe.ispir Paylaşımı ${idx + 1} - ${post.title}`}
                   fill
                   sizes="(max-width: 768px) 50vw, 25vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center text-white p-4 text-center z-10 space-y-2">
-                  <div className="flex items-center gap-1 font-bold text-sm">
-                    <span className="material-symbols-outlined text-rose-300" style={{ fontVariationSettings: "'FILL' 1" }}>
-                      favorite
-                    </span>
-                    <span>{post.likes}</span>
-                  </div>
-                  <p className="text-[11px] font-body line-clamp-3 text-amber-100">{post.caption}</p>
+                <div className="absolute inset-0 bg-primary/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center text-white p-4 text-center z-10 space-y-2">
+                  <span className="text-[11px] font-bold tracking-wider uppercase text-amber-200">
+                    @pekefe.ispir
+                  </span>
+                  <p className="text-[11px] font-body line-clamp-3 text-white">{post.caption}</p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </section>

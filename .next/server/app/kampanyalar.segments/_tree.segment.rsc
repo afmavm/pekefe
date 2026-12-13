@@ -1,3 +1,3 @@
-:HL["/_next/static/css/184a057e0a1a97c7.css","style"]
+:HL["/_next/static/css/c60cf243cac84b92.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"(shop)","param":null,"prefetchHints":0,"slots":{"children":{"name":"kampanyalar","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"iPRgF_Qbf4rH63oWdicH5"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"(shop)","param":null,"prefetchHints":0,"slots":{"children":{"name":"kampanyalar","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"_lotWTJvb7Ns1D4yDI_LM"}

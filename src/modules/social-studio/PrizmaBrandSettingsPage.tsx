@@ -68,8 +68,13 @@ export default function PrizmaBrandSettingsPage({
       const res = await fetch("/api/admin/social-media/analytics", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
-        setApiHealth(json.connections || null);
-        toast.success("Sosyal medya API bağlantıları doğrulandı!");
+        const conn = json.connections || null;
+        setApiHealth(conn);
+        if (conn?.instagram?.connected || conn?.facebook?.connected) {
+          toast.success("Meta API bağlantısı doğrulandı!");
+        } else {
+          toast.error("Meta API erişimi engellendi (Kod: 200) — Aşağıdaki Meta adımlarını uygulayın.");
+        }
       } else {
         toast.error("API bağlantı testi başarısız oldu.");
       }

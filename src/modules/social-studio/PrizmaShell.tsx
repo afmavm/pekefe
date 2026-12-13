@@ -98,7 +98,7 @@ export default function PrizmaShell({
                     type="button"
                     aria-current={active ? "page" : undefined}
                     onClick={() => onSelectPage(item.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                       active
                         ? "bg-white text-[#241916] shadow-xs"
                         : "text-[#57423C] hover:text-[#241916]"
@@ -113,7 +113,7 @@ export default function PrizmaShell({
 
           {/* Right: Voice Badge & Global Export */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden xl:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white shadow-[0_2px_8px_rgba(36,25,22,0.04)] border border-[#DEC0B8]/40">
+            <div className="hidden 2xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-[0_2px_8px_rgba(36,25,22,0.04)] border border-[#DEC0B8]/40">
               <Mic className="w-3.5 h-3.5 text-[#005C7A]" />
               <span className="text-xs font-semibold text-[#57423C]">
                 Marka Sesi: {brandVoiceLabel}

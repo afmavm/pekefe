@@ -1379,6 +1379,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/admin/social-media/brand-docs/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/social-media/brand-docs">> = Specific
+  const handler = {} as typeof import("../../src/app/api/admin/social-media/brand-docs/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/admin/social-media/product-truth/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/social-media/product-truth">> = Specific
@@ -2481,6 +2490,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/webhooks/ecommerce/order-created">> = Specific
   const handler = {} as typeof import("../../src/app/api/webhooks/ecommerce/order-created/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/api/webhooks/meta-instagram/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/webhooks/meta-instagram">> = Specific
+  const handler = {} as typeof import("../../src/app/api/webhooks/meta-instagram/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

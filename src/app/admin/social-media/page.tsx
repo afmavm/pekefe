@@ -29,6 +29,9 @@ export default function AdminSocialMediaPage() {
 
   const [selectedProductId, setSelectedProductId] = useState("");
   const [selectedTone, setSelectedTone] = useState<"viral" | "heritage" | "promo" | "luxury" | "ugc">("viral");
+  const [selectedPillar, setSelectedPillar] = useState<"product_spotlight" | "educational" | "brand_story" | "campaign_sales">("product_spotlight");
+  const [selectedAudience, setSelectedAudience] = useState("Segment A: Doğal Sofra & Aile Alıcısı");
+  const [publishGoal, setPublishGoal] = useState("Kaydetme + Yorum Tetikleme & pekefe.com Trafiği");
   const [customBrief, setCustomBrief] = useState(
     "Erzurum İspir'de yüksek ateşte yakılmadan güneşte yoğunlaşan %0 ilave şekerli Dut Gün Pekmezi ve keten bezde kurutulan Yaprak Dut Pestili."
   );
@@ -124,7 +127,9 @@ export default function AdminSocialMediaPage() {
           action: "generate",
           productId: pid,
           tone: selectedTone,
-          pillar: "product_spotlight",
+          pillar: selectedPillar,
+          targetAudience: selectedAudience,
+          publishGoal,
           customBrief: briefOverride ?? customBrief,
         }),
       });
@@ -274,7 +279,7 @@ export default function AdminSocialMediaPage() {
     <PrizmaShell
       activePage={activePage}
       onSelectPage={setActivePage}
-      brandVoiceLabel="Doğal & Zanaatkâr"
+      brandVoiceLabel={data?.settings?.brandVoice?.voice || "Doğal & Zanaatkâr"}
       onExportAll={handleExportAll}
     >
       {activePage === "studio" && (
@@ -287,6 +292,12 @@ export default function AdminSocialMediaPage() {
           onSelectPackId={setSelectedPackId}
           selectedTone={selectedTone}
           onSelectTone={setSelectedTone}
+          selectedPillar={selectedPillar}
+          onSelectPillar={setSelectedPillar}
+          selectedAudience={selectedAudience}
+          onChangeAudience={setSelectedAudience}
+          publishGoal={publishGoal}
+          onChangePublishGoal={setPublishGoal}
           customBrief={customBrief}
           onChangeCustomBrief={setCustomBrief}
           onGenerate={() => handleGenerate()}
@@ -355,6 +366,8 @@ export default function AdminSocialMediaPage() {
         <PrizmaAiHubTab
           aiCapabilities={data?.aiCapabilities}
           brandBrain={data?.brandBrain}
+          brandVoice={data?.settings?.brandVoice}
+          onRefreshData={loadData}
         />
       )}
     </PrizmaShell>

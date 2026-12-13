@@ -1394,6 +1394,12 @@
       "namedRegex": "^/api/admin/social\\-media/brand\\-bundle(?:/)?$"
     },
     {
+      "page": "/api/admin/social-media/brand-docs",
+      "regex": "^/api/admin/social\\-media/brand\\-docs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/social\\-media/brand\\-docs(?:/)?$"
+    },
+    {
       "page": "/api/admin/social-media/product-truth",
       "regex": "^/api/admin/social\\-media/product\\-truth(?:/)?$",
       "routeKeys": {},
@@ -1950,6 +1956,12 @@
       "regex": "^/api/webhooks/ecommerce/order\\-created(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/webhooks/ecommerce/order\\-created(?:/)?$"
+    },
+    {
+      "page": "/api/webhooks/meta-instagram",
+      "regex": "^/api/webhooks/meta\\-instagram(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/webhooks/meta\\-instagram(?:/)?$"
     },
     {
       "page": "/api/webhooks/paytr",

@@ -11,7 +11,9 @@
       ]
     },
     "/api/admin/social-media/brand-bundle": {},
+    "/api/admin/social-media/brand-docs": {},
     "/api/social-media/ai-visual": {},
-    "/api/social-media/visual": {}
+    "/api/social-media/visual": {},
+    "/api/webhooks/meta-instagram": {}
   }
 }

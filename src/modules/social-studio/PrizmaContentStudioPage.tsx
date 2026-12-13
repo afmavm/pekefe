@@ -26,6 +26,12 @@ interface PrizmaContentStudioPageProps {
   onSelectPackId: (id: string) => void;
   selectedTone: "viral" | "heritage" | "promo" | "luxury" | "ugc";
   onSelectTone: (t: "viral" | "heritage" | "promo" | "luxury" | "ugc") => void;
+  selectedPillar: "product_spotlight" | "educational" | "brand_story" | "campaign_sales";
+  onSelectPillar: (p: "product_spotlight" | "educational" | "brand_story" | "campaign_sales") => void;
+  selectedAudience: string;
+  onChangeAudience: (a: string) => void;
+  publishGoal: string;
+  onChangePublishGoal: (g: string) => void;
   customBrief: string;
   onChangeCustomBrief: (val: string) => void;
   onGenerate: () => void;
@@ -52,6 +58,30 @@ const TONE_OPTIONS: Array<{
   { id: "promo", label: "Sezon & Hasat" },
 ];
 
+const PILLAR_OPTIONS: Array<{
+  id: "product_spotlight" | "educational" | "brand_story" | "campaign_sales";
+  label: string;
+}> = [
+  { id: "product_spotlight", label: "Ürün Vitrini" },
+  { id: "educational", label: "Bilgi & İtiraz Giderme" },
+  { id: "brand_story", label: "İspir & Marka Hikâyesi" },
+  { id: "campaign_sales", label: "Sezonluk Seçki" },
+];
+
+const AUDIENCE_OPTIONS = [
+  "Segment A: Doğal Sofra & Aile Alıcısı",
+  "Segment B: Gurme & Hediyelik Seçici",
+  "Segment C: Memleket Hasreti & Yöresel",
+  "Segment D: B2B Şarküteri, Otel & Restoran",
+];
+
+const GOAL_OPTIONS = [
+  "Kaydetme + Yorum Tetikleme & pekefe.com Trafiği",
+  "İlk 3 Sn Keşfet Erişimi & Yeni Takipçi",
+  "Marka Güveni & İtiraz Çözümü",
+  "WhatsApp & B2B Toptan Talep Başlatma",
+];
+
 export default function PrizmaContentStudioPage({
   products,
   packs,
@@ -61,6 +91,12 @@ export default function PrizmaContentStudioPage({
   onSelectPackId,
   selectedTone,
   onSelectTone,
+  selectedPillar,
+  onSelectPillar,
+  selectedAudience,
+  onChangeAudience,
+  publishGoal,
+  onChangePublishGoal,
   customBrief,
   onChangeCustomBrief,
   onGenerate,
@@ -154,6 +190,58 @@ export default function PrizmaContentStudioPage({
                 )}
                 <span>{generating ? "Üretiliyor..." : "Tüm Kanallar İçin Üret"}</span>
               </button>
+            </div>
+          </div>
+
+          {/* Pillar, Audience & Goal Strategy Row */}
+          <div className="pt-3 border-t border-[#DEC0B8]/40 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="block text-[11px] font-semibold text-[#57423C]">
+                İçerik Sütunu (Marketing Strategy)
+              </label>
+              <select
+                value={selectedPillar}
+                onChange={(e) => onSelectPillar(e.target.value as any)}
+                className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3 py-2 text-xs font-medium text-[#241916] focus:bg-white focus:border-[#973311] focus:outline-none"
+              >
+                {PILLAR_OPTIONS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[11px] font-semibold text-[#57423C]">
+                Hedef Kitle Personası
+              </label>
+              <select
+                value={selectedAudience}
+                onChange={(e) => onChangeAudience(e.target.value)}
+                className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3 py-2 text-xs font-medium text-[#241916] focus:bg-white focus:border-[#973311] focus:outline-none"
+              >
+                {AUDIENCE_OPTIONS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[11px] font-semibold text-[#57423C]">
+                Yayın Amacı &amp; KPI
+              </label>
+              <select
+                value={publishGoal}
+                onChange={(e) => onChangePublishGoal(e.target.value)}
+                className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3 py-2 text-xs font-medium text-[#241916] focus:bg-white focus:border-[#973311] focus:outline-none"
+              >
+                {GOAL_OPTIONS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

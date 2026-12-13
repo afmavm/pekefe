@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { prisma, withTimeout } from '@/lib/prisma';
 
 /**
  * PEKEFE BRAND BRAIN — Kalıcı Marka Hafızası & Seçici Bilgi Getirme (Selective Retrieval) Motoru
@@ -344,4 +345,122 @@ export function scanTextForBrandViolations(text: string): Array<{ id: string; la
     }
   }
   return violations;
+}
+
+/**
+ * Tek bir Brand Brain dokümanını diske kaydeder ve mtime önbelleğini yeniler.
+ */
+export function saveBrandDocument(key: BrandDocKey, content: string): {
+  key: BrandDocKey;
+  title: string;
+  relativePath: string;
+  updatedAt: string;
+  charCount: number;
+} {
+  const meta = BRAND_DOC_FILES[key];
+  const absPath = resolveBrandDocPath(key);
+  const dir = path.dirname(absPath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const normalized = String(content || '').replace(/\r\n/g, '\n');
+  fs.writeFileSync(absPath, normalized, 'utf-8');
+  const stat = fs.statSync(absPath);
+  docCache.set(absPath, { mtimeMs: stat.mtimeMs, content: normalized });
+  return {
+    key,
+    title: meta.title,
+    relativePath: meta.relativePath,
+    updatedAt: new Date(stat.mtimeMs).toISOString(),
+    charCount: normalized.length,
+  };
+}
+
+/**
+ * Veritabanındaki onaylı müşteri yorumlarını (Feedback: APPROVED) ve anonimleştirilmiş
+ * destek talebi konularını (Ticket.subject) canlı olarak Brand Brain bağlamına taşır.
+ * Kişisel veri (e-posta, ad soyad, sipariş no) KESİNLİKLE dahil edilmez.
+ */
+export async function retrieveLiveCustomerSignals(params?: {
+  productSlug?: string;
+  productName?: string;
+}): Promise<{
+  quotes: string[];
+  faqTopics: string[];
+  contextBlock: string;
+}> {
+  const slugLower = String(params?.productSlug || '').trim().toLowerCase();
+  const quotes: string[] = [];
+  const faqTopics: string[] = [];
+
+  try {
+    const feedbacks = await withTimeout(
+      prisma.feedback.findMany({
+        where: { status: 'APPROVED' },
+        orderBy: { createdAt: 'desc' },
+        take: 14,
+        select: { message: true, rating: true },
+      }),
+      1200,
+      []
+    );
+
+    const parsed = (feedbacks || [])
+      .map((f: any) => {
+        const raw = String(f?.message || '').trim();
+        const m = raw.match(/^\[product:([a-z0-9-]+)\]\s*/i);
+        const tagSlug = m ? m[1].toLowerCase() : '';
+        const cleanMsg = (m ? raw.replace(/^\[product:[a-z0-9-]+\]\s*/i, '') : raw).replace(/\s+/g, ' ').trim();
+        return { tagSlug, cleanMsg, rating: Number(f?.rating || 5) };
+      })
+      .filter((item: any) => item.cleanMsg.length >= 12 && scanTextForBrandViolations(item.cleanMsg).length === 0);
+
+    const productFirst = slugLower
+      ? [
+          ...parsed.filter((p: any) => p.tagSlug === slugLower),
+          ...parsed.filter((p: any) => p.tagSlug !== slugLower),
+        ]
+      : parsed;
+
+    for (const row of productFirst.slice(0, 4)) {
+      quotes.push(`"${row.cleanMsg.slice(0, 180)}" (${row.rating}/5)`);
+    }
+  } catch {
+    // Non-blocking DB read
+  }
+
+  try {
+    const tickets = await withTimeout(
+      prisma.ticket.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: { subject: true, category: true },
+      }),
+      1200,
+      []
+    );
+    const seen = new Set<string>();
+    for (const t of tickets || []) {
+      const subj = String((t as any)?.subject || '').replace(/\s+/g, ' ').trim();
+      if (subj.length >= 5 && !seen.has(subj.toLowerCase()) && scanTextForBrandViolations(subj).length === 0) {
+        seen.add(subj.toLowerCase());
+        faqTopics.push(`[${String((t as any)?.category || 'GENEL')}] ${subj.slice(0, 120)}`);
+      }
+      if (faqTopics.length >= 4) break;
+    }
+  } catch {
+    // Non-blocking DB read
+  }
+
+  const parts: string[] = [];
+  if (quotes.length > 0) {
+    parts.push(`[CANLI ONAYLI MÜŞTERİ YORUMLARI — GERÇEK SOSYAL KANIT]\n${quotes.map((q) => `- ${q}`).join('\n')}`);
+  }
+  if (faqTopics.length > 0) {
+    parts.push(`[CANLI DESTEK TALEBİ KONULARI — GERÇEK MÜŞTERİ SORULARI]\n${faqTopics.map((f) => `- ${f}`).join('\n')}`);
+  }
+
+  return {
+    quotes,
+    faqTopics,
+    contextBlock: parts.join('\n\n'),
+  };
 }

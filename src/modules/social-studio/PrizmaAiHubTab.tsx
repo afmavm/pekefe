@@ -1,25 +1,141 @@
 "use client";
 
-import { useState } from "react";
-import { BookOpen, Check, CheckCircle2, Copy, Cpu, Download, FileArchive, Layers, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Copy,
+  Cpu,
+  Download,
+  FileArchive,
+  Layers,
+  Loader2,
+  Pencil,
+  Save,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 interface PrizmaAiHubTabProps {
   aiCapabilities?: any;
   brandBrain?: any;
+  brandVoice?: any;
+  onRefreshData?: () => Promise<void>;
 }
 
 const DEFAULT_FORBIDDEN = "ucuz, şok indirim, yapay aroma, fabrikasyon, glikoz, odun ateşi, bakır kazan";
 const DEFAULT_IG_TAGS = "#Pekefe #İspirDutPekmezi #GüneşteYoğunlaşan #KatkısızLezzet";
 const DEFAULT_YT_TAGS = "ispir dut pekmezi, gün pekmezi, yaprak dut pestili, cevizli köme, horis";
 
-export default function PrizmaAiHubTab({ aiCapabilities, brandBrain }: PrizmaAiHubTabProps) {
-  const [addressing, setAddressing] = useState<"Siz" | "Sen">("Siz");
-  const [voice, setVoice] = useState<"Doğal & Zanaatkâr" | "Şeffaf Üretim">("Doğal & Zanaatkâr");
-  const [forbidden, setForbidden] = useState(DEFAULT_FORBIDDEN);
-  const [igTags, setIgTags] = useState(DEFAULT_IG_TAGS);
-  const [ytTags, setYtTags] = useState(DEFAULT_YT_TAGS);
-  const [campaignSeason, setCampaignSeason] = useState("Yeni Hasat Sezonu");
+export default function PrizmaAiHubTab({
+  aiCapabilities,
+  brandBrain,
+  brandVoice,
+  onRefreshData,
+}: PrizmaAiHubTabProps) {
+  const [addressing, setAddressing] = useState<"Siz" | "Sen">(brandVoice?.addressing === "Sen" ? "Sen" : "Siz");
+  const [voice, setVoice] = useState<"Doğal & Zanaatkâr" | "Şeffaf Üretim">(
+    brandVoice?.voice === "Şeffaf Üretim" ? "Şeffaf Üretim" : "Doğal & Zanaatkâr"
+  );
+  const [forbidden, setForbidden] = useState(brandVoice?.forbidden || DEFAULT_FORBIDDEN);
+  const [igTags, setIgTags] = useState(brandVoice?.igTags || DEFAULT_IG_TAGS);
+  const [ytTags, setYtTags] = useState(brandVoice?.ytTags || DEFAULT_YT_TAGS);
+  const [campaignSeason, setCampaignSeason] = useState(brandVoice?.campaignSeason || "Yeni Hasat Sezonu");
+  const [savingVoice, setSavingVoice] = useState(false);
+
+  const [editingDoc, setEditingDoc] = useState<{
+    key: string;
+    title: string;
+    relativePath: string;
+    content: string;
+  } | null>(null);
+  const [loadingDocKey, setLoadingDocKey] = useState<string | null>(null);
+  const [savingDoc, setSavingDoc] = useState(false);
+
+  useEffect(() => {
+    if (!brandVoice) return;
+    setAddressing(brandVoice.addressing === "Sen" ? "Sen" : "Siz");
+    setVoice(brandVoice.voice === "Şeffaf Üretim" ? "Şeffaf Üretim" : "Doğal & Zanaatkâr");
+    if (brandVoice.forbidden) setForbidden(brandVoice.forbidden);
+    if (brandVoice.igTags) setIgTags(brandVoice.igTags);
+    if (brandVoice.ytTags) setYtTags(brandVoice.ytTags);
+    if (brandVoice.campaignSeason) setCampaignSeason(brandVoice.campaignSeason);
+  }, [brandVoice]);
+
+  const handleSaveBrandVoice = async () => {
+    setSavingVoice(true);
+    try {
+      const res = await fetch("/api/admin/social-media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save-brand-voice",
+          brandVoice: { addressing, voice, campaignSeason, forbidden, igTags, ytTags },
+        }),
+      });
+      if (res.ok) {
+        toast.success("Marka sesi ayarları kalıcı olarak kaydedildi!");
+        if (onRefreshData) await onRefreshData();
+      } else {
+        const j = await res.json().catch(() => ({}));
+        toast.error(j.error || "Marka sesi kaydedilemedi.");
+      }
+    } catch {
+      toast.error("Kaydetme sırasında bağlantı hatası oluştu.");
+    } finally {
+      setSavingVoice(false);
+    }
+  };
+
+  const handleOpenDocEditor = async (key: string) => {
+    setLoadingDocKey(key);
+    try {
+      const res = await fetch(`/api/admin/social-media/brand-docs?key=${encodeURIComponent(key)}`, {
+        cache: "no-store",
+      });
+      const j = await res.json();
+      if (res.ok && j.document) {
+        setEditingDoc({
+          key: j.document.key,
+          title: j.document.title,
+          relativePath: j.document.relativePath,
+          content: j.document.content || "",
+        });
+      } else {
+        toast.error(j.error || "Doküman yüklenemedi.");
+      }
+    } catch {
+      toast.error("Doküman yüklenirken bağlantı hatası oluştu.");
+    } finally {
+      setLoadingDocKey(null);
+    }
+  };
+
+  const handleSaveDoc = async () => {
+    if (!editingDoc) return;
+    setSavingDoc(true);
+    try {
+      const res = await fetch("/api/admin/social-media/brand-docs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: editingDoc.key, content: editingDoc.content }),
+      });
+      const j = await res.json();
+      if (res.ok) {
+        toast.success(`${editingDoc.title} kaydedildi ve AI önbelleği güncellendi!`);
+        setEditingDoc(null);
+        if (onRefreshData) await onRefreshData();
+      } else {
+        toast.error(j.error || "Doküman kaydedilemedi.");
+      }
+    } catch {
+      toast.error("Doküman kaydedilirken bağlantı hatası oluştu.");
+    } finally {
+      setSavingDoc(false);
+    }
+  };
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [blueprintTab, setBlueprintTab] = useState<"ramazan" | "hasat" | "yeni-marka">("ramazan");
   const [copiedBp, setCopiedBp] = useState(false);
@@ -65,7 +181,7 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
       campaignSeason,
       addressing,
       tone: voice,
-      forbiddenWords: forbidden.split(",").map((s) => s.trim()).filter(Boolean),
+      forbiddenWords: String(forbidden || "").split(",").map((s: string) => s.trim()).filter(Boolean),
       hashtags: {
         instagramFacebook: igTags,
         youtubeShorts: ytTags,
@@ -290,14 +406,25 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
             {systemPrompt}
           </pre>
 
-          <button
-            type="button"
-            onClick={handleCopyPrompt}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold transition cursor-pointer"
-          >
-            {copiedPrompt ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            {copiedPrompt ? "Sistem Yönergesi Kopyalandı" : "Sistem Yönergesini Kopyala"}
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleSaveBrandVoice}
+              disabled={savingVoice}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#2C221E] hover:bg-[#3f312c] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+            >
+              {savingVoice ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 text-[#C58B32]" />}
+              {savingVoice ? "Kaydediliyor..." : "Marka Sesini Kaydet"}
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyPrompt}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold transition cursor-pointer"
+            >
+              {copiedPrompt ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedPrompt ? "Yönerge Kopyalandı" : "Yönergeyi Kopyala"}
+            </button>
+          </div>
         </aside>
       </div>
 
@@ -458,13 +585,90 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
                 </div>
                 <p className="text-xs font-bold text-[#241916] line-clamp-1">{doc.title}</p>
                 <p className="text-[10px] font-mono text-[#57423C] truncate">{doc.relativePath}</p>
-                <p className="text-[11px] text-[#57423C]">
-                  {Number(doc.charCount || 0).toLocaleString("tr-TR")} karakter
-                </p>
+                <div className="flex items-center justify-between pt-1">
+                  <p className="text-[11px] text-[#57423C]">
+                    {Number(doc.charCount || 0).toLocaleString("tr-TR")} karakter
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDocEditor(doc.key)}
+                    disabled={loadingDocKey === doc.key}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#DEC0B8] hover:border-[#973311] text-[11px] font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
+                  >
+                    {loadingDocKey === doc.key ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <Pencil className="w-3 h-3 text-[#973311]" />
+                    )}
+                    Düzenle
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </section>
+      )}
+
+      {/* Markdown Brand Brain Modal Editor */}
+      {editingDoc && (
+        <div
+          className="fixed inset-0 z-50 bg-[#241916]/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !savingDoc && setEditingDoc(null)}
+        >
+          <div
+            className="bg-white border border-[#DEC0B8] rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="flex items-start justify-between gap-3 pb-3 border-b border-[#DEC0B8]/50">
+              <div>
+                <p className="text-[11px] font-mono font-semibold text-[#973311]">
+                  {editingDoc.relativePath}
+                </p>
+                <h3 className="text-base sm:text-lg font-bold text-[#241916]">{editingDoc.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                disabled={savingDoc}
+                className="p-1.5 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE4DC] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </header>
+
+            <textarea
+              value={editingDoc.content}
+              onChange={(e) => setEditingDoc({ ...editingDoc, content: e.target.value })}
+              rows={16}
+              className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] p-3.5 font-mono text-xs text-[#241916] leading-relaxed focus:bg-white focus:border-[#973311] focus:outline-none"
+            />
+
+            <footer className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-[#57423C]">
+                {editingDoc.content.length.toLocaleString("tr-TR")} karakter · Kaydedildiğinde AI bağlamı anında güncellenir.
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingDoc(null)}
+                  disabled={savingDoc}
+                  className="px-4 py-2 rounded-full border border-[#DEC0B8] text-xs font-semibold text-[#57423C] hover:text-[#241916] cursor-pointer"
+                >
+                  Vazgeç
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveDoc}
+                  disabled={savingDoc || !editingDoc.content.trim()}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {savingDoc ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                  {savingDoc ? "Kaydediliyor..." : "Dokümanı Kaydet"}
+                </button>
+              </div>
+            </footer>
+          </div>
+        </div>
       )}
     </div>
   );

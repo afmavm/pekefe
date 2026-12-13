@@ -17,6 +17,10 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   const [cta, setCta] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [showLogo, setShowLogo] = useState(true);
+  const [activeDot, setActiveDot] = useState(1);
+  const [checkItem1, setCheckItem1] = useState("");
+  const [checkItem2, setCheckItem2] = useState("");
+  const [checkItem3, setCheckItem3] = useState("");
   const [mediaItems, setMediaItems] = useState<any[]>([]);
   const [rev, setRev] = useState(0);
 
@@ -48,7 +52,18 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
     r: String(rev),
   });
   if (headline.trim()) qs.set("headline", headline.trim());
-  if (subtitle.trim()) qs.set("subtitle", subtitle.trim());
+  const isChecklist = templateId === "checklist-reel-card";
+  const checklistParts = [checkItem1.trim(), checkItem2.trim(), checkItem3.trim()].filter(Boolean);
+  if (isChecklist) {
+    qs.set("dot", String(activeDot));
+    if (checklistParts.length > 0) {
+      qs.set("subtitle", checklistParts.join(" | "));
+    } else if (subtitle.trim()) {
+      qs.set("subtitle", subtitle.trim());
+    }
+  } else if (subtitle.trim()) {
+    qs.set("subtitle", subtitle.trim());
+  }
   if (eyebrow.trim()) qs.set("eyebrow", eyebrow.trim());
   if (cta.trim()) qs.set("cta", cta.trim());
   if (imageUrl.trim()) qs.set("imageUrl", imageUrl.trim());
@@ -137,15 +152,64 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
               className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
             />
           </div>
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Alt Açıklama</label>
-            <input
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              placeholder={pack.productName}
-              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
-            />
-          </div>
+          {templateId === "checklist-reel-card" ? (
+            <div className="space-y-2.5 bg-white/80 border border-[#B69A76]/40 rounded-xl p-3">
+              <div>
+                <label className="block font-bold text-[#493326] mb-1">
+                  İlerleme Noktası (Slayt {activeDot} / 7)
+                </label>
+                <div className="flex items-center gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7].map((dotNo) => (
+                    <button
+                      key={dotNo}
+                      type="button"
+                      onClick={() => setActiveDot(dotNo)}
+                      className={`w-7 h-7 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                        activeDot === dotNo
+                          ? "bg-[#493326] text-[#F2EBDD] ring-2 ring-offset-1 ring-[#C58B32]"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {dotNo}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="block font-bold text-slate-700">
+                  3 Onaylı Check-list Maddesi (Boş kalırsa paketten doldurulur)
+                </label>
+                <input
+                  value={checkItem1}
+                  onChange={(e) => setCheckItem1(e.target.value)}
+                  placeholder="1. Madde (örn. Güneş yoğunlaştırmalı açık kehribar)"
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                />
+                <input
+                  value={checkItem2}
+                  onChange={(e) => setCheckItem2(e.target.value)}
+                  placeholder="2. Madde (örn. %0 ilave şeker & glikoz)"
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                />
+                <input
+                  value={checkItem3}
+                  onChange={(e) => setCheckItem3(e.target.value)}
+                  placeholder="3. Madde (örn. İspir'den korumalı cam kavanoz kargo)"
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                />
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Alt Açıklama</label>
+              <input
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                placeholder={pack.productName}
+                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              />
+            </div>
+          )}
           <div>
             <label className="block font-bold text-slate-700 mb-1">Aksiyon Çağrısı (CTA — Fiyatsız)</label>
             <input

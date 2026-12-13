@@ -2,7 +2,7 @@ import { prisma, withTimeout } from '@/lib/prisma';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { slugifyTr } from '@/lib/category-utils';
 import { resolveWebRetailPrice } from '@/lib/pricing-resolver';
-import { retrieveBrandContext } from '@/lib/brand-brain';
+import { retrieveBrandContext, retrieveLiveCustomerSignals } from '@/lib/brand-brain';
 import {
   buildProductTruthPromptBlock,
   getProductTruthById,
@@ -247,6 +247,14 @@ export interface SocialMediaConfig {
     webhookUrl: string;
   };
   universalWebhookUrl: string; // Optional Make.com / n8n / Zapier webhook receiving full 5-platform JSON
+  brandVoice?: {
+    addressing: 'Siz' | 'Sen';
+    voice: 'Doğal & Zanaatkâr' | 'Şeffaf Üretim';
+    campaignSeason: string;
+    forbidden: string;
+    igTags: string;
+    ytTags: string;
+  };
   packs: GeneratedSocialPack[];
 }
 
@@ -282,6 +290,14 @@ function createDefaultSocialConfig(): SocialMediaConfig {
       webhookUrl: '',
     },
     universalWebhookUrl: '',
+    brandVoice: {
+      addressing: 'Siz',
+      voice: 'Doğal & Zanaatkâr',
+      campaignSeason: 'Yeni Hasat Sezonu',
+      forbidden: 'ucuz, şok indirim, yapay aroma, fabrikasyon, glikoz, odun ateşi, bakır kazan',
+      igTags: '#Pekefe #İspirDutPekmezi #GüneşteYoğunlaşan #KatkısızLezzet',
+      ytTags: 'ispir dut pekmezi, gün pekmezi, yaprak dut pestili, cevizli köme, horis',
+    },
     packs: [],
   };
 }
@@ -363,6 +379,11 @@ export async function getSocialMediaConfig(): Promise<SocialMediaConfig> {
       ...(localData?.googleBusiness || {}),
       ...(dbData?.googleBusiness || {}),
     },
+    brandVoice: {
+      ...defaults.brandVoice!,
+      ...(localData?.brandVoice || {}),
+      ...(dbData?.brandVoice || {}),
+    },
     packs: (Array.isArray(dbData?.packs)
       ? dbData!.packs
       : Array.isArray(localData?.packs)
@@ -389,6 +410,9 @@ export async function saveSocialMediaConfig(
     googleBusiness: patch.googleBusiness
       ? { ...current.googleBusiness, ...patch.googleBusiness }
       : current.googleBusiness,
+    brandVoice: patch.brandVoice
+      ? { ...(current.brandVoice || createDefaultSocialConfig().brandVoice!), ...patch.brandVoice }
+      : current.brandVoice,
     packs: (patch.packs ?? current.packs).slice(0, 50),
   };
   await persistSocialConfig(next);
@@ -765,13 +789,23 @@ export async function generateSocialPackForProduct(
 
   const fallback = buildTemplatePack(boundProduct);
   const commentFunnel = getCommentKeywordFunnelForProduct(boundProduct.name, fallback.productCategory);
-  const brandBrain = retrieveBrandContext({
-    taskType: 'copy',
-    productName: boundProduct.name,
-    productCategory: fallback.productCategory,
-    targetAudience,
-    platforms: ['instagram', 'facebook', 'whatsapp', 'youtube', 'googleBusiness', 'tiktok', 'x', 'threads', 'pinterest', 'linkedin'],
-  });
+  const [brandBrain, liveCustomerSignals, currentCfg] = await Promise.all([
+    Promise.resolve(
+      retrieveBrandContext({
+        taskType: 'copy',
+        productName: boundProduct.name,
+        productCategory: fallback.productCategory,
+        targetAudience,
+        platforms: ['instagram', 'facebook', 'whatsapp', 'youtube', 'googleBusiness', 'tiktok', 'x', 'threads', 'pinterest', 'linkedin'],
+      })
+    ),
+    retrieveLiveCustomerSignals({
+      productSlug: fallback.productSlug,
+      productName: boundProduct.name,
+    }).catch(() => ({ quotes: [], faqTopics: [], contextBlock: '' })),
+    getSocialMediaConfig().catch(() => null),
+  ]);
+  const savedBrandVoice = currentCfg?.brandVoice;
 
   const fallbackIntelligence = buildFallbackContentIntelligence(
     fallback,
@@ -816,10 +850,12 @@ export async function generateSocialPackForProduct(
 
 ${brandBrain.contextBlock}
 
+${liveCustomerSignals.contextBlock ? `${liveCustomerSignals.contextBlock}\n` : ''}
 ${productTruthBlock}
 
 ${PILLAR_INSTRUCTIONS[pillar]}
 ${TONE_INSTRUCTIONS[tone]}
+${savedBrandVoice ? `KAYITLI MARKA SESİ AYARI: Hitap="${savedBrandVoice.addressing}", Yazım Tonu="${savedBrandVoice.voice}", Sezon Teması="${savedBrandVoice.campaignSeason}". Kaçınılan İfadeler: ${savedBrandVoice.forbidden}. Önerilen Hashtag Seti: ${savedBrandVoice.igTags}` : ''}
 ${contentTopic ? `İÇERİK KONUSU: ${contentTopic}` : ''}
 ${targetAudience ? `HEDEF KİTLE: ${targetAudience}` : ''}
 ${publishGoal ? `YAYIN AMACI: ${publishGoal}` : ''}

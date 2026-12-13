@@ -6,6 +6,7 @@ import {
   AiGeneratedVisualItem,
 } from '@/lib/social-media-engine';
 import { getProductTruthById } from '@/lib/product-truth';
+import { retrieveBrandContext } from '@/lib/brand-brain';
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
@@ -93,10 +94,16 @@ async function buildEnrichedPrompt(params: {
   customPrompt?: string;
 }): Promise<string> {
   const styleDesc = STYLE_PROMPTS[params.style] || STYLE_PROMPTS['ispir-sunlight'];
+  const visualBrandBrain = retrieveBrandContext({
+    taskType: 'visual',
+    productName: params.productName,
+    productCategory: params.productCategory,
+  });
+  const colorHint = `Color palette: chestnut brown (${visualBrandBrain.palette.chestnutBrown}), sun amber (${visualBrandBrain.palette.sunAmber}), linen cream (${visualBrandBrain.palette.linenCream}), earth sand (${visualBrandBrain.palette.earthSand}).`;
   const basePrompt =
     params.mode === 'branded'
-      ? `Commercial luxury food photography background scene designed for ${params.productName} (${params.productCategory}), ${styleDesc}. Leave clean atmospheric breathing room in the center for product placement. Photorealistic, shot on 85mm lens, f/1.8, strictly NO text, NO letters, NO logos, NO watermark.`
-      : `Luxury commercial food editorial photograph featuring traditional Turkish ${params.productName} (${params.productCategory}), ${styleDesc}. Mouthwatering artisan presentation, shot on 85mm lens, f/1.8, strictly NO text, NO letters, NO logos, NO watermark.`;
+      ? `Commercial luxury food photography background scene designed for ${params.productName} (${params.productCategory}), ${styleDesc}. ${colorHint} Leave clean atmospheric breathing room in the center for product placement. Photorealistic, shot on 85mm lens, f/1.8, strictly NO text, NO letters, NO logos, NO watermark.`
+      : `Luxury commercial food editorial photograph featuring traditional Turkish ${params.productName} (${params.productCategory}), ${styleDesc}. ${colorHint} Mouthwatering artisan presentation, shot on 85mm lens, f/1.8, strictly NO text, NO letters, NO logos, NO watermark.`;
 
   const userNote = String(params.customPrompt || '').trim();
   if (!userNote) return basePrompt;
@@ -116,7 +123,7 @@ async function buildEnrichedPrompt(params: {
                 {
                   parts: [
                     {
-                      text: `Convert this Turkish creative direction into a concise, vivid English commercial food photography prompt (max 55 words). Merge it naturally with this style: "${styleDesc}". Product: "${params.productName}". Mode: ${params.mode === 'branded' ? 'clean background backdrop with center negative space' : 'full editorial hero food shot'}. Turkish user request: "${userNote}". Output ONLY the English prompt, no quotes, and end with "strictly no text, no letters, no watermark".`,
+                      text: `Convert this Turkish creative direction into a concise, vivid English commercial food photography prompt (max 60 words). Merge it naturally with this style: "${styleDesc}". ${colorHint} Visual Brand Truth constraints (strictly avoid fake wood fire / copper cauldron / medical hints): ${visualBrandBrain.contextBlock.slice(0, 700)}. Product: "${params.productName}". Mode: ${params.mode === 'branded' ? 'clean background backdrop with center negative space' : 'full editorial hero food shot'}. Turkish user request: "${userNote}". Output ONLY the English prompt, no quotes, and end with "strictly no text, no letters, no watermark".`,
                     },
                   ],
                 },

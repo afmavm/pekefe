@@ -99,6 +99,7 @@ export async function GET() {
           webhookUrl: config.googleBusiness.webhookUrl,
         },
         universalWebhookUrl: config.universalWebhookUrl,
+        brandVoice: config.brandVoice,
       },
       packs,
       products: (products || []).map((p: any) => ({
@@ -191,6 +192,21 @@ export async function POST(request: Request) {
       const filtered = current.packs.filter((p) => p.id !== String(body.packId));
       await saveSocialMediaConfig({ packs: filtered });
       return NextResponse.json({ success: true });
+    }
+
+    if (action === 'save-brand-voice') {
+      const bv = body.brandVoice || {};
+      const updated = await saveSocialMediaConfig({
+        brandVoice: {
+          addressing: bv.addressing === 'Sen' ? 'Sen' : 'Siz',
+          voice: bv.voice === 'Şeffaf Üretim' ? 'Şeffaf Üretim' : 'Doğal & Zanaatkâr',
+          campaignSeason: String(bv.campaignSeason || 'Yeni Hasat Sezonu').trim().slice(0, 120),
+          forbidden: String(bv.forbidden || '').trim().slice(0, 500),
+          igTags: String(bv.igTags || '').trim().slice(0, 300),
+          ytTags: String(bv.ytTags || '').trim().slice(0, 300),
+        },
+      });
+      return NextResponse.json({ success: true, brandVoice: updated.brandVoice });
     }
 
     // Default: save-settings

@@ -101,7 +101,7 @@ export default function PekmezliKurabiyeTarifi() {
             </h1>
             <p className="text-white/90 font-body-lg text-sm md:text-base leading-relaxed">
               Anadolu'nun bereketli topraklarından gelen saf dut pekmezi ile hazırlanan, ağızda
-              dağılan kıvamı ve şifalı dokunuşuyla çay saatlerinizin vazgeçilmezi olacak.
+              dağılan kıvamı ve doğal meyve aromasıyla çay saatlerinizin vazgeçilmezi olacak.
             </p>
           </div>
         </section>

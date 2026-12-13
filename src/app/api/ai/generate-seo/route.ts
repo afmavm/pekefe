@@ -188,7 +188,6 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
   const isPekmez = lower.includes("pekmez");
   const isKome = lower.includes("köme") || lower.includes("kome") || lower.includes("sucuk");
   const isPestil = lower.includes("pestil");
-  const isSirke = lower.includes("sirke");
   const isFasulye = lower.includes("fasulye") || lower.includes("bakliyat");
 
   if (isHoris) {
@@ -213,7 +212,7 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
 
   if (isPekmez) {
     return {
-      harvestStory: `Erzurum İspir'in 2000 metre rakımlı serin vadilerinde asırlık beyaz dut ağaçlarından özenle hasat edilen dutlar, hiçbir katkı eklenmeden sıkılır. Elde edilen saf dut şırası yüksek ateşte kaynatılmadan, İspir güneşinin doğal sıcaklığıyla günler süren sabırlı bir süreçte yoğunlaştırılarak gerçek Gün Pekmezi kıvamına ulaşır.\n\nDoğal meyve şekerinden başka hiçbir tatlandırıcı içermeyen bu zanaatkar mahsul, düşük HMF değeri ve yüksek mineral zenginliğiyle sofralarınıza şifa taşır.`,
+      harvestStory: `Erzurum İspir'in 2000 metre rakımlı serin vadilerinde asırlık beyaz dut ağaçlarından özenle hasat edilen dutlar, hiçbir katkı eklenmeden sıkılır. Elde edilen saf dut şırası yüksek ateşte kaynatılmadan, İspir güneşinin doğal sıcaklığıyla günler süren sabırlı bir süreçte yoğunlaştırılarak gerçek Gün Pekmezi kıvamına ulaşır.\n\nDoğal meyve şekerinden başka hiçbir tatlandırıcı içermeyen bu zanaatkar mahsul, açık kehribar rengi ve taze dut aromasıyla sofralarınıza özgün bir geleneksel lezzet taşır.`,
       altitude: "2000 - 2200 Metre",
       harvestSeason: "Temmuz - Ağustos",
       ingredients: "%100 İspir Beyaz Dut Şırası (İlave Şeker ve Koruyucu İçermez)",
@@ -222,7 +221,7 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
       nutrients_protein: "1.4 g",
       nutrients_calcium: "380 mg",
       nutrients_iron: "9.8 mg",
-      hmfLevel: "< 10 mg/kg (Güneşte Yoğunlaştırma - Düşük HMF)",
+      hmfLevel: "Güneşte Yoğunlaştırma · Kontrollü Doğal Sıcaklık",
       ritual: "Oda sıcaklığında (18°C - 22°C), sabah kahvaltılarında sade veya taş değirmen tahin ile karıştırılarak 1-2 tatlı kaşığı tüketilmesi önerilir.",
       specsMaterial: "Erzurum / İspir",
       specsBellows: "Güneşin Doğal Sıcaklığıyla Yoğunlaştırma (Yüksek Ateşte Kaynatılmadan)",
@@ -243,7 +242,7 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
       nutrients_protein: "7.8 g",
       nutrients_calcium: "155 mg",
       nutrients_iron: "4.6 mg",
-      hmfLevel: "< 10 mg/kg (Gıda Güvenliği Analiz Raporlu)",
+      hmfLevel: "İspir Dağ Güneşinde Doğal Kurutma · Katkısız",
       ritual: "Oda sıcaklığında dilimlenerek çay ve Türk kahvesi yanında veya ara öğünlerde doğal enerji atıştırmalığı olarak ikram edilir.",
       specsMaterial: "Erzurum / İspir",
       specsBellows: "İspir Dağ Güneşi ve Yayla Rüzgarında Doğal Kurutma",
@@ -263,32 +262,12 @@ function buildStoryAnalysisFallback(cleanName: string, cleanCategory: string) {
       nutrients_protein: "4.2 g",
       nutrients_calcium: "185 mg",
       nutrients_iron: "5.4 mg",
-      hmfLevel: "< 10 mg/kg (Katkısız & Analiz Raporlu)",
+      hmfLevel: "Keten Bez Sergide Doğal Kurutma · Katkısız",
       ritual: "Çay ve kahve eşliğinde sade olarak ya da içine yerli İspir cevizi sararak ara öğünlerde tüketilmesi önerilir.",
       specsMaterial: "Erzurum / İspir",
       specsBellows: "Keten Bez Sergide İspir Güneşiyle Doğal Kurutma",
       specsWeight: "%0.0 İlave Şeker & Glikoz (Sadece Doğal Meyve Şekeri)",
       specsDimensions: "Gıdaya Uygun Vakumlu Paketleme",
-    };
-  }
-
-  if (isSirke) {
-    return {
-      harvestStory: `Erzurum İspir'in yüksek rakımlı bahçelerinden toplanan olgun beyaz dutlar, hiçbir kimyasal hızlandırıcı veya pastörizasyon işlemi uygulanmadan doğal sirke anası ile uzun süreli geleneksel fermantasyona bırakılır.\n\nAylar süren doğal olgunlaşmanın ardından filtresiz ve canlı enzimlerini koruyarak cam şişelere doldurulan PEKEFE İspir Dut Sirkesi, yumuşak içimi ve probiyotik zenginliğiyle sofralarınıza doğal denge getirir.`,
-      altitude: "2000 Metre",
-      harvestSeason: "Temmuz - Ağustos",
-      ingredients: "%100 İspir Beyaz Dutu, Doğal Kaynak Suyu, Canlı Sirke Anası",
-      nutrients_energy: "22 kcal",
-      nutrients_carb: "1.1 g",
-      nutrients_protein: "0.1 g",
-      nutrients_calcium: "18 mg",
-      nutrients_iron: "0.4 mg",
-      hmfLevel: "Filtresiz & Pastörize Edilmemiş (Doğal Fermantasyon)",
-      ritual: "Salata ve soslarda doğrudan kullanılabilir; sabahları bir bardak ılık suya 1 yemek kaşığı eklenerek içilmesi önerilir.",
-      specsMaterial: "Erzurum / İspir",
-      specsBellows: "Doğal Sirke Anası ile Uzun Süreli Geleneksel Fermantasyon",
-      specsWeight: "%0.0 İlave Şeker, Asit veya Koruyucu",
-      specsDimensions: "Gıdaya Uygun Koyu Cam Şişe & Emniyetli Kapak",
     };
   }
 
@@ -643,7 +622,6 @@ Sadece geçerli JSON döndür.`;
       lowerAll.includes("fındıklı") ||
       lowerAll.includes("findikli");
     const isPestil = lowerAll.includes("pestil") || isPestilTatli;
-    const isSirke = lowerAll.includes("sirke");
     const isFasulye = lowerAll.includes("fasulye") || lowerAll.includes("bakliyat");
     const isBal =
       (lowerAll.includes(" bal") || lowerAll.startsWith("bal") || lowerAll.includes("karakovan") || lowerAll.includes("petek")) &&
@@ -699,8 +677,6 @@ Sadece geçerli JSON döndür.`;
         ? ["ispir dut pestil sarma", "fındıklı ballı pestil tatlısı", "muska pestil tatlısı", "şekersiz pestil tatlısı", "erzurum pestil çeşitleri", "pekefe pestil"]
         : ["ispir yaprak dut pestili", "doğal dut pestili", "şekersiz dut pestili", "güneşte kurutulmuş pestil", "erzurum dut pestili", "pekefe pestil"]
       ).forEach((k) => keywordsSet.add(k));
-    } else if (isSirke) {
-      ["doğal dut sirkesi", "fermente ispir dut sirkesi", "sirke analı dut sirkesi", "katkısız ev yapımı sirke", "pekefe dut sirkesi"].forEach((k) => keywordsSet.add(k));
     } else if (isFasulye) {
       ["coğrafi işaretli ispir fasulyesi", "erzurum ispir kuru fasulye", "şeker fasulyesi", "ince kabuklu ispir fasulyesi", "pekefe ispir fasulyesi"].forEach((k) => keywordsSet.add(k));
     } else if (isBal) {
@@ -731,15 +707,13 @@ Sadece geçerli JSON döndür.`;
       ? "Güneşte Gün Pekmezi"
       : isKome || isPestil
         ? "Güneşte Kurutma"
-        : isSirke
-          ? "Doğal Fermantasyon"
-          : isFasulye
-            ? "Coğrafi İşaretli"
-            : isBal
-              ? "Yüksek Rakım Ham Bal"
-              : isSutUrunu
-                ? "Soğuk Zincir Tazelik"
-                : "İspir Yayla Hasadı";
+        : isFasulye
+          ? "Coğrafi İşaretli"
+          : isBal
+            ? "Yüksek Rakım Ham Bal"
+            : isSutUrunu
+              ? "Soğuk Zincir Tazelik"
+              : "İspir Yayla Hasadı";
 
     let recipeDetails = "";
     let storageTip = "";
@@ -770,11 +744,6 @@ Sadece geçerli JSON döndür.`;
         ? "Oda sıcaklığında Türk kahvesi, çay veya süt yanında sağlıklı tatlı alternatifi olarak ikram edilebilir; misafir sunumları ve gün içi enerji molaları için idealdir."
         : "Sade olarak atıştırmalık tüketebilir ya da içine yerli İspir cevizi, fındık veya kaymak sararak geleneksel yöresel tatlı sunumu hazırlayabilirsiniz.";
       freshnessNote = "Hiçbir koruyucu ve nem tutucu kimyasal içermez; tamamen doğal dut meyvesi yapısından dolayı oda sıcaklığında en ideal yumuşaklıkta servis edilir.";
-    } else if (isSirke) {
-      recipeDetails = `${cleanName}, olgun İspir dutlarının hiçbir kimyasal hızlandırıcı veya pastörizasyon uygulanmadan, canlı sirke anası ile uzun süreli geleneksel doğal fermantasyon sürecinden geçirilmesiyle üretilir.`;
-      storageTip = "Serin, karanlık ve doğrudan güneş ışığı almayan bir yerde cam şişe kapağı sıkıca kapalı olarak saklayınız. Buzdolabında saklanması zorunlu değildir.";
-      serveTip = "Salata, meze ve soslarda doğal lezzet verici olarak kullanabilir; isteğe bağlı olarak sabahları bir bardak ılık suya 1 yemek kaşığı ekleyerek tüketebilirsiniz.";
-      freshnessNote = "Filtresiz ve pastörize edilmemiş canlı bir üründür; şişe dibinde zamanla tortu veya yeni sirke anası oluşması tamamen doğal fermantasyon göstergesidir.";
     } else if (isFasulye) {
       recipeDetails = `${cleanName}, Erzurum İspir'in mineral zengini Çoruh Vadisi topraklarında yetişen coğrafi işaretli fasulyelerin mevsiminde hasat edilip el ile seçilmesi ve güneşte doğal kurutulmasıyla hazırlanır.`;
       storageTip = "Rutubetsiz, serin, güneş görmeyen bir kilerde bez torba veya hava almayan cam kavanozda muhafaza ediniz. Sıcak ortamlarda uzun süre bekletmeyiniz.";

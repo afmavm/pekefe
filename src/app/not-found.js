@@ -29,10 +29,10 @@ const POPULAR_CATEGORIES = [
     icon: "workspace_premium",
   },
   {
-    title: "Doğal Fermantasyon Dut Sirkesi",
-    desc: "Canlı sirke anası ile geleneksel yavaş fermantasyon",
-    href: "/urun/pekefe-dogal-fermantasyon-ispir-dut-sirkesi",
-    icon: "science",
+    title: "Coğrafi İşaretli İspir Şeker Fasulyesi",
+    desc: "İnce kabuklu, pişerken kabuk atmayan tescilli İspir şeker fasulyesi",
+    href: "/kategoriler",
+    icon: "eco",
   },
 ];
 

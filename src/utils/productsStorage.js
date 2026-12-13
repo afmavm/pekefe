@@ -40,34 +40,10 @@ export const DEFAULT_PRODUCTS = [
     desc: "Erzurum İspir'in 2000m rakımlı vadilerinde asırlık beyaz dut ağaçlarından 4 kişilik hasavan bezleriyle toplanan dutların, şırası ateşte yakılmadan İspir güneşinin doğal sıcaklığında sabırla yoğunlaştırılmasıyla üretilen geleneksel Gün Pekmezi. Sıfır ilave şeker, sıfır koruyucu.",
     shortDesc: "İspir vadisinde güneşin doğal sıcaklığında dinlendirilerek yoğunlaştırılmış, %100 saf ve katkısız geleneksel gün pekmezi.",
     harvestStory: "İlhan Efe'nin TRT Haber bültenlerinde anlattığı gibi: Şırayı ateşte yakmadan, İspir güneşinde uzun sürelerde sabırla pişiriyoruz.",
-    nutrients: "2 yemek kaşığında (20g) 2mg demir, 80mg kalsiyum. Kansızlığa ve mideye şifa.",
+    nutrients: "%100 İspir beyaz dut şırası; ilave şeker ve koruyucu içermez.",
     variants: [
       { id: "var-dut-400g", name: "400g Cam Kavanoz", size: "400g Cam Kavanoz", price: 450, stock: 50 },
       { id: "var-dut-800g", name: "800g Cam Kavanoz", size: "800g Cam Kavanoz", price: 850, stock: 100 }
-    ],
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: "PKF-DUT-SIRKESI",
-    name: "PEKEFE Doğal Fermantasyon İspir Dut Sirkesi",
-    slug: "ispir-dogal-dut-sirkesi",
-    sku: "PKF-SIRKE-001",
-    category: "Dut Sirkesi",
-    categoryDisplay: "Doğal Sirkeler",
-    stock: 80,
-    price: 280,
-    oldPrice: 340,
-    sale_price: 280,
-    cost: 110,
-    image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
-    images: ["/pekefe-dut-pekmezi-kavanoz-tr.jpg", "/uploads/ispir-dut-sirkesi-fermantasyon.jpg"],
-    meta: "Doğal Fermantasyon · Sirke Anası ile",
-    desc: "İlhan Efe tesisinde üretimine başlanan, İspir beyaz dutlarının doğal sirke anası ile meşe fıçılarda aylarca fermente edilmesiyle üretilen filtresiz ve pastörize edilmemiş canlı dut sirkesi.",
-    shortDesc: "Doğal sirke anasıyla aylarca dinlendirilmiş, probiyotik zengini yumuşak içimli hakiki dut sirkesi.",
-    harvestStory: "Geleneksel fermantasyon yöntemiyle üretilir. Hiçbir asit veya kimyasal hızlandırıcı içermez.",
-    nutrients: "Canlı probiyotik enzimler, potasyum ve doğal meyve asitleri.",
-    variants: [
-      { id: "var-sirke-500ml", name: "500ml Cam Şişe", size: "500ml Cam Şişe", price: 280, stock: 80 }
     ],
     createdAt: new Date().toISOString()
   },

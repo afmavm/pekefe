@@ -231,7 +231,7 @@ export default function Hikayemiz() {
             </h2>
             <div className="w-12 h-[1px] bg-secondary mx-auto"></div>
             <p className="text-on-surface-variant text-sm sm:text-base leading-relaxed font-body">
-              İspir'in 2000 rakımlı temiz dağ havasında organik tarımla yetişen İspir beyaz dutları ve yüksek vadilerdeki şifalı Karadeniz karadutları.
+              İspir'in 2000 rakımlı temiz dağ havasında yetişen İspir beyaz dutları ve yüksek vadilerdeki yayla karadutları.
             </p>
           </div>
 
@@ -273,13 +273,13 @@ export default function Hikayemiz() {
               </div>
               <div className="space-y-3">
                 <span className="text-[10px] bg-rose-100 text-rose-900 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                  Organik Karadut Özü
+                  Doğal Karadut Hasadı
                 </span>
                 <h3 className="font-display-lg text-primary text-2xl font-bold">
-                  Yüksek Polifenollü Dağ Karadutu
+                  Yüksek Rakım Dağ Karadutu
                 </h3>
                 <p className="text-on-surface-variant text-sm leading-relaxed font-body">
-                  Toplanması büyük sabır gerektiren organik karadutlar, el ile teker teker ayıklanır. Düşük sıcaklıkta vakumlu yöntemle yoğunlaştırılan karadut özümüz, ağız sağlığı ve bağışıklık için doğanın sunduğu en güçlü iksirdir.
+                  Toplanması büyük sabır gerektiren karadutlar, el ile teker teker ayıklanır. Yüksek ateşte yakılmadan geleneksel yöntemlerle yoğunlaştırılan karadut pekmezimiz, yoğun mayhoş meyve aromasını ve rengini doğal haliyle korur.
                 </p>
               </div>
             </div>
@@ -391,7 +391,7 @@ export default function Hikayemiz() {
                   </div>
                   <div>
                     <h4 className="font-display-lg text-primary text-base font-bold">Kontrollü Sıcaklık &amp; İdeal HMF Seviyesi</h4>
-                    <p className="text-xs text-on-surface-variant font-body mt-0.5 leading-relaxed">Pekmez şırasının yüksek sıcaklıklarda uzun süre kaynatılmaması ve güneşin doğal sıcaklığından yararlanılarak yoğunlaştırılması, PEKEFE'nin geleneksel üretim anlayışının temelini oluşturur; HMF seviyesi akredite laboratuvar analizleriyle düzenli olarak takip edilir (&lt; 10 mg/kg).</p>
+                    <p className="text-xs text-on-surface-variant font-body mt-0.5 leading-relaxed">Pekmez şırasının yüksek sıcaklıklarda uzun süre kaynatılmaması ve güneşin doğal sıcaklığından yararlanılarak yoğunlaştırılması, PEKEFE'nin geleneksel üretim anlayışının temelini oluşturur; kalite ve HMF kontrolü düzenli analizlerle takip edilir.</p>
                   </div>
                 </div>
 
@@ -582,7 +582,7 @@ export default function Hikayemiz() {
                       "Tesiste pekmez şırasını yakmadan üretim yapıyoruz. Güneş ışığında uzun sürelerde pekmezi pişiriyor ve doğal sıcaklık kullanıyoruz. Şıranın ateşte yakılması durumunda meyve şekeri yanmakta böylece lezzeti bozulmaktadır. Ayrıca ateşte yanmış meyve şekerleri insan sağlığı için zararlıdır."
                     </p>
                     <p>
-                      "Böylece doğal ürünleri doğal kaynaklarla tüketime hazırlıyoruz. Üretimin sonunda ise posa haline gelen dutlarımızı kurutup çuvallayarak hayvan yemi yaparak çiftçilerimize kazandırmaktayız. Yeni ürün olarak dut sirkesi üretimine başladık. Talep edilmesi nedeniyle dut sirkesi üretimini artırmayı hedefliyoruz. Sonuç olarak yıllık ortalama 40-50 ton doğal pekmez üretimi yapmaktayız. Tesisimizde şu an çoğunluğu bayan olmak üzere 10 çalışanımız bulunmaktadır. Önemli bir aile işletmesi olmayı başardık."
+                      "Böylece doğal ürünleri doğal kaynaklarla tüketime hazırlıyoruz. Üretimin sonunda ise posa haline gelen dutlarımızı kurutup çuvallayarak hayvan yemi yaparak çiftçilerimize kazandırmaktayız. Sonuç olarak yıllık ortalama 40-50 ton doğal pekmez üretimi yapmaktayız. Tesisimizde şu an çoğunluğu bayan olmak üzere 10 çalışanımız bulunmaktadır. Önemli bir aile işletmesi olmayı başardık."
                     </p>
                   </blockquote>
                 </div>

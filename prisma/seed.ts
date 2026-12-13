@@ -31,12 +31,12 @@ async function main() {
   // Seed default PEKEFE Blog Posts
   const defaultBlogPosts = [
     {
-      title: "Geleneksel İspir Dut Pekmezi Nasıl Üretilir?",
+      title: "Geleneksel İspir Dut Gün Pekmezi Nasıl Üretilir?",
       slug: "geleneksel-ispir-dut-pekmezi-nasil-uretilir",
       category: "Geleneksel Üretim",
       image: "/ispir-dut-hasadi.png",
-      metaDesc: "İspir yaylalarında 2200m rakımda yetişen saf beyaz dutların bakır kazanlarda odun ateşinde ağır ağır pişirilme hikayesi.",
-      content: `İspir'in el değmemiş 2200 metre üzerindeki yaylalarında yetişen saf beyaz dutlar, tam olgunlaşma döneminde silkelenerek keten bezlere toplanır.\n\nToplanan dutlar, hiçbir kimyasal katkı maddesi veya ilave şeker eklenmeksizin preslenir ve doğal şırası elde edilir. Geleneksel bakır kazanlarda, meşe odunu ateşinde saatlerce köpüğü alınarak kaynatılır. \n\nBakır kazanların yüksek ve eşit ısı iletimi, pekmezin karamelize olmadan doğal şeker dengesini ve besin değerini korumasını sağlar. Güneşte kıvam alan PEKEFE İspir Dut Pekmezi, cam kavanozlara doldurularak el değmeden mühürlenir.`,
+      metaDesc: "İspir yaylalarında yetişen saf beyaz dutların yüksek ateşte yakılmadan güneşte doğal yoğunlaştırılma hikâyesi.",
+      content: `İspir'in temiz yaylalarında yetişen beyaz dutlar, tam olgunlaşma döneminde 4 kişilik hasavan bezleriyle toprağa değmeden toplanır.\n\nToplanan dutlar, hiçbir kimyasal katkı maddesi veya ilave şeker eklenmeksizin preslenir ve doğal şırası elde edilir. Dut şırası yüksek ateşte yakılmadan, İspir'in nemsiz yayla güneşinin doğal sıcaklığında sabırla yoğunlaştırılır.\n\nBu sayede dut gün pekmezi açık kehribar rengini, hafif taze meyve aromasını ve doğal kıvamını korur. Cam kavanozlara doldurularak özenle mühürlenir.`,
       readTime: "5 dk okuma",
       isActive: true,
     },
@@ -45,8 +45,8 @@ async function main() {
       slug: "ham-cicek-bali-ve-islenmis-bal-arasindaki-farklar",
       category: "Doğal Beslenme",
       image: "/ispir-kackar-yaylalari-manzara.webp",
-      metaDesc: "Pastörize edilmemiş, 45 derece üzerinde ısıtılmamış hakiki ham çiçek balının polen ve canlı enzim zenginliği.",
-      content: `Market raflarında gördüğünüz berrak ve akışkan ballar ile doğadan kovan çıkışı elde edilen ham bal arasında hayati besin farkları bulunur.\n\n1. Pastörizasyon: Endüstriyel ballar kristalleşmeyi önlemek için yüksek ısıda (65-70°C) ısıtılır. Bu işlem balın içindeki duyarlı enzimleri ve vitaminleri yok eder. PEKEFE ham balı ise asla 45°C üzerine çıkarılmaz.\n2. Polen Filtreleme: Endüstriyel filtreleme balın kaynağını gösteren çiçek polenlerini süzer. Ham balda polenler doğal haliyle muhafaza edilir.\n3. Kristalleşme (Donma): Hakiki ham bal soğuk ortamda zamanla kristalleşir. Bu durum balın saflığının en büyük kanıtıdır.\n4. Aroma ve Tat Zenginliği: 2200m rakımlı Kaçkar yaylalarının binbir çeşit endemik çiçeğinin kokusu sadece ham balda hissedilir.\n5. Antioksidan Değeri: Isıl işlem görmemiş ham bal yüksek antibakteriyel etkiye sahiptir.`,
+      metaDesc: "Pastörize edilmemiş, 45 derece üzerinde ısıtılmamış hakiki ham çiçek balının polen ve doğal aroma zenginliği.",
+      content: `Market raflarında gördüğünüz berrak ve akışkan ballar ile kovan çıkışı elde edilen ham bal arasında belirgin doku ve aroma farkları bulunur.\n\n1. Pastörizasyon: Endüstriyel ballar kristalleşmeyi geciktirmek için yüksek ısıda (65-70°C) ısıtılır. PEKEFE ham balı ise asla 45°C üzerine çıkarılmaz.\n2. Polen Filtreleme: Ham balda çiçek polenleri doğal haliyle muhafaza edilir.\n3. Kristalleşme (Donma): Hakiki ham bal serin ortamda zamanla kristalleşebilir; bu durum doğal yapısının göstergesidir.\n4. Aroma ve Tat Zenginliği: 2200m rakımlı Kaçkar yaylalarının çiçek kokusu ham balda hissedilir.`,
       readTime: "4 dk okuma",
       isActive: true,
     },
@@ -56,17 +56,17 @@ async function main() {
       category: "Yöresel Tarifler",
       image: "/ispir-pestil-kurutma-gercek.png",
       metaDesc: "Keten bezlerde güneşte kurutulan doğal dut pestili ve cevizli İspir kömesinin asırlık lezzet sırları.",
-      content: `Doğu Anadolu'nun kış aylarındaki en büyük enerji kaynağı olan pestil ve köme, yaz sonu dut hasadıyla başlar.\n\nSüt, nişasta ve süzme dut şırasının bakır kazanlarda herlenmesiyle (pişirilmesiyle) elde edilen kıvamlı tatlı harç, incecik bezlere serilir. Yerli İspir cevizleri ipe dizilerek bu harca birkaç kez batırılır.\n\nTemiz dağ havasında ve doğrudan güneş ışığında kurutulan köme ve pestiller, hiçbir koruyucu madde içermeksizin lezzetini aylarca korur. PEKEFE geleneksel usta elleriyle hazırlanan kömeler, çocuklarınıza ve sevdiklerinize sunabileceğiniz en sağlıklı atıştırmalıktır.`,
+      content: `Doğu Anadolu'nun geleneksel sofralarındaki özel lezzetlerden olan pestil ve köme, yaz sonu dut hasadıyla başlar.\n\nSüt, un ve süzme dut şırasından ilave şeker ve glikoz katılmadan hazırlanan kıvamlı harç, geleneksel keten bezlere incecik serilir. Yerli İspir cevizleri ipe dizilerek bu harca özenle batırılır.\n\nTemiz dağ havasında ve güneşte kurutulan köme ve pestiller, hiçbir koruyucu madde içermeksizin lezzetini korur.`,
       readTime: "6 dk okuma",
       isActive: true,
     },
     {
-      title: "Dut Pekmezinin Sağlığa Faydaları ve Günlük Tüketim Önerileri",
+      title: "Dut Gün Pekmezinin Doğal Yapısı ve Sofra Önerileri",
       slug: "dut-pekmezinin-sagliga-faydalari",
-      category: "Sağlıklı Yaşam",
+      category: "Gastronomi Rehberi",
       image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
-      metaDesc: "Demir, kalsiyum ve antioksidan deposu geleneksel dut pekmezinin vücut direncine ve enerji seviyesine etkileri.",
-      content: `Geleneksel İspir dut pekmezi, zengin mineral ve vitamin içeriğiyle doğal bir şifa kaynağıdır.\n\n- Kansızlık ve Demir Eksikliği: İçerdiği yüksek oranda organik demir sayesinde kan yapımını destekler.\n- Sporcu ve Çocuk Enerjisi: Doğal glukoz ve fruktoz içeriğiyle gün boyu zindelik sağlar.\n- Mide ve Sindirim Rahatlığı: Sabahları aç karnına alınan bir tatlı kaşığı dut pekmezi mide asidini dengelemeye yardımcı olur.\n- Kemik Gelişimi: Kalsiyum ve magnezyum deposudur.\n\nKullanım Önerisi: Her sabah kahvaltıdan önce 1-2 tatlı kaşığı tüketebilir veya ılık suya karıştırarak doğal bir detoks içeceği hazırlayabilirsiniz.`,
+      metaDesc: "Yüksek ateşte yakılmadan güneşte yoğunlaştırılan dut gün pekmezinin özellikleri ve kahvaltılık sunum önerileri.",
+      content: `Geleneksel İspir dut gün pekmezi, yalnızca %100 saf dut şırasının güneş sıcaklığıyla yoğunlaştırılmasından elde edilir; ilave rafine şeker ve glikoz şurubu içermez.\n\n- Güneş Yoğunlaştırması: Yüksek ateşte yakılmadığı için açık kehribar rengini ve yumuşak aromasını korur.\n- Kahvaltı Eşleştirmesi: Sabah kahvaltılarında taş değirmen tahiniyle karıştırılarak veya sıcak ekmek eşliğinde sunulabilir.\n- Muhafaza: Güneş görmeyen serin ortamda, cam kavanozda ve kuru tahta/seramik kaşıkla tüketilmesi önerilir.`,
       readTime: "3 dk okuma",
       isActive: true,
     },
@@ -391,88 +391,70 @@ async function main() {
     }
   })
 
-  const koruk = await prisma.product.create({
+  await prisma.product.create({
     data: {
-      name: 'Pekefe Pro Paslanmaz Arı Körüğü',
-      sku: 'PEKEFE-KORUK-01',
-      category: 'geleneksel lezzetler',
+      name: 'PEKEFE İspir Dut Gün Pekmezi (800g)',
+      sku: 'PEKEFE-PEKMEZ-800',
+      category: 'pekmez-cesitleri',
       stock: 150,
       criticalLimit: 20,
-      price: 850,
-      cost: 300,
-      image: "/uploads/beekeeping_bellows_premium.png",
-      desc: "Asırlık Erzurum kalitesi, patentli çift hava kanalı sayesinde hiç sönmeyen 304 paslanmaz arı körüğü.",
+      price: 450,
+      cost: 220,
+      image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
+      desc: "Yüksek ateşte yakılmadan Erzurum İspir'in temiz yayla güneşinde doğal olarak yoğunlaştırılan, %0 ilave şekerli geleneksel Dut Gün Pekmezi.",
       attributes: {
-        "Malzeme": "304 Paslanmaz Çelik",
-        "Hava Kanalı": "Patentli Çift Kanal",
+        "Menşei": "Erzurum / İspir",
+        "Üretim": "Güneşte Yoğunlaştırma",
         unit: "adet",
         barcode: "8680000000015",
-        quickOverview1_title: "304 Paslanmaz Çelik",
-        quickOverview1_desc: "Yüksek ısı mukavemeti ve uzun ömürlü paslanmaz gövde yapısı.",
-        quickOverview1: "<strong>304 Paslanmaz Çelik:</strong> Yüksek ısı mukavemeti ve uzun ömürlü paslanmaz gövde yapısı.",
-        quickOverview2_title: "Deri Isı Kalkanı Körük",
-        quickOverview2_desc: "Elinizi ısıdan koruyan yüksek kaliteli ahşap ve hakiki deri körük.",
-        quickOverview2: "<strong>Deri Isı Kalkanı Körük:</strong> Elinizi ısıdan koruyan yüksek kaliteli ahşap ve hakiki deri körük.",
-        quickOverview3_title: "Yoğun Duman Izgarası",
-        quickOverview3_desc: "Optimize edilmiş duman odasıyla arıları strese sokmayan soğuk duman çıkışı.",
-        quickOverview3: "<strong>Yoğun Duman Izgarası:</strong> Optimize edilmiş duman odasıyla arıları strese sokmayan soğuk duman çıkışı.",
-        specsMaterial: "304 Kalite Paslanmaz Çelik",
-        specsWeight: "950 Gram (Ekipmansız boş ağırlık)",
-        specsDimensions: "28 cm Yükseklik x 10 cm Silindir Çapı",
-        specsBellows: "Hakiki Sığır Derisi & Isıl İşlem Görmüş Ahşap Plaka",
-        longDescExtra: "PEKEFE profesyonel körük serisi, arıcılarımızın konforlu ve güvenli bir arılık yönetimi yapabilmesi için tasarlanmıştır. Gövdede yer alan çelik tel ızgara, körükten çıkan havanın duman odasına kesintisiz iletilmesini sağlarken yanmayı hızlandırır. Koruyucu tel örgü kalkanı, çalışma esnasında gövde ısısının doğrudan elinizle temas etmesini engelleyerek iş kazalarının önüne geçer. Ergonomik tasarımı, uzun süreli kullanımlarda bile bilek yorgunluğuna yol açmaz.",
-        usageGuide: "Körüğün tabanındaki havalandırma sacının altına kuru ot, talaş veya hafif nemlendirilmiş duman kartonunu yerleştirin.\nKutuyu hafifçe ateşleyin ve dumanın kor halinde alev almasını sağlayın.\nİlk kor oluştuktan sonra duman odasının geri kalanını talaş, çam iğnesi veya kuru otla doldurun.\nKörüğü arkasındaki ahşap tabladan ritmik bir şekilde pompalayarak dumanın yoğunlaşmasını sağlayın.\nDuman çıkışı stabil bir hale geldikten sonra kapağı kilitleyin. İşlem bitiminde körüğü asma halkasından dikey bir şekilde muhafaza edin.",
-        warrantyInfo: "Tüm metal parçalar, korozyon ve paslanmaya karşı 2 Yıl Üretici Garantisi altındadır.\nKörük derisinin aşınması veya ahşap parçanın su teması sebebiyle deforme olması garanti kapsamı dışındadır, ancak teknik servisimizden yedek körük temin edilebilir.\nKullanım kılavuzundaki yönergelere uygun olmayan aşırı yakıt doldurma kaynaklı metal eğrilmeleri garanti kapsamında değerlendirilmez."
       },
       images: []
     }
   })
 
-  const elbise = await prisma.product.create({
+  await prisma.product.create({
     data: {
-      name: 'Tam Koruma Arıcı Elbisesi',
-      sku: 'PEKEFE-ELBISE-01',
-      category: 'geleneksel lezzetler',
+      name: 'PEKEFE Hakiki Yaprak Dut Pestili (500g)',
+      sku: 'PEKEFE-PESTIL-500',
+      category: 'pestil-kome',
       stock: 80,
       criticalLimit: 10,
-      price: 1200,
-      cost: 500,
-      image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?q=80&w=800",
-      desc: "3 katmanlı, nefes alabilir, arı sokmalarına karşı %100 güvenli profesyonel elbise.",
-      attributes: { "Beden": "L/XL", "Katman Sayısı": "3 Katmanlı", unit: "adet", barcode: "8680000000022" },
+      price: 380,
+      cost: 190,
+      image: "/ispir-pestil-kurutma-gercek.png",
+      desc: "Keten bez üzerine serilerek İspir güneşinde kurutulan, glikoz ve ilave şeker içermeyen geleneksel yaprak dut pestili.",
+      attributes: { unit: "adet", barcode: "8680000000022" },
       images: []
     }
   })
 
-  const set = await prisma.product.create({
+  await prisma.product.create({
     data: {
-      name: 'Kovan Bakım Seti',
-      sku: 'PEKEFE-SET-01',
-      category: 'geleneksel lezzetler',
+      name: 'PEKEFE Geleneksel İspir Cevizli Dut Kömesi (500g)',
+      sku: 'PEKEFE-KOME-500',
+      category: 'pestil-kome',
       stock: 120,
       criticalLimit: 15,
-      price: 650,
-      cost: 250,
-      image: "https://images.unsplash.com/photo-1587049016823-69ef9d5045ac?q=80&w=800",
-      desc: "8 parça paslanmaz çelik aletler ve özel taşıma çantası içeren profesyonel kovan bakım seti.",
-      attributes: { "Parça Sayısı": "8 Parça", "Çanta": "Dahil", unit: "adet", barcode: "8680000000039" },
+      price: 420,
+      cost: 210,
+      image: "/ispir-kome-gercek-hasat.jpg",
+      desc: "Yerli İspir cevizleri pamuk ipe dizilerek saf İspir beyaz dut şırası harcıyla hazırlanan katkısız cevizli köme.",
+      attributes: { unit: "adet", barcode: "8680000000039" },
       images: []
     }
   })
 
-  const galvanizKoruk = await prisma.product.create({
+  await prisma.product.create({
     data: {
-      name: 'Profesyonel Galvaniz Arıcı Körüğü',
-      sku: 'KORUK-GALV-01',
-      category: 'yöresel ürünler',
-      stock: 10,
-      criticalLimit: 5,
+      name: 'PEKEFE Coğrafi İşaretli İspir Şeker Fasulyesi (1 Kg)',
+      sku: 'PEKEFE-FASULYE-1KG',
+      category: 'bakliyat',
+      stock: 90,
+      criticalLimit: 10,
       price: 350,
-      oldPrice: 455,
-      isCampaignActive: true,
-      cost: 85,
-      image: "https://images.unsplash.com/photo-1587049016823-69ef9d5045ac?q=80&w=800",
-      desc: "Korozyona dayanıklı galvaniz kaplama, dayanıklı deri körük and optimum hava üfleme kapasitesi sunan profesyonel arıcı körüğü.",
+      cost: 170,
+      image: "/ispir-dut-hasadi.png",
+      desc: "Resmî Coğrafi İşaret tescilli, pişerken kabuk atmayan ve kendi suyunda kıvam alan gerçek İspir şeker fasulyesi.",
       attributes: { unit: 'adet' },
       images: []
     }
@@ -534,23 +516,23 @@ async function main() {
 
   // 5. CMS
   const cmsDataFields = {
-    heroTitle: "Arıcılığın Gücünü Hissedin.",
-    heroSubtitle: "Fabrikadan direkt, PEKEFE profesyonel körük ve ekipmanlarıyla kovanlarınızı ustaca yönetin.",
+    heroTitle: "İspir'den Gelen Gelenek.",
+    heroSubtitle: "2014'ten beri Erzurum İspir'de yüksek ateşte yakılmadan güneşte yoğunlaştırılan dut gün pekmezi ve katkısız yöresel lezzetler.",
     buttonText: "Ürünleri Keşfet",
-    announcement: "Tüm Türkiye'ye Aynı Gün Kargo ve Fabrika Fiyatları!",
+    announcement: "Erzurum İspir'den Türkiye'nin Dört Bir Yanına Özenli Kargo",
     siteName: "PEKEFE Geleneksel & Doğal Lezzetler",
-    primaryColor: "#b45309", // Amber-700 - geleneksel lezzetler altın rengi
-    siteDescription: "Türkiye'nin 1 Numaralı Profesyonel geleneksel lezzetler Ekipmanı Üreticisi",
-    footerSlogan: "FABRİKADAN DİREKT",
+    primaryColor: "#493326",
+    siteDescription: "2014'ten beri Erzurum İspir'in temiz yaylalarından güneşte yoğunlaştırılan dut gün pekmezi, yaprak dut pestili ve yöresel ürünler.",
+    footerSlogan: "İspir'den Gelen Gelenek",
     contactPhone: "0(544) 149 4851",
     contactEmail: "info@pekefe.com",
-    contactAddress: "Organize Sanayi Bölgesi, Manisa",
-    companyName: "PEKEFE Geleneksel & Doğal Lezzetler San. ve Tic. Ltd. Şti.",
+    contactAddress: "Çamlıca Mahallesi, İspir / Erzurum, Türkiye",
+    companyName: "PEKEFE İspir Yöresel Ürünler",
     bankName: "Ziraat Bankası",
     bankIban: "TR12 0001 0023 4567 8901 2345 67",
     socialWhatsapp: "05441494851",
     topBarText1: "Türkiye'nin Her Yerine Güvenli Sevkiyat",
-    topBarText2: "%100 Yerli & Kendi İmalatımız",
+    topBarText2: "%100 Katkısız & Geleneksel Üretim",
     pricingRules: "[]",
     shippingCarriers: "[]",
     themeTemplates: "[]",
@@ -571,8 +553,8 @@ async function main() {
         category: "Ürün ve Üretim",
         iconName: "ShieldCheck",
         questions: [
-          { q: "Arı körükleriniz hangi malzemeden imal edilmektedir?", a: "Tüm Pekefe Pro körüklerimiz paslanma ve kararmaya karşı son derece dayanıklı 304 sınıf paslanmaz çelikten kendi imalat tesislerimizde yerli olarak üretilmektedir." },
-          { q: "Ürünlerin garanti kapsamı nedir?", a: "PEKEFE Geleneksel & Doğal Lezzetler olarak ürettiğimiz tüm paslanmaz körükler ve arıcı elbiseleri imalat ve tasarım hatalarına karşı 2 yıl üretici garantisi altındadır." }
+          { q: "Dut Gün Pekmeziniz nasıl üretiliyor?", a: "Yüksek ateşte yakılmadan Erzurum İspir'in nemsiz yayla güneşinde doğal olarak yoğunlaştırılır; ilave şeker ve glikoz içermez." },
+          { q: "Cam kavanozlar kargoda kırılır mı?", a: "Tüm siparişlerimiz çift kat darbe emici korumalı özel ambalajla İspir'den Türkiye'nin her yerine güvenle gönderilir." }
         ]
       },
       {
@@ -602,7 +584,7 @@ async function main() {
       name: 'Ana Sayfa',
       status: 'Yayında',
       sections: JSON.stringify([
-        { id: "s1", type: "hero", title: "Büyük Karşılama (Hero)", content: { heroTitle: "Arıcılığın Gücünü Hissedin.", heroSubtitle: "Fabrikadan direkt, PEKEFE profesyonel körük ve ekipmanlarıyla kovanlarınızı ustaca yönetin.", buttonText: "Ürünleri Keşfet" } },
+        { id: "s1", type: "hero", title: "Büyük Karşılama (Hero)", content: { heroTitle: "İspir'den Gelen Gelenek.", heroSubtitle: "Güneşte yoğunlaşan dut gün pekmezi ve katkısız yöresel İspir lezzetleri.", buttonText: "Ürünleri Keşfet" } },
         { id: "s2", type: "features", title: "Özellikler (Grid)", content: { items: 3 } }
       ])
     },
@@ -611,7 +593,7 @@ async function main() {
       slug: '/',
       status: 'Yayında',
       sections: JSON.stringify([
-        { id: "s1", type: "hero", title: "Büyük Karşılama (Hero)", content: { heroTitle: "Arıcılığın Gücünü Hissedin.", heroSubtitle: "Fabrikadan direkt, PEKEFE profesyonel körük ve ekipmanlarıyla kovanlarınızı ustaca yönetin.", buttonText: "Ürünleri Keşfet" } },
+        { id: "s1", type: "hero", title: "Büyük Karşılama (Hero)", content: { heroTitle: "İspir'den Gelen Gelenek.", heroSubtitle: "Güneşte yoğunlaşan dut gün pekmezi ve katkısız yöresel İspir lezzetleri.", buttonText: "Ürünleri Keşfet" } },
         { id: "s2", type: "features", title: "Özellikler (Grid)", content: { items: 3 } }
       ])
     }
@@ -623,9 +605,9 @@ async function main() {
       type: "hero",
       title: "Hero Bölümü",
       content: {
-        badge: "%100 Yerli İmalat Güvencesi",
-        title: "Kovanlarınız İçin Teknoloji & Güven",
-        subtitle: "2021 yılından beri geleneksel geleneksel lezzetler deneyimini modern üretim teknolojileriyle birleştiriyor, arıcılarımızın emeğine yüksek kaliteli ekipmanlarımızla değer katıyoruz."
+        badge: "Erzurum İspir · 2014'ten Beri",
+        title: "Çoruh Vadisi'nin Geleneksel Lezzet Mirası",
+        subtitle: "2014 yılından beri İspir'in temiz yayla ikliminde yüksek ateşte yakılmadan güneşte yoğunlaştırılan dut gün pekmezi, keten bezde kurutulan pestil ve yöresel tatları sofralarınıza ulaştırıyoruz."
       }
     },
     {
@@ -634,19 +616,19 @@ async function main() {
       title: "Hikayemiz",
       content: {
         badge: "Hikayemiz",
-        title: "Arıcılığın Geleceğine Güvenli Dokunuş: Biz Kimiz?",
+        title: "İspir'den Sofralara Uzanan Zanaat: Biz Kimiz?",
         paragraphs: [
-          "2021 yılında, doğal gıda sektörünün en temel ve hayati ihtiyaçlarından biri olan arıcı körüğü üretimiyle yolculuğumuza başladık. Kuruluşumuzdan bu yana, geleneksel geleneksel lezzetler kültürünü modern üretim teknolojileriyle harmanlayarak, hem arıcılarımızın işini kolaylaştırmayı hem de arı kolonilerinin sağlığını korumayı kendimize misyon edindik.",
-          "Kısa sürede üretim kapasitemizi ve ürün çeşitliliğimizi artırarak, sektörde kalitenin ve güvenin adresi konumuna geldik. Bugün, yüksek malzeme kalitesine sahip, dayanıklı ve ergonomik arıcı körüklerimizin yanı sıra, doğal gıda sektörünün tüm ihtiyaçlarına yanıt veren geniş bir ürün yelpazesini PEKEFE Geleneksel & Doğal Lezzetler markamız altında tek bir çatıda buluşturuyoruz."
+          "2014 yılında Erzurum'un İspir ilçesinde İlhan Efe ve ailesinin emeğiyle temellerini attığımız PEKEFE'de, doğallığı bozmadan geleneksel üretimi yaşatma hedefiyle yola çıktık.",
+          "Bugün ilave şekersiz dut gün pekmezi, yaprak dut pestili, cevizli köme, Coğrafi İşaret tescilli İspir şeker fasulyesi, Horis ve İspir kuru kaymağını aynı özenle buluşturuyoruz."
         ],
         bullets: [
-          "Kendi Tesisimizde Kalın Sac İmalatı",
-          "Patentli Çift Kanallı Sönmez Sistem",
-          "Arı Sağlığına Dost Isı Yalıtımı",
-          "Türkiye'nin 81 İline Anında Sevkiyat"
+          "Keten Hasavan Bezleriyle Doğal Hasat",
+          "Güneşin Doğal Sıcaklığıyla Yoğunlaştırma",
+          "%0 İlave Şeker & Glikozsuz Üretim",
+          "Türkiye'nin 81 İline Korumalı Gönderim"
         ],
-        foundingYear: "2021",
-        foundingText: "2021'den bu yana Erzurum fabrikamızda 304 paslanmaz çelik saclarla üretilen yerli ve orijinal PEKEFE ekipmanları."
+        foundingYear: "2014",
+        foundingText: "2014'ten beri Erzurum İspir'de geleneksel yöntemlerle hazırlanan katkısız PEKEFE ürünleri."
       }
     },
     {
@@ -655,9 +637,9 @@ async function main() {
       title: "Misyon & Vizyon",
       content: {
         missionTitle: "Misyonumuz",
-        missionText: "Arıcılarımızın emeklerine değer katacak, en zorlu saha şartlarında bile yüksek performans gösterecek birinci sınıf yöresel ürünlernı üretmek ve güvenilir tedarik ağımızla Türkiye'nin dört bir yanına ulaştırmaktır.",
+        missionText: "Erzurum İspir'in coğrafi mirasını ve kuşaktan kuşağa aktarılan üretim ustalığını katkısız, şeffaf ve güvenilir gıda standardıyla sofralara ulaştırmaktır.",
         visionTitle: "Vizyonumuz",
-        visionText: "Yenilikçi AR-GE yatırımlarımızla, Türkiye'de arıcı körüğü ve yöresel ürünler denildiğinde akla gelen ilk yerli üretici olmak ve kalitemizi küresel pazara taşıyarak uluslararası standartlarda öncü bir marka haline gelmektir."
+        visionText: "Türkiye'de katkısız yöresel İspir lezzetleri denildiğinde güven ve kaliteyle anılan öncü gastronomi markası olmaktır."
       }
     },
     {
@@ -667,9 +649,9 @@ async function main() {
       content: {
         title: "Rakamlarla PEKEFE Geleneksel & Doğal Lezzetler",
         items: [
-          { value: "2021", label: "Kuruluş Yılı" },
-          { value: "3.500+", label: "Memnun Arıcı Müşteri" },
-          { value: "%100", label: "Yerli İmalat & Tasarım" }
+          { value: "2014", label: "Kuruluş Yılı" },
+          { value: "%100", label: "İlave Şekersiz & Katkısız" },
+          { value: "İspir", label: "Erzurum Coğrafi Kökeni" }
         ]
       }
     }

@@ -11,13 +11,13 @@ const INITIAL_COURSES: AcademyCourse[] = [
     id: "course-pekefe-masterclass",
     title: "Yüksek Rakım Geleneksel geleneksel lezzetler Ustalık Sınıfı",
     category: "geleneksel lezzetler",
-    instructor: "İlhan Efe (Baş Arıcı & Usta Zanaatkar)",
+    instructor: "İlhan Efe (Kurucu & Usta Zanaatkâr)",
     duration: "6 Hafta (Modüler)",
     lessonsCount: 18,
     level: "Ustalık Sınıfı",
     image: "https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=1200&q=80",
     description: "2000m+ rakımda flora tespiti, bahar bakımı, arı ırkı seçimi, polen ve propolis toplama teknikleri ile bal süzme etiği.",
-    modules: ["1. Modül: Yayla Florası ve Neşet Analizi", "2. Modül: Kovan İçi İklimlendirme & Kışlatma", "3. Modül: Şifa Değerli Bal Süzme Teknikleri"],
+    modules: ["1. Modül: Yayla Florası ve Nektar Analizi", "2. Modül: Kovan İçi İklimlendirme & Kışlatma", "3. Modül: Ham Yayla Balı Süzme & Saklama Teknikleri"],
     isFeatured: true
   },
   {

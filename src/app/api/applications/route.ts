@@ -3,202 +3,195 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helpers';
 
 export async function GET() {
-  try {
-    const auth = await requireAdmin();
-    if (!auth.authorized && process.env.NODE_ENV === "production") {
-      const { getServerSession } = await import("next-auth");
-      const { authOptions } = await import("@/lib/auth");
-      const session = await getServerSession(authOptions);
-      if (!session?.user) {
-        return auth.response;
-      }
-    }
-
-    const applications = await prisma.user.findMany({
-      where: {
-        role: { in: ["DEALER", "DEALER_REVIEW", "DEALER_REJECTED"] }
-      },
-      orderBy: { id: 'desc' }
-    }).catch(() => []);
-
-    const formattedApps = await Promise.all(applications.map(async (user) => {
-      const account = await prisma.currentAccount.findFirst({
-        where: { email: user.email ?? undefined }
-      }).catch(() => null);
-      
-      let status = "BEKLEMEDE";
-      if (user.role === "DEALER_REJECTED") {
-        status = "REDDEDILDI";
-      } else if (user.role === "DEALER_REVIEW") {
-        status = "INCELENIYOR";
-      } else if (user.role === "DEALER" && user.isApproved) {
-        status = "ONAYLANDI";
-      }
-      
-      return {
-        id: user.id,
-        companyName: account?.name || user.company_name || "Bilinmeyen Firma",
-        contactName: user.name || "İsimsiz",
-        email: user.email || "",
-        phone: account?.phone || "Belirtilmedi",
-        city: account?.address || "Belirtilmedi",
-        taxNumber: account?.taxId || user.tax_id || "Belirtilmedi",
-        message: account?.taxOffice ? `Vergi Dairesi: ${account.taxOffice}` : "",
-        status,
-        createdAt: account?.createdAt ? account.createdAt.toISOString() : new Date().toISOString()
-      };
-    }));
-
-    return NextResponse.json(formattedApps);
-  } catch (error) {
-    console.error('Error fetching applications:', error);
-    return NextResponse.json([]);
-  }
-}
-
-export async function PATCH(request: Request) {
   const auth = await requireAdmin();
   if (!auth.authorized) return auth.response;
 
   try {
-    const { id, action, dealerGroup, priceGroup, creditLimit, riskLimit, vadeGun } = await request.json();
+    const applications = await prisma.user.findMany({
+      where: {
+        isDeleted: false,
+        role: { in: ['DEALER', 'DEALER_REVIEW', 'DEALER_REJECTED'] },
+      },
+      include: {
+        addresses: {
+          orderBy: [{ isDefault: 'desc' }, { id: 'desc' }],
+          take: 1,
+        },
+      },
+      orderBy: { id: 'desc' },
+    });
 
-    if (action === "Kabul" || action === "ONAYLANDI") {
-      const user = await prisma.user.update({
-        where: { id },
-        data: { isApproved: true }
-      });
+    const emails = applications
+      .map((u) => (u.email || '').trim().toLowerCase())
+      .filter(Boolean);
 
-      if (user.email) {
-        const existingAccount = await prisma.currentAccount.findFirst({
-          where: { email: user.email }
-        });
+    const accounts =
+      emails.length > 0
+        ? await prisma.currentAccount
+            .findMany({
+              where: { email: { in: emails } },
+            })
+            .catch(() => [])
+        : [];
 
-        const parsedCreditLimit = creditLimit ? parseFloat(creditLimit) : 0;
-        const parsedRiskLimit = riskLimit ? parseFloat(riskLimit) : parsedCreditLimit * 1.2;
-        const parsedVadeGun = vadeGun ? parseInt(vadeGun) : 0;
+    const accountByEmail = new Map(
+      accounts
+        .filter((a) => Boolean(a.email))
+        .map((a) => [String(a.email).trim().toLowerCase(), a])
+    );
 
-        if (!existingAccount) {
-          await prisma.currentAccount.create({
-            data: {
-              name: user.name || "Yeni Bayi",
-              type: "MUSTERI",
-              cariTipi: "CORPORATE",
-              email: user.email,
-              balance: 0,
-              dealerGroup: dealerGroup || "Standart",
-              priceGroup: priceGroup || "Liste",
-              creditLimit: parsedCreditLimit,
-              riskLimit: parsedRiskLimit,
-              vadeGun: parsedVadeGun,
-              isActive: true
-            }
-          });
-        } else {
-          await prisma.currentAccount.update({
-            where: { id: existingAccount.id },
-            data: {
-              dealerGroup: dealerGroup || "Standart",
-              priceGroup: priceGroup || "Liste",
-              creditLimit: parsedCreditLimit,
-              riskLimit: parsedRiskLimit,
-              vadeGun: parsedVadeGun,
-              isActive: true
-            }
-          });
-        }
+    const formattedApps = applications.map((user) => {
+      const normalizedEmail = String(user.email || '').trim().toLowerCase();
+      const account = normalizedEmail ? accountByEmail.get(normalizedEmail) : undefined;
+      const addr = user.addresses?.[0];
+
+      let status = 'BEKLEMEDE';
+      if (user.role === 'DEALER_REJECTED') {
+        status = 'REDDEDILDI';
+      } else if (user.role === 'DEALER_REVIEW') {
+        status = 'INCELENIYOR';
+      } else if (user.role === 'DEALER' && user.isApproved) {
+        status = 'ONAYLANDI';
       }
 
-      return NextResponse.json({ success: true, message: `Bayi onaylandı.` });
-    } else {
-      const user = await prisma.user.findUnique({ where: { id } });
-      if (user?.email) {
-        await prisma.currentAccount.deleteMany({ where: { email: user.email } });
-      }
-      await prisma.user.delete({ where: { id } });
-      return NextResponse.json({ success: true, message: "Başvuru reddedildi." });
-    }
+      const cleanAddress =
+        account?.address && account.address !== 'Belirtilmedi'
+          ? account.address
+          : addr
+            ? [addr.fullAddress, addr.district, addr.city]
+                .filter((x) => x && x !== 'Belirtilmedi')
+                .join(' · ')
+            : '';
+
+      const rawPhone =
+        (account?.phone && account.phone !== 'Belirtilmedi' ? account.phone : '') ||
+        (addr?.phone && addr.phone !== 'Belirtilmedi' ? addr.phone : '');
+
+      const rawTax =
+        (account?.taxId && account.taxId !== 'Belirtilmedi' ? account.taxId : '') ||
+        (user.tax_id && user.tax_id !== 'Belirtilmedi' ? user.tax_id : '');
+
+      return {
+        id: user.id,
+        companyName: account?.name || user.company_name || user.name || 'Firma Adı Belirtilmedi',
+        contactName: user.name || 'Yetkili Belirtilmedi',
+        email: user.email || '',
+        phone: rawPhone,
+        city: cleanAddress,
+        taxNumber: rawTax,
+        taxOffice: user.tax_office || '',
+        message: account?.taxOffice || '',
+        status,
+        createdAt: account?.createdAt ? account.createdAt.toISOString() : null,
+        hasCurrentAccount: Boolean(account),
+        dealerGroup: account?.dealerGroup || 'Standart',
+        priceGroup: account?.priceGroup || 'Liste',
+        creditLimit: Number(account?.creditLimit ?? user.credit_limit ?? 0),
+        riskLimit: Number(account?.riskLimit ?? 0),
+        vadeGun: Number(account?.vadeGun ?? 0),
+      };
+    });
+
+    return NextResponse.json(formattedApps);
   } catch (error) {
-    console.error('Error updating application:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    console.error('Error fetching applications:', error);
+    return NextResponse.json(
+      { error: 'Bayi başvuruları veritabanından alınamadı.' },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { company, tax, contact, email, notes, sector } = body;
+    const body = await request.json().catch(() => ({}));
+    const company = String(body.company || '').trim();
+    const tax = String(body.tax || '').trim();
+    const contact = String(body.contact || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
+    const phone = String(body.phone || '').trim();
+    const notes = String(body.notes || '').trim();
+    const sector = String(body.sector || '').trim();
 
-    if (!email || !company || !contact) {
-      return NextResponse.json({ error: "E-posta, Şirket ve Yetkili Adı zorunludur." }, { status: 400 });
+    if (!email || !email.includes('@') || !company || !contact) {
+      return NextResponse.json(
+        { error: 'Geçerli E-posta, Şirket ve Yetkili Adı zorunludur.' },
+        { status: 400 }
+      );
     }
 
     const existingUser = await prisma.user.findUnique({
-      where: { email }
+      where: { email },
     });
 
     if (existingUser) {
-      if (existingUser.role === "DEALER_REJECTED") {
-        // Clear old rejected record
+      if (existingUser.role === 'DEALER_REJECTED') {
         await prisma.$transaction(async (tx) => {
           await tx.address.deleteMany({ where: { userId: existingUser.id } });
           await tx.currentAccount.deleteMany({ where: { email } });
           await tx.user.delete({ where: { id: existingUser.id } });
         });
       } else {
-        return NextResponse.json({ error: "Bu e-posta adresiyle daha önce kayıt yapılmış." }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Bu e-posta adresiyle daha önce kayıt yapılmış.' },
+          { status: 400 }
+        );
       }
     }
 
-    // Create dealer user without password (can be set upon approval or activation link)
     const result = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
           name: contact,
           email,
-          role: "DEALER",
+          role: 'DEALER',
+          customer_type: 'b2b',
           isApproved: false,
           company_name: company,
-          tax_id: tax
-        }
+          tax_id: tax || null,
+        },
       });
 
       await tx.currentAccount.create({
         data: {
           name: company,
-          type: "MUSTERI",
-          cariTipi: "CORPORATE",
+          type: 'MUSTERI',
+          cariTipi: 'CORPORATE',
           yetkiliKisi: contact,
-          taxId: tax,
+          taxId: tax || null,
+          phone: phone || null,
           email,
-          address: "Belirtilmedi",
+          address: '',
           balance: 0,
-          dealerGroup: "Standart",
-          priceGroup: "Liste",
-          taxOffice: notes ? `${notes} (Sektör: ${sector})` : `Sektör: ${sector}`
-        }
+          dealerGroup: 'Standart',
+          priceGroup: 'Liste',
+          taxOffice: notes
+            ? `${notes}${sector ? ` (Sektör: ${sector})` : ''}`
+            : sector
+              ? `Sektör: ${sector}`
+              : null,
+        },
       });
 
       return user;
     });
 
-    // Create admin notification
     try {
       await prisma.adminNotification.create({
         data: {
           title: `Yeni Kurumsal Bayi Başvurusu: ${company}`,
-          message: `${contact} (${email}) tarafından B2B portalından ön başvuru yapıldı. Not: ${notes || "Yok"}`,
-          type: "APPLICATION",
-          isRead: false
-        }
+          message: `${contact} (${email}) tarafından B2B portalından ön başvuru yapıldı. Not: ${notes || 'Yok'}`,
+          type: 'APPLICATION',
+          isRead: false,
+        },
       });
     } catch (notifErr) {
-      console.error("Failed to create admin notification for application:", notifErr);
+      console.error('Failed to create admin notification for application:', notifErr);
     }
 
     return NextResponse.json({ success: true, userId: result.id });
   } catch (error) {
-    console.error("B2B Application Submission Error:", error);
-    return NextResponse.json({ error: "Başvuru sırasında bir hata oluştu." }, { status: 500 });
+    console.error('B2B Application Submission Error:', error);
+    return NextResponse.json({ error: 'Başvuru sırasında bir hata oluştu.' }, { status: 500 });
   }
 }

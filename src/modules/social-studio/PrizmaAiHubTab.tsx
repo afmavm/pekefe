@@ -21,6 +21,26 @@ export default function PrizmaAiHubTab({ aiCapabilities, brandBrain }: PrizmaAiH
   const [ytTags, setYtTags] = useState(DEFAULT_YT_TAGS);
   const [campaignSeason, setCampaignSeason] = useState("Yeni Hasat Sezonu");
   const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const [blueprintTab, setBlueprintTab] = useState<"ramazan" | "hasat" | "yeni-marka">("ramazan");
+  const [copiedBp, setCopiedBp] = useState(false);
+
+  const BLUEPRINTS = {
+    ramazan: {
+      title: "Ramazan & Sahur Enerjisi Kampanya Paketi",
+      prompt:
+        "Prizma tasarım tokenlarını ve PEKEFE marka kurallarını kullanarak sahurda uzun süreli tokluk ve doğal enerji sunan İspir Dut Gün Pekmezi + Cevizli Köme ikilisi için 4 kanallı Ramazan kampanyası ve planlama takvimi oluştur.",
+    },
+    hasat: {
+      title: "İspir Beyaz Dut Hasat Dönemi Lansmanı",
+      prompt:
+        "Keten hasavan bezine toprağa değmeden toplanan İspir beyaz dutlarının güneşte yoğunlaştırma sürecini anlatan, YouTube Shorts senaryosu ve Instagram Carousel serisi içeren yeni hasat kampanyasını üret.",
+    },
+    "yeni-marka": {
+      title: "Yeni Ürün & Koleksiyon Kampanya Klonu",
+      prompt:
+        "Prizma stüdyo mimarisini (Çok Kanallı Stüdyo, AI Üretici, Takvim, Kampanya Seti, Analitik) koruyarak yeni PEKEFE ürün URL katalogunu ve Marka Anayasası yasaklı kelimelerini otomatik eşleyen kampanya akışı başlat.",
+    },
+  } as const;
 
   const systemPrompt = `Sen PEKEFE (pekefe.com) için çalışan kıdemli bir sosyal medya içerik direktörüsün.
 Hitap: ${addressing} · Ton: ${voice} · Dönem: ${campaignSeason}.
@@ -270,6 +290,118 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
             {copiedPrompt ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copiedPrompt ? "Sistem Yönergesi Kopyalandı" : "Sistem Yönergesini Kopyala"}
           </button>
+        </aside>
+      </div>
+
+      {/* 3. Stitch Blueprint Generator & Antigravity Integration Checklist */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <article className="lg:col-span-7 prizma-card p-5 sm:p-6 space-y-4">
+          <header className="pb-3 border-b border-[#DEC0B8]/40">
+            <h3 className="text-base font-bold text-[#241916]">Benzeri Proje ve Kampanya Üretici</h3>
+            <p className="text-xs text-[#57423C]">
+              Yeni bir dönem veya koleksiyon için Antigravity başlangıç istemini (prompt) hazırlayın
+            </p>
+          </header>
+
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#FFF1ED] border border-[#DEC0B8]/40">
+            {(
+              [
+                { id: "ramazan", label: "Ramazan Sofrası" },
+                { id: "hasat", label: "İspir Hasat Dönemi" },
+                { id: "yeni-marka", label: "Yeni Koleksiyon Klonu" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setBlueprintTab(t.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  blueprintTab === t.id
+                    ? "bg-white text-[#241916] shadow-xs"
+                    : "text-[#57423C] hover:text-[#241916]"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="rounded-xl bg-[#FFF1ED] p-4 space-y-2 border border-[#DEC0B8]/40">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs sm:text-sm font-bold text-[#241916]">
+                {BLUEPRINTS[blueprintTab].title}
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-[#973311]">
+                Antigravity Prompt
+              </span>
+            </div>
+            <p className="font-mono text-xs text-[#57423C] leading-relaxed">
+              {BLUEPRINTS[blueprintTab].prompt}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#57423C]">
+              Gemini 2.5 Pro + Imagen 3 ile doğrudan çalıştırılabilir
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(BLUEPRINTS[blueprintTab].prompt);
+                setCopiedBp(true);
+                toast.success("Üretim istemi kopyalandı!");
+                setTimeout(() => setCopiedBp(false), 1600);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+            >
+              {copiedBp ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedBp ? "İstem Kopyalandı" : "Üretim İstemini Kopyala"}
+            </button>
+          </div>
+        </article>
+
+        <aside className="lg:col-span-5 prizma-card p-5 sm:p-6 space-y-4">
+          <header className="pb-3 border-b border-[#DEC0B8]/40">
+            <span className="text-[11px] font-semibold text-[#973311]">Antigravity İş Akışı</span>
+            <h3 className="text-base font-bold text-[#241916] mt-0.5">
+              Aktif Prizma Entegrasyon Durumu
+            </h3>
+          </header>
+
+          <ol className="space-y-3 text-xs">
+            {[
+              {
+                n: 1,
+                title: "Prizma Tasarım Sistemi Bağlı",
+                desc: "Terracotta Alabaster (#FFF8F6), Plus Jakarta Sans + Inter ve Soft Pill mimarisi aktif.",
+              },
+              {
+                n: 2,
+                title: "Canlı PEKEFE Kataloğu & Marka Anayasası",
+                desc: "Sahte demo fiyat ve harici URL yok; tüm ürünler pekefe.com MySQL veritabanından beslenir.",
+              },
+              {
+                n: 3,
+                title: "AI Servisleri ve Meta Yayın API",
+                desc: "İçerik Üretimi, AI Görsel Stüdyosu, Takvim Onayı ve Meta Analitik uçtan uca bağlıdır.",
+              },
+            ].map((s) => (
+              <li key={s.n} className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-[#973311] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                  {s.n}
+                </span>
+                <div>
+                  <p className="font-semibold text-[#241916]">{s.title}</p>
+                  <p className="text-[#57423C] leading-snug">{s.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="rounded-xl bg-[#FFF1ED] px-4 py-3 flex items-center justify-between text-xs font-semibold">
+            <span className="text-[#241916]">Aktif Ekran Kapsamı</span>
+            <span className="font-mono text-[#973311] tabular-nums">7 Masaüstü • 7 Mobil</span>
+          </div>
         </aside>
       </div>
     </div>

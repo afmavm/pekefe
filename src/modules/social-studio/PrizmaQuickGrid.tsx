@@ -7,21 +7,29 @@ import {
   Clock,
   Copy,
   Download,
+  Edit3,
   Film,
   Globe,
+  Loader2,
   MessageSquare,
   PlaySquare,
   RefreshCw,
+  Save,
+  Send,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { downloadJson } from "./types";
 
 type QuickFilter = "all" | "instagram" | "x" | "facebook" | "youtube";
 
 interface PrizmaQuickGridProps {
   pack: any;
-  onSwitchToDetailed?: (tab: "instagram" | "facebook" | "youtube" | "extended" | "visuals") => void;
   onRegeneratePack?: () => void;
   regenerating?: boolean;
+  onPublishTarget?: (packId: string, target: "instagram" | "facebook" | "all") => Promise<void> | void;
+  publishingKey?: string | null;
+  onSavePackPatch?: (packId: string, patch: any) => Promise<void>;
 }
 
 export function exportPackBundle(pack: any) {
@@ -51,28 +59,23 @@ export function exportPackBundle(pack: any) {
     },
   };
 
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {
-    type: "application/json;charset=utf-8",
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `pekefe-prizma-${pack.productSlug || pack.id || "icerik-paketi"}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadJson(`pekefe-prizma-${pack.productSlug || pack.id || "icerik-paketi"}.json`, payload);
   toast.success("Çok kanallı içerik paketi JSON olarak dışa aktarıldı!");
 }
 
 export default function PrizmaQuickGrid({
   pack,
-  onSwitchToDetailed,
   onRegeneratePack,
   regenerating,
+  onPublishTarget,
+  publishingKey,
+  onSavePackPatch,
 }: PrizmaQuickGridProps) {
   const [filter, setFilter] = useState<QuickFilter>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [editingChannel, setEditingChannel] = useState<null | "instagram" | "x" | "facebook" | "youtube">(null);
+  const [draftText, setDraftText] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
 
   if (!pack) return null;
 
@@ -108,11 +111,50 @@ export default function PrizmaQuickGrid({
     setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1600);
   };
 
+  const openInlineEdit = (channel: "instagram" | "x" | "facebook" | "youtube", initial: string) => {
+    setEditingChannel(channel);
+    setDraftText(initial);
+  };
+
+  const saveInlineEdit = async () => {
+    if (!editingChannel || !onSavePackPatch) return;
+    setSavingEdit(true);
+    try {
+      let patch: any = {};
+      if (editingChannel === "instagram") {
+        patch = { instagram: { ...pack.instagram, post: { ...pack.instagram?.post, caption: draftText } } };
+      } else if (editingChannel === "facebook") {
+        patch = { facebook: { ...pack.facebook, postText: draftText } };
+      } else if (editingChannel === "youtube") {
+        patch = { youtube: { ...pack.youtube, script0_30s: draftText } };
+      } else if (editingChannel === "x") {
+        const parts = draftText.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+        patch = {
+          extendedPlatforms: {
+            ...pack.extendedPlatforms,
+            x: {
+              ...pack.extendedPlatforms?.x,
+              singlePost: parts[0] || draftText,
+              thread: parts.length > 1 ? parts : pack.extendedPlatforms?.x?.thread,
+            },
+          },
+        };
+      }
+      await onSavePackPatch(pack.id, patch);
+      setEditingChannel(null);
+      toast.success("Kanal içeriği güncellendi!");
+    } catch {
+      toast.error("Değişiklik kaydedilemedi.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const singleMode = filter !== "all";
 
   return (
     <section aria-label="Prizma 4 kanallı editöryal önizleme" className="space-y-5">
-      {/* Prizma Horizontal Soft-Pill Filter Bar */}
+      {/* Horizontal Soft-Pill Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
@@ -137,9 +179,7 @@ export default function PrizmaQuickGrid({
                 aria-selected={active}
                 onClick={() => setFilter(t.id)}
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
-                  active
-                    ? "bg-white text-[#241916] shadow-xs"
-                    : "text-[#57423C] hover:text-[#241916]"
+                  active ? "bg-white text-[#241916] shadow-xs" : "text-[#57423C] hover:text-[#241916]"
                 }`}
               >
                 {t.label}
@@ -159,12 +199,54 @@ export default function PrizmaQuickGrid({
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-[#241916] border border-[#DEC0B8] hover:bg-[#FFF1ED] text-xs font-semibold transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#973311]" />
-            Tümünü Dışa Aktar
+            Paketi İndir
           </button>
         </div>
       </div>
 
-      {/* 4-Channel Output Grid */}
+      {/* Inline Editor Banner when active */}
+      {editingChannel && (
+        <div className="prizma-card p-5 space-y-3 ring-2 ring-[#973311]/40">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#973311] uppercase">
+              {editingChannel} Metnini Düzenle — {pack.productName}
+            </span>
+            <button
+              type="button"
+              onClick={() => setEditingChannel(null)}
+              className="p-1.5 rounded-full hover:bg-[#FFF1ED] text-[#57423C] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <textarea
+            rows={5}
+            value={draftText}
+            onChange={(e) => setDraftText(e.target.value)}
+            className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] p-3 text-xs text-[#241916] focus:bg-white focus:border-[#973311] focus:outline-none"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingChannel(null)}
+              className="px-4 py-2 rounded-full bg-[#FFF1ED] text-[#57423C] text-xs font-semibold cursor-pointer"
+            >
+              Vazgeç
+            </button>
+            <button
+              type="button"
+              onClick={saveInlineEdit}
+              disabled={savingEdit}
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#973311] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {savingEdit ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              Değişikliği Kaydet
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 4-Platform Output Grid */}
       <div className={`grid gap-5 items-stretch ${singleMode ? "grid-cols-1 max-w-3xl" : "grid-cols-1 lg:grid-cols-2"}`}>
         {/* 1. Instagram Card */}
         {(filter === "all" || filter === "instagram") && (
@@ -178,7 +260,7 @@ export default function PrizmaQuickGrid({
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-[#241916]">Instagram</h3>
                     <p className="text-[11px] font-medium text-[#57423C] truncate">
-                      Carousel &amp; Reels Kancası
+                      Carousel (5 Slayt) &amp; Reels Kancası
                     </p>
                   </div>
                 </div>
@@ -200,12 +282,11 @@ export default function PrizmaQuickGrid({
                 </div>
               </header>
 
-              {/* Visual Asset Preview */}
               <div className="relative rounded-xl overflow-hidden bg-[#FFF1ED] border border-[#DEC0B8]/40">
                 <img
                   src={`/api/social-media/visual?packId=${encodeURIComponent(pack.id)}&format=ig-post&v=0`}
                   alt={`${pack.productName} Instagram sunumu`}
-                  className="w-full h-52 object-cover"
+                  className="w-full h-56 object-cover"
                 />
                 <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C221E]/85 text-white font-mono text-[11px] tabular-nums">
                   1080×1350 (4:5)
@@ -224,24 +305,41 @@ export default function PrizmaQuickGrid({
                     </p>
                   </div>
                 )}
-                {igTags && (
-                  <p className="text-[11px] font-semibold text-[#973311] break-words">{igTags}</p>
-                )}
+                {igTags && <p className="text-[11px] font-semibold text-[#973311] break-words">{igTags}</p>}
               </div>
             </div>
 
             <footer className="pt-3 border-t border-[#DEC0B8]/40 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => onSwitchToDetailed?.("instagram")}
-                className="text-xs font-semibold text-[#973311] hover:underline cursor-pointer"
-              >
-                Detaylı Editörü Aç →
-              </button>
+              <div className="flex items-center gap-2">
+                {onSavePackPatch && (
+                  <button
+                    type="button"
+                    onClick={() => openInlineEdit("instagram", igCaption)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFF1ED] text-[#57423C] hover:text-[#241916] text-xs font-semibold cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" /> Düzenle
+                  </button>
+                )}
+                {onPublishTarget && (
+                  <button
+                    type="button"
+                    onClick={() => onPublishTarget(pack.id, "instagram")}
+                    disabled={publishingKey === `${pack.id}:instagram`}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {publishingKey === `${pack.id}:instagram` ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Send className="w-3.5 h-3.5" />
+                    )}
+                    Yayınla
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => handleCopy("ig", igFull, "Instagram metni")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
               >
                 {copiedId === "ig" ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedId === "ig" ? "Kopyalandı" : "Metni Kopyala"}
@@ -262,24 +360,21 @@ export default function PrizmaQuickGrid({
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-[#241916]">X (Twitter)</h3>
                     <p className="text-[11px] font-medium text-[#57423C] truncate">
-                      Üretim Hikâyesi &amp; Flood
+                      4 Parçalı Üretim Hikâyesi Flood&apos;u
                     </p>
                   </div>
                 </div>
                 <span
                   className={`font-mono text-[11px] tabular-nums px-2.5 py-1 rounded-full shrink-0 ${
-                    xLead.length > 280
-                      ? "bg-[#FFDAD6] text-[#BA1A1A]"
-                      : "bg-[#FFF1ED] text-[#57423C]"
+                    xLead.length > 280 ? "bg-[#FFDAD6] text-[#BA1A1A]" : "bg-[#FFF1ED] text-[#57423C]"
                   }`}
                 >
                   {xLead.length} / 280
                 </span>
               </header>
 
-              {/* Thread Timeline Preview */}
               <div className="space-y-3">
-                {(xThread.length > 0 ? xThread.slice(0, 2) : [xLead]).map((tweet, idx, arr) => (
+                {(xThread.length > 0 ? xThread.slice(0, 3) : [xLead]).map((tweet, idx, arr) => (
                   <div key={idx} className="flex gap-3">
                     <div className="flex flex-col items-center">
                       <span className="w-7 h-7 rounded-full bg-[#2C221E] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
@@ -301,13 +396,11 @@ export default function PrizmaQuickGrid({
                   </div>
                 ))}
 
-                {xThread.length > 2 && (
-                  <div className="rounded-xl bg-[#FFF1ED] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="text-[#57423C] font-medium">
-                      Devam gönderileri taslakta hazır
-                    </span>
+                {xThread.length > 3 && (
+                  <div className="rounded-xl bg-[#FFF1ED] px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[#57423C] font-medium">Devam gönderileri taslakta hazır</span>
                     <span className="font-mono text-[11px] font-semibold text-[#973311] tabular-nums">
-                      +{xThread.length - 2} Gönderi
+                      +{xThread.length - 3} Gönderi
                     </span>
                   </div>
                 )}
@@ -315,17 +408,21 @@ export default function PrizmaQuickGrid({
             </div>
 
             <footer className="pt-3 border-t border-[#DEC0B8]/40 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => onSwitchToDetailed?.("extended")}
-                className="text-xs font-semibold text-[#973311] hover:underline cursor-pointer"
-              >
-                Tüm Genişletilmiş Kanallar →
-              </button>
+              {onSavePackPatch ? (
+                <button
+                  type="button"
+                  onClick={() => openInlineEdit("x", xFull)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFF1ED] text-[#57423C] hover:text-[#241916] text-xs font-semibold cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" /> Düzenle
+                </button>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 onClick={() => handleCopy("x", xFull, "X Flood")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
               >
                 {copiedId === "x" ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedId === "x" ? "Kopyalandı" : "Flood'u Kopyala"}
@@ -355,19 +452,16 @@ export default function PrizmaQuickGrid({
                 </span>
               </header>
 
-              <p className="text-xs sm:text-[13px] text-[#241916] leading-relaxed whitespace-pre-line line-clamp-5">
+              <p className="text-xs sm:text-[13px] text-[#241916] leading-relaxed whitespace-pre-line line-clamp-6">
                 {fbFull}
               </p>
 
-              {/* Link Preview Box */}
               <div className="rounded-xl bg-[#FFF1ED] p-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
                   <span className="block text-[11px] font-medium text-[#57423C] truncate font-mono">
                     {pack.productUrl || "https://www.pekefe.com"}
                   </span>
-                  <span className="block text-xs font-bold text-[#241916] truncate">
-                    {pack.productName}
-                  </span>
+                  <span className="block text-xs font-bold text-[#241916] truncate">{pack.productName}</span>
                 </div>
                 {Number(pack.productPrice) > 0 && (
                   <span className="px-3 py-1 rounded-full bg-white text-[#241916] font-mono text-xs font-bold shrink-0 tabular-nums">
@@ -378,17 +472,36 @@ export default function PrizmaQuickGrid({
             </div>
 
             <footer className="pt-3 border-t border-[#DEC0B8]/40 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => onSwitchToDetailed?.("facebook")}
-                className="text-xs font-semibold text-[#973311] hover:underline cursor-pointer"
-              >
-                Facebook Editörünü Aç →
-              </button>
+              <div className="flex items-center gap-2">
+                {onSavePackPatch && (
+                  <button
+                    type="button"
+                    onClick={() => openInlineEdit("facebook", fbBody)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFF1ED] text-[#57423C] hover:text-[#241916] text-xs font-semibold cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" /> Düzenle
+                  </button>
+                )}
+                {onPublishTarget && (
+                  <button
+                    type="button"
+                    onClick={() => onPublishTarget(pack.id, "facebook")}
+                    disabled={publishingKey === `${pack.id}:facebook`}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#005C7A] hover:bg-[#004861] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {publishingKey === `${pack.id}:facebook` ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Send className="w-3.5 h-3.5" />
+                    )}
+                    Yayınla
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => handleCopy("fb", fbFull, "Facebook metni")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
               >
                 {copiedId === "fb" ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedId === "fb" ? "Kopyalandı" : "Metni Kopyala"}
@@ -418,7 +531,6 @@ export default function PrizmaQuickGrid({
                 </span>
               </header>
 
-              {/* Thumbnail Preview */}
               <div className="relative rounded-xl overflow-hidden bg-[#FFF1ED] border border-[#DEC0B8]/40">
                 <img
                   src={`/api/social-media/visual?packId=${encodeURIComponent(pack.id)}&format=yt-shorts&v=0`}
@@ -431,9 +543,7 @@ export default function PrizmaQuickGrid({
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs sm:text-[13px] font-bold text-[#241916]">
-                  Başlık: {ytTitle}
-                </h4>
+                <h4 className="text-xs sm:text-[13px] font-bold text-[#241916]">Başlık: {ytTitle}</h4>
                 <p className="text-xs text-[#57423C] leading-relaxed whitespace-pre-line line-clamp-4">
                   {ytHook}
                 </p>
@@ -446,17 +556,21 @@ export default function PrizmaQuickGrid({
             </div>
 
             <footer className="pt-3 border-t border-[#DEC0B8]/40 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => onSwitchToDetailed?.("youtube")}
-                className="text-xs font-semibold text-[#973311] hover:underline cursor-pointer"
-              >
-                YouTube Editörünü Aç →
-              </button>
+              {onSavePackPatch ? (
+                <button
+                  type="button"
+                  onClick={() => openInlineEdit("youtube", ytHook)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFF1ED] text-[#57423C] hover:text-[#241916] text-xs font-semibold cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" /> Senaryoyu Düzenle
+                </button>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 onClick={() => handleCopy("yt", ytFull, "YouTube senaryosu")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
               >
                 {copiedId === "yt" ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedId === "yt" ? "Kopyalandı" : "Senaryoyu Kopyala"}

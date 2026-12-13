@@ -555,11 +555,27 @@ img, video {
   --prizma-tertiary: #005c7a;
   --prizma-surface: #fff8f6;
   --prizma-surface-low: #fff1ed;
+  --prizma-surface-container: #f9eae5;
+  --prizma-surface-high: #fce4dd;
   --prizma-surface-card: #ffffff;
   --prizma-ink: #241916;
   --prizma-ink-muted: #57423c;
   --prizma-outline: #dec0b8;
   --prizma-espresso: #2c221e;
+  font-family: var(--font-prizma-body), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.prizma-studio h1,
+.prizma-studio h2,
+.prizma-studio h3,
+.prizma-studio .font-prizma-display {
+  font-family: var(--font-prizma-display), "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.prizma-studio .font-prizma-mono,
+.prizma-studio .font-mono {
+  font-family: var(--font-prizma-mono), "JetBrains Mono", monospace;
 }
 
 .prizma-card {

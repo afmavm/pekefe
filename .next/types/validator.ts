@@ -2552,3 +2552,12 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   // @ts-ignore
   type __Unused = __Check
 }
+
+// Validate ../../src/app/admin/social-media/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/admin/social-media">> = Specific
+  const handler = {} as typeof import("../../src/app/admin/social-media/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}

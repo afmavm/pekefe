@@ -160,35 +160,68 @@ export default function PrizmaBrandSettingsPage({
       </section>
 
       {apiHealth && (
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="prizma-card p-4 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold text-[#241916]">
-                Instagram ({apiHealth.instagram?.username || "@pekefe.ispir"})
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="prizma-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-[#241916]">
+                  Instagram ({apiHealth.instagram?.username || "@pekefe.ispir"})
+                </p>
+                <p className="text-[11px] text-[#57423C]">
+                  {apiHealth.instagram?.statusMessage}
+                  {apiHealth.instagram?.errorCode ? ` (Kod: ${apiHealth.instagram.errorCode})` : ""}
+                </p>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
+                  apiHealth.instagram?.connected ? "bg-[#166534]/10 text-[#166534]" : "bg-[#FFDAD6] text-[#BA1A1A]"
+                }`}
+              >
+                {apiHealth.instagram?.connected ? "Bağlı" : "Bağlantı Yok"}
+              </span>
+            </div>
+            <div className="prizma-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-[#241916]">Facebook Sayfası</p>
+                <p className="text-[11px] text-[#57423C]">
+                  {apiHealth.facebook?.statusMessage}
+                  {apiHealth.facebook?.errorCode ? ` (Kod: ${apiHealth.facebook.errorCode})` : ""}
+                </p>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
+                  apiHealth.facebook?.connected ? "bg-[#166534]/10 text-[#166534]" : "bg-[#FFDAD6] text-[#BA1A1A]"
+                }`}
+              >
+                {apiHealth.facebook?.connected ? "Bağlı" : "Bağlantı Yok"}
+              </span>
+            </div>
+          </div>
+
+          {(/blocked|engel|code/i.test(String(apiHealth.instagram?.statusMessage || "")) ||
+            /blocked|engel|code/i.test(String(apiHealth.facebook?.statusMessage || "")) ||
+            (!apiHealth.instagram?.connected && settings?.instagram?.hasAccessToken)) && (
+            <div className="rounded-2xl bg-[#FFDAD6]/50 border border-[#BA1A1A]/30 p-4 space-y-2 text-xs text-[#241916]">
+              <p className="font-bold text-[#BA1A1A]">
+                Meta Graph API Engeli Tespit Edildi (&ldquo;API access blocked&rdquo;) — Bu Hata Siteden Değil, Meta Uygulama/Token Tarafından Gelmektedir:
               </p>
-              <p className="text-[11px] text-[#57423C]">{apiHealth.instagram?.statusMessage}</p>
+              <ol className="list-decimal pl-5 space-y-1 text-[#57423C]">
+                <li>
+                  <strong>Meta for Developers (developers.facebook.com/apps)</strong> paneline girip PEKEFE uygulamanızdaki{" "}
+                  <strong>Alerts / Uyarılar</strong> ve <strong>App Review → Permissions</strong> kısmında bekleyen{" "}
+                  <em>Data Use Checkup</em> veya <em>App Restricted</em> uyarısı varsa onaylayın.
+                </li>
+                <li>
+                  <strong>Meta Business Settings (business.facebook.com/settings/system-users)</strong> altında{" "}
+                  <strong>Sistem Kullanıcısı (System User)</strong> seçin, <strong>Generate New Token</strong> ile aktif uygulamanızı ve{" "}
+                  <code className="font-mono">instagram_basic, instagram_content_publish, instagram_manage_insights, pages_show_list, pages_read_engagement, pages_manage_posts</code> izinlerini işaretleyip yeni token oluşturun.
+                </li>
+                <li>
+                  Oluşturduğunuz yeni tokenı aşağıdaki <strong>Access Token</strong> ve <strong>Page Token</strong> alanlarına yapıştırıp <strong>Kaydet</strong>&apos;e basın.
+                </li>
+              </ol>
             </div>
-            <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                apiHealth.instagram?.connected ? "bg-[#166534]/10 text-[#166534]" : "bg-[#FFDAD6] text-[#BA1A1A]"
-              }`}
-            >
-              {apiHealth.instagram?.connected ? "Bağlı" : "Bağlantı Yok"}
-            </span>
-          </div>
-          <div className="prizma-card p-4 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold text-[#241916]">Facebook Sayfası</p>
-              <p className="text-[11px] text-[#57423C]">{apiHealth.facebook?.statusMessage}</p>
-            </div>
-            <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                apiHealth.facebook?.connected ? "bg-[#166534]/10 text-[#166534]" : "bg-[#FFDAD6] text-[#BA1A1A]"
-              }`}
-            >
-              {apiHealth.facebook?.connected ? "Bağlı" : "Bağlantı Yok"}
-            </span>
-          </div>
+          )}
         </section>
       )}
 

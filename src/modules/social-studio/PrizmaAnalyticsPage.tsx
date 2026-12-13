@@ -47,27 +47,27 @@ export default function PrizmaAnalyticsPage({
   const igConnected = Boolean(report?.connections?.instagram?.connected);
   const fbConnected = Boolean(report?.connections?.facebook?.connected);
   const igFollowers = Number(report?.connections?.instagram?.followersCount || 0);
-  const igReach = Number(report?.connections?.instagram?.reach || report?.summary?.totalReach || 0);
-  const fbReach = Number(report?.connections?.facebook?.reach || 0);
-  const totalReach = igReach + fbReach;
-  const publishedCount = Number(report?.summary?.publishedCount || 0);
-  const logs: any[] = Array.isArray(report?.logs) ? report.logs : [];
+  const fbFollowers = Number(report?.connections?.facebook?.followersCount || 0);
+  const recentRealPosts: any[] = Array.isArray(report?.recentRealPosts) ? report.recentRealPosts : [];
+  const totalEngagement = recentRealPosts.reduce((sum, p) => sum + Number(p.engagementTotal || 0), 0);
+  const logs: any[] = Array.isArray(report?.publishLogs) ? report.publishLogs : [];
+  const publishedCount = logs.filter((l) => l.status === "published").length;
 
   const channelBars = [
     {
       name: "Instagram",
       detail: igConnected
-        ? `${igReach.toLocaleString("tr-TR")} erişim · ${igFollowers.toLocaleString("tr-TR")} takipçi`
+        ? `${igFollowers.toLocaleString("tr-TR")} takipçi · ${report?.connections?.instagram?.mediaCount ?? 0} gönderi`
         : report?.connections?.instagram?.statusMessage || "Token bağlı değil",
-      pct: totalReach > 0 ? Math.max(12, Math.round((igReach / Math.max(totalReach, 1)) * 100)) : igConnected ? 60 : 8,
+      pct: igConnected ? 70 : 10,
       barCls: "bg-[#973311]",
     },
     {
       name: "Facebook",
       detail: fbConnected
-        ? `${fbReach.toLocaleString("tr-TR")} erişim`
+        ? `${fbFollowers.toLocaleString("tr-TR")} takipçi · ${report?.connections?.facebook?.pageName || "Bağlı"}`
         : report?.connections?.facebook?.statusMessage || "Sayfa bağlantısı bekleniyor",
-      pct: totalReach > 0 ? Math.max(8, Math.round((fbReach / Math.max(totalReach, 1)) * 100)) : fbConnected ? 40 : 6,
+      pct: fbConnected ? 55 : 10,
       barCls: "bg-[#005C7A]",
     },
     {
@@ -135,10 +135,10 @@ export default function PrizmaAnalyticsPage({
       {/* Top 4 KPI Cards (Real Meta / DB data) */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
         <article className="prizma-card p-5 flex flex-col justify-between gap-2">
-          <span className="text-xs font-semibold text-[#57423C]">Toplam Canlı Erişim</span>
+          <span className="text-xs font-semibold text-[#57423C]">Toplam Canlı Etkileşim</span>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-prizma-display text-2xl sm:text-3xl font-bold text-[#241916] tabular-nums">
-              {loading && !report ? "..." : totalReach.toLocaleString("tr-TR")}
+              {loading && !report ? "..." : totalEngagement.toLocaleString("tr-TR")}
             </span>
             <span className="font-mono text-xs text-[#166534]">
               {igConnected || fbConnected ? "Meta API" : "Bağlı değil"}
@@ -274,27 +274,25 @@ export default function PrizmaAnalyticsPage({
                 logs.slice(0, 10).map((log, i) => (
                   <tr key={log.id || i}>
                     <td className="py-3 pr-4 font-semibold text-[#241916]">
-                      {log.productName || log.packId}
+                      {log.message || log.packId || "Yayın Kaydı"}
                     </td>
                     <td className="py-3 px-4 capitalize text-[#57423C]">{log.platform || "all"}</td>
                     <td className="py-3 px-4">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                          log.success
+                          log.status === "published"
                             ? "bg-[#166534]/10 text-[#166534]"
                             : "bg-[#FFDAD6] text-[#BA1A1A]"
                         }`}
                       >
-                        {log.success ? "Başarılı" : log.error || "Hata"}
+                        {log.status === "published" ? "Başarılı" : "Hata"}
                       </span>
                     </td>
                     <td className="py-3 px-4 font-mono text-xs text-[#57423C] tabular-nums">
-                      {log.timestamp
-                        ? new Date(log.timestamp).toLocaleString("tr-TR")
-                        : "—"}
+                      {log.at ? new Date(log.at).toLocaleString("tr-TR") : "—"}
                     </td>
                     <td className="py-3 pl-4 text-right">
-                      {!log.success && log.packId && (
+                      {log.status !== "published" && log.packId && (
                         <button
                           type="button"
                           onClick={() => {

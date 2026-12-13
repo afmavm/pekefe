@@ -45,12 +45,18 @@ export interface RealAnalyticsReport {
       followersCount: number | null;
       mediaCount: number | null;
       statusMessage: string;
+      errorCode?: number;
+      errorSubcode?: number;
+      fbtraceId?: string;
     };
     facebook: {
       connected: boolean;
       pageName?: string;
       followersCount: number | null;
       statusMessage: string;
+      errorCode?: number;
+      errorSubcode?: number;
+      fbtraceId?: string;
     };
     whatsapp: {
       connected: boolean;
@@ -187,7 +193,12 @@ export async function fetchRealSocialAnalytics(): Promise<RealAnalyticsReport> {
         }
       } else {
         connections.instagram.statusMessage =
-          profileData?.error?.message || 'Instagram API yanıt vermedi (token veya izin kontrol edilmeli).';
+          profileData?.error?.error_user_msg ||
+          profileData?.error?.message ||
+          'Instagram API yanıt vermedi (token veya izin kontrol edilmeli).';
+        connections.instagram.errorCode = profileData?.error?.code;
+        connections.instagram.errorSubcode = profileData?.error?.error_subcode;
+        connections.instagram.fbtraceId = profileData?.error?.fbtrace_id;
       }
     } catch (err: any) {
       connections.instagram.statusMessage = `Instagram API bağlantı hatası: ${err?.message || 'Zaman aşımı'}`;
@@ -244,7 +255,12 @@ export async function fetchRealSocialAnalytics(): Promise<RealAnalyticsReport> {
         }
       } else {
         connections.facebook.statusMessage =
-          pageData?.error?.message || 'Facebook Sayfa API yanıt vermedi.';
+          pageData?.error?.error_user_msg ||
+          pageData?.error?.message ||
+          'Facebook Sayfa API yanıt vermedi.';
+        connections.facebook.errorCode = pageData?.error?.code;
+        connections.facebook.errorSubcode = pageData?.error?.error_subcode;
+        connections.facebook.fbtraceId = pageData?.error?.fbtrace_id;
       }
     } catch (err: any) {
       connections.facebook.statusMessage = `Facebook API bağlantı hatası: ${err?.message || 'Zaman aşımı'}`;

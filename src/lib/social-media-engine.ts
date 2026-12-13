@@ -21,6 +21,7 @@ import {
 } from '@/lib/platform-intelligence';
 import {
   evaluatePackReachAlgorithm,
+  getCommentKeywordFunnelForProduct,
   VIRAL_ALGORITHM_PROMPT_BLOCK,
   type ReachAlgorithmReport,
 } from '@/lib/social-reach-algorithm';
@@ -467,6 +468,7 @@ function buildTemplatePack(product: SocialProductInput): Omit<GeneratedSocialPac
       ? ['#pekefe', '#horis', '#ispirpeynirhelvasi', '#ispir', '#erzurum', '#kahvaltilik', '#yoreselurunler', '#dogallezzet', '#anadolumutfagi', '#katkisiz']
       : ['#pekefe', '#ispir', '#erzurum', '#yoreselurunler', '#dogallezzet', '#katkisiz', '#dutpekmezi', '#pestil', '#kome', '#dogalbeslenme', '#anadolumutfagi', '#gunpekmezi'];
 
+  const commentFunnel = getCommentKeywordFunnelForProduct(product.name, category);
   const igPostHook = hookHeadline;
   const igPostCaption = [
     igPostHook,
@@ -477,7 +479,7 @@ function buildTemplatePack(product: SocialProductInput): Omit<GeneratedSocialPac
     `🏔️ 2014'ten beri değişmeyen geleneksel ustalık`,
     `📦 Özenli ambalaj & Türkiye'nin her yerine hızlı kargo`,
     '',
-    `👇 Sizce gerçek yöresel lezzeti sıradan olandan ayıran ilk detay nedir? Yorumlarda buluşalım!`,
+    `💬 ${commentFunnel.ctaLine}`,
     `🔗 Ürünün hikayesini ve detaylarını incelemek için profildeki bağlantıya veya pekefe.com'a göz atın: ${productUrl}`,
   ]
     .filter((l) => l !== '')
@@ -540,9 +542,9 @@ function buildTemplatePack(product: SocialProductInput): Omit<GeneratedSocialPac
       reels: {
         hook0_3s: `"${hookHeadline}" (Yakın plan doku ve servis açılışı)`,
         body3_15s: `Erzurum İspir'in temiz dağ havasında, katkı ve koruyucu kullanmadan geleneksel yöntemlerle hazırlanıyor. ${cleanSummary.slice(0, 110)}`,
-        cta15_25s: `Bu eşsiz İspir lezzetinin tüm detaylarını keşfetmek için profildeki bağlantıya dokunun veya pekefe.com'u ziyaret edin!`,
+        cta15_25s: `${commentFunnel.ctaLine} Detaylar pekefe.com'da!`,
         visualDirection: '0-3sn: Yakın plan ürün dokusu / kesit · 3-10sn: Kavanoz/paket açılışı ve servis anı · 10-20sn: Sofrada sunum + PEKEFE logosu.',
-        caption: `${hookHeadline}\n\n${cleanSummary}\n\n🔗 Keşfet: ${productUrl}`,
+        caption: `${hookHeadline}\n\n${cleanSummary}\n\n💬 ${commentFunnel.ctaLine}\n🔗 Keşfet: ${productUrl}`,
         hashtags: [...baseHashtags.slice(0, 8), '#reels', '#keşfet', '#yoreseltatlar'],
       },
     },
@@ -762,10 +764,12 @@ export async function generateSocialPackForProduct(
     : product;
 
   const fallback = buildTemplatePack(boundProduct);
+  const commentFunnel = getCommentKeywordFunnelForProduct(boundProduct.name, fallback.productCategory);
   const brandBrain = retrieveBrandContext({
     taskType: 'copy',
     productName: boundProduct.name,
     productCategory: fallback.productCategory,
+    targetAudience,
     platforms: ['instagram', 'facebook', 'whatsapp', 'youtube', 'googleBusiness', 'tiktok', 'x', 'threads', 'pinterest', 'linkedin'],
   });
 
@@ -831,6 +835,9 @@ ZORUNLU 5 AŞAMALI METİN MİMARİSİ:
 5. CTA + BRAND SIGNATURE: Fiyat yazmadan (TL/₺ KESİNLİKLE YASAK) pekefe.com'a zarif yönlendirme.
 
 ${VIRAL_ALGORITHM_PROMPT_BLOCK}
+
+ÜRÜN ÖZEL YORUM ANAHTAR KELİMESİ: "${commentFunnel.keyword}" (${commentFunnel.leadMagnetTitle}).
+Instagram Post CTA / Reels kapanışında mutlaka buna benzer tek kelimelik yorum daveti kullan: "${commentFunnel.ctaLine}"
 
 ÖNEMLİ: Her platform için AYRI, o platformun kullanıcı davranışına uygun özgün metin üret; aynı açıklamayı platformlar arasında kopyalama!
 Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:

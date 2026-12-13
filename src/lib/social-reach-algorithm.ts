@@ -18,11 +18,61 @@ export interface ReachAlgorithmReport {
   evaluatedAt: string;
 }
 
+export interface CommentKeywordFunnelSpec {
+  keyword: string;
+  leadMagnetTitle: string;
+  ctaLine: string;
+}
+
+/**
+ * Ürün grubuna göre yüksek etkileşimli Instagram / Reels / TikTok yorum tetikleyici anahtar kelime döner.
+ */
+export function getCommentKeywordFunnelForProduct(
+  productName: string,
+  productCategory = ''
+): CommentKeywordFunnelSpec {
+  const probe = `${productName} ${productCategory}`.toLocaleLowerCase('tr-TR');
+  if (/fasulye|bakliyat/i.test(probe)) {
+    return {
+      keyword: 'TARİF',
+      leadMagnetTitle: 'İspir Şeker Fasulyesi kabuk atmayan pişirme kartı',
+      ctaLine: 'Kabuk atmayan geleneksel İspir fasulyesi pişirme rehberi için yoruma TARİF yazın, gönderelim.',
+    };
+  }
+  if (/pekmez/i.test(probe)) {
+    return {
+      keyword: 'PEKMEZ',
+      leadMagnetTitle: 'Dut Gün Pekmezi saklama & kahvaltı eşleştirme rehberi',
+      ctaLine: 'Güneş yoğunlaştırmalı pekmez saklama ve sofra eşleştirme rehberi için yoruma PEKMEZ yazın.',
+    };
+  }
+  if (/(pestil|köme|kome|muska|sarma)/i.test(probe)) {
+    return {
+      keyword: 'HASAT',
+      leadMagnetTitle: 'Keten hasavan dut hasadı & pestil/köme saklama kartı',
+      ctaLine: 'Keten hasavan hasadı ve taze saklama ipuçları için yoruma HASAT yazın.',
+    };
+  }
+  if (/(horis|hores|peynir|kaymak)/i.test(probe)) {
+    return {
+      keyword: 'SOFRA',
+      leadMagnetTitle: 'İspir kahvaltı sofrası & Horis ısıtma önerisi',
+      ctaLine: 'İspir kahvaltı sofrası hazırlama ve sunum rehberi için yoruma SOFRA yazın.',
+    };
+  }
+  return {
+    keyword: 'PEKEFE',
+    leadMagnetTitle: 'PEKEFE İspir seçki & tüketim rehberi',
+    ctaLine: 'Erzurum İspir ürün rehberimiz ve sofra önerileri için yoruma PEKEFE yazın.',
+  };
+}
+
 export const VIRAL_ALGORITHM_PROMPT_BLOCK = `
 2026 PLATFORM ERİŞİM & ALGORİTMA KURALLARI (BÜYÜK KİTLELERE ULAŞIM MİMARİSİ):
 1. INSTAGRAM FEED & REELS:
    - İlk 3 saniye (hook0_3s) mutlaka merak boşluğu, görsel zıtlık veya şaşırtıcı zanaat sorusu içermeli ("Koyu siyah pekmez neden yanık kokar?" gibi).
    - KAYDETME & DM PAYLAŞIM TETİKLEYİCİSİ: Açıklamanın ortasında okuyucunun "bunu kaydetmeliyim / eşime atmalıyım" diyeceği somut bir tüketim, eşleştirme veya saklama bilgisi ver (örn. seramik kaşık, keten bez kurutma, tahin oranı).
+   - YORUM TETİKLEYİCİ ANAHTAR KELİME HUNİSİ: IG Post ve Reels açıklamasının CTA bölümünde okuyucuyu tek kelimelik yoruma davet et (örn. "Pişirme rehberi için yoruma TARİF yaz", "Sofra eşleştirme notları için yoruma PEKMEZ yaz", "Hasat hikâyesi için yoruma HASAT yaz"). Yorum sayısı Instagram keşfet algoritmasının en güçlü sinyalidir.
    - 5–8 arası hedefli hashtag kullan (geniş + niş Erzurum/İspir + marka).
 2. X (TWITTER):
    - DİKKAT: Flood'un 1. tweetinde (singlePost / thread[0]) KESİNLİKLE harici web linki (http/https/pekefe.com) BULUNMAMALIDIR; X algoritması dış linkli ilk tweetlerin erişimini kısıtlar. Link yalnızca son tweette (3/3) verilmelidir!
@@ -65,19 +115,28 @@ export function evaluatePackReachAlgorithm(
   if (reelsHook.length >= 18) hookScore += 4;
   hookScore = Math.min(25, hookScore);
 
-  // 2. Save & DM Share Trigger (max 25)
-  let saveScore = 8;
+  const tips: string[] = [];
+
+  // 2. Save & DM Share Trigger + Comment-Keyword Funnel (max 25)
+  let saveScore = 7;
   const saveSignals = /(tahin|kaşık|seramik|ahşap|sakla|serin|güneş|keten|hasavan|kahvaltı|tarif|nasıl|püf|nedir)/i;
-  if (saveSignals.test(igCaption)) saveScore += 9;
+  const commentFunnelSignals = /(yoruma\s+[A-ZÇĞİÖŞÜ]{3,16}\s+yaz|yorumlara\s+[A-ZÇĞİÖŞÜ]{3,16}\s+yaz|yoruma\s+yaz)/i;
+  const igCtaText = String(pack?.instagram?.post?.cta || '').trim();
+  const reelsCapText = String(pack?.instagram?.reels?.caption || '').trim();
+  if (saveSignals.test(igCaption)) saveScore += 7;
+  if (commentFunnelSignals.test(`${igCaption} ${igCtaText} ${reelsCapText}`)) {
+    saveScore += 4;
+  } else {
+    tips.push('Instagram açıklamasına tek kelimelik yorum çağrısı ekleyin (örn. "Yoruma TARİF / PEKMEZ / HASAT yazın").');
+  }
   if (igCaption.length >= 160 && igCaption.length <= 950) saveScore += 4;
   if (Array.isArray(pack?.instagram?.story?.slides) && pack.instagram.story.slides.length >= 3) {
-    saveScore += 4;
+    saveScore += 3;
   }
   saveScore = Math.min(25, saveScore);
 
   // 3. Platform Compliance (max 25)
   let platScore = 5;
-  const tips: string[] = [];
   if (igTags.length >= 4 && igTags.length <= 10) {
     platScore += 5;
   } else {

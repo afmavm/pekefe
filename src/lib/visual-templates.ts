@@ -6,6 +6,7 @@
 export type VisualTemplateId =
   | 'premium-product-post'
   | 'product-carousel'
+  | 'checklist-reel-card'
   | 'brand-story'
   | 'ispir-heritage'
   | 'traditional-production'
@@ -32,7 +33,7 @@ export interface VisualTemplateSpec {
   defaultEyebrow: string;
   defaultCta: string;
   maxHeadlineWords?: number;
-  layoutKind: 'portrait-card' | 'story-vertical' | 'landscape-split' | 'youtube-thumb' | 'pinterest-vertical';
+  layoutKind: 'portrait-card' | 'checklist-card' | 'story-vertical' | 'landscape-split' | 'youtube-thumb' | 'pinterest-vertical';
   description: string;
 }
 
@@ -62,6 +63,19 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     defaultCta: 'Detaylar için kaydır →',
     layoutKind: 'portrait-card',
     description: 'Çok slaytlı ürün hikâyesi ve fark anlatımı için düzenli karusel şablonu.',
+  },
+  {
+    id: 'checklist-reel-card',
+    name: 'Checklist Progress Card',
+    turkishName: '7 Noktalı Bilgi & İtiraz Kartı',
+    platform: 'Instagram Carousel / Reels',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: '1 · GERÇEK İSPİR REHBERİ',
+    defaultCta: 'Kaydet & Yoruma Anahtar Kelimeyi Yaz →',
+    layoutKind: 'checklist-card',
+    description: 'Üstte 7 noktalı ilerleme çubuğu, tek soru kancası, 3 onaylı check-list maddesi ve yorum CTA’sı.',
   },
   {
     id: 'brand-story',

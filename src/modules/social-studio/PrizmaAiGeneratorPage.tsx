@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, Loader2, Maximize2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
+import SocialVisualTemplatesStudio from "@/components/admin/SocialVisualTemplatesStudio";
 import { PrizmaPageId } from "./types";
 
 interface PrizmaAiGeneratorPageProps {
@@ -163,6 +164,13 @@ export default function PrizmaAiGeneratorPage({
           downloadName: `pekefe-ig-post.png`,
         },
         {
+          key: "card-checklist-reel",
+          title: `${activePack.productName} • 7 Noktalı Bilgi Kartı`,
+          ratio: "4:5",
+          url: `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&v=0`,
+          downloadName: `pekefe-7-nokta-bilgi-karti.png`,
+        },
+        {
           key: "card-ig-story",
           title: `${activePack.productName} • Story / Shorts`,
           ratio: "9:16",
@@ -185,7 +193,7 @@ export default function PrizmaAiGeneratorPage({
         }
       );
     }
-    return items.slice(0, 6);
+    return items.slice(0, 8);
   }, [activePack]);
 
   const handleGenerate = async () => {
@@ -589,6 +597,12 @@ export default function PrizmaAiGeneratorPage({
           )}
         </div>
       </section>
+
+      {mode !== "text" && activePack && (
+        <section className="pt-2">
+          <SocialVisualTemplatesStudio pack={activePack} />
+        </section>
+      )}
     </div>
   );
 }

@@ -62,7 +62,7 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
         <div>
           <h3 className="text-sm font-black text-[#493326] flex items-center gap-2">
             <LayoutTemplate className="w-4 h-4 text-[#C58B32]" />
-            16 Profesyonel Düzenlenebilir Tasarım Şablonu (Visual Brand Book)
+            {PEKEFE_VISUAL_TEMPLATES.length} Profesyonel Düzenlenebilir Tasarım Şablonu (Visual Brand Book)
           </h3>
           <p className="text-xs text-slate-500">
             Fiyatsız, Türkçe karakter destekli, gerçek ürün fotoğrafı öncelikli şablon stüdyosu.

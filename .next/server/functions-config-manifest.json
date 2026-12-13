@@ -10,6 +10,7 @@
         }
       ]
     },
+    "/api/admin/social-media/brand-bundle": {},
     "/api/social-media/ai-visual": {},
     "/api/social-media/visual": {}
   }

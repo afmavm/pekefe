@@ -1388,6 +1388,12 @@
       "namedRegex": "^/api/admin/social\\-media/analytics(?:/)?$"
     },
     {
+      "page": "/api/admin/social-media/brand-bundle",
+      "regex": "^/api/admin/social\\-media/brand\\-bundle(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/social\\-media/brand\\-bundle(?:/)?$"
+    },
+    {
       "page": "/api/admin/social-media/product-truth",
       "regex": "^/api/admin/social\\-media/product\\-truth(?:/)?$",
       "routeKeys": {},

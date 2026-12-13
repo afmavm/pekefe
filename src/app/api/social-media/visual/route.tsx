@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSocialMediaConfig, GeneratedSocialPack } from '@/lib/social-media-engine';
 import { getVisualTemplateSpec, type VisualTemplateSpec } from '@/lib/visual-templates';
+import { getCommentKeywordFunnelForProduct } from '@/lib/social-reach-algorithm';
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
@@ -599,6 +600,134 @@ async function renderVisualPng(
     .toBuffer();
 }
 
+async function renderChecklistCardPng(
+  pack: GeneratedSocialPack,
+  template: VisualTemplateSpec,
+  variantIndex: number,
+  overrides: VisualOverrides,
+  activeDot = 1
+): Promise<Buffer> {
+  const { width, height } = template; // 1080 x 1350
+  const theme = THEMES[variantIndex % THEMES.length];
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+
+  const headline = stripPricesFromText(
+    overrides.headline ||
+      pack.contentIntelligence?.hook ||
+      pack.instagram?.post?.hook ||
+      pack.productName
+  );
+  const eyebrow = escapeXml(overrides.eyebrow || template.defaultEyebrow).toUpperCase();
+  const cta = escapeXml(overrides.cta || `Yoruma "${commentFunnel.keyword}" yaz, rehberi gönderelim`);
+
+  // 3 kısa check-list maddesi: "|" veya ";" ile verilmişse onu al, yoksa pack'in doğrulanmış maddelerinden kur
+  const rawSubtitle = stripPricesFromText(overrides.subtitle || '');
+  let checklistItems: string[] = [];
+  if (rawSubtitle.includes('|') || rawSubtitle.includes(';')) {
+    checklistItems = rawSubtitle
+      .split(/[|;]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 3);
+  } else if (rawSubtitle) {
+    checklistItems = [
+      rawSubtitle,
+      'Erzurum İspir geleneksel üretim standardı',
+      '%100 katkısız · ilave şeker ve koruyucu yok',
+    ];
+  } else {
+    const proofClean = stripPricesFromText(pack.contentIntelligence?.proof || '').split('.')[0]?.trim();
+    const valueClean = stripPricesFromText(pack.contentIntelligence?.value || '').split('.')[0]?.trim();
+    checklistItems = [
+      proofClean || `${pack.productName} · İspir köken garantisi`,
+      valueClean || 'İlave şeker ve yapay katkı içermeyen gerçek üretim',
+      'Korumalı özel ambalajla İspir’den doğrudan gönderim',
+    ];
+  }
+
+  const clampedDot = Math.max(1, Math.min(7, activeDot));
+  const dotsSvg = [1, 2, 3, 4, 5, 6, 7]
+    .map((dotNo) => {
+      const cx = 812 + (dotNo - 1) * 32;
+      const active = dotNo === clampedDot;
+      return `<circle cx="${cx}" cy="92" r="${active ? 10 : 6}" fill="${
+        active ? theme.accentBg : theme.hairline
+      }"/>`;
+    })
+    .join('');
+
+  const headLines = wrapLines(headline, 26, 2);
+  const imgBox = { x: 616, y: 544, w: 392, h: 492, r: 28 };
+
+  const rowsSvg = checklistItems
+    .slice(0, 3)
+    .map((item, idx) => {
+      const rowY = 560 + idx * 164;
+      const lines = wrapLines(item, 24, 3);
+      return `
+        <rect x="72" y="${rowY}" width="510" height="142" rx="22" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+        <circle cx="114" cy="${rowY + 46}" r="18" fill="${theme.accentBg}"/>
+        <path d="M105 ${rowY + 46} L111 ${rowY + 52} L124 ${rowY + 39}" stroke="${theme.accentText}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        ${renderMultilineSvgText(lines, 148, rowY + 46, 30, 22, theme.titleColor, 700, 'start')}
+      `;
+    })
+    .join('');
+
+  const svgOverlay = `
+    <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${theme.bgStart}"/>
+          <stop offset="52%" stop-color="${theme.bgMid}"/>
+          <stop offset="100%" stop-color="${theme.bgEnd}"/>
+        </linearGradient>
+      </defs>
+      <rect width="${width}" height="${height}" fill="url(#bg)"/>
+      <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="36" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
+
+      <!-- Eyebrow pill + 7-Dot Reel Progress Indicator -->
+      <rect x="72" y="66" width="520" height="52" rx="26" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+      <text x="332" y="99" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.8">${eyebrow}</text>
+      ${dotsSvg}
+
+      <!-- Bold Question / Hook Card -->
+      <rect x="72" y="156" width="936" height="338" rx="30" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+      <rect x="104" y="190" width="8" height="270" rx="4" fill="${theme.accentBg}"/>
+      <text x="134" y="220" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="900" fill="${theme.footerText}" letter-spacing="2">${escapeXml(pack.productName.toUpperCase().slice(0, 42))}</text>
+      ${renderMultilineSvgText(headLines, 134, 294, 58, 44, theme.titleColor, 900, 'start')}
+      <text x="134" y="440" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" fill="${theme.subColor}">Kaydet &amp; 3 Temel Gerçeği İncele</text>
+
+      <!-- 3 Checklist Cards (Left) -->
+      ${rowsSvg}
+
+      <!-- Product Photo Frame (Right) -->
+      <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
+
+      <!-- Comment-Keyword Lead Magnet CTA Pill -->
+      <rect x="72" y="1090" width="936" height="96" rx="24" fill="${theme.ctaBg}"/>
+      <text x="540" y="1147" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="${theme.ctaText}" text-anchor="middle">${cta}</text>
+
+      <!-- Footer -->
+      ${showLogo ? `<text x="72" y="1266" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" fill="${theme.footerText}" letter-spacing="4">PEKEFE · İSPİR 2014</text>` : ''}
+      <text x="1008" y="1266" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="${theme.footerText}" text-anchor="end">www.pekefe.com</text>
+    </svg>`;
+
+  const composites: sharp.OverlayOptions[] = [];
+  if (rawImgBuf) {
+    try {
+      const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
+      composites.push({ input: roundedImg, left: imgBox.x, top: imgBox.y });
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 async function renderTemplateSpecialPng(
   pack: GeneratedSocialPack,
   template: VisualTemplateSpec,
@@ -753,7 +882,12 @@ export async function GET(request: NextRequest) {
     let pngBuffer: Buffer;
     let fileTag = formatParam;
 
-    if (
+    if (templateSpec && templateSpec.layoutKind === 'checklist-card') {
+      const dotRaw = Number(searchParams.get('dot') || 1);
+      const activeDot = Number.isFinite(dotRaw) ? dotRaw : 1;
+      pngBuffer = await renderChecklistCardPng(effectivePack, templateSpec, variantIndex, overrides, activeDot);
+      fileTag = templateSpec.id as any;
+    } else if (
       templateSpec &&
       (templateSpec.layoutKind === 'youtube-thumb' || templateSpec.layoutKind === 'pinterest-vertical')
     ) {

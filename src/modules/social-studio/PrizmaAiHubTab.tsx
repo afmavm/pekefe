@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckCircle2, Copy, Cpu, Download, Layers, Sparkles } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, Copy, Cpu, Download, FileArchive, Layers, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 interface PrizmaAiHubTabProps {
@@ -114,13 +114,21 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
             <CheckCircle2 className="w-3.5 h-3.5" />
             {aiCapabilities?.hasGeminiKey ? "Canlı Gemini API Bağlı" : "Akıllı Şablon Modu"}
           </span>
+          <a
+            href="/api/admin/social-media/brand-bundle"
+            download="pekefe-brand-brain-11-dosya.zip"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] hover:bg-[#3f312c] text-white text-xs font-semibold shadow-xs transition"
+          >
+            <FileArchive className="w-3.5 h-3.5 text-[#C58B32]" />
+            11 Marka Dosyasını (.ZIP) İndir
+          </a>
           <button
             type="button"
             onClick={handleExportProjectKit}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold shadow-xs transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Marka &amp; AI Kiti İndir
+            Marka &amp; AI Kiti (.JSON)
           </button>
         </div>
       </div>
@@ -150,7 +158,7 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
             model: "Imagen 3 / FLUX.1",
             title: "PEKEFE Editöryal Ürün Görselleri",
             desc: "Açık kehribar dut pekmezi, keten bez sergi ve İspir yayla ışığı referanslarıyla 1:1, 4:5 ve 9:16 oranlarında özgün görseller oluşturur.",
-            status: "9 PNG Şablon + AI Sahne",
+            status: "17 PNG Şablon + AI Sahne",
           },
         ].map((card) => (
           <article key={card.title} className="prizma-card p-5 flex flex-col justify-between gap-4">
@@ -404,6 +412,60 @@ YouTube Anahtar Kelimeleri: ${ytTags}`;
           </div>
         </aside>
       </div>
+
+      {/* 4. Taşınabilir 11 Brand Brain .MD Paketi */}
+      {Array.isArray(brandBrain?.documents) && brandBrain.documents.length > 0 && (
+        <section className="prizma-card p-5 sm:p-6 space-y-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DEC0B8]/40">
+            <div>
+              <h3 className="text-base font-bold text-[#241916] flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#973311]" />
+                Taşınabilir Brand Brain Katmanı ({brandBrain.documents.length} Marka Dosyası · .md)
+              </h3>
+              <p className="text-xs text-[#57423C]">
+                ChatGPT Projects, Claude Projects veya Google Gemini Gems&apos;e doğrudan yüklenebilir canlı hafıza dosyaları.
+              </p>
+            </div>
+            <a
+              href="/api/admin/social-media/brand-bundle"
+              download="pekefe-brand-brain-11-dosya.zip"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF1ED] hover:bg-[#FFE4DC] text-[#241916] border border-[#DEC0B8] text-xs font-semibold transition"
+            >
+              <FileArchive className="w-3.5 h-3.5 text-[#973311]" />
+              Tümünü Numaralı ZIP İndir
+            </a>
+          </header>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {brandBrain.documents.map((doc: any, idx: number) => (
+              <div
+                key={doc.key}
+                className="rounded-xl border border-[#DEC0B8]/60 bg-[#FFF8F6] p-3.5 space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono font-bold text-[#973311]">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      doc.exists
+                        ? "bg-[#166534]/10 text-[#166534]"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {doc.exists ? "Aktif" : "Eksik"}
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-[#241916] line-clamp-1">{doc.title}</p>
+                <p className="text-[10px] font-mono text-[#57423C] truncate">{doc.relativePath}</p>
+                <p className="text-[11px] text-[#57423C]">
+                  {Number(doc.charCount || 0).toLocaleString("tr-TR")} karakter
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

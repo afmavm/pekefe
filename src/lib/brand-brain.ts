@@ -17,6 +17,9 @@ export type BrandDocKey =
   | 'visualRules'
   | 'platformGuidelines'
   | 'guardrails'
+  | 'customerInsights'
+  | 'targetAudience'
+  | 'marketingStrategy'
   | 'changelog';
 
 export const BRAND_DOC_FILES: Record<BrandDocKey, { filename: string; title: string; relativePath: string }> = {
@@ -54,6 +57,21 @@ export const BRAND_DOC_FILES: Record<BrandDocKey, { filename: string; title: str
     filename: 'AI_CONTENT_GUARDRAILS.md',
     title: 'PEKEFE AI Content Guardrails',
     relativePath: 'docs/brand/AI_CONTENT_GUARDRAILS.md',
+  },
+  customerInsights: {
+    filename: 'CUSTOMER_INSIGHTS.md',
+    title: 'PEKEFE Customer Insights (İtirazlar & SSS)',
+    relativePath: 'docs/brand/CUSTOMER_INSIGHTS.md',
+  },
+  targetAudience: {
+    filename: 'TARGET_AUDIENCE_PERSONAS.md',
+    title: 'PEKEFE Target Audience Personas (Hedef Kitle)',
+    relativePath: 'docs/brand/TARGET_AUDIENCE_PERSONAS.md',
+  },
+  marketingStrategy: {
+    filename: 'MARKETING_STRATEGY_KPI.md',
+    title: 'PEKEFE Marketing Strategy & KPI',
+    relativePath: 'docs/brand/MARKETING_STRATEGY_KPI.md',
   },
   changelog: {
     filename: 'BRAND_CHANGELOG.md',
@@ -189,6 +207,13 @@ function extractMarkdownSection(markdown: string, matcher: RegExp, maxChars = 14
   return (matched || '').trim().slice(0, maxChars);
 }
 
+function extractSubSection(markdown: string, matcher: RegExp, maxChars = 1100): string {
+  if (!markdown) return '';
+  const sections = markdown.split(/\n(?=###?\s)/);
+  const matched = sections.find((sec) => matcher.test(sec.split('\n')[0] || ''));
+  return (matched || '').trim().slice(0, maxChars);
+}
+
 /**
  * Görev bağlamına göre (ürün adı, içerik stratejisi, hedef platformlar, görsel/metin modu)
  * YALNIZCA ilgili marka kurallarını toplayıp kompakt bir AI bilgi bağlamı oluşturur.
@@ -198,6 +223,7 @@ export function retrieveBrandContext(params: {
   productName?: string;
   productCategory?: string;
   platforms?: string[];
+  targetAudience?: string;
 }): {
   palette: typeof PEKEFE_VISUAL_PALETTE;
   typography: typeof PEKEFE_TYPOGRAPHY;
@@ -215,9 +241,45 @@ export function retrieveBrandContext(params: {
   chunks.push(`[AI GUARDRAILS — KESİN YASAKLAR]\n${guardrails.slice(0, 1200)}`);
 
   if (params.taskType === 'copy' || params.taskType === 'audit') {
-    sourcesUsed.push('writingRules');
+    sourcesUsed.push('writingRules', 'customerInsights', 'targetAudience', 'marketingStrategy');
     const writing = loadBrandDocument('writingRules').content;
+    const insights = loadBrandDocument('customerInsights').content;
+    const audienceDoc = loadBrandDocument('targetAudience').content;
+    const strategyDoc = loadBrandDocument('marketingStrategy').content;
+
     chunks.push(`[METİN ANAYASASI]\n${writing.slice(0, 1100)}`);
+
+    const probe = `${params.productName || ''} ${params.productCategory || ''}`.toLocaleLowerCase('tr-TR');
+    let insightMatcher: RegExp = /kargo,\s*paketleme/i;
+    if (/pekmez/i.test(probe)) insightMatcher = /dut\s*gün\s*pekmezi/i;
+    else if (/(pestil|köme|kome|muska|sarma)/i.test(probe)) insightMatcher = /yaprak\s*dut\s*pestili/i;
+    else if (/fasulye/i.test(probe)) insightMatcher = /şeker\s*fasulyesi/i;
+    else if (/(horis|hores|kaymak|peynir)/i.test(probe)) insightMatcher = /horis.*kaymak/i;
+
+    const matchedInsight = extractSubSection(insights, insightMatcher, 1000);
+    const generalInsight = extractSubSection(insights, /kargo,\s*paketleme/i, 450);
+    if (matchedInsight || insights) {
+      chunks.push(
+        `[MÜŞTERİ İÇGÖRÜLERİ & İTİRAZ ÇÖZÜMLERİ]\n${matchedInsight || insights.slice(0, 950)}${
+          generalInsight && matchedInsight !== generalInsight ? `\n\n${generalInsight}` : ''
+        }`
+      );
+    }
+
+    const audProbe = String(params.targetAudience || '').toLocaleLowerCase('tr-TR');
+    let audMatcher: RegExp = /segment\s*a/i;
+    if (/(b2b|toptan|şarküteri|otel|restoran|bayi|kurumsal)/i.test(audProbe)) audMatcher = /segment\s*d/i;
+    else if (/(hediye|gurme|misafir|özel\s*gün)/i.test(audProbe)) audMatcher = /segment\s*b/i;
+    else if (/(memleket|erzurum|ispir|yöresel)/i.test(audProbe)) audMatcher = /segment\s*c/i;
+    const matchedAudience = extractMarkdownSection(audienceDoc, audMatcher, 850);
+    if (matchedAudience || audienceDoc) {
+      chunks.push(`[HEDEF KİTLE PERSONASI]\n${matchedAudience || audienceDoc.slice(0, 850)}`);
+    }
+
+    const funnelSection = extractMarkdownSection(strategyDoc, /yorum\s*tetiklemeli/i, 850);
+    if (funnelSection || strategyDoc) {
+      chunks.push(`[PAZARLAMA STRATEJİSİ & YORUM HUNİSİ]\n${funnelSection || strategyDoc.slice(0, 850)}`);
+    }
   }
 
   if (params.taskType === 'visual' || params.taskType === 'audit') {

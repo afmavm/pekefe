@@ -103,7 +103,7 @@ async function buildEnrichedPrompt(params: {
 
   const apiKey = process.env.GEMINI_API_KEY || '';
   if (apiKey) {
-    const promptModels = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+    const promptModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
     for (const modelName of promptModels) {
       try {
         const res = await fetch(
@@ -141,7 +141,8 @@ async function buildEnrichedPrompt(params: {
 }
 
 async function generateWithGoogleGemini(
-  prompt: string
+  prompt: string,
+  aspectRatio?: string
 ): Promise<{ buffer: Buffer; provider: 'google-gemini' | 'google-imagen' } | null> {
   const apiKey = process.env.GEMINI_API_KEY || '';
   if (!apiKey) return null;
@@ -150,7 +151,6 @@ async function generateWithGoogleGemini(
   const imageModels = [
     'gemini-2.5-flash-image',
     'gemini-2.0-flash-exp-image-generation',
-    'gemini-3.1-flash-image',
   ];
 
   for (const modelName of imageModels) {
@@ -191,7 +191,8 @@ async function generateWithGoogleGemini(
     }
   }
 
-  // 2. Google Imagen 3/4 predict endpoint fallback
+  // 2. Google Imagen 3/4 predict endpoint fallback (supports native aspect ratios)
+  const imagenRatio = aspectRatio === '4:5' ? '3:4' : aspectRatio === '1.91:1' ? '16:9' : aspectRatio || '1:1';
   const imagenModels = ['imagen-3.0-generate-002', 'imagen-4.0-fast-generate-001'];
   for (const imagenModel of imagenModels) {
     try {
@@ -205,7 +206,7 @@ async function generateWithGoogleGemini(
           signal: controller.signal,
           body: JSON.stringify({
             instances: [{ prompt }],
-            parameters: { sampleCount: 1 },
+            parameters: { sampleCount: 1, aspectRatio: imagenRatio },
           }),
         }
       );
@@ -478,7 +479,7 @@ export async function POST(request: NextRequest) {
     let usedProvider: 'google-gemini' | 'google-imagen' | 'flux-free' = 'flux-free';
 
     if (engine === 'auto' || engine === 'google') {
-      const googleRes = await generateWithGoogleGemini(finalPrompt);
+      const googleRes = await generateWithGoogleGemini(finalPrompt, spec.aspect);
       if (googleRes) {
         rawImageBuffer = googleRes.buffer;
         usedProvider = googleRes.provider;

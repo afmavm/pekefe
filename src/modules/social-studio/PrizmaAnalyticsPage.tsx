@@ -6,7 +6,10 @@ import { toast } from "sonner";
 
 interface PrizmaAnalyticsPageProps {
   packs: any[];
-  onPublishTarget: (packId: string, target: "instagram" | "facebook" | "all") => Promise<void> | void;
+  onPublishTarget: (
+    packId: string,
+    target: "instagramPost" | "instagramStory" | "facebookPost" | "whatsapp" | "youtube" | "googleBusiness" | "all"
+  ) => Promise<void> | void;
   publishingKey: string | null;
 }
 
@@ -224,7 +227,7 @@ export default function PrizmaAnalyticsPage({
                 <img
                   src={`/api/social-media/visual?packId=${encodeURIComponent(pk.id)}&format=ig-post&v=0`}
                   alt={pk.productName}
-                  className="w-14 h-14 rounded-lg object-cover shrink-0 bg-white"
+                  className="w-14 h-16 rounded-lg object-contain shrink-0 bg-white p-0.5"
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#241916] truncate">{pk.productName}</p>
@@ -294,7 +297,18 @@ export default function PrizmaAnalyticsPage({
                       {!log.success && log.packId && (
                         <button
                           type="button"
-                          onClick={() => onPublishTarget(log.packId, log.platform || "all")}
+                          onClick={() => {
+                            const tgt =
+                              log.platform === "instagramPost" ||
+                              log.platform === "instagramStory" ||
+                              log.platform === "facebookPost" ||
+                              log.platform === "whatsapp" ||
+                              log.platform === "youtube" ||
+                              log.platform === "googleBusiness"
+                                ? log.platform
+                                : "all";
+                            onPublishTarget(log.packId, tgt);
+                          }}
                           disabled={publishingKey === `${log.packId}:${log.platform || "all"}`}
                           className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFF1ED] text-[#973311] text-xs font-semibold cursor-pointer"
                         >

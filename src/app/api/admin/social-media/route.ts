@@ -11,6 +11,7 @@ import {
 } from '@/lib/social-media-engine';
 import { PLATFORM_CAPABILITIES } from '@/lib/platform-intelligence';
 import { PEKEFE_VISUAL_TEMPLATES } from '@/lib/visual-templates';
+import { evaluatePackReachAlgorithm } from '@/lib/social-reach-algorithm';
 import {
   HARD_FORBIDDEN_PATTERNS,
   listAllBrandDocuments,
@@ -35,7 +36,10 @@ export async function GET() {
       getPublishedProductsServer().catch(() => []),
     ]);
 
-    const packs = config.packs || [];
+    const packs = (config.packs || []).map((p) => ({
+      ...p,
+      algorithmReport: p.algorithmReport || evaluatePackReachAlgorithm(p, p.guardrailAudit),
+    }));
     const dashboardMetrics = {
       total: packs.length,
       draft: packs.filter((p) => !p.approvalStatus || p.approvalStatus === 'DRAFT' || p.approvalStatus === 'AI_GENERATED').length,
@@ -49,10 +53,10 @@ export async function GET() {
     return NextResponse.json({
       aiCapabilities: {
         hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
-        textModel: 'Google Gemini Flash-Lite (Aktif)',
+        textModel: 'Google Gemini 2.5 Pro + 2.5 Flash (Aktif)',
         imageEngines: Boolean(process.env.GEMINI_API_KEY)
-          ? ['Google Gemini 3.x / Imagen AI', 'FLUX.1 (Ücretsiz AI)', 'PEKEFE Editorial Stüdyo']
-          : ['FLUX.1 (Ücretsiz AI)', 'PEKEFE Editorial Stüdyo'],
+          ? ['Google Gemini 2.5 Flash Image', 'Google Imagen 3 / 4', 'FLUX.1 AI', 'PEKEFE 5-Tema Stüdyo']
+          : ['FLUX.1 AI', 'PEKEFE 5-Tema Stüdyo'],
       },
       dashboardMetrics,
       brandBrain: {
@@ -96,7 +100,7 @@ export async function GET() {
         },
         universalWebhookUrl: config.universalWebhookUrl,
       },
-      packs: config.packs || [],
+      packs,
       products: (products || []).map((p: any) => ({
         id: String(p.id),
         name: String(p.name || ''),

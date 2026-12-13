@@ -5,9 +5,12 @@ import {
   ArrowRight,
   CheckCircle2,
   Cpu,
+  Flame,
   Loader2,
   Megaphone,
   Send,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -27,21 +30,26 @@ interface PrizmaContentStudioPageProps {
   onChangeCustomBrief: (val: string) => void;
   onGenerate: () => void;
   generating: boolean;
-  onPublishTarget: (packId: string, target: "instagram" | "facebook" | "all") => Promise<void> | void;
+  onPublishTarget: (
+    packId: string,
+    target: "instagramPost" | "instagramStory" | "facebookPost" | "whatsapp" | "youtube" | "googleBusiness" | "all"
+  ) => Promise<void> | void;
   publishingKey: string | null;
   onDeletePack: (packId: string) => Promise<void> | void;
   onSavePackPatch: (packId: string, patch: any) => Promise<void>;
   onNavigatePage: (page: PrizmaPageId) => void;
+  aiCapabilities?: any;
 }
 
 const TONE_OPTIONS: Array<{
-  id: "heritage" | "ugc" | "luxury" | "promo";
+  id: "viral" | "heritage" | "ugc" | "luxury" | "promo";
   label: string;
 }> = [
+  { id: "viral", label: "Keşfet & Kanca (Viral)" },
   { id: "heritage", label: "Zanaat & Hikâye" },
   { id: "ugc", label: "Sofra & Samimi" },
   { id: "luxury", label: "Şeffaf Üretim" },
-  { id: "promo", label: "Kampanya Odaklı" },
+  { id: "promo", label: "Sezon & Hasat" },
 ];
 
 export default function PrizmaContentStudioPage({
@@ -62,8 +70,10 @@ export default function PrizmaContentStudioPage({
   onDeletePack,
   onSavePackPatch,
   onNavigatePage,
+  aiCapabilities,
 }: PrizmaContentStudioPageProps) {
   const [packQuery, setPackQuery] = useState("");
+  const [showAlgoDetails, setShowAlgoDetails] = useState(true);
 
   const filteredPacks = (packs || []).filter((pk) =>
     !packQuery.trim()
@@ -71,21 +81,30 @@ export default function PrizmaContentStudioPage({
       : String(pk.productName || "").toLowerCase().includes(packQuery.toLowerCase())
   );
 
+  const algo = activePack?.algorithmReport;
+  const guardrail = activePack?.guardrailAudit;
+
   return (
     <div className="space-y-8">
-      {/* Page Hero + Prompt Workbench Card (Stitch Desktop & Mobile Spec) */}
+      {/* Page Hero + Prompt Workbench Card */}
       <section aria-labelledby="studio-heading" className="space-y-5">
-        <div className="max-w-3xl space-y-2">
-          <h1
-            id="studio-heading"
-            className="text-3xl sm:text-[40px] font-bold text-[#241916] leading-tight"
-          >
-            PEKEFE için çok kanallı içerik stüdyosu
-          </h1>
-          <p className="text-sm sm:text-base text-[#57423C] leading-relaxed max-w-prose">
-            pekefe.com ürün özetinizi seçin; Prizma, İspir Dut Gün Pekmezi, Yaprak Dut Pestili ve
-            tüm yöresel ürünleriniz için dört platforma hazır içerikler üretsin.
-          </p>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="max-w-3xl space-y-2">
+            <h1
+              id="studio-heading"
+              className="text-3xl sm:text-[40px] font-bold text-[#241916] leading-tight"
+            >
+              PEKEFE için çok kanallı içerik stüdyosu
+            </h1>
+            <p className="text-sm sm:text-base text-[#57423C] leading-relaxed max-w-prose">
+              pekefe.com ürün özetinizi seçin; Google Gemini 2.5 Pro + Flash, Marka Anayasası
+              denetimi ve 2026 erişim algoritmasıyla tüm kanallara tam görünür içerik üretsin.
+            </p>
+          </div>
+          <span className="self-start lg:self-end inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#DEC0B8]/60 text-xs font-semibold text-[#241916]">
+            <Sparkles className="w-3.5 h-3.5 text-[#973311]" />
+            {aiCapabilities?.textModel || "Google Gemini 2.5 Pro + 2.5 Flash"}
+          </span>
         </div>
 
         {/* Prompt Workbench Card */}
@@ -110,7 +129,7 @@ export default function PrizmaContentStudioPage({
 
             <div className="lg:col-span-5 space-y-1.5">
               <label className="block text-xs font-semibold text-[#241916]">
-                Kampanya fikri veya ürün vurgusu
+                Kampanya fikri veya ürün vurgusu (Fiyatsız Marka Dili)
               </label>
               <input
                 type="text"
@@ -133,33 +152,30 @@ export default function PrizmaContentStudioPage({
                 ) : (
                   <Sparkles className="w-4 h-4" />
                 )}
-                <span>{generating ? "Üretiliyor..." : "4 Platform İçin Üret"}</span>
+                <span>{generating ? "Üretiliyor..." : "Tüm Kanallar İçin Üret"}</span>
               </button>
             </div>
           </div>
 
-          {/* Tone Pills & Live Status */}
+          {/* Tone Pills & Status */}
           <div className="pt-3 border-t border-[#DEC0B8]/40 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-[#57423C]">İçerik Tonu:</span>
               <div className="flex flex-wrap items-center gap-1.5">
-                {TONE_OPTIONS.map((t) => {
-                  const active = selectedTone === t.id || (t.id === "heritage" && selectedTone === "viral");
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => onSelectTone(t.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                        active
-                          ? "bg-[#973311] text-white"
-                          : "bg-[#FFF1ED] text-[#57423C] hover:text-[#241916]"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  );
-                })}
+                {TONE_OPTIONS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onSelectTone(t.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                      selectedTone === t.id
+                        ? "bg-[#973311] text-white"
+                        : "bg-[#FFF1ED] text-[#57423C] hover:text-[#241916]"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -167,14 +183,14 @@ export default function PrizmaContentStudioPage({
               <CheckCircle2 className="w-4 h-4 text-[#166534]" />
               <span>
                 {activePack
-                  ? `${activePack.productName} için taslaklar hazır`
+                  ? `${activePack.productName} · ${activePack.modelUsed || "Akıllı Motor"}`
                   : "Ürünü seçip içerik üretin"}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Quick-Access Studio Modules (Matches Stitch chips) */}
+        {/* Quick-Access Studio Modules */}
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
@@ -192,7 +208,7 @@ export default function PrizmaContentStudioPage({
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#241916] shadow-[0_2px_8px_rgba(36,25,22,0.04)] border border-[#DEC0B8]/50 hover:bg-[#FFF1ED] text-xs font-semibold transition cursor-pointer"
           >
             <Cpu className="w-4 h-4 text-[#973311]" />
-            <span>Yapay Zeka Asistanları &amp; Antigravity</span>
+            <span>Yapay Zeka Asistanları &amp; Anayasa</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#57423C]" />
           </button>
 
@@ -208,13 +224,97 @@ export default function PrizmaContentStudioPage({
               ) : (
                 <Send className="w-3.5 h-3.5" />
               )}
-              <span>Tüm Kanallara Gönder</span>
+              <span>Tüm Bağlı Kanallara Yayınla</span>
             </button>
           )}
         </div>
       </section>
 
-      {/* Active Pack Switcher Strip (DB'deki kayıtlı paketler) */}
+      {/* Viral Erişim Algoritması + Marka Anayasası Scorecard */}
+      {activePack && algo && (
+        <section className="prizma-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#973311] text-white font-mono text-xs font-bold">
+                <Flame className="w-3.5 h-3.5" />
+                Erişim Algoritması: {algo.totalScore} / 100
+              </span>
+              <span className="text-xs font-bold text-[#241916]">{algo.tierLabel}</span>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                  guardrail?.passed === false
+                    ? "bg-[#FFDAD6] text-[#BA1A1A]"
+                    : "bg-[#166534]/10 text-[#166534]"
+                }`}
+              >
+                {guardrail?.passed === false ? (
+                  <>
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    Anayasa Engeli ({guardrail.blockCount})
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Marka Anayasası Tam Uyumlu ({guardrail?.score ?? 100}/100)
+                  </>
+                )}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAlgoDetails((v) => !v)}
+              className="text-xs font-semibold text-[#973311] hover:underline cursor-pointer"
+            >
+              {showAlgoDetails ? "Detayı Gizle" : "Algoritma Analizini Göster"}
+            </button>
+          </div>
+
+          {showAlgoDetails && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-[#DEC0B8]/40">
+              <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(algo.metrics || []).map((m: any) => (
+                  <div key={m.key} className="rounded-xl bg-[#FFF8F6] border border-[#DEC0B8]/50 p-3 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span className="text-[#57423C]">{m.label}</span>
+                      <span className="font-mono text-[#241916]">
+                        {m.score}/{m.max}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[#FFE9E4] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#973311]"
+                        style={{ width: `${Math.round((m.score / m.max) * 100)}%` }}
+                      />
+                    </div>
+                    <p className="text-[10px] text-[#57423C] leading-snug">{m.note}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="lg:col-span-5 rounded-xl bg-[#FFF1ED] p-3.5 space-y-1.5 text-xs">
+                <span className="font-bold text-[#973311] block">
+                  Kitle Büyütme &amp; Yayın Önerisi
+                </span>
+                <ul className="space-y-1 text-[#241916]">
+                  {(algo.actionableTips || []).map((tip: string, i: number) => (
+                    <li key={i} className="leading-snug">
+                      • {tip}
+                    </li>
+                  ))}
+                  {guardrail?.violations?.slice(0, 2).map((v: any, i: number) => (
+                    <li key={`v-${i}`} className="text-[#BA1A1A] font-semibold leading-snug">
+                      • [{v.field}] {v.message} {v.matchedText ? `("${v.matchedText}")` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Pack Switcher Strip */}
       {packs.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -268,7 +368,7 @@ export default function PrizmaContentStudioPage({
         </section>
       )}
 
-      {/* 4-Channel Editorial Grid */}
+      {/* Full-View Channel Cards */}
       {activePack ? (
         <PrizmaQuickGrid
           pack={activePack}
@@ -282,7 +382,7 @@ export default function PrizmaContentStudioPage({
         <div className="prizma-card p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-[#241916]">Henüz kayıtlı içerik paketi yok.</p>
           <p className="text-xs text-[#57423C]">
-            Yukarıdan bir PEKEFE ürünü seçip &ldquo;4 Platform İçin Üret&rdquo; butonuna tıklayın.
+            Yukarıdan bir PEKEFE ürünü seçip &ldquo;Tüm Kanallar İçin Üret&rdquo; butonuna tıklayın.
           </p>
         </div>
       )}

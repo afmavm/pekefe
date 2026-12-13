@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, Download, Loader2, Sparkles } from "lucide-react";
+import { Check, Copy, Download, Loader2, Maximize2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { PrizmaPageId } from "./types";
 
@@ -18,13 +18,17 @@ interface PrizmaAiGeneratorPageProps {
 
 type GenMode = "both" | "text" | "image";
 type TargetChannel = "Instagram" | "X" | "Facebook" | "YouTube";
-type VisualStyleId = "rustic-table" | "ispir-sunlight" | "minimal-cream";
+type VisualStyleId = "rustic-table" | "ispir-sunlight" | "minimal-cream" | "marble-studio" | "golden-cinematic";
 type AspectFormatId = "wa-card" | "ig-post" | "fb-post" | "ig-story";
+type VisualCompositionMode = "branded" | "scene-only";
+type GoogleAiEngine = "auto" | "google" | "flux";
 
 const STYLE_OPTIONS: Array<{ id: VisualStyleId; label: string }> = [
   { id: "rustic-table", label: "Anadolu Sofra" },
-  { id: "ispir-sunlight", label: "Hasat Belgeseli" },
+  { id: "ispir-sunlight", label: "İspir Gün Işığı" },
   { id: "minimal-cream", label: "Keten Bez Düz Çekim" },
+  { id: "marble-studio", label: "Traverten Podyum" },
+  { id: "golden-cinematic", label: "Altın Saat Belgeseli" },
 ];
 
 const RATIO_OPTIONS: Array<{ id: AspectFormatId; label: string }> = [
@@ -49,10 +53,13 @@ export default function PrizmaAiGeneratorPage({
   const [prompt, setPrompt] = useState(
     "İspir dağ güneşinde keten bez üzerinde kurutulmuş hakiki yaprak dut pestili ve geleneksel gün pekmezi. Doğal sofra ışığında katkısız üretimi vurgula."
   );
-  const [style, setStyle] = useState<VisualStyleId>("rustic-table");
+  const [style, setStyle] = useState<VisualStyleId>("ispir-sunlight");
   const [format, setFormat] = useState<AspectFormatId>("ig-post");
+  const [visualMode, setVisualMode] = useState<VisualCompositionMode>("branded");
+  const [engine, setEngine] = useState<GoogleAiEngine>("google");
   const [generatingVisual, setGeneratingVisual] = useState(false);
   const [selectedVisualKey, setSelectedVisualKey] = useState<string>("card-ig-post");
+  const [lightbox, setLightbox] = useState<{ url: string; title: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const variations = useMemo(() => {
@@ -61,19 +68,21 @@ export default function PrizmaAiGeneratorPage({
       return [
         {
           id: "var-1",
-          tag: "Açı 1 • Hasat & Zanaat",
+          tag: "Açı 1 • Hasat, Kanca & Kaydetme Metni",
           accent: "text-[#973311]",
-          copy: activePack.instagram?.post?.caption || "",
+          copy: [activePack.instagram?.post?.caption, ...(activePack.instagram?.post?.hashtags || [])].filter(Boolean).join("\n\n"),
         },
         {
           id: "var-2",
-          tag: "Açı 2 • Şeffaf Üretim & Reels",
+          tag: "Açı 2 • Reels 0–25 Sn Senaryo",
           accent: "text-[#005C7A]",
-          copy:
-            activePack.instagram?.reels?.script ||
-            activePack.facebook?.postText ||
-            activePack.whatsapp?.broadcastText ||
-            "",
+          copy: [
+            activePack.instagram?.reels?.hook0_3s ? `0–3 Sn Kanca: ${activePack.instagram.reels.hook0_3s}` : "",
+            activePack.instagram?.reels?.body3_15s ? `3–15 Sn: ${activePack.instagram.reels.body3_15s}` : "",
+            activePack.instagram?.reels?.cta15_25s ? `15–25 Sn CTA: ${activePack.instagram.reels.cta15_25s}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n\n") || activePack.facebook?.postText || "",
         },
       ];
     }
@@ -84,15 +93,15 @@ export default function PrizmaAiGeneratorPage({
       return [
         {
           id: "var-1",
-          tag: "Açı 1 • Tek Gönderi (≤ 280 krk)",
+          tag: "Açı 1 • Algoritma Dostu Açılış (Linksiz ≤ 280 krk)",
           accent: "text-[#973311]",
           copy: activePack.extendedPlatforms?.x?.singlePost || thread[0] || "",
         },
         {
           id: "var-2",
-          tag: "Açı 2 • Hikâye Flood Parçası",
+          tag: "Açı 2 • Tam Thread Akışı",
           accent: "text-[#005C7A]",
-          copy: thread.slice(0, 2).join("\n\n") || activePack.facebook?.postText || "",
+          copy: thread.join("\n\n") || activePack.facebook?.postText || "",
         },
       ];
     }
@@ -100,13 +109,13 @@ export default function PrizmaAiGeneratorPage({
       return [
         {
           id: "var-1",
-          tag: "Açı 1 • Topluluk & Sofra",
+          tag: "Açı 1 • Topluluk & Sofra Hikâyesi",
           accent: "text-[#973311]",
           copy: activePack.facebook?.postText || "",
         },
         {
           id: "var-2",
-          tag: "Açı 2 • Etkileşim Sorusu & CTA",
+          tag: "Açı 2 • Kanca + Yorum Tetikleyici Soru",
           accent: "text-[#005C7A]",
           copy: [activePack.facebook?.hook, activePack.facebook?.questionForEngagement]
             .filter(Boolean)
@@ -117,15 +126,17 @@ export default function PrizmaAiGeneratorPage({
     return [
       {
         id: "var-1",
-        tag: "Açı 1 • Shorts Kanca & Senaryo",
+        tag: "Açı 1 • Shorts Arama Başlığı & Senaryo",
         accent: "text-[#973311]",
         copy: `${activePack.youtube?.shortsTitle || ""}\n\n${activePack.youtube?.script0_30s || ""}`.trim(),
       },
       {
         id: "var-2",
-        tag: "Açı 2 • Video Açıklaması & Akış",
+        tag: "Açı 2 • SEO Açıklama & Zaman Damgaları",
         accent: "text-[#005C7A]",
-        copy: activePack.youtube?.description || activePack.youtube?.timestamps || "",
+        copy: [activePack.youtube?.timestamps, activePack.youtube?.seoDescription]
+          .filter(Boolean)
+          .join("\n\n"),
       },
     ];
   }, [activePack, channel]);
@@ -134,10 +145,10 @@ export default function PrizmaAiGeneratorPage({
     const items: Array<{ key: string; title: string; ratio: string; url: string; downloadName: string }> = [];
     if (activePack) {
       const aiList = Array.isArray(activePack.aiGeneratedVisuals) ? activePack.aiGeneratedVisuals : [];
-      aiList.slice(0, 2).forEach((v: any, idx: number) => {
+      aiList.slice(0, 4).forEach((v: any, idx: number) => {
         items.push({
           key: `ai-${v.id || idx}`,
-          title: `AI Sahne · ${v.style || "Prizma"}`,
+          title: `${v.provider === "google-gemini" ? "Gemini 2.5 Image" : v.provider === "google-imagen" ? "Imagen 3/4" : "FLUX"} · ${v.style || "Prizma"}`,
           ratio: v.format || "4:5",
           url: v.url,
           downloadName: `pekefe-ai-${idx + 1}.png`,
@@ -160,21 +171,21 @@ export default function PrizmaAiGeneratorPage({
         },
         {
           key: "card-fb-post",
-          title: `${activePack.productName} • Sosyal Kare / Kapak`,
+          title: `${activePack.productName} • Sosyal Kapak`,
           ratio: "16:9",
           url: `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=fb-post&v=0`,
           downloadName: `pekefe-fb-post.png`,
         },
         {
           key: "card-wa-card",
-          title: `${activePack.productName} • Katalog Kartı`,
+          title: `${activePack.productName} • Kare Sunum`,
           ratio: "1:1",
           url: `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=wa-card&v=0`,
           downloadName: `pekefe-wa-card.png`,
         }
       );
     }
-    return items.slice(0, 4);
+    return items.slice(0, 6);
   }, [activePack]);
 
   const handleGenerate = async () => {
@@ -198,13 +209,16 @@ export default function PrizmaAiGeneratorPage({
             packId: activePack.id,
             format,
             style,
-            mode: "composite",
+            mode: visualMode,
+            engine,
             customPrompt: prompt,
           }),
         });
         const json = await res.json();
         if (res.ok && json.visual) {
-          toast.success("Özgün PEKEFE ürün görseli üretildi!");
+          toast.success(
+            `Google AI / Stüdyo görseli (${json.visual.provider}) üretildi!`
+          );
           await onRefreshData();
           setSelectedVisualKey(`ai-${json.visual.id}`);
         } else {
@@ -229,21 +243,60 @@ export default function PrizmaAiGeneratorPage({
 
   return (
     <div className="space-y-8">
+      {/* Fullscreen Lightbox */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 bg-[#241916]/85 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+        >
+          <div
+            className="bg-[#FFF8F6] rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#DEC0B8]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="px-5 py-3.5 border-b border-[#DEC0B8]/50 flex items-center justify-between gap-3 bg-white">
+              <span className="text-sm font-bold text-[#241916]">{lightbox.title}</span>
+              <div className="flex items-center gap-2">
+                <a
+                  href={lightbox.url}
+                  download
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#973311] text-white text-xs font-semibold"
+                >
+                  <Download className="w-3.5 h-3.5" /> PNG İndir
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLightbox(null)}
+                  className="p-1.5 rounded-full bg-[#FFF1ED] text-[#241916] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </header>
+            <div className="p-4 sm:p-6 overflow-auto flex items-center justify-center bg-[#2C221E]/5">
+              <img
+                src={lightbox.url}
+                alt={lightbox.title}
+                className="max-h-[75vh] w-auto object-contain rounded-xl shadow-md"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <section aria-labelledby="ai-heading" className="max-w-3xl space-y-2">
         <h1 id="ai-heading" className="text-3xl sm:text-[40px] font-bold text-[#241916] leading-tight">
           Yapay zekâ ile metin ve görsel üretimi
         </h1>
         <p className="text-sm sm:text-base text-[#57423C] leading-relaxed max-w-prose">
-          PEKEFE İspir ürünleri için marka tonunuza uygun metin varyasyonları ile özgün sofra ve
-          hasat görsellerini aynı anda üretin.
+          Google Gemini 2.5 Pro + Flash, Gemini 2.5 Flash Image ve Imagen 3/4 motorlarıyla marka
+          anayasasına uyumlu metin varyasyonları ile özgün ürün görsellerini aynı anda üretin.
         </p>
       </section>
 
-      {/* Two-Column Workbench (5 / 7 split matching Stitch) */}
+      {/* Two-Column Workbench */}
       <section aria-label="Üretim çalışma alanı" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Prompt & Parameters (5 cols) */}
+        {/* Left 5 Cols */}
         <div className="lg:col-span-5 prizma-card p-5 sm:p-6 space-y-5">
-          {/* Mode Tabs */}
           <div className="space-y-1.5">
             <span className="block text-xs font-semibold text-[#241916]">Üretim Modu</span>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#FFF1ED] border border-[#DEC0B8]/50">
@@ -268,7 +321,6 @@ export default function PrizmaAiGeneratorPage({
             </div>
           </div>
 
-          {/* Product Picker */}
           <label className="block space-y-1.5">
             <span className="block text-xs font-semibold text-[#241916]">PEKEFE Katalog Ürünü</span>
             <select
@@ -284,7 +336,6 @@ export default function PrizmaAiGeneratorPage({
             </select>
           </label>
 
-          {/* Target Channel Pills */}
           <div className="space-y-1.5">
             <span className="block text-xs font-semibold text-[#241916]">Hedef Kanal</span>
             <div className="flex flex-wrap gap-1.5">
@@ -305,7 +356,6 @@ export default function PrizmaAiGeneratorPage({
             </div>
           </div>
 
-          {/* Creative Prompt */}
           <label className="block space-y-1.5">
             <span className="block text-xs font-semibold text-[#241916]">Yaratıcı Yönerge (Prompt)</span>
             <textarea
@@ -316,7 +366,45 @@ export default function PrizmaAiGeneratorPage({
             />
           </label>
 
-          {/* Görsel Estetik & Oran */}
+          {/* Google AI Engine & Branded Mode */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <span className="block text-xs font-semibold text-[#241916]">Google AI Motoru</span>
+              <select
+                value={engine}
+                onChange={(e) => setEngine(e.target.value as GoogleAiEngine)}
+                className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3 py-2 text-xs font-semibold text-[#241916] focus:border-[#973311] focus:outline-none"
+              >
+                <option value="google">Google Gemini 2.5 Image / Imagen 3</option>
+                <option value="auto">Otomatik (Google → FLUX.1)</option>
+                <option value="flux">FLUX.1 Hızlı Yedek</option>
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <span className="block text-xs font-semibold text-[#241916]">Görsel Kompozisyon</span>
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#FFF1ED]">
+                <button
+                  type="button"
+                  onClick={() => setVisualMode("branded")}
+                  className={`py-1.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                    visualMode === "branded" ? "bg-white text-[#973311] shadow-xs" : "text-[#57423C]"
+                  }`}
+                >
+                  Logolu Afiş
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisualMode("scene-only")}
+                  className={`py-1.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                    visualMode === "scene-only" ? "bg-white text-[#973311] shadow-xs" : "text-[#57423C]"
+                  }`}
+                >
+                  Saf Fotoğraf
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div className="space-y-4">
             <div className="space-y-1.5">
               <span className="block text-xs font-semibold text-[#241916]">Görsel Estetik</span>
@@ -326,7 +414,7 @@ export default function PrizmaAiGeneratorPage({
                     key={s.id}
                     type="button"
                     onClick={() => setStyle(s.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                       style === s.id
                         ? "bg-[#973311] text-white"
                         : "bg-[#FFF1ED] text-[#57423C] hover:text-[#241916]"
@@ -366,19 +454,18 @@ export default function PrizmaAiGeneratorPage({
             className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-sm font-semibold shadow-xs transition cursor-pointer disabled:opacity-50"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            <span>{busy ? "Üretim Çalışıyor..." : "Varyasyonları Üret"}</span>
+            <span>{busy ? "Google AI Üretiyor..." : "Varyasyonları Üret"}</span>
           </button>
         </div>
 
-        {/* Right Column: Generated Outputs (7 cols) */}
+        {/* Right 7 Cols */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Generated Copy Variations */}
           {mode !== "image" && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-bold text-[#241916]">Üretilen Metin Seçenekleri</h2>
                 <span className="text-xs font-semibold text-[#57423C]">
-                  {channel} için {variations.length} canlı varyasyon
+                  {channel} için tam görünür varyasyonlar
                 </span>
               </div>
 
@@ -393,7 +480,7 @@ export default function PrizmaAiGeneratorPage({
                             {v.copy.length} krk
                           </span>
                         </div>
-                        <p className="text-xs sm:text-[13px] text-[#241916] leading-relaxed whitespace-pre-line line-clamp-7">
+                        <p className="text-xs sm:text-[13px] text-[#241916] leading-relaxed whitespace-pre-line">
                           {v.copy || "Bu kanal için taslak henüz üretilmedi."}
                         </p>
                       </div>
@@ -428,18 +515,17 @@ export default function PrizmaAiGeneratorPage({
                 </div>
               ) : (
                 <div className="prizma-card p-8 text-center text-xs text-[#57423C]">
-                  Soldan bir ürün seçip &ldquo;Varyasyonları Üret&rdquo; butonuna tıkladığınızda canlı metinler burada görünür.
+                  Soldan bir ürün seçip &ldquo;Varyasyonları Üret&rdquo; butonuna tıklayın.
                 </div>
               )}
             </div>
           )}
 
-          {/* Generated Visual Variations */}
           {mode !== "text" && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-bold text-[#241916]">Üretilen Görsel Varyasyonları</h2>
-                <span className="text-xs font-semibold text-[#57423C]">Seçmek veya indirmek için tıklayın</span>
+                <h2 className="text-xl font-bold text-[#241916]">Üretilen Görsel Varyasyonları (Tam Görünüm)</h2>
+                <span className="text-xs font-semibold text-[#57423C]">Kırpılmadan tam ölçek önizleme</span>
               </div>
 
               {visualCards.length > 0 ? (
@@ -454,22 +540,37 @@ export default function PrizmaAiGeneratorPage({
                           selected ? "ring-2 ring-[#973311]" : "hover:bg-[#FFF1ED]/50"
                         }`}
                       >
-                        <div className="relative rounded-xl overflow-hidden bg-[#FFF1ED]">
-                          <img src={vc.url} alt={vc.title} className="w-full h-48 object-cover" />
+                        <div className="relative rounded-xl overflow-hidden bg-[#2C221E]/5 flex items-center justify-center p-2">
+                          <img
+                            src={vc.url}
+                            alt={vc.title}
+                            className="max-h-72 w-auto object-contain rounded-lg"
+                          />
                           {selected && (
                             <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#973311] text-white text-[11px] font-semibold">
                               Seçili
                             </span>
                           )}
-                          <a
-                            href={vc.url}
-                            download={vc.downloadName}
-                            onClick={(e) => e.stopPropagation()}
-                            title="PNG İndir"
-                            className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#2C221E]/85 text-white text-[11px] font-semibold hover:bg-[#973311]"
-                          >
-                            <Download className="w-3 h-3" /> İndir
-                          </a>
+                          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setLightbox({ url: vc.url, title: vc.title });
+                              }}
+                              className="p-2 rounded-full bg-[#2C221E]/85 text-white hover:bg-[#973311] cursor-pointer"
+                            >
+                              <Maximize2 className="w-3.5 h-3.5" />
+                            </button>
+                            <a
+                              href={vc.url}
+                              download={vc.downloadName}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#2C221E]/85 text-white text-[11px] font-semibold hover:bg-[#973311]"
+                            >
+                              <Download className="w-3 h-3" /> PNG
+                            </a>
+                          </div>
                         </div>
                         <div className="px-1 flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-[#241916] truncate">{vc.title}</span>

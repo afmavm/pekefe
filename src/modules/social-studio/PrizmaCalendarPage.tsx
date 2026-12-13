@@ -10,10 +10,13 @@ import {
   Edit3,
   Globe,
   Loader2,
+  Maximize2,
   MessageSquare,
   PlaySquare,
   Plus,
   Send,
+  ShieldCheck,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PrizmaPageId } from "./types";
@@ -21,7 +24,10 @@ import { PrizmaPageId } from "./types";
 interface PrizmaCalendarPageProps {
   packs: any[];
   onRefreshData: () => Promise<void>;
-  onPublishTarget: (packId: string, target: "instagram" | "facebook" | "all") => Promise<void> | void;
+  onPublishTarget: (
+    packId: string,
+    target: "instagramPost" | "instagramStory" | "facebookPost" | "whatsapp" | "youtube" | "googleBusiness" | "all"
+  ) => Promise<void> | void;
   publishingKey: string | null;
   onSelectPackForStudio: (packId: string) => void;
   onNavigatePage: (page: PrizmaPageId) => void;
@@ -41,17 +47,11 @@ interface CalendarSlot {
   approvalStatus: string;
   scheduledAt: string;
   image: string;
+  reachScore: number;
+  guardrailPassed: boolean;
 }
 
-const DAY_NAMES = [
-  "Pazartesi",
-  "Salı",
-  "Çarşamba",
-  "Perşembe",
-  "Cuma",
-  "Hafta Sonu",
-];
-
+const DAY_NAMES = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Hafta Sonu"];
 const DEFAULT_TIMES = ["19:30", "12:15", "18:00", "20:00", "09:30", "11:00"];
 
 export default function PrizmaCalendarPage({
@@ -67,17 +67,20 @@ export default function PrizmaCalendarPage({
   const [selectedSlotId, setSelectedSlotId] = useState<string>("");
   const [updatingSlot, setUpdatingSlot] = useState(false);
   const [scheduleInput, setScheduleInput] = useState("");
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
 
-  // Map real packs into calendar slots across days & channels
   const slots: CalendarSlot[] = useMemo(() => {
     const out: CalendarSlot[] = [];
     const list = packs || [];
     list.forEach((pk, idx) => {
       const scheduledDate = pk.scheduledAt ? new Date(pk.scheduledAt) : null;
-      const baseDay = scheduledDate && !Number.isNaN(scheduledDate.getTime())
-        ? Math.min((scheduledDate.getDay() + 6) % 7, 5)
-        : idx % 6;
-      const status = pk.approvalStatus || "draft";
+      const baseDay =
+        scheduledDate && !Number.isNaN(scheduledDate.getTime())
+          ? Math.min((scheduledDate.getDay() + 6) % 7, 5)
+          : idx % 6;
+      const status = String(pk.approvalStatus || "AI_GENERATED").toUpperCase();
+      const reachScore = Number(pk.algorithmReport?.totalScore || 85);
+      const guardrailPassed = pk.guardrailAudit?.passed !== false;
 
       out.push({
         slotId: `${pk.id}-ig`,
@@ -87,12 +90,14 @@ export default function PrizmaCalendarPage({
           ? scheduledDate.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
           : DEFAULT_TIMES[idx % DEFAULT_TIMES.length],
         platform: "instagram",
-        platformLabel: "Instagram • Carousel",
+        platformLabel: "Instagram • Post / Carousel",
         title: `${pk.productName} Instagram`,
         copy: pk.instagram?.post?.caption || "",
         approvalStatus: status,
         scheduledAt: pk.scheduledAt || "",
         image: `/api/social-media/visual?packId=${encodeURIComponent(pk.id)}&format=ig-post&v=0`,
+        reachScore,
+        guardrailPassed,
       });
 
       if (pk.extendedPlatforms?.x?.singlePost) {
@@ -108,6 +113,8 @@ export default function PrizmaCalendarPage({
           approvalStatus: status,
           scheduledAt: pk.scheduledAt || "",
           image: `/api/social-media/visual?packId=${encodeURIComponent(pk.id)}&format=fb-post&v=0`,
+          reachScore,
+          guardrailPassed,
         });
       }
 
@@ -124,6 +131,8 @@ export default function PrizmaCalendarPage({
           approvalStatus: status,
           scheduledAt: pk.scheduledAt || "",
           image: `/api/social-media/visual?packId=${encodeURIComponent(pk.id)}&format=fb-post&v=0`,
+          reachScore,
+          guardrailPassed,
         });
       }
 
@@ -132,7 +141,7 @@ export default function PrizmaCalendarPage({
           slotId: `${pk.id}-yt`,
           packId: pk.id,
           dayIndex: (baseDay + 3) % 6,
-          time: "18:00",
+          time: "19:30",
           platform: "youtube",
           platformLabel: "YouTube • Shorts",
           title: pk.youtube.shortsTitle,
@@ -140,6 +149,8 @@ export default function PrizmaCalendarPage({
           approvalStatus: status,
           scheduledAt: pk.scheduledAt || "",
           image: `/api/social-media/visual?packId=${encodeURIComponent(pk.id)}&format=yt-shorts&v=0`,
+          reachScore,
+          guardrailPassed,
         });
       }
     });
@@ -167,11 +178,11 @@ export default function PrizmaCalendarPage({
   }, [weekOffset]);
 
   const stats = useMemo(() => {
-    const readyCount = (packs || []).filter(
-      (p) => p.approvalStatus === "approved" || p.approvalStatus === "scheduled" || p.approvalStatus === "published"
+    const readyCount = (packs || []).filter((p) =>
+      ["APPROVED", "SCHEDULED", "PUBLISHED"].includes(String(p.approvalStatus || "").toUpperCase())
     ).length;
     const pendingCount = (packs || []).filter(
-      (p) => !p.approvalStatus || p.approvalStatus === "draft" || p.approvalStatus === "in_review"
+      (p) => !["APPROVED", "SCHEDULED", "PUBLISHED"].includes(String(p.approvalStatus || "").toUpperCase())
     ).length;
     return {
       totalSlots: filteredSlots.length,
@@ -180,7 +191,7 @@ export default function PrizmaCalendarPage({
     };
   }, [packs, filteredSlots]);
 
-  const handleWorkflowUpdate = async (status: "approved" | "scheduled") => {
+  const handleWorkflowUpdate = async (status: "APPROVED" | "SCHEDULED") => {
     if (!selectedSlot) return;
     setUpdatingSlot(true);
     try {
@@ -191,11 +202,13 @@ export default function PrizmaCalendarPage({
           action: "set-workflow",
           packId: selectedSlot.packId,
           approvalStatus: status,
-          scheduledAt: scheduleInput ? new Date(scheduleInput).toISOString() : selectedSlot.scheduledAt || new Date().toISOString(),
+          scheduledAt: scheduleInput
+            ? new Date(scheduleInput).toISOString()
+            : selectedSlot.scheduledAt || new Date().toISOString(),
         }),
       });
       if (res.ok) {
-        toast.success(status === "scheduled" ? "Yayın planlandı!" : "Yayın onaylandı!");
+        toast.success(status === "SCHEDULED" ? "Prime saat için yayın planlandı!" : "İçerik onaylandı!");
         await onRefreshData();
       } else {
         const j = await res.json().catch(() => ({}));
@@ -208,11 +221,37 @@ export default function PrizmaCalendarPage({
     }
   };
 
+  const applyPrimeTimePreset = (hourMinute: string) => {
+    const [hh, mm] = hourMinute.split(":").map(Number);
+    const d = new Date();
+    if (d.getHours() >= hh) d.setDate(d.getDate() + 1);
+    d.setHours(hh, mm, 0, 0);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    setScheduleInput(
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    );
+  };
+
   const statusBadge = (status: string) => {
-    if (status === "approved" || status === "scheduled" || status === "published") {
+    const upper = status.toUpperCase();
+    if (upper === "PUBLISHED") {
+      return (
+        <span className="self-start px-2.5 py-0.5 rounded-full bg-[#166534]/15 text-[#166534] text-[11px] font-semibold">
+          Yayınlandı
+        </span>
+      );
+    }
+    if (upper === "APPROVED" || upper === "SCHEDULED") {
       return (
         <span className="self-start px-2.5 py-0.5 rounded-full bg-[#166534]/10 text-[#166534] text-[11px] font-semibold">
-          {status === "published" ? "Yayınlandı" : "Yayına Hazır"}
+          {upper === "SCHEDULED" ? "Planlandı" : "Yayına Hazır"}
+        </span>
+      );
+    }
+    if (upper === "REVISION_REQUIRED") {
+      return (
+        <span className="self-start px-2.5 py-0.5 rounded-full bg-[#FFDAD6] text-[#BA1A1A] text-[11px] font-semibold">
+          Anayasa Revizyonu
         </span>
       );
     }
@@ -232,6 +271,24 @@ export default function PrizmaCalendarPage({
 
   return (
     <div className="space-y-8">
+      {zoomImage && (
+        <div
+          className="fixed inset-0 z-50 bg-[#241916]/85 flex items-center justify-center p-4"
+          onClick={() => setZoomImage(null)}
+        >
+          <div className="bg-[#FFF8F6] rounded-2xl p-4 max-w-3xl max-h-[92vh] relative" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setZoomImage(null)}
+              className="absolute top-3 right-3 p-2 rounded-full bg-[#2C221E] text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <img src={zoomImage} alt="Takvim önizlemesi" className="max-h-[82vh] w-auto object-contain rounded-xl" />
+          </div>
+        </div>
+      )}
+
       {/* Header & Glanceable Weekly Metrics */}
       <section aria-labelledby="calendar-heading" className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
@@ -239,8 +296,8 @@ export default function PrizmaCalendarPage({
             İçerik Takvimi ve Planlama
           </h1>
           <p className="text-sm sm:text-base text-[#57423C]">
-            PEKEFE İspir lezzetleri için haftalık yayın akışınızı kanallara göre dengeleyin,
-            taslakları onaylayın.
+            PEKEFE İspir lezzetleri için haftalık yayın akışınızı Prime-Time keşfet pencerelerine
+            göre planlayın ve onaylayın.
           </p>
         </div>
 
@@ -252,7 +309,7 @@ export default function PrizmaCalendarPage({
             </span>
           </div>
           <div className="prizma-card px-4 sm:px-5 py-3.5 space-y-1">
-            <span className="block text-[11px] font-semibold text-[#57423C]">Yayına Hazır</span>
+            <span className="block text-[11px] font-semibold text-[#57423C]">Onaylı / Planlı</span>
             <span className="font-prizma-display text-xl sm:text-2xl font-bold text-[#166534] tabular-nums">
               {stats.ready}
             </span>
@@ -266,7 +323,7 @@ export default function PrizmaCalendarPage({
         </div>
       </section>
 
-      {/* Calendar Toolbar */}
+      {/* Toolbar */}
       <section className="prizma-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#FFF1ED]">
@@ -325,7 +382,7 @@ export default function PrizmaCalendarPage({
         </button>
       </section>
 
-      {/* Weekly Schedule Grid + Selected Post Inspector */}
+      {/* Weekly Schedule Grid + Full Uncropped Inspector */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {DAY_NAMES.map((dayName, dayIdx) => {
@@ -368,7 +425,12 @@ export default function PrizmaCalendarPage({
                           </span>
                         </div>
                         <p className="text-xs font-semibold text-[#241916] line-clamp-2">{slot.title}</p>
-                        {statusBadge(slot.approvalStatus)}
+                        <div className="flex items-center justify-between gap-1">
+                          {statusBadge(slot.approvalStatus)}
+                          <span className="font-mono text-[10px] font-semibold text-[#973311]">
+                            {slot.reachScore}p
+                          </span>
+                        </div>
                       </button>
                     );
                   })
@@ -378,7 +440,7 @@ export default function PrizmaCalendarPage({
           })}
         </div>
 
-        {/* Selected Slot Inspector Panel (4 cols on xl) */}
+        {/* Selected Slot Inspector Panel (Uncropped Image + Prime Time + Approval) */}
         <aside className="xl:col-span-4 prizma-card p-5 space-y-4">
           {selectedSlot ? (
             <>
@@ -394,23 +456,51 @@ export default function PrizmaCalendarPage({
                 {statusBadge(selectedSlot.approvalStatus)}
               </header>
 
-              <div className="rounded-xl overflow-hidden bg-[#FFF1ED]">
+              {/* Full Uncropped Preview Image */}
+              <div className="relative rounded-xl overflow-hidden bg-[#2C221E]/5 border border-[#DEC0B8]/50 flex items-center justify-center p-2">
                 <img
                   src={selectedSlot.image}
                   alt={selectedSlot.title}
-                  className="w-full h-44 object-cover"
+                  className="max-h-[380px] w-auto object-contain rounded-lg"
                 />
+                <button
+                  type="button"
+                  onClick={() => setZoomImage(selectedSlot.image)}
+                  className="absolute top-3 right-3 p-2 rounded-full bg-[#2C221E]/80 text-white hover:bg-[#973311] cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1 text-[#166534]">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  {selectedSlot.guardrailPassed ? "Anayasa Uyumlu" : "Anayasa İhlali"}
+                </span>
+                <span className="font-mono text-[#973311]">Erişim Puanı: {selectedSlot.reachScore}/100</span>
               </div>
 
               <div className="rounded-xl bg-[#FFF1ED] px-3.5 py-2.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#241916]">
                     <Calendar className="w-4 h-4 text-[#973311]" />
-                    Yayın Zamanlaması
+                    Prime-Time Zamanlama
                   </span>
                   <span className="font-mono text-xs text-[#57423C] tabular-nums">
                     {DAY_NAMES[selectedSlot.dayIndex]} · {selectedSlot.time}
                   </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {["12:15", "19:30", "21:00"].map((pt) => (
+                    <button
+                      key={pt}
+                      type="button"
+                      onClick={() => applyPrimeTimePreset(pt)}
+                      className="px-2.5 py-1 rounded-full bg-white text-[11px] font-mono font-semibold text-[#973311] hover:bg-[#FFE9E4] cursor-pointer"
+                    >
+                      {pt}
+                    </button>
+                  ))}
                 </div>
                 <input
                   type="datetime-local"
@@ -421,8 +511,8 @@ export default function PrizmaCalendarPage({
               </div>
 
               <div className="space-y-1">
-                <span className="block text-xs font-semibold text-[#57423C]">Yayın Metni</span>
-                <p className="text-xs text-[#241916] leading-relaxed whitespace-pre-line line-clamp-6">
+                <span className="block text-xs font-semibold text-[#57423C]">Tam Yayın Metni</span>
+                <p className="text-xs text-[#241916] leading-relaxed whitespace-pre-line max-h-48 overflow-y-auto pr-1">
                   {selectedSlot.copy || "Bu slot için metin taslağı hazırlanıyor."}
                 </p>
               </div>
@@ -436,13 +526,13 @@ export default function PrizmaCalendarPage({
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold cursor-pointer"
                 >
-                  <Edit3 className="w-3.5 h-3.5" /> Stüdyoda Düzenle
+                  <Edit3 className="w-3.5 h-3.5" /> Stüdyoda Aç
                 </button>
 
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => handleWorkflowUpdate(scheduleInput ? "scheduled" : "approved")}
+                    onClick={() => handleWorkflowUpdate(scheduleInput ? "SCHEDULED" : "APPROVED")}
                     disabled={updatingSlot}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#973311] hover:bg-[#B84A27] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
@@ -460,10 +550,15 @@ export default function PrizmaCalendarPage({
                       onClick={() =>
                         onPublishTarget(
                           selectedSlot.packId,
-                          selectedSlot.platform === "facebook" ? "facebook" : "instagram"
+                          selectedSlot.platform === "facebook" ? "facebookPost" : "instagramPost"
                         )
                       }
-                      disabled={publishingKey === `${selectedSlot.packId}:${selectedSlot.platform}`}
+                      disabled={
+                        publishingKey ===
+                        `${selectedSlot.packId}:${
+                          selectedSlot.platform === "facebook" ? "facebookPost" : "instagramPost"
+                        }`
+                      }
                       title="Canlı Yayınla"
                       className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                     >

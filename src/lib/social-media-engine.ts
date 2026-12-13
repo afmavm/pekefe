@@ -19,6 +19,11 @@ import {
   normalizeExtendedPlatforms,
   type ExtendedPlatformsContent,
 } from '@/lib/platform-intelligence';
+import {
+  evaluatePackReachAlgorithm,
+  VIRAL_ALGORITHM_PROMPT_BLOCK,
+  type ReachAlgorithmReport,
+} from '@/lib/social-reach-algorithm';
 import { recordPublishLog } from '@/lib/social-analytics-publishing';
 import fs from 'fs';
 import path from 'path';
@@ -142,6 +147,7 @@ export interface GeneratedSocialPack {
   scheduledAt?: string | null;
   reviewNote?: string | null;
   guardrailAudit?: GuardrailAuditReport;
+  algorithmReport?: ReachAlgorithmReport;
   contentIntelligence?: ContentIntelligencePayload;
   aiScenePrompt?: string;
   aiGeneratedVisuals?: AiGeneratedVisualItem[];
@@ -637,6 +643,7 @@ export async function updateSocialPackContent(
 
   const truth = await getProductTruthById(updated.productId).catch(() => null);
   updated.guardrailAudit = auditSocialPackWithGuardrails(updated, truth);
+  updated.algorithmReport = evaluatePackReachAlgorithm(updated, updated.guardrailAudit);
   if (!updated.guardrailAudit.passed) {
     updated.approvalStatus = 'REVISION_REQUIRED';
   }
@@ -823,6 +830,8 @@ ZORUNLU 5 AŞAMALI METİN MİMARİSİ:
 4. VALUE: Tüketim, servis veya saklama önerisi.
 5. CTA + BRAND SIGNATURE: Fiyat yazmadan (TL/₺ KESİNLİKLE YASAK) pekefe.com'a zarif yönlendirme.
 
+${VIRAL_ALGORITHM_PROMPT_BLOCK}
+
 ÖNEMLİ: Her platform için AYRI, o platformun kullanıcı davranışına uygun özgün metin üret; aynı açıklamayı platformlar arasında kopyalama!
 Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
 {
@@ -864,10 +873,10 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
 }`;
 
     const candidateModels = [
-      'gemini-flash-lite-latest',
-      'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-flash-latest',
+      'gemini-2.5-pro',
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash',
     ];
     for (const modelName of candidateModels) {
       try {
@@ -997,8 +1006,9 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
     }
   }
 
-  // 2. Yayın öncesi otomatik AI Brand Guardrails denetimi
+  // 2. Yayın öncesi otomatik AI Brand Guardrails + Viral Erişim Algoritması denetimi
   const guardrailAudit = auditSocialPackWithGuardrails(finalCore, productTruth);
+  const algorithmReport = evaluatePackReachAlgorithm(finalCore, guardrailAudit);
   const approvalStatus: ApprovalStatus = guardrailAudit.passed ? 'AI_GENERATED' : 'REVISION_REQUIRED';
 
   const config = await getSocialMediaConfig();
@@ -1010,6 +1020,7 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
     id: packId,
     approvalStatus,
     guardrailAudit,
+    algorithmReport,
     createdAt: new Date().toISOString(),
     visuals: buildSocialVisualUrls(packId, false),
     aiGeneratedVisuals: existingForProduct?.aiGeneratedVisuals || [],
@@ -1074,8 +1085,10 @@ export async function updatePackWorkflow(
  */
 export async function publishSocialPack(
   packId: string,
-  target: 'all' | 'instagramPost' | 'instagramStory' | 'facebookPost' | 'whatsapp' | 'youtube' | 'googleBusiness' = 'all'
+  rawTarget: 'all' | 'instagram' | 'instagramPost' | 'instagramStory' | 'facebook' | 'facebookPost' | 'whatsapp' | 'youtube' | 'googleBusiness' = 'all'
 ): Promise<{ pack: GeneratedSocialPack; results: Record<string, any> }> {
+  const target: 'all' | 'instagramPost' | 'instagramStory' | 'facebookPost' | 'whatsapp' | 'youtube' | 'googleBusiness' =
+    rawTarget === 'instagram' ? 'instagramPost' : rawTarget === 'facebook' ? 'facebookPost' : rawTarget;
   const config = await getSocialMediaConfig();
   const idx = config.packs.findIndex((p) => p.id === packId);
   if (idx < 0) throw new Error('İçerik paketi bulunamadı.');

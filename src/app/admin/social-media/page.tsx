@@ -13,13 +13,22 @@ import PrizmaAnalyticsPage from "@/modules/social-studio/PrizmaAnalyticsPage";
 import PrizmaAiHubTab from "@/modules/social-studio/PrizmaAiHubTab";
 import { downloadJson, PrizmaPageId } from "@/modules/social-studio/types";
 
+type PublishTarget =
+  | "instagramPost"
+  | "instagramStory"
+  | "facebookPost"
+  | "whatsapp"
+  | "youtube"
+  | "googleBusiness"
+  | "all";
+
 export default function AdminSocialMediaPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activePage, setActivePage] = useState<PrizmaPageId>("studio");
 
   const [selectedProductId, setSelectedProductId] = useState("");
-  const [selectedTone, setSelectedTone] = useState<"viral" | "heritage" | "promo" | "luxury" | "ugc">("heritage");
+  const [selectedTone, setSelectedTone] = useState<"viral" | "heritage" | "promo" | "luxury" | "ugc">("viral");
   const [customBrief, setCustomBrief] = useState(
     "Erzurum İspir'de yüksek ateşte yakılmadan güneşte yoğunlaşan %0 ilave şekerli Dut Gün Pekmezi ve keten bezde kurutulan Yaprak Dut Pestili."
   );
@@ -33,8 +42,20 @@ export default function AdminSocialMediaPage() {
     autoGenerateOnNewProduct: true,
     autoPublishOnNewProduct: false,
     universalWebhookUrl: "",
-    instagram: { enabled: false, accountId: "", accessToken: "", publishPost: true, publishStory: false },
-    facebook: { enabled: false, pageId: "", pageAccessToken: "" },
+    instagram: {
+      enabled: false,
+      accountId: "",
+      accessToken: "",
+      hasAccessToken: false,
+      publishPost: true,
+      publishStory: false,
+    },
+    facebook: {
+      enabled: false,
+      pageId: "",
+      pageAccessToken: "",
+      hasPageAccessToken: false,
+    },
     whatsapp: { enabled: false, broadcastPhones: "" },
     youtube: { enabled: false, channelHandle: "@pekefe", webhookUrl: "" },
     googleBusiness: { enabled: false, locationName: "PEKEFE İspir Yöresel Ürünler", webhookUrl: "" },
@@ -51,8 +72,16 @@ export default function AdminSocialMediaPage() {
           setSettings((prev: any) => ({
             ...prev,
             ...json.settings,
-            instagram: { ...prev.instagram, ...(json.settings.instagram || {}), accessToken: "" },
-            facebook: { ...prev.facebook, ...(json.settings.facebook || {}), pageAccessToken: "" },
+            instagram: {
+              ...prev.instagram,
+              ...(json.settings.instagram || {}),
+              accessToken: "",
+            },
+            facebook: {
+              ...prev.facebook,
+              ...(json.settings.facebook || {}),
+              pageAccessToken: "",
+            },
           }));
         }
         if (json.products?.length && !selectedProductId) {
@@ -101,7 +130,11 @@ export default function AdminSocialMediaPage() {
       });
       const json = await res.json();
       if (res.ok && json.pack) {
-        toast.success(`${json.pack.productName} için 4 kanallı Prizma içerik paketi üretildi!`);
+        toast.success(
+          `${json.pack.productName} için içerik üretildi (${json.pack.modelUsed || "Akıllı Motor"} · Erişim: ${
+            json.pack.algorithmReport?.totalScore ?? 90
+          }/100)!`
+        );
         await loadData();
         setSelectedPackId(json.pack.id);
       } else {
@@ -114,10 +147,31 @@ export default function AdminSocialMediaPage() {
     }
   };
 
-  const handlePublish = async (packId: string, target: "instagram" | "facebook" | "all") => {
+  const handlePublish = async (packId: string, target: PublishTarget) => {
     const key = `${packId}:${target}`;
     setPublishingKey(key);
     try {
+      const targetPack = packs.find((p) => p.id === packId);
+      const currentStatus = String(targetPack?.approvalStatus || "AI_GENERATED").toUpperCase();
+
+      // Admin doğrudan Yayınla butonuna bastıysa ve Guardrail temizse önce APPROVED yap
+      if (!["APPROVED", "SCHEDULED", "PUBLISHED", "FAILED"].includes(currentStatus)) {
+        const approveRes = await fetch("/api/admin/social-media", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "set-workflow",
+            packId,
+            approvalStatus: "APPROVED",
+          }),
+        });
+        if (!approveRes.ok) {
+          const errJ = await approveRes.json().catch(() => ({}));
+          toast.error(errJ.error || "Marka Anayasası onayı geçilemedi.");
+          return;
+        }
+      }
+
       const res = await fetch("/api/admin/social-media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -125,7 +179,13 @@ export default function AdminSocialMediaPage() {
       });
       const json = await res.json();
       if (res.ok) {
-        toast.success("Yayın isteği işlendi!");
+        const resultsObj = json.results || {};
+        const anyFailed = Object.values(resultsObj).find((r: any) => r && r.ok === false) as any;
+        if (anyFailed) {
+          toast.error(anyFailed.error || "Hedef platform API ayarını kontrol edin.");
+        } else {
+          toast.success("Yayın isteği başarıyla gönderildi!");
+        }
         await loadData();
       } else {
         toast.error(json.error || "Yayın başarısız.");
@@ -177,7 +237,7 @@ export default function AdminSocialMediaPage() {
         body: JSON.stringify({ action: "save-settings", ...settings }),
       });
       if (res.ok) {
-        toast.success("Prizma marka & kanal ayarları kaydedildi!");
+        toast.success("Tüm API & Marka Anayasası ayarları kaydedildi!");
         await loadData();
       } else {
         const j = await res.json().catch(() => ({}));
@@ -236,6 +296,7 @@ export default function AdminSocialMediaPage() {
           onDeletePack={handleDeletePack}
           onSavePackPatch={handleSavePackPatch}
           onNavigatePage={setActivePage}
+          aiCapabilities={data?.aiCapabilities}
         />
       )}
 

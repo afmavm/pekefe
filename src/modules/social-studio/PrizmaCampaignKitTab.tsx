@@ -3,19 +3,13 @@
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, ExternalLink, Megaphone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { downloadJson, stripHtml } from "./types";
 
 interface PrizmaCampaignKitTabProps {
   products: any[];
   packs: any[];
   onGenerateForProduct: (productId: string) => void;
   generating?: boolean;
-}
-
-function stripHtml(raw: string): string {
-  return String(raw || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export default function PrizmaCampaignKitTab({
@@ -52,22 +46,24 @@ export default function PrizmaCampaignKitTab({
 
   const productUrl = `https://www.pekefe.com/urun/${activeProduct.slug || activeProduct.id}`;
   const cleanName = String(activeProduct.name || "PEKEFE Ürünü");
-  const cleanDesc =
+  const rawCleanDesc =
     stripHtml(activeProduct.shortDesc || activeProduct.desc || "") ||
     `${cleanName} — Erzurum İspir yaylalarından katkı maddesi ve ilave şeker kullanılmadan sofranıza uzanan geleneksel lezzet.`;
-  const priceLabel =
-    Number(activeProduct.price) > 0
-      ? `₺${Number(activeProduct.price).toLocaleString("tr-TR")}`
-      : "pekefe.com";
+  // Strip any price tokens per Marka Anayasası
+  const cleanDesc = rawCleanDesc
+    .replace(/₺\s*\d[\d.,]*/g, "")
+    .replace(/\b\d[\d.,]*\s*(?:TL|₺)\b/gi, "")
+    .trim();
 
   const isFasulye = /fasulye/i.test(cleanName);
   const isPekmez = /pekmez/i.test(cleanName);
+  const isHoris = /horis|peynir\s*helva/i.test(cleanName);
+  const isKaymak = /kaymak/i.test(cleanName) && !isHoris;
 
-  // Use real AI-generated copy when a pack exists, otherwise Marka Anayasası compliant campaign copy
   const cards = [
     {
       key: "ig",
-      channel: "Instagram • Sponsorlu Carousel",
+      channel: "Instagram • Keşfet & Kaydetme Carousel",
       format: "4:5 Dikey",
       toneClass: "text-[#973311]",
       headline:
@@ -77,41 +73,41 @@ export default function PrizmaCampaignKitTab({
           : `İspir Yaylalarından Sofranıza: ${cleanName}`),
       body:
         matchingPack?.instagram?.post?.caption ||
-        `${cleanDesc.slice(0, 220)}${cleanDesc.length > 220 ? "..." : ""} Doğrudan üreticisinden pekefe.com'da.`,
+        `${cleanDesc.slice(0, 260)}${cleanDesc.length > 260 ? "..." : ""} Doğrudan Erzurum İspir üreticisinden pekefe.com'da.`,
       cta: matchingPack?.instagram?.post?.cta || "Şimdi İncele",
     },
     {
       key: "x",
-      channel: "X (Twitter) • Lansman Gönderisi",
+      channel: "X (Twitter) • Algoritma Dostu Açılış (Linksiz)",
       format: "≤ 280 krk",
       toneClass: "text-[#241916]",
       headline: `Emekli Öğretmen İlhan Efe Mirası ile İspir'den Sofranıza`,
       body:
         matchingPack?.extendedPlatforms?.x?.singlePost ||
-        `${cleanName}: İspir doğasından katkısız geleneksel üretim. ${priceLabel} — ${productUrl}`.slice(
+        `${cleanName}: İspir doğasından katkısız geleneksel zanaat ve şeffaf üretim süreci. İlk tepkide yerli sofra hikâyesi.`.slice(
           0,
           280
         ),
-      cta: "Ürüne Git",
+      cta: "Thread'e Git",
     },
     {
       key: "fb",
-      channel: "Facebook • Dönüşüm Reklamı",
-      format: "1:1 Kare",
+      channel: "Facebook • Topluluk & Sofra Kültür Gönderisi",
+      format: "1200×630 Yatay",
       toneClass: "text-[#005C7A]",
       headline: `Hafta İçi 15:00'e Kadar Aynı Gün Korumalı Kargo`,
       body:
         matchingPack?.facebook?.postText ||
-        `${cleanName} şimdi pekefe.com'da. Doğal üretim ilkeleriyle paketlenen yöresel lezzetlerimiz Erzurum İspir'den doğrudan kapınızda.`,
-      cta: "Sipariş Ver",
+        `${cleanName} doğrudan Erzurum İspir'den sofranıza ulaşıyor. Doğal üretim ilkeleriyle koruyucusuz hazırlanıp vakumlu veya cam kavanoz ambalajla kapınızda: ${productUrl}`,
+      cta: "Ürünü İncele",
     },
     {
       key: "yt",
-      channel: "YouTube Shorts • Keşif Videosu",
+      channel: "YouTube Shorts • Arama Niyeti & Keşif",
       format: "9:16 Dikey",
       toneClass: "text-[#973311]",
       headline:
-        matchingPack?.youtube?.shortsTitle || `Hasattan Sofraya: ${cleanName.slice(0, 65)}`,
+        matchingPack?.youtube?.shortsTitle || `Hasattan Sofraya: ${cleanName.slice(0, 58)}`,
       body:
         matchingPack?.youtube?.script0_30s ||
         `${cleanName} üretim hikâyesi ve servis önerileri. Açıklamadaki bağlantıdan hemen inceleyin: ${productUrl}`,
@@ -127,28 +123,17 @@ export default function PrizmaCampaignKitTab({
   };
 
   const handleDownloadKit = () => {
-    const bundle = {
+    downloadJson(`pekefe-kampanya-seti-${activeProduct.slug || activeProduct.id}.json`, {
       exportedAt: new Date().toISOString(),
       product: {
         id: activeProduct.id,
         name: cleanName,
         url: productUrl,
-        price: activeProduct.price,
         category: activeProduct.category,
       },
+      markaAnayasasiCompliant: true,
       campaignCards: cards,
-    };
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], {
-      type: "application/json;charset=utf-8",
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `pekefe-kampanya-seti-${activeProduct.slug || activeProduct.id}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
     toast.success("Kampanya seti JSON dosyası indirildi!");
   };
 
@@ -161,11 +146,12 @@ export default function PrizmaCampaignKitTab({
             <Megaphone className="w-4 h-4" />
             PEKEFE Ürün Kampanya Seti
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#241916] tracking-tight">
+          <h1 className="text-3xl sm:text-[36px] font-bold text-[#241916] leading-tight">
             Ürüne özel çok kanallı kampanya paketi
-          </h2>
+          </h1>
           <p className="text-xs sm:text-sm text-[#57423C]">
-            Canlı pekefe.com katalog verilerini (fiyat, görsel ve üretim avantajlarını) 4 sosyal medya kanalına hazır reklam kartlarına dönüştürün.
+            Canlı pekefe.com katalog verilerini Marka Anayasası kurallarına (sıfır fiyat/indirim
+            dili, doğrulanmış İspir kökeni) tam uyumlu 4 kanallı kampanya kartlarına dönüştürün.
           </p>
         </div>
 
@@ -206,9 +192,7 @@ export default function PrizmaCampaignKitTab({
                 type="button"
                 onClick={() => setSelectedId(p.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                  active
-                    ? "bg-white text-[#241916] shadow-xs"
-                    : "text-[#57423C] hover:text-[#241916]"
+                  active ? "bg-white text-[#241916] shadow-xs" : "text-[#57423C] hover:text-[#241916]"
                 }`}
               >
                 {shortLabel}
@@ -230,13 +214,13 @@ export default function PrizmaCampaignKitTab({
         </select>
       </div>
 
-      {/* Featured Product Brief Card */}
+      {/* Featured Product Brief Card (Uncropped Studio Frame, Zero Price) */}
       <article className="prizma-card p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-4 rounded-xl overflow-hidden bg-[#FFF1ED] border border-[#DEC0B8]/40">
+        <div className="lg:col-span-4 rounded-xl overflow-hidden bg-[#FFF1ED] border border-[#DEC0B8]/40 flex items-center justify-center p-2">
           <img
             src={activeProduct.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
             alt={cleanName}
-            className="w-full h-52 object-cover"
+            className="max-h-60 w-auto object-contain rounded-lg"
           />
         </div>
         <div className="lg:col-span-8 space-y-3.5">
@@ -248,27 +232,48 @@ export default function PrizmaCampaignKitTab({
                 rel="noreferrer"
                 className="text-xs font-semibold text-[#973311] hover:underline inline-flex items-center gap-1 font-mono break-all"
               >
-                {productUrl} <ExternalLink className="w-3 h-3 shrink-0" />
+                {productUrl}
+                <ExternalLink className="w-3 h-3 shrink-0" />
               </a>
-              <h3 className="text-lg sm:text-xl font-bold text-[#241916] mt-0.5">{cleanName}</h3>
+              <h2 className="text-lg sm:text-xl font-bold text-[#241916] mt-0.5">{cleanName}</h2>
             </div>
-            <span className="font-mono text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#FFF1ED] text-[#241916] tabular-nums shrink-0">
-              {priceLabel}
+            <span className="px-3.5 py-1.5 rounded-full bg-[#FFF1ED] font-semibold text-xs text-[#973311]">
+              {activeProduct.category || "İspir Yöresel Ürünler"}
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-[#57423C] leading-relaxed line-clamp-3">
-            {cleanDesc}
-          </p>
+          <p className="text-xs sm:text-sm text-[#57423C] leading-relaxed">{cleanDesc}</p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-[#166534]/10 text-[#166534] text-xs font-semibold">
-              %0 İlave Şeker &amp; Katkısız
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {!isFasulye && (
+              <span className="px-3 py-1 rounded-full bg-[#166534]/10 text-[#166534] text-[11px] font-semibold">
+                %0 İlave Şeker
+              </span>
+            )}
+            {isPekmez && (
+              <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#973311] text-[11px] font-semibold">
+                Güneşte Yoğunlaştırma (Gün Pekmezi)
+              </span>
+            )}
+            {isFasulye && (
+              <span className="px-3 py-1 rounded-full bg-[#973311]/10 text-[#973311] text-[11px] font-semibold">
+                Coğrafi İşaretli İspir Şeker Fasulyesi
+              </span>
+            )}
+            {isHoris && (
+              <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#241916] text-[11px] font-semibold">
+                İspir Peynir Helvası (Kuru Kaymak değildir)
+              </span>
+            )}
+            {isKaymak && (
+              <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#241916] text-[11px] font-semibold">
+                Geleneksel İspir Kuru Kaymağı (Horis değildir)
+              </span>
+            )}
+            <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#241916] text-[11px] font-semibold">
+              Erzurum İspir Üretimi
             </span>
-            <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#241916] text-xs font-semibold">
-              {isFasulye ? "Coğrafi İşaretli İspir Fasulyesi" : isPekmez ? "Güneşte Doğal Yoğunlaştırma" : "Erzurum İspir Yöresel"}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#241916] text-xs font-semibold">
+            <span className="px-3 py-1 rounded-full bg-[#FFF1ED] text-[#241916] text-[11px] font-semibold">
               15:00&apos;e Kadar Aynı Gün Kargo
             </span>
           </div>
@@ -277,30 +282,32 @@ export default function PrizmaCampaignKitTab({
 
       {/* 4-Channel Ready Ad & Campaign Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-        {cards.map((card) => (
-          <article key={card.key} className="prizma-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+        {cards.map((c) => (
+          <article key={c.key} className="prizma-card p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div className="space-y-2.5">
               <header className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-semibold ${card.toneClass}`}>{card.channel}</span>
-                <span className="font-mono text-[11px] text-[#57423C] tabular-nums">
-                  {card.key === "x" ? `${card.body.length} / 280` : card.format}
-                </span>
+                <span className={`text-xs font-semibold ${c.toneClass}`}>{c.channel}</span>
+                <span className="font-mono text-[11px] text-[#57423C]">{c.format}</span>
               </header>
-              <h4 className="text-base font-bold text-[#241916] leading-snug">{card.headline}</h4>
+              <h3 className="text-base font-bold text-[#241916] leading-snug">{c.headline}</h3>
               <p className="text-xs sm:text-[13px] text-[#57423C] leading-relaxed whitespace-pre-line">
-                {card.body}
+                {c.body}
               </p>
             </div>
 
             <footer className="pt-3 border-t border-[#DEC0B8]/40 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#241916]">CTA: {card.cta}</span>
+              <span className="text-xs font-semibold text-[#241916]">CTA: {c.cta}</span>
               <button
                 type="button"
-                onClick={() => handleCopy(card.key, `${card.headline}\n\n${card.body}`, card.channel)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF1ED] hover:bg-[#FFE9E4] text-[#241916] text-xs font-semibold transition cursor-pointer"
+                onClick={() => handleCopy(c.key, `${c.headline}\n\n${c.body}`, c.channel)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF1ED] text-[#241916] hover:bg-[#FFE9E4] text-xs font-semibold transition cursor-pointer"
               >
-                {copiedKey === card.key ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedKey === card.key ? "Kopyalandı" : "Kopyala"}
+                {copiedKey === c.key ? (
+                  <Check className="w-3.5 h-3.5 text-[#166534]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                {copiedKey === c.key ? "Kopyalandı" : "Kopyala"}
               </button>
             </footer>
           </article>

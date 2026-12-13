@@ -475,7 +475,7 @@ export default function SeoAdminPage() {
                     value={seo.socialYoutube}
                     onChange={(e) => update("socialYoutube", e.target.value)}
                     className={inputClass + " pl-10"}
-                    placeholder="https://youtube.com/@pekefe"
+                    placeholder="https://www.youtube.com/@pekefeispir"
                   />
                 </div>
               </div>

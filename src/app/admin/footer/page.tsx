@@ -41,7 +41,7 @@ export default function FooterAdminPage() {
       setContactAddress(cmsData.contactAddress ?? "Atatürk Cad. No:42, İspir, Erzurum, Türkiye");
       setSocialInstagram(cmsData.socialInstagram ?? "https://instagram.com/pekefe");
       setSocialFacebook(cmsData.socialFacebook ?? "https://facebook.com/pekefe");
-      setSocialYoutube(cmsData.socialYoutube ?? "https://youtube.com/@pekefe");
+      setSocialYoutube(cmsData.socialYoutube ?? "https://www.youtube.com/@pekefeispir");
       setSocialWhatsapp(cmsData.socialWhatsapp ?? "https://wa.me/904425110000");
       setMapCoordinates(cmsData.mapCoordinates ?? "");
     }
@@ -276,7 +276,7 @@ export default function FooterAdminPage() {
                 value={socialYoutube}
                 onChange={(e) => setSocialYoutube(e.target.value)}
                 className={inputClass}
-                placeholder="youtube.com/@pekefe"
+                placeholder="https://www.youtube.com/@pekefeispir"
               />
             </div>
 

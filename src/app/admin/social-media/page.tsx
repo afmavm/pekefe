@@ -60,7 +60,7 @@ export default function AdminSocialMediaPage() {
       hasPageAccessToken: false,
     },
     whatsapp: { enabled: false, broadcastPhones: "" },
-    youtube: { enabled: false, channelHandle: "@pekefe", webhookUrl: "" },
+    youtube: { enabled: false, channelHandle: "@pekefeispir", webhookUrl: "" },
     googleBusiness: { enabled: false, locationName: "PEKEFE İspir Yöresel Ürünler", webhookUrl: "" },
   });
 

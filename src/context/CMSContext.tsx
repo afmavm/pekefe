@@ -104,7 +104,7 @@ const defaultCMSData: CMSData = {
   socialInstagram: "",
   socialWhatsapp: "05441494851",
   socialFacebook: "",
-  socialYoutube: "",
+  socialYoutube: "https://www.youtube.com/@pekefeispir",
   faqData: [
     {
       category: "Sipariş ve Kargo",

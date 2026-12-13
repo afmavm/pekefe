@@ -157,8 +157,9 @@ export default function PekefeLandingPageClient({
                 "email": cmsData?.contactEmail || "info@pekefe.com"
               },
               "sameAs": [
-                cmsData?.socialInstagram || "https://instagram.com/pekefe",
-                cmsData?.socialFacebook || "https://facebook.com/pekefe"
+                cmsData?.socialInstagram || "https://www.instagram.com/pekefe.ispir/",
+                cmsData?.socialFacebook || "https://facebook.com/pekefe",
+                cmsData?.socialYoutube || "https://www.youtube.com/@pekefeispir"
               ]
             })
           }}

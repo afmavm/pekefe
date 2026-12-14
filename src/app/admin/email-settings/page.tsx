@@ -485,7 +485,7 @@ export default function EmailSettingsPage() {
                       <div className="relative">
                         <input
                           type="email"
-                          placeholder="admin@pekefe.com"
+                          placeholder="info@pekefe.com"
                           value={form.adminNotificationEmail}
                           onChange={e => setForm({ ...form, adminNotificationEmail: e.target.value })}
                           className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#b45309]"

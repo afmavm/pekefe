@@ -28,6 +28,7 @@ import {
   Phone,
   MessageCircle,
   ChevronDown,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -232,6 +233,8 @@ export default function EmailHistoryPage() {
   const [showFooterLinks, setShowFooterLinks] = useState(false);
 
   const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [cleaningFailed, setCleaningFailed] = useState(false);
   const [retryRecipient, setRetryRecipient] = useState("");
   const [retrySuggestion, setRetrySuggestion] = useState<string | null>(null);
 
@@ -324,6 +327,10 @@ export default function EmailHistoryPage() {
       if (!res.ok) {
         if (data?.suggestedEmail) {
           setRetrySuggestion(data.suggestedEmail);
+          if (!selectedLog) {
+            handleOpenModal(data.log || log);
+            setRetrySuggestion(data.suggestedEmail);
+          }
         }
         toast.error(data?.error || "Tekrar gönderim başarısız oldu.");
         if (data?.log) {
@@ -346,6 +353,49 @@ export default function EmailHistoryPage() {
       toast.error("Tekrar gönderim sırasında sunucu hatası oluştu.");
     } finally {
       setRetryingId(null);
+    }
+  };
+
+  const handleDeleteLog = async (log: EmailLog) => {
+    setDeletingId(log.id);
+    try {
+      const res = await fetch(`/api/admin/email-history?id=${encodeURIComponent(log.id)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data?.error || "Kayıt silinemedi.");
+        return;
+      }
+      toast.success(data?.message || "Log kaydı silindi.");
+      if (selectedLog?.id === log.id) setSelectedLog(null);
+      fetchLogs();
+    } catch {
+      toast.error("Silme sırasında bağlantı hatası oluştu.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleClearFailedLogs = async () => {
+    if (!confirm("Tüm hatalı (FAILED) e-posta kayıtları silinecek. Onaylıyor musunuz?")) return;
+    setCleaningFailed(true);
+    try {
+      const res = await fetch("/api/admin/email-history?mode=failed", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data?.error || "Hatalı kayıtlar temizlenemedi.");
+        return;
+      }
+      toast.success(data?.message || "Hatalı kayıtlar temizlendi.");
+      setSelectedLog(null);
+      if (statusFilter === "FAILED") setStatusFilter("");
+      setPage(1);
+      fetchLogs();
+    } catch {
+      toast.error("Temizleme sırasında sunucu hatası oluştu.");
+    } finally {
+      setCleaningFailed(false);
     }
   };
 
@@ -382,6 +432,17 @@ export default function EmailHistoryPage() {
             <Settings className="w-3.5 h-3.5 text-slate-500" />
             SMTP Ayarları
           </Link>
+          {stats.failed > 0 && (
+            <button
+              type="button"
+              onClick={handleClearFailedLogs}
+              disabled={cleaningFailed}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-md text-xs font-bold transition cursor-pointer disabled:opacity-50"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              {cleaningFailed ? "Temizleniyor..." : `Hatalıları Temizle (${stats.failed})`}
+            </button>
+          )}
           <button
             onClick={() => fetchLogs()}
             disabled={loading}
@@ -712,6 +773,17 @@ export default function EmailHistoryPage() {
                             >
                               <Eye className="w-3.5 h-3.5" /> İncele
                             </button>
+                            {log.status === "FAILED" && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteLog(log)}
+                                disabled={deletingId === log.id}
+                                className="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-rose-600 rounded-md transition cursor-pointer disabled:opacity-50"
+                                title="Hatalı Kaydı Sil"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1108,9 +1180,21 @@ export default function EmailHistoryPage() {
 
               {/* Footer */}
               <div className="px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-between items-center gap-2 shrink-0">
-                <span className="text-[11px] text-slate-400 font-medium">
-                  Deneme sayısı: {selectedLog.retryCount}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    Deneme sayısı: {selectedLog.retryCount}
+                  </span>
+                  {selectedLog.status === "FAILED" && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLog(selectedLog)}
+                      disabled={deletingId === selectedLog.id}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Kaydı Sil
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}

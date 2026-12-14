@@ -160,3 +160,44 @@ export const POST = withAuth<any>(
   },
   { role: 'ADMIN', requireApproved: true }
 );
+
+export const DELETE = withAuth<any>(
+  async (req: NextRequest) => {
+    const rateLimitResponse = await withRateLimit(req, 'apiLimit');
+    if (rateLimitResponse) return rateLimitResponse;
+
+    try {
+      const { searchParams } = new URL(req.url);
+      const id = searchParams.get('id')?.trim() || '';
+      const mode = searchParams.get('mode')?.trim() || '';
+
+      if (mode === 'failed') {
+        const deleted = await prisma.emailLog.deleteMany({
+          where: { status: 'FAILED' },
+        });
+        return NextResponse.json({
+          success: true,
+          deletedCount: deleted.count,
+          message: `${deleted.count} adet hatalı e-posta kaydı temizlendi.`,
+        });
+      }
+
+      if (!id) {
+        return NextResponse.json({ error: 'Silinecek kayıt ID belirtilmedi.' }, { status: 400 });
+      }
+
+      await prisma.emailLog.delete({ where: { id } });
+      return NextResponse.json({
+        success: true,
+        message: 'E-posta log kaydı silindi.',
+      });
+    } catch (error: any) {
+      console.error('Error deleting email log:', error);
+      return NextResponse.json(
+        { error: error?.message || 'Kayıt silinirken hata oluştu.' },
+        { status: 500 }
+      );
+    }
+  },
+  { role: 'ADMIN', requireApproved: true }
+);

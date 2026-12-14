@@ -1078,6 +1078,10 @@ export class EmailNotificationService {
       return { success: true, log: updated };
     } catch (err: any) {
       const msg = err?.message || "SMTP tekrar gönderim hatası";
+      const isUnknownPekefeMailbox =
+        /550|5\.1\.1|user unknown/i.test(msg) &&
+        domainCheck.normalizedEmail.endsWith("@pekefe.com") &&
+        domainCheck.normalizedEmail !== "info@pekefe.com";
       const updated = await prisma.emailLog.update({
         where: { id: logId },
         data: {
@@ -1087,7 +1091,14 @@ export class EmailNotificationService {
           retryCount: { increment: 1 },
         },
       }).catch(() => null);
-      return { success: false, log: updated, error: msg };
+      return {
+        success: false,
+        log: updated,
+        error: isUnknownPekefeMailbox
+          ? `${domainCheck.normalizedEmail} posta kutusu mail sunucusunda açılmamış (550 5.1.1). Alıcıyı info@pekefe.com olarak değiştirip gönderebilir veya bu eski kaydı silebilirsiniz.`
+          : msg,
+        suggestedEmail: isUnknownPekefeMailbox ? "info@pekefe.com" : undefined,
+      };
     }
   }
 

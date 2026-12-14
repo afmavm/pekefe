@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { v4 as uuidv4 } from "uuid";
 import { getLiveEnv } from "./env-helper";
 import { wrapPekefeEmail } from "./email-brand-layout";
+import { validateEmailDomain } from "./email-domain-validator";
 
 // Email Queue Item Interface
 interface QueueItem {
@@ -1027,6 +1028,66 @@ export class EmailNotificationService {
         }).catch(() => {});
       }
       return { success: false, error: msg };
+    }
+  }
+
+  /**
+   * Retries sending an existing EmailLog entry (optionally updating the recipient address).
+   */
+  public async retryEmailLog(
+    logId: string,
+    overrideRecipient?: string
+  ): Promise<{ success: boolean; log?: any; error?: string; suggestedEmail?: string }> {
+    const existing = await prisma.emailLog.findUnique({ where: { id: logId } });
+    if (!existing) {
+      return { success: false, error: "E-posta log kaydı bulunamadı." };
+    }
+
+    const targetRecipient = (overrideRecipient || existing.recipient || "").trim().toLowerCase();
+    const domainCheck = await validateEmailDomain(targetRecipient);
+    if (!domainCheck.valid) {
+      return {
+        success: false,
+        error: domainCheck.error || "Geçersiz e-posta alan adı.",
+        suggestedEmail: domainCheck.suggestedEmail,
+      };
+    }
+
+    try {
+      const { transporter, fromEmail, fromName } = this.getTransporter();
+      try {
+        await transporter.sendMail({
+          from: `"${fromName}" <${fromEmail}>`,
+          to: domainCheck.normalizedEmail,
+          subject: existing.subject,
+          html: existing.bodyHtml,
+        });
+      } finally {
+        try { transporter.close(); } catch {}
+      }
+
+      const updated = await prisma.emailLog.update({
+        where: { id: logId },
+        data: {
+          recipient: domainCheck.normalizedEmail,
+          status: "SENT",
+          errorMessage: null,
+          retryCount: { increment: 1 },
+        },
+      });
+      return { success: true, log: updated };
+    } catch (err: any) {
+      const msg = err?.message || "SMTP tekrar gönderim hatası";
+      const updated = await prisma.emailLog.update({
+        where: { id: logId },
+        data: {
+          recipient: domainCheck.normalizedEmail,
+          status: "FAILED",
+          errorMessage: msg,
+          retryCount: { increment: 1 },
+        },
+      }).catch(() => null);
+      return { success: false, log: updated, error: msg };
     }
   }
 

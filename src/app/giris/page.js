@@ -132,9 +132,19 @@ function GirisForm() {
     }
   };
 
-  // URL'den hata parametresini yakala
+  // URL'den hata, e-posta ve şifre sıfırlama parametrelerini yakala
   useEffect(() => {
     const error = searchParams?.get("error");
+    const emailParam = searchParams?.get("email");
+    const resetParam = searchParams?.get("reset");
+
+    if (emailParam) {
+      setEmail(emailParam);
+      setResetEmail(emailParam);
+    }
+    if (resetParam) {
+      setIsResetModalOpen(true);
+    }
     if (error) {
       showNotification("Giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.", "error");
     }

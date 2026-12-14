@@ -180,8 +180,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const forwardedHost = request.headers.get('x-forwarded-host');
-    const host = forwardedHost || request.headers.get('host') || 'pekefe.com';
-    const cleanHost = (host.includes('localhost') || host.includes('127.0.0.1')) ? 'b2b.pekefe.com' : host;
+    const host = forwardedHost || request.headers.get('host') || 'www.pekefe.com';
+    const cleanHost = (host.includes('localhost') || host.includes('127.0.0.1')) ? 'www.pekefe.com' : host;
     const protocol = request.headers.get('x-forwarded-proto') || 'https';
     const hostUrl = `${protocol}://${cleanHost}`;
 

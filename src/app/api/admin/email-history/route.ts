@@ -22,10 +22,32 @@ export const GET = withAuth<any>(
       const where: any = {};
 
       if (status) {
-        where.status = status;
+        const upperStatus = status.toUpperCase();
+        if (upperStatus === 'SUCCESS' || upperStatus === 'SENT') {
+          where.status = { in: ['SENT', 'SUCCESS'] };
+        } else {
+          where.status = upperStatus;
+        }
       }
       if (eventType) {
-        where.eventType = eventType;
+        const normEvent = eventType.trim();
+        const eventAliasMap: Record<string, string[]> = {
+          WELCOME: ['welcome', 'WELCOME'],
+          PASSWORD_RESET: ['forgot_password', 'FORGOT_PASSWORD', 'PASSWORD_RESET'],
+          ORDER_CONFIRMED: ['order_received', 'ORDER_RECEIVED', 'ORDER_CONFIRMED'],
+          ORDER_SHIPPED: ['cargo_shipped', 'CARGO_SHIPPED', 'ORDER_SHIPPED', 'order_status_updated'],
+          ORDER_DELIVERED: ['order_delivered', 'ORDER_DELIVERED'],
+          ORDER_CANCELLED: ['order_cancelled', 'ORDER_CANCELLED'],
+          PAYMENT_RECEIVED: ['payment_received', 'PAYMENT_RECEIVED'],
+          B2B_APPROVED: ['dealer_approved', 'DEALER_APPROVED', 'B2B_APPROVED'],
+          NEWSLETTER_WELCOME: ['newsletter_welcome', 'NEWSLETTER_WELCOME'],
+        };
+        const candidates = eventAliasMap[normEvent.toUpperCase()] || [
+          normEvent,
+          normEvent.toLowerCase(),
+          normEvent.toUpperCase(),
+        ];
+        where.eventType = { in: Array.from(new Set(candidates)) };
       }
       if (search) {
         where.OR = [

@@ -40,7 +40,7 @@ const FALLBACK_TEMPLATES = [
     subject: "Pekefe Ailesine Hoş Geldiniz, {{userName}}! 🌿",
     variables: 'userName,userEmail,loginUrl,recipientEmail',
     status: 'ACTIVE',
-    bodyHtml: baseLayout(`<h2>Aramıza Hoş Geldiniz, {{userName}}! ✨</h2><p>Pekefe ailesine katıldığınız için teşekkür ederiz. Hesabınız başarıyla oluşturulmuştur.</p><a href="{{loginUrl}}" class="btn">Alışverişe Başla &rarr;</a>`)
+    bodyHtml: baseLayout(`<h2>Aramıza Hoş Geldiniz, {{userName}}! ✨</h2><p>Pekefe ailesine katıldığınız için teşekkür ederiz. Hesabınız başarıyla oluşturulmuştur.</p><a href="{{loginUrl}}" target="_blank" rel="noopener noreferrer" class="btn">Alışverişe Başla &rarr;</a>`)
   },
   {
     eventType: 'PASSWORD_RESET',
@@ -48,7 +48,7 @@ const FALLBACK_TEMPLATES = [
     subject: 'Şifrenizi Sıfırlayın — Pekefe',
     variables: 'userName,resetUrl,expiresIn,recipientEmail',
     status: 'ACTIVE',
-    bodyHtml: baseLayout(`<h2>Şifre Sıfırlama Talebi</h2><p>Merhaba <strong>{{userName}}</strong>,</p><p>Hesabınız için şifre sıfırlama talebinde bulunuldu.</p><a href="{{resetUrl}}" class="btn">Şifremi Sıfırla &rarr;</a>`)
+    bodyHtml: baseLayout(`<h2>Şifre Sıfırlama Talebi</h2><p>Merhaba <strong>{{userName}}</strong>,</p><p>Hesabınız için şifre sıfırlama talebinde bulunuldu.</p><a href="{{resetUrl}}" target="_blank" rel="noopener noreferrer" class="btn">Şifremi Sıfırla &rarr;</a>`)
   },
   {
     eventType: 'ORDER_CONFIRMED',
@@ -56,7 +56,7 @@ const FALLBACK_TEMPLATES = [
     subject: 'Siparişiniz Alındı — #{{orderNo}} 📦',
     variables: 'userName,orderNo,orderDate,orderTotal,shippingAddress,orderDetailUrl,recipientEmail',
     status: 'ACTIVE',
-    bodyHtml: baseLayout(`<h2>Siparişiniz alındı! 🎉</h2><p>Merhaba <strong>{{userName}}</strong>,</p><p><strong>#{{orderNo}}</strong> numaralı siparişiniz özenle hazırlanıyor.</p><a href="{{orderDetailUrl}}" class="btn">Sipariş Detayı &rarr;</a>`)
+    bodyHtml: baseLayout(`<h2>Siparişiniz alındı! 🎉</h2><p>Merhaba <strong>{{userName}}</strong>,</p><p><strong>#{{orderNo}}</strong> numaralı siparişiniz özenle hazırlanıyor.</p><a href="{{orderDetailUrl}}" target="_blank" rel="noopener noreferrer" class="btn">Sipariş Detayı &rarr;</a>`)
   },
   {
     eventType: 'ORDER_SHIPPED',
@@ -64,7 +64,7 @@ const FALLBACK_TEMPLATES = [
     subject: 'Siparişiniz Kargoya Verildi — #{{orderNo}} 🚚',
     variables: 'userName,orderNo,cargoCompany,trackingNo,trackingUrl,estimatedDelivery,recipientEmail',
     status: 'ACTIVE',
-    bodyHtml: baseLayout(`<h2>Siparişiniz yola çıktı! 🚚</h2><p><strong>#{{orderNo}}</strong> numaralı siparişiniz kargoya teslim edilmiştir.</p><a href="{{trackingUrl}}" class="btn">Kargo Takibi &rarr;</a>`)
+    bodyHtml: baseLayout(`<h2>Siparişiniz yola çıktı! 🚚</h2><p><strong>#{{orderNo}}</strong> numaralı siparişiniz kargoya teslim edilmiştir.</p><a href="{{trackingUrl}}" target="_blank" rel="noopener noreferrer" class="btn">Kargo Takibi &rarr;</a>`)
   },
   {
     eventType: 'B2B_APPROVED',
@@ -72,7 +72,7 @@ const FALLBACK_TEMPLATES = [
     subject: 'Tebrikler! Bayi Hesabınız Aktif Edildi — Pekefe B2B 🏆',
     variables: 'userName,companyName,b2bGroup,discountRate,loginUrl,recipientEmail',
     status: 'ACTIVE',
-    bodyHtml: baseLayout(`<h2>Tebrikler! Bayi hesabınız onaylandı 🏆</h2><p><strong>{{companyName}}</strong> firması için B2B bayi hesabınız aktif edildi.</p><a href="{{loginUrl}}" class="btn">Bayi Paneline Giriş &rarr;</a>`)
+    bodyHtml: baseLayout(`<h2>Tebrikler! Bayi hesabınız onaylandı 🏆</h2><p><strong>{{companyName}}</strong> firması için B2B bayi hesabınız aktif edildi.</p><a href="{{loginUrl}}" target="_blank" rel="noopener noreferrer" class="btn">Bayi Paneline Giriş &rarr;</a>`)
   }
 ];
 

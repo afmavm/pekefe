@@ -1,11 +1,58 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
+import {
   History, Search, Eye, Filter, CheckCircle2, XCircle, AlertCircle, Clock,
-  RefreshCw, X, ChevronLeft, ChevronRight, Calendar, AlertTriangle, Send
+  RefreshCw, X, ChevronLeft, ChevronRight, Calendar, AlertTriangle, Send,
+  ExternalLink, Code2, Link2
 } from "lucide-react";
 import { toast } from "sonner";
+
+function isSentStatus(status?: string | null): boolean {
+  const s = String(status || "").toUpperCase();
+  return s === "SENT" || s === "SUCCESS";
+}
+
+function isLegacyBrokenUrl(url: string): boolean {
+  return /https?:\/\/(?:localhost|127\.0\.0\.1|b2b\.pekefe\.com)/i.test(url);
+}
+
+function extractEmailLinks(html?: string | null): string[] {
+  if (!html) return [];
+  const urls = new Set<string>();
+  const regex = /href\s*=\s*["']([^"']+)["']/gi;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(html)) !== null) {
+    const val = (match[1] || "").trim();
+    if (val && !val.startsWith("#") && !val.toLowerCase().startsWith("javascript:")) {
+      urls.add(val);
+    }
+  }
+  return Array.from(urls);
+}
+
+function prepareEmailPreviewHtml(rawHtml?: string | null): string {
+  const trimmed = String(rawHtml || "").trim();
+  if (!trimmed) {
+    return `<!DOCTYPE html><html lang="tr"><body style="font-family:sans-serif;padding:32px;color:#64748b;text-align:center;">Bu e-posta kaydında önizlenecek HTML içeriği bulunmuyor.</body></html>`;
+  }
+  // Prevent in-iframe navigation traps & strip scripts
+  let safe = trimmed.replace(/<script[\s\S]*?<\/script>/gi, "");
+  safe = safe.replace(/<a\b([^>]*?)>/gi, (full, attrs) => {
+    const cleanAttrs = attrs
+      .replace(/\btarget\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/\brel\s*=\s*["'][^"']*["']/gi, "");
+    return `<a${cleanAttrs} target="_blank" rel="noopener noreferrer">`;
+  });
+
+  if (/<head[\s>]/i.test(safe)) {
+    return safe.replace(/<head([^>]*)>/i, `<head$1><base target="_blank" />`);
+  }
+  if (/<html[\s>]/i.test(safe)) {
+    return safe.replace(/<html([^>]*)>/i, `<html$1><head><base target="_blank" /></head>`);
+  }
+  return `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8" /><base target="_blank" /></head><body style="margin:0;padding:16px;background:#f8fafc;">${safe}</body></html>`;
+}
 
 interface EmailLog {
   id: string;
@@ -37,6 +84,7 @@ export default function EmailHistoryPage() {
 
   // Preview Modal State
   const [selectedLog, setSelectedLog] = useState<EmailLog | null>(null);
+  const [previewMode, setPreviewMode] = useState<"rendered" | "source">("rendered");
 
   useEffect(() => {
     fetchLogs();
@@ -133,7 +181,7 @@ export default function EmailHistoryPage() {
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b45309] text-xs font-semibold text-slate-800 cursor-pointer"
             >
               <option value="">Tüm Durumlar</option>
-              <option value="SUCCESS">Başarılı (SUCCESS)</option>
+              <option value="SENT">Başarılı (SENT / SUCCESS)</option>
               <option value="FAILED">Hatalı (FAILED)</option>
               <option value="PENDING">Kuyrukta (PENDING)</option>
             </select>
@@ -147,11 +195,17 @@ export default function EmailHistoryPage() {
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b45309] text-xs font-semibold text-slate-800 cursor-pointer"
             >
               <option value="">Tüm Olay Tipleri</option>
-              <option value="WELCOME">Hoş Geldiniz (WELCOME)</option>
-              <option value="PASSWORD_RESET">Parola Sıfırlama (PASSWORD_RESET)</option>
-              <option value="ORDER_CONFIRMED">Sipariş Alındı (ORDER_CONFIRMED)</option>
-              <option value="ORDER_SHIPPED">Kargo Gönderildi (ORDER_SHIPPED)</option>
-              <option value="B2B_APPROVED">Cari/Bayi Onayı (B2B_APPROVED)</option>
+              <option value="ORDER_CONFIRMED">Sipariş Alındı</option>
+              <option value="ORDER_SHIPPED">Kargoya Verildi</option>
+              <option value="ORDER_DELIVERED">Teslim Edildi</option>
+              <option value="PAYMENT_RECEIVED">Ödeme Onayı</option>
+              <option value="ORDER_CANCELLED">Sipariş İptal</option>
+              <option value="NEWSLETTER_WELCOME">Bülten Hoş Geldin</option>
+              <option value="WELCOME">Yeni Üyelik</option>
+              <option value="PASSWORD_RESET">Parola Sıfırlama</option>
+              <option value="B2B_APPROVED">Bayi Onayı</option>
+              <option value="ABANDONED_CART">Terk Edilen Sepet</option>
+              <option value="REORDER_REMINDER">Tekrar Sipariş</option>
             </select>
           </div>
         </form>
@@ -224,19 +278,21 @@ export default function EmailHistoryPage() {
                     </td>
 
                     <td className="px-5 py-3.5 whitespace-nowrap">
-                      {log.status === "SUCCESS" && (
+                      {isSentStatus(log.status) ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Başarılı
                         </span>
-                      )}
-                      {log.status === "FAILED" && (
+                      ) : log.status === "FAILED" ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
                           <XCircle className="w-3 h-3 text-red-600" /> Hata
                         </span>
-                      )}
-                      {log.status === "PENDING" && (
+                      ) : log.status === "PENDING" ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                           <Clock className="w-3 h-3 text-amber-600 animate-pulse" /> Kuyrukta
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
+                          {log.status}
                         </span>
                       )}
                     </td>
@@ -253,7 +309,7 @@ export default function EmailHistoryPage() {
 
                     <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <button
-                        onClick={() => setSelectedLog(log)}
+                        onClick={() => { setPreviewMode("rendered"); setSelectedLog(log); }}
                         className="p-1.5 hover:bg-amber-100 hover:text-amber-900 text-slate-600 rounded-xl transition cursor-pointer"
                         title="İçeriği İncele"
                       >
@@ -297,15 +353,34 @@ export default function EmailHistoryPage() {
       </div>
 
       {/* Log Detail Preview Modal */}
-      {selectedLog && (
+      {selectedLog && (() => {
+        const extractedLinks = extractEmailLinks(selectedLog.bodyHtml);
+        return (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col max-h-[85vh]">
+          <div className="bg-white rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col max-h-[90vh]">
             
             {/* Header */}
             <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-              <div>
-                <h2 className="text-base font-extrabold text-slate-900">E-posta Gönderim Detayı</h2>
-                <p className="text-xs text-slate-500 mt-0.5 font-medium">Gönderilen nihai HTML çıktısı ve gönderim kayıt detayları.</p>
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base font-extrabold text-slate-900">E-posta Gönderim Detayı</h2>
+                    {isSentStatus(selectedLog.status) ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Gönderildi ({selectedLog.status})
+                      </span>
+                    ) : selectedLog.status === "FAILED" ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
+                        <XCircle className="w-3 h-3 text-red-600" /> Hata (FAILED)
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        <Clock className="w-3 h-3 text-amber-600" /> {selectedLog.status}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5 font-medium">Gönderilen nihai HTML çıktısı, müşteri bağlantıları ve gönderim kayıt detayları.</p>
+                </div>
               </div>
               <button 
                 onClick={() => setSelectedLog(null)}
@@ -353,17 +428,82 @@ export default function EmailHistoryPage() {
                 </div>
               </div>
 
-              {/* Email Body Iframe Preview */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase block">Gönderilen HTML İçerik</label>
-                <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 h-[300px]">
-                  <iframe
-                    srcDoc={selectedLog.bodyHtml}
-                    title="Email Log Preview"
-                    className="w-full h-full bg-white"
-                    sandbox="allow-same-origin"
-                  />
+              {/* Extracted Customer Links Audit */}
+              {extractedLinks.length > 0 && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                      <Link2 className="w-3.5 h-3.5 text-[#b45309]" />
+                      E-postada Yer Alan Bağlantılar ({extractedLinks.length})
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-medium">Yeni sekmede açılır</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {extractedLinks.map((href) => {
+                      const broken = isLegacyBrokenUrl(href);
+                      const isExternal = href.startsWith("http://") || href.startsWith("https://");
+                      return (
+                        <a
+                          key={href}
+                          href={href}
+                          target={isExternal ? "_blank" : undefined}
+                          rel={isExternal ? "noopener noreferrer" : undefined}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border transition ${
+                            broken
+                              ? "bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
+                              : "bg-white border-slate-200 text-slate-700 hover:border-amber-300 hover:text-amber-900"
+                          }`}
+                          title={broken ? "Eski/yerel domain uyarısı" : href}
+                        >
+                          <span className="truncate max-w-[320px]">{href}</span>
+                          {isExternal && <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />}
+                        </a>
+                      );
+                    })}
+                  </div>
                 </div>
+              )}
+
+              {/* Email Body Iframe Preview */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 uppercase block">Gönderilen HTML İçerik</label>
+                  <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode("rendered")}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                        previewMode === "rendered" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                      }`}
+                    >
+                      Görsel Önizleme
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode("source")}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                        previewMode === "source" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                      }`}
+                    >
+                      <Code2 className="w-3 h-3" /> HTML Kaynağı
+                    </button>
+                  </div>
+                </div>
+                {previewMode === "rendered" ? (
+                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 h-[420px]">
+                    <iframe
+                      key={selectedLog.id}
+                      srcDoc={prepareEmailPreviewHtml(selectedLog.bodyHtml)}
+                      title="Email Log Preview"
+                      className="w-full h-full bg-white"
+                      sandbox="allow-popups allow-popups-to-escape-sandbox"
+                    />
+                  </div>
+                ) : (
+                  <pre className="border border-slate-200 rounded-xl bg-slate-900 text-slate-100 p-4 h-[420px] overflow-auto text-[11px] font-mono whitespace-pre-wrap break-all">
+                    {selectedLog.bodyHtml}
+                  </pre>
+                )}
               </div>
             </div>
 
@@ -378,7 +518,8 @@ export default function EmailHistoryPage() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

@@ -55,7 +55,8 @@ export class EmailNotificationService {
 
   public getSiteUrl(): string {
     const raw = getLiveEnv("NEXTAUTH_URL_INTERNAL", "") || getLiveEnv("NEXTAUTH_URL", "") || "https://www.pekefe.com";
-    return raw.includes("localhost") && process.env.NODE_ENV === "production"
+    const isLocal = raw.includes("localhost") || raw.includes("127.0.0.1");
+    return isLocal && process.env.NODE_ENV === "production"
       ? "https://www.pekefe.com"
       : raw.replace(/\/$/, "");
   }
@@ -92,28 +93,23 @@ export class EmailNotificationService {
       dealer_applied: {
         name: "Bayilik Başvurusu Alındı (B2B)",
         subject: "Bayilik Başvurunuz Alındı - Pekefe B2B",
-        variables: "kullanici_adi",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE B2B</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Kurumsal Bayi Portalı</p>
+        variables: "kullanici_adi,portalUrl",
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "PEKEFE B2B KURUMSAL BAYİ PORTALI",
+          badge: "Başvuru Alındı",
+          title: "Bayilik Başvurunuz Başarıyla Alındı",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 18px 0;font-size:14.5px;color:#475569;line-height:1.7;">Pekefe B2B Kurumsal Bayi Portalı için yapmış olduğunuz başvuru sistemimize ulaşmıştır. Başvurunuz ekibimiz tarafından incelenmektedir.</p>
+            <div style="background-color:#fffbf5;border:1px solid #fde68a;border-radius:12px;padding:18px 20px;margin:0 0 16px 0;">
+              <p style="margin:0;color:#92400e;font-size:14px;font-weight:bold;">Başvuru Durumu: İncelemede</p>
+              <p style="margin:8px 0 0 0;color:#78350f;font-size:13px;line-height:1.6;">Başvurunuz onaylandığında özel bayi iskonto oranlarınız tanımlanacak ve tarafınıza bilgilendirme yapılacaktır.</p>
             </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #1a0a10; margin-top: 0; font-size: 20px; font-weight: 700;">Bayilik Başvurunuz Başarıyla Alındı</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Pekefe B2B Kurumsal Bayi Portalı için yapmış olduğunuz başvuru sistemimize ulaşmıştır. Başvurunuz ekibimiz tarafından incelenmektedir.</p>
-              <div style="background-color: #fffbf5; border: 1px solid #fde68a; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                <p style="margin: 0; color: #92400e; font-size: 14px; font-weight: bold;">📌 Başvuru Durumu: İncelemede</p>
-                <p style="margin: 8px 0 0 0; color: #78350f; font-size: 13px; line-height: 1.6;">Başvurunuz onaylandığında özel bayi iskonto oranlarınız tanımlanacak ve tarafınıza bilgilendirme yapılacaktır.</p>
-              </div>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Gösterdiğiniz ilgi için teşekkür ederiz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">© ${new Date().getFullYear()} Pekefe B2B Kurumsal İş Ortaklığı.</p>
-            </div>
-          </div>
-        `
+            <p style="margin:0;font-size:13px;color:#64748b;line-height:1.6;">Gösterdiğiniz ilgi için teşekkür ederiz.</p>
+          `,
+          ctaText: "B2B Bayi Portalını İncele →",
+          ctaUrl: "{{portalUrl}}",
+        })
       },
       dealer_approved: {
         name: "Bayilik Başvurusu Onaylandı (B2B)",
@@ -142,24 +138,19 @@ export class EmailNotificationService {
       dealer_rejected: {
         name: "Bayilik Başvurusu Reddedildi (B2B)",
         subject: "Bayilik Başvurusu Hakkında - Pekefe B2B",
-        variables: "kullanici_adi",
-        bodyHtml: `
-          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
-              <h2 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em;">PEKEFE B2B</h2>
-              <p style="color: #fef3c7; font-size: 12px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.15em;">Bilgilendirme</p>
-            </div>
-            <div style="padding: 36px 32px;">
-              <h3 style="color: #b91c1c; margin-top: 0; font-size: 18px; font-weight: 700;">Bayilik Başvurunuz Hakkında</h3>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
-              <p style="color: #475569; font-size: 15px; line-height: 1.7;">Pekefe B2B portalı bayilik başvurunuz incelenmiş olup, mevcut kriterler doğrultusunda başvurunuz şu aşamada onaylanamamıştır.</p>
-              <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Detaylı bilgi almak için info@pekefe.com adresi üzerinden bizimle iletişime geçebilirsiniz.</p>
-            </div>
-            <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="color: #94a3b8; font-size: 11px; margin: 0;">Pekefe B2B Yönetim Ekibi.</p>
-            </div>
-          </div>
-        `
+        variables: "kullanici_adi,contactUrl",
+        bodyHtml: wrapPekefeEmail({
+          subtitle: "PEKEFE B2B KURUMSAL BAYİ PORTALI",
+          badge: "Başvuru Bilgilendirmesi",
+          title: "Bayilik Başvurunuz Hakkında",
+          bodyHtml: `
+            <p style="margin:0 0 12px 0;font-size:15px;color:#1e293b;">Sayın <strong>{{kullanici_adi}}</strong>,</p>
+            <p style="margin:0 0 16px 0;font-size:14.5px;color:#475569;line-height:1.7;">Pekefe B2B portalı bayilik başvurunuz incelenmiş olup, mevcut kriterler doğrultusunda başvurunuz şu aşamada onaylanamamıştır.</p>
+            <p style="margin:0;font-size:13.5px;color:#64748b;line-height:1.6;">Detaylı bilgi almak için <a href="mailto:info@pekefe.com" style="color:#6b1d2f;font-weight:700;">info@pekefe.com</a> adresi üzerinden veya aşağıdaki iletişim bağlantısından bizimle iletişime geçebilirsiniz.</p>
+          `,
+          ctaText: "İletişime Geçin →",
+          ctaUrl: "{{contactUrl}}",
+        })
       },
       order_received: {
         name: "Sipariş Alındı (Sipariş Onayı)",
@@ -682,13 +673,13 @@ export class EmailNotificationService {
     const resolvedTotal = p.siparis_tutari || p.orderTotal || p.paymentAmount || p.refundAmount || "";
     const resolvedCarrier = p.kargo_sirketi || p.kargo_firmasi || p.cargoCompany || p.carrier || "Anlaşmalı Kargo";
     const resolvedTrackingNo = p.takip_no || p.trackingNo || "Hazırlanıyor";
-    const resolvedDetailUrl = p.detay_linki || p.orderDetailUrl || `${siteUrl}/hesap`;
-    const resolvedTrackingUrl = p.takip_linki || p.trackingUrl || `${siteUrl}/hesap`;
+    const resolvedDetailUrl = p.detay_linki || p.orderDetailUrl || p.takip_linki || p.trackingUrl || `${siteUrl}/hesap`;
+    const resolvedTrackingUrl = p.takip_linki || p.trackingUrl || p.detay_linki || p.orderDetailUrl || `${siteUrl}/hesap`;
     const resolvedLoginUrl = p.loginUrl || p.aktivasyon_linki || `${siteUrl}/giris`;
     const resolvedPortalUrl = p.portalUrl || p.onay_linki || `${siteUrl}/b2b`;
     const resolvedShopUrl = p.shopUrl || p.catalogUrl || `${siteUrl}/kategoriler`;
     const resolvedVerifyUrl = p.verifyUrl || p.aktivasyon_linki || `${siteUrl}/giris`;
-    const resolvedResetUrl = p.resetUrl || p.sifirlama_linki || `${siteUrl}/giris`;
+    const resolvedResetUrl = p.resetUrl || p.sifirlama_linki || `${siteUrl}/giris?reset=1`;
     const resolvedEmail = p.userEmail || p.recipientEmail || p.email || p.eposta || recipient || "";
     const resolvedDate = p.tarih || p.orderDate || p.paymentDate || p.deliveredAt || nowDateStr;
     const resolvedReason = p.iptal_nedeni || p.cancelReason || p.rejectReason || "Operasyonel değerlendirme / müşteri talebi doğrultusunda işlem yapılmıştır.";
@@ -774,8 +765,9 @@ export class EmailNotificationService {
     });
     result = result.replace(/{{\s*\w+\s*}}/g, "");
 
-    // Rewrite any legacy localhost URLs to live domain
-    result = result.replace(/https?:\/\/localhost:\d+/gi, siteUrl);
+    // Rewrite any legacy localhost, 127.0.0.1 or legacy b2b subdomain URLs to live domain
+    result = result.replace(/https?:\/\/(?:localhost|127\.0\.0\.1):\d+/gi, siteUrl);
+    result = result.replace(/https?:\/\/b2b\.pekefe\.com/gi, siteUrl);
 
     // Upgrade any template missing official PEKEFE logo in header (legacy DB templates or mutabakat/inline templates)
     if (result.includes("<h1>🌿 PEKEFE</h1>") && !result.includes("/logo.png")) {

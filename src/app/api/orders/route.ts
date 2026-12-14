@@ -280,8 +280,8 @@ export const POST = withAuth<any>(
     if (rateLimitResponse) return rateLimitResponse;
 
     const forwardedHost = req.headers.get('x-forwarded-host');
-    const host = forwardedHost || req.headers.get('host') || 'pekefe.com';
-    const cleanHost = (host.includes('localhost') || host.includes('127.0.0.1')) ? 'b2b.pekefe.com' : host;
+    const host = forwardedHost || req.headers.get('host') || 'www.pekefe.com';
+    const cleanHost = (host.includes('localhost') || host.includes('127.0.0.1')) ? 'www.pekefe.com' : host;
     const protocol = req.headers.get('x-forwarded-proto') || 'https';
     const hostUrl = `${protocol}://${cleanHost}`;
 
@@ -412,17 +412,19 @@ export const POST = withAuth<any>(
           // 1. Müşteriye WhatsApp Bildirimi
           const phone = cariAccount?.phone?.replace(/[^0-9+]/g, "");
           if (phone && phone.length >= 10) {
-            await fetch(`${process.env.NEXTAUTH_URL || "http://localhost:3000"}/api/notifications/whatsapp`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                to: phone.startsWith("+") ? phone : `+90${phone.replace(/^0/, "")}`,
-                type: "order",
-                orderId: result.id,
-                accountName: cariAccount?.name || "",
-                amount: Number(amount),
-              }),
+            const targetPhone = phone.startsWith("+") ? phone : `+90${phone.replace(/^0/, "")}`;
+            const formattedAmt = Number(amount || 0).toLocaleString("tr-TR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
             });
+            const customerWaMsg = [
+              `Merhaba ${cariAccount?.name || "Değerli Müşterimiz"} 👋`,
+              `PEKEFE siparişiniz (*#${result.id}*) başarıyla oluşturuldu.`,
+              `💰 *Tutar:* ₺${formattedAmt}`,
+              `Sipariş takibi: ${hostUrl}/hesap`,
+              `_PEKEFE İspir Yöresel Ürünler_`,
+            ].join("\n\n");
+            await WhatsAppNotificationService.sendWhatsApp(targetPhone, customerWaMsg).catch(() => {});
           }
 
           // 2. Yöneticiye E-posta ve WhatsApp Bildirimleri

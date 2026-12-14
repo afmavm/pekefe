@@ -4,6 +4,7 @@ import { requireAdmin, requireAuth, isAdminRole } from '@/lib/auth-helpers';
 import { cancelOrderWithSideEffects } from '@/lib/orderCancellation';
 import { readLocalOrders, updateLocalOrderStatus } from '@/lib/jsonOrderDb';
 import { emailNotificationService } from '@/lib/email-notification-service';
+import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { buildCarrierTrackingUrl } from '@/lib/cargo-tracking-url';
 
 function buildOrderIdCandidates(rawId: string): string[] {
@@ -309,10 +310,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (invoiceCreatedId) {
       Promise.resolve().then(async () => {
         try {
-          const appUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
-          
+          const siteUrl = emailNotificationService.getSiteUrl();
+          const internalBaseUrl = process.env.NEXTAUTH_URL_INTERNAL || process.env.NEXTAUTH_URL || 'http://localhost:3000';
+
           // 1) e-Fatura gönder
-          const eInvoiceRes = await fetch(`${appUrl}/api/integrations/efatura`, {
+          const eInvoiceRes = await fetch(`${internalBaseUrl}/api/integrations/efatura`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ invoiceId: invoiceCreatedId }),
@@ -320,20 +322,31 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           const eInvoiceData = await eInvoiceRes.json();
 
           // 2) WhatsApp ile Fatura PDF Linkini Gönder (Cari Kartta telefon varsa)
-          if (eInvoiceData.success && order.currentAccount?.phone) {
-            const cleanPhone = order.currentAccount.phone.replace(/[^0-9+]/g, '');
-            if (cleanPhone) {
-              await fetch(`${appUrl}/api/notifications/whatsapp`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  phone: cleanPhone,
-                  template: 'invoice',
-                  invoiceNo: eInvoiceData.data.invoiceNumber,
-                  pdfUrl: `${appUrl}${eInvoiceData.data.pdfUrl}`,
-                  amount: Number(order.total),
-                }),
+          if (eInvoiceData?.success && order.currentAccount?.phone) {
+            const rawDigits = order.currentAccount.phone.replace(/[^0-9+]/g, '');
+            const formattedPhone = rawDigits.startsWith('+')
+              ? rawDigits
+              : `+90${rawDigits.replace(/^0/, '')}`;
+            if (formattedPhone.replace(/\D/g, '').length >= 10) {
+              const pdfPath = eInvoiceData.data?.pdfUrl || '';
+              const publicPdfUrl = pdfPath.startsWith('http') ? pdfPath : `${siteUrl}${pdfPath}`;
+              const amountFormatted = Number(order.total || 0).toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
               });
+              const waInvoiceMsg = [
+                `🧾 *e-Fatura / e-Arşiv Bilgilendirmesi*`,
+                `Sayın ${order.currentAccount.name || 'Değerli Müşterimiz'},`,
+                `📋 Sipariş No: *#${order.id}*`,
+                `🧾 Fatura No: *${eInvoiceData.data?.invoiceNumber || '-'}*`,
+                `💰 Tutar: *₺${amountFormatted}*`,
+                publicPdfUrl ? `📄 Fatura PDF: ${publicPdfUrl}` : '',
+                `_PEKEFE İspir Yöresel Ürünler_`,
+              ]
+                .filter(Boolean)
+                .join('\n\n');
+
+              await WhatsAppNotificationService.sendWhatsApp(formattedPhone, waInvoiceMsg).catch(() => {});
             }
           }
         } catch (err) {

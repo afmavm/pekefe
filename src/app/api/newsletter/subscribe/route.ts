@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { withRateLimit, maskPII } from '@/lib/rate-limit';
 import { emailNotificationService } from '@/lib/email-notification-service';
+import { validateEmailDomain } from '@/lib/email-domain-validator';
 import { prisma } from '@/lib/prisma';
 
 const subscribeSchema = z.object({
@@ -22,20 +23,31 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const { email } = validation.data;
+    const domainCheck = await validateEmailDomain(validation.data.email);
+    if (!domainCheck.valid) {
+      return NextResponse.json(
+        {
+          error: domainCheck.error || "Geçerli bir e-posta alan adı giriniz.",
+          suggestedEmail: domainCheck.suggestedEmail,
+        },
+        { status: 400 }
+      );
+    }
+
+    const email = domainCheck.normalizedEmail;
     const maskedEmail = maskPII(email);
     console.log(`[NEWSLETTER] New subscription request for: ${maskedEmail}`);
 
     // Veritabanına kaydet (Yönetici panelinden erişim için)
     try {
       const existing = await prisma.feedback.findFirst({
-        where: { email: email.toLowerCase().trim(), message: "Bülten Aboneliği" }
+        where: { email, message: "Bülten Aboneliği" }
       });
       if (!existing) {
         await prisma.feedback.create({
           data: {
             name: email.split('@')[0] || "Bülten Abonesi",
-            email: email.toLowerCase().trim(),
+            email,
             rating: 5,
             message: "Bülten Aboneliği",
             status: "ACTIVE"

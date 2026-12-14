@@ -397,15 +397,6 @@ export default function Hesap() {
     }
   };
 
-  if (status === "loading") {
-    return (
-      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-20 flex flex-col items-center justify-center min-h-[400px]">
-        <div className="w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4" />
-        <p className="text-sm font-semibold text-slate-500 tracking-wide uppercase">Hesap Bilgileri Yükleniyor...</p>
-      </div>
-    );
-  }
-
   // Unauthenticated In-Page Auth Portal
   if (status === "unauthenticated" || !session?.user) {
     return (

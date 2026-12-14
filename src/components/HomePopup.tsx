@@ -35,12 +35,22 @@ export default function HomePopup() {
     setLeadError("");
     setLeadSubmitting(true);
     try {
-      await fetch("/api/newsletter/subscribe", {
+      const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cleaned, source: "home_popup_lead" }),
       });
-    } catch {}
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setLeadError(data.error || "Lütfen geçerli bir e-posta adresi giriniz.");
+        setLeadSubmitting(false);
+        return;
+      }
+    } catch {
+      setLeadError("Bağlantı hatası oluştu. Lütfen tekrar deneyiniz.");
+      setLeadSubmitting(false);
+      return;
+    }
     try {
       localStorage.setItem("pekefe_lead_captured", "1");
     } catch {}

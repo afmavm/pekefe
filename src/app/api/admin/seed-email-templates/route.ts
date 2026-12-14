@@ -79,7 +79,7 @@ const DEFAULT_TEMPLATES = [
       <p>PEKEFE ailesine katıldığınız için teşekkür ederiz. Hesabınız başarıyla oluşturulmuştur.</p>
       <p>Erzurum İspir ve Çoruh Vadisi’nin yüksek yaylalarından geleneksel yöntemlerle hazırlanan katkısız İspir Dut Gün Pekmezi, Dut Pestili, Cevizli Köme ve yöresel ürün seçkimizi inceleyebilirsiniz.</p>
       <div class="info-box"><p>Hesabınız <strong>{{userEmail}}</strong> adresiyle aktif edilmiştir.</p></div>
-      <a href="{{loginUrl}}" class="btn">Alışverişe Başla &rarr;</a>`)
+      <a href="{{loginUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Alışverişe Başla &rarr;</a>`)
   },
   {
     eventType: 'PASSWORD_RESET',
@@ -90,7 +90,7 @@ const DEFAULT_TEMPLATES = [
       <p>Merhaba <strong>{{userName}}</strong>,</p>
       <p>Hesabınız için şifre sıfırlama talebinde bulunuldu. Şifrenizi yenilemek için aşağıdaki butona tıklayın.</p>
       <div class="info-box"><p>⌛ Bu bağlantı güvenlik nedeniyle <strong>{{expiresIn}}</strong> içinde geçerliliğini yitirecektir.</p></div>
-      <a href="{{resetUrl}}" class="btn">Şifremi Sıfırla &rarr;</a>
+      <a href="{{resetUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Şifremi Sıfırla &rarr;</a>
       <hr class="divider" />
       <p style="font-size:12px;color:#888;">Bu talebi siz yapmadıysanız bu e-postayı güvenle göz ardı edebilirsiniz.</p>`)
   },
@@ -108,7 +108,7 @@ const DEFAULT_TEMPLATES = [
         <p>📍 Teslimat Adresi: <strong>{{shippingAddress}}</strong></p>
         <p>💰 Toplam Tutar: <strong>{{orderTotal}}</strong></p>
       </div>
-      <a href="{{orderDetailUrl}}" class="btn">Sipariş Detayını Gör &rarr;</a>`)
+      <a href="{{orderDetailUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Sipariş Detayını Gör &rarr;</a>`)
   },
   {
     eventType: 'ORDER_SHIPPED',
@@ -122,7 +122,7 @@ const DEFAULT_TEMPLATES = [
         <p>🔍 Kargo Takip No: <strong>{{trackingNo}}</strong></p>
         <p>📅 Tahmini Teslim Tarihi: <strong>{{estimatedDelivery}}</strong></p>
       </div>
-      <a href="{{trackingUrl}}" class="btn">Kargo Takibi Yap &rarr;</a>`)
+      <a href="{{trackingUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Kargo Takibi Yap &rarr;</a>`)
   },
   {
     eventType: 'ORDER_DELIVERED',
@@ -133,7 +133,7 @@ const DEFAULT_TEMPLATES = [
       <p>Merhaba <strong>{{userName}}</strong>,</p>
       <p><strong>#{{orderNo}}</strong> numaralı siparişiniz <strong>{{deliveredAt}}</strong> tarihinde başarıyla teslim edilmiştir.</p>
       <p>Geleneksel lezzetlerimiz ve alışveriş deneyiminiz hakkındaki görüşleriniz bizim için çok değerlidir.</p>
-      <a href="{{feedbackUrl}}" class="btn">Değerlendirme Yap &rarr;</a>`)
+      <a href="{{feedbackUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Değerlendirme Yap &rarr;</a>`)
   },
   {
     eventType: 'PAYMENT_RECEIVED',
@@ -148,7 +148,7 @@ const DEFAULT_TEMPLATES = [
         <p>💳 Ödeme Yöntemi: <strong>{{paymentMethod}}</strong></p>
         <p>📅 Ödeme Tarihi: <strong>{{paymentDate}}</strong></p>
       </div>
-      <a href="{{invoiceUrl}}" class="btn">Faturayı İndir &rarr;</a>`)
+      <a href="{{invoiceUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Faturayı İndir &rarr;</a>`)
   },
   {
     eventType: 'ORDER_CANCELLED',
@@ -160,7 +160,7 @@ const DEFAULT_TEMPLATES = [
       <p><strong>#{{orderNo}}</strong> numaralı siparişiniz aşağıdaki nedenle iptal edilmiştir:</p>
       <div class="info-box"><p>📝 İptal Nedeni: <strong>{{cancelReason}}</strong></p></div>
       <p>Ödeme yapıldıysa, <strong>{{refundAmount}}</strong> tutarındaki iade işlemi <strong>{{refundDays}}</strong> iş günü içerisinde <strong>{{refundMethod}}</strong> aracılığıyla gerçekleştirilecektir.</p>
-      <a href="{{shopUrl}}" class="btn">Alışverişe Devam Et &rarr;</a>`)
+      <a href="{{shopUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Alışverişe Devam Et &rarr;</a>`)
   },
   {
     eventType: 'ORDER_RETURNED',
@@ -189,7 +189,7 @@ const DEFAULT_TEMPLATES = [
         <p>💰 Özel İndirim Oranınız: <strong>%{{discountRate}}</strong></p>
       </div>
       <p>Artık Pekefe B2B bayi fiyatlarıyla giriş yapabilir ve siparişlerinizi özel iskonto oranlarıyla verebilirsiniz.</p>
-      <a href="{{loginUrl}}" class="btn">Bayi Paneline Giriş Yap &rarr;</a>`)
+      <a href="{{loginUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Bayi Paneline Giriş Yap &rarr;</a>`)
   },
   {
     eventType: 'B2B_REJECTED',
@@ -201,7 +201,7 @@ const DEFAULT_TEMPLATES = [
       <p><strong>{{companyName}}</strong> firması adına yaptığınız Pekefe B2B bayi başvurusu incelenmiş olup, bu aşamada onaylanamamıştır.</p>
       <div class="info-box"><p>📝 Gerekçe: <strong>{{rejectReason}}</strong></p></div>
       <p>Bilgilerinizi güncelleyerek bizimle iletişime geçebilirsiniz.</p>
-      <a href="{{contactUrl}}" class="btn">İletişime Geçin &rarr;</a>`)
+      <a href="{{contactUrl}}" class="btn" target="_blank" rel="noopener noreferrer">İletişime Geçin &rarr;</a>`)
   },
   {
     eventType: 'LOW_STOCK_ALERT',
@@ -219,7 +219,7 @@ const DEFAULT_TEMPLATES = [
           <tr><td>Bulunduğu Depo</td><td><strong>{{warehouseName}}</strong></td></tr>
         </tbody>
       </table>
-      <a href="{{adminPanelUrl}}" class="btn">Yönetim Paneline Git &rarr;</a>`)
+      <a href="{{adminPanelUrl}}" class="btn" target="_blank" rel="noopener noreferrer">Yönetim Paneline Git &rarr;</a>`)
   },
   {
     eventType: 'EMAIL_VERIFICATION',
@@ -230,7 +230,7 @@ const DEFAULT_TEMPLATES = [
       <p>Merhaba <strong>{{userName}}</strong>,</p>
       <p>Üyelik kaydınızı tamamlamak ve hesabınızı aktif etmek için lütfen e-posta adresinizi doğrulayın.</p>
       <div class="info-box"><p>⌛ Bu bağlantı <strong>{{expiresIn}}</strong> içinde geçerliliğini yitirecektir.</p></div>
-      <a href="{{verifyUrl}}" class="btn">E-postamı Doğrula &rarr;</a>
+      <a href="{{verifyUrl}}" class="btn" target="_blank" rel="noopener noreferrer">E-postamı Doğrula &rarr;</a>
       <hr class="divider" />
       <p style="font-size:12px;color:#888;">Bu kaydı siz oluşturmadıysanız bu e-postayı güvenle göz ardı edebilirsiniz.</p>`)
   },

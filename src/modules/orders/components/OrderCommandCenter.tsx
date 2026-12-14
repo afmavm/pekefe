@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import {
   Search, Eye, ShoppingCart, X, Package, 
@@ -155,10 +155,34 @@ export default function OrderCommandCenter() {
     setSelectedRows(new Set());
   }, [searchTerm, statusFilter, clientTypeFilter, paymentFilter, type]);
 
-  // Refresh orders on mount so admin always sees fresh data
+  // Refresh orders on mount & honor ?search= query param
   useEffect(() => {
     refreshOrders();
+    if (typeof window !== "undefined") {
+      const q = new URLSearchParams(window.location.search).get("search");
+      if (q && q.trim()) {
+        setSearchTerm(q.trim());
+      }
+    }
   }, []);
+
+  // Auto-open matching order slide-over if ?search= exactly matches an order ID/orderNumber
+  const autoOpenedQueryRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined" || !Array.isArray(orders) || orders.length === 0) return;
+    const q = new URLSearchParams(window.location.search).get("search")?.trim();
+    if (!q || autoOpenedQueryRef.current === q) return;
+    const cleanQ = q.replace(/^#/, "").toUpperCase();
+    const match = orders.find(
+      (o) =>
+        String(o.id || "").replace(/^#/, "").toUpperCase() === cleanQ ||
+        String(o.orderNumber || "").replace(/^#/, "").toUpperCase() === cleanQ
+    );
+    if (match) {
+      autoOpenedQueryRef.current = q;
+      setSelectedOrder(match);
+    }
+  }, [orders]);
 
   // Ölçü / Gramaj çıkarıcı yardımcı (Örn: [500 gr], (1 kg), 700g, 850 gr)
   const extractMeasureFromName = (rawName: string, explicitMeasure?: string): { cleanName: string; measure: string } => {

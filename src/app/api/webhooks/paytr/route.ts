@@ -160,6 +160,12 @@ export async function POST(request: NextRequest) {
         pendingOrder?.summary ||
         `PayTR 3D Secure Ödemeli Sipariş (${orderTotal.toLocaleString('tr-TR')} TL)`;
 
+      const rawPayType = String(postData.payment_type || '').trim().toLowerCase();
+      const paymentLabel =
+        rawPayType === 'eft'
+          ? 'PayTR Havale / EFT'
+          : 'PayTR Kredi Kartı (3D Secure)';
+
       // Yerel JSON sipariş veritabanına kaydet / güncelle
       try {
         const localOrders = readLocalOrders();
@@ -169,7 +175,7 @@ export async function POST(request: NextRequest) {
         if (existingLocal) {
           updateLocalOrderStatus(existingLocal.id, {
             status: 'Yeni',
-            method: `PayTR Kredi Kartı (${postData.payment_type || '3D Secure'})`,
+            method: paymentLabel,
           });
         } else {
           saveLocalOrder({
@@ -186,7 +192,7 @@ export async function POST(request: NextRequest) {
             total: orderTotal,
             shippingFee: Number(pendingOrder?.shippingFee || 0),
             type: 'B2C',
-            method: `PayTR Kredi Kartı (${postData.payment_type || '3D Secure'})`,
+            method: paymentLabel,
             summary: orderSummary,
             cargoCompany: pendingOrder?.cargoCompany || 'Kargo',
             items: Array.isArray(pendingOrder?.items) ? pendingOrder.items : [],
@@ -218,7 +224,7 @@ export async function POST(request: NextRequest) {
               where: { id: order.id },
               data: {
                 status: 'Yeni',
-                method: `PayTR Kredi Kartı (${postData.payment_type || '3D Secure'})`,
+                method: paymentLabel,
               },
             }),
             2500,
@@ -264,7 +270,7 @@ export async function POST(request: NextRequest) {
                   status: 'Yeni',
                   summary: orderSummary,
                   type: resolvedOrderType,
-                  method: `PayTR Kredi Kartı (${postData.payment_type || '3D Secure'})`,
+                  method: paymentLabel,
                 },
               }),
               2500,

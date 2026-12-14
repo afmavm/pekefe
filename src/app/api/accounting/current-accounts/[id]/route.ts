@@ -146,6 +146,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           id: o.id,
           orderNumber: o.orderNumber || o.id,
           total: o.amount || o.total || 0,
+          shippingFee: o.shippingFee || 0,
+          summary: o.summary || '',
+          method: o.method || '',
+          type: o.type || 'B2C',
+          address: o.address || address || '',
+          cargoCompany: o.cargoCompany || '',
+          trackingNo: o.trackingNo || '',
+          items: Array.isArray(o.items) ? o.items : [],
           status: o.status || "Hazırlanıyor",
           date: o.date || o.createdAt || new Date().toISOString()
         })),
@@ -189,6 +197,32 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       }
 
       const localOrders = readLocalOrders();
+      const localOrdersById = new Map<string, any>();
+      for (const lo of localOrders) {
+        if (lo?.id) localOrdersById.set(String(lo.id).toUpperCase(), lo);
+        if (lo?.orderNumber) localOrdersById.set(String(lo.orderNumber).toUpperCase(), lo);
+      }
+
+      if (Array.isArray(account.orders)) {
+        account.orders = account.orders.map((ord: any) => {
+          const ordKey = String(ord?.orderNumber || ord?.id || "").toUpperCase();
+          const localMatch = localOrdersById.get(ordKey) || localOrdersById.get(String(ord?.id || "").toUpperCase());
+          const dbSummary = String(ord?.summary || "");
+          const localSummary = String(localMatch?.summary || "");
+          return {
+            ...ord,
+            summary: localSummary.length > dbSummary.length ? localSummary : (dbSummary || localSummary),
+            items: Array.isArray(ord?.items) && ord.items.length > 0
+              ? ord.items
+              : (Array.isArray(localMatch?.items) ? localMatch.items : []),
+            address: ord?.address || localMatch?.address || account.address || "",
+            cargoCompany: ord?.cargoCompany || localMatch?.cargoCompany || "",
+            trackingNo: ord?.trackingNo || localMatch?.trackingNo || "",
+            shippingFee: ord?.shippingFee ?? localMatch?.shippingFee ?? 0,
+          };
+        });
+      }
+
       const accEmail = String(account.email || "").trim().toLowerCase();
       const matchedOrder = localOrders.find(
         (o) =>

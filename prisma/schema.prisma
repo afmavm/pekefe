@@ -502,7 +502,7 @@ model Order {
   status           String
   total            Decimal        
   shippingFee      Decimal        @default(0.0)
-  summary          String?        
+  summary          String?        @db.Text
   type             String         @default("B2C")
   method           String?
   isDeleted        Boolean        @default(false)

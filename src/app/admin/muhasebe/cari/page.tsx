@@ -5895,31 +5895,116 @@ export default function CariPage() {
         const ord = selectedOrderDetail;
         const rawSummary = String(ord.summary || "");
         const carrierMatch = rawSummary.match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
-        const cargoName = carrierMatch ? carrierMatch[1].trim() : "Standart Kargo";
-        const trackingCode = carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : "—";
+        const cargoName = ord.cargoCompany || (carrierMatch ? carrierMatch[1].trim() : "Standart Kargo");
+        const trackingCode = ord.trackingNo || (carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : "—");
         const cleanSummary = rawSummary.replace(/^\[[^\]]+\]\s*/, "").trim();
-        const parsedItems = cleanSummary
-          ? cleanSummary.split(",").map(s => s.trim()).filter(Boolean).map(part => {
-              const m = part.match(/^(.+?)\s*\((\d+)\)\s*$/);
-              return m ? { name: m[1].trim(), qty: Number(m[2]) } : { name: part, qty: 1 };
-            })
-          : [];
+
+        const extractMeasureTag = (text: string, explicit?: string) => {
+          const exp = String(explicit || "").trim();
+          if (exp) {
+            const cleaned = text.replace(new RegExp(`\\s*[\\[\\(]${exp.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}[\\]\\)]`, "i"), "").trim();
+            return { cleanName: cleaned || text, measure: exp };
+          }
+          const m = text.match(/\s*[\[\(](\d+(?:[.,]\d+)?\s*(?:gr|g|kg|ml|lt|l|adet|paket|kavanoz))[\]\)]/i);
+          if (m) {
+            return {
+              cleanName: text.replace(m[0], "").trim(),
+              measure: m[1].trim(),
+            };
+          }
+          return { cleanName: text.trim(), measure: "" };
+        };
+
+        type DisplayOrderItem = {
+          name: string;
+          measure: string;
+          qty: number;
+          unitPrice: number;
+          lineTotal: number;
+          truncated?: boolean;
+        };
+
+        let parsedItems: DisplayOrderItem[] = [];
+        if (Array.isArray(ord.items) && ord.items.length > 0) {
+          parsedItems = ord.items
+            .filter((it: any) => it && (it.name || it.productName || it.title))
+            .map((it: any) => {
+              const qty = Math.max(1, Number(it.quantity || it.qty || 1));
+              const rawName = String(it.name || it.productName || it.title || "Ürün").trim();
+              const explicit = String(it.variantLabel || it.weight || it.unit || "").trim();
+              const { cleanName, measure } = extractMeasureTag(rawName, explicit);
+              const unitPrice = Number(it.price ?? it.unitPrice ?? 0);
+              return {
+                name: cleanName,
+                measure,
+                qty,
+                unitPrice,
+                lineTotal: unitPrice > 0 ? unitPrice * qty : 0,
+              };
+            });
+        } else if (cleanSummary) {
+          // Virgül içeren ürün adlarını bölmemek için "(Adet)" sonlarından ayrıştır
+          const tokens = cleanSummary
+            .split(/(?<=\(\d+\))\s*,\s*/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          parsedItems = tokens.map((part) => {
+            const m = part.match(/^(.+?)\s*\((\d+)\)\s*$/);
+            const rawPartName = m ? m[1].trim() : part;
+            const qty = m ? Number(m[2]) : 1;
+            const { cleanName, measure } = extractMeasureTag(rawPartName);
+            const looksTruncated = !m && rawSummary.length >= 188;
+            return {
+              name: cleanName,
+              measure,
+              qty,
+              unitPrice: 0,
+              lineTotal: 0,
+              truncated: looksTruncated,
+            };
+          });
+        }
+
+        const hasItemPrices = parsedItems.some((it) => it.unitPrice > 0 || it.lineTotal > 0);
+        const ordTotalNum = Number(ord.total || 0);
+        const ordShippingNum = Number(ord.shippingFee || 0);
+        const computedSubtotal = hasItemPrices
+          ? parsedItems.reduce((sum, it) => sum + it.lineTotal, 0)
+          : Math.max(0, ordTotalNum - ordShippingNum);
+
         const ordNo = String(ord.orderNumber || ord.id || "").toUpperCase();
         const ordDateStr = ord.date
           ? new Date(ord.date).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
           : "—";
 
+        const rawMethod = String(ord.method || "Belirtilmedi");
+        const formattedMethod = rawMethod
+          .replace(/\(card\)/gi, "(3D Secure)")
+          .replace(/\(eft\)/gi, "(Havale / EFT)");
+
+        const rawPhone = String(activeAccount?.phone || "").replace(/\D/g, "");
+        const formattedPhone =
+          rawPhone.length === 10
+            ? `0${rawPhone.slice(0, 3)} ${rawPhone.slice(3, 6)} ${rawPhone.slice(6, 8)} ${rawPhone.slice(8, 10)}`
+            : rawPhone.length === 11 && rawPhone.startsWith("0")
+            ? `${rawPhone.slice(0, 4)} ${rawPhone.slice(4, 7)} ${rawPhone.slice(7, 9)} ${rawPhone.slice(9, 11)}`
+            : rawPhone.length === 12 && rawPhone.startsWith("90")
+            ? `0${rawPhone.slice(2, 5)} ${rawPhone.slice(5, 8)} ${rawPhone.slice(8, 10)} ${rawPhone.slice(10, 12)}`
+            : activeAccount?.phone || "";
+
+        const deliveryAddress = String(ord.address || activeAccount?.address || "").trim();
+
         return (
           <div
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150"
             onClick={() => setSelectedOrderDetail(null)}
           >
             <div
-              className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col"
+              className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
-              <div className="px-6 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between gap-3">
+              <div className="px-5 sm:px-6 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="min-w-0">
                   <p className="text-[10px] uppercase tracking-widest text-orange-300 font-bold">Sipariş Detayı</p>
                   <h3 className="text-base font-black truncate">#{ordNo}</h3>
@@ -5934,8 +6019,9 @@ export default function CariPage() {
                     {ord.status}
                   </span>
                   <button
+                    type="button"
                     onClick={() => setSelectedOrderDetail(null)}
-                    className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                    className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -5943,27 +6029,33 @@ export default function CariPage() {
               </div>
 
               {/* Body */}
-              <div className="p-6 overflow-y-auto space-y-5 text-xs">
+              <div className="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs">
                 {/* Info grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
+                  <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200/80 space-y-1.5">
                     <p className="text-[10px] font-bold uppercase text-slate-400">Müşteri / Cari</p>
-                    <p className="font-extrabold text-slate-800 text-sm">{activeAccount?.name || "—"}</p>
+                    <p className="font-extrabold text-slate-900 text-sm capitalize">{activeAccount?.name || "—"}</p>
                     {activeAccount?.cariKod && (
                       <p className="text-[11px] font-mono font-bold text-orange-600">{activeAccount.cariKod}</p>
                     )}
-                    {activeAccount?.phone && <p className="text-slate-500">{activeAccount.phone}</p>}
+                    {formattedPhone && <p className="text-slate-600 font-medium">{formattedPhone}</p>}
                     {activeAccount?.email && <p className="text-slate-500 truncate">{activeAccount.email}</p>}
+                    {deliveryAddress && (
+                      <div className="pt-1.5 mt-1 border-t border-slate-200/70">
+                        <span className="text-[10px] font-bold uppercase text-slate-400 block">Teslimat Adresi</span>
+                        <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">{deliveryAddress}</p>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1.5">
+                  <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200/80 space-y-2">
                     <p className="text-[10px] font-bold uppercase text-slate-400">Sipariş &amp; Lojistik</p>
-                    <div className="flex justify-between"><span className="text-slate-500">Tarih:</span><span className="font-bold text-slate-800">{ordDateStr}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-500">Ödeme:</span><span className="font-bold text-slate-800">{ord.method || "Belirtilmedi"}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-500">Kanal:</span><span className="font-bold text-slate-800">{ord.type || "B2C"}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-500">Kargo:</span><span className="font-bold text-slate-800">{cargoName}</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Tarih:</span><span className="font-bold text-slate-800 text-right">{ordDateStr}</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Ödeme:</span><span className="font-bold text-slate-800 text-right">{formattedMethod}</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Kanal:</span><span className="font-bold text-slate-800 text-right">{ord.type || "B2C"}</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-slate-500">Kargo:</span><span className="font-bold text-slate-800 text-right">{cargoName}</span></div>
                     {trackingCode !== "—" && (
-                      <div className="flex justify-between"><span className="text-slate-500">Takip No:</span><span className="font-mono font-bold text-orange-600">{trackingCode}</span></div>
+                      <div className="flex justify-between gap-2"><span className="text-slate-500">Takip No:</span><span className="font-mono font-bold text-orange-600 text-right">{trackingCode}</span></div>
                     )}
                   </div>
                 </div>
@@ -5971,25 +6063,60 @@ export default function CariPage() {
                 {/* Items */}
                 <div className="space-y-2">
                   <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Sipariş Kalemleri</h4>
-                  <div className="border border-slate-200 rounded-2xl overflow-x-auto">
+                  <div className="border border-slate-200 rounded-lg overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
                         <tr>
                           <th className="px-4 py-2.5">Ürün / Açıklama</th>
-                          <th className="px-4 py-2.5 text-center w-24">Adet</th>
+                          <th className="px-3 py-2.5 text-center w-24">Ölçü</th>
+                          <th className="px-3 py-2.5 text-center w-16">Adet</th>
+                          {hasItemPrices && (
+                            <>
+                              <th className="px-3 py-2.5 text-right w-24">Birim Fiyat</th>
+                              <th className="px-4 py-2.5 text-right w-24">Tutar</th>
+                            </>
+                          )}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {parsedItems.length > 0 ? (
                           parsedItems.map((it, idx) => (
-                            <tr key={idx}>
-                              <td className="px-4 py-2.5 font-bold text-slate-800">{it.name}</td>
-                              <td className="px-4 py-2.5 text-center font-black text-slate-700">{it.qty}</td>
+                            <tr key={idx} className="hover:bg-slate-50/70">
+                              <td className="px-4 py-2.5 font-bold text-slate-800">
+                                <span>{it.name}</span>
+                                {it.truncated && (
+                                  <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded">
+                                    Kısmi özet
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-3 py-2.5 text-center">
+                                {it.measure ? (
+                                  <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-700 rounded-md whitespace-nowrap">
+                                    {it.measure}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-400">—</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-2.5 text-center font-black text-slate-700">{it.qty}</td>
+                              {hasItemPrices && (
+                                <>
+                                  <td className="px-3 py-2.5 text-right text-slate-600 font-medium whitespace-nowrap">
+                                    {it.unitPrice > 0 ? formatCurrency(it.unitPrice, activeAccount?.currency || "TRY") : "—"}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">
+                                    {it.lineTotal > 0 ? formatCurrency(it.lineTotal, activeAccount?.currency || "TRY") : "—"}
+                                  </td>
+                                </>
+                              )}
                             </tr>
                           ))
                         ) : (
                           <tr>
-                            <td colSpan={2} className="px-4 py-3 text-slate-500">{rawSummary || "Sipariş içeriği belirtilmemiş."}</td>
+                            <td colSpan={hasItemPrices ? 5 : 3} className="px-4 py-3 text-slate-500">
+                              {rawSummary || "Sipariş içeriği belirtilmemiş."}
+                            </td>
                           </tr>
                         )}
                       </tbody>
@@ -5999,32 +6126,39 @@ export default function CariPage() {
 
                 {/* Totals */}
                 <div className="flex justify-end">
-                  <div className="w-full sm:w-64 p-4 bg-orange-50/70 border border-orange-200/80 rounded-2xl space-y-1.5">
-                    {Number(ord.shippingFee || 0) > 0 && (
+                  <div className="w-full sm:w-72 p-4 bg-orange-50/70 border border-orange-200/80 rounded-lg space-y-1.5">
+                    {computedSubtotal > 0 && ordShippingNum > 0 && (
                       <div className="flex justify-between text-slate-600">
-                        <span>Kargo Ücreti:</span>
-                        <span className="font-bold">{formatCurrency(Number(ord.shippingFee), activeAccount?.currency || "TRY")}</span>
+                        <span>Ürün Ara Toplamı:</span>
+                        <span className="font-bold">{formatCurrency(computedSubtotal, activeAccount?.currency || "TRY")}</span>
                       </div>
                     )}
-                    <div className="flex justify-between items-center text-sm font-black text-slate-900">
+                    {ordShippingNum > 0 && (
+                      <div className="flex justify-between text-slate-600">
+                        <span>Kargo Ücreti:</span>
+                        <span className="font-bold">{formatCurrency(ordShippingNum, activeAccount?.currency || "TRY")}</span>
+                      </div>
+                    )}
+                    <div className={`flex justify-between items-center text-sm font-black text-slate-900 ${ordShippingNum > 0 ? "pt-1.5 border-t border-orange-200/70" : ""}`}>
                       <span>Genel Toplam:</span>
-                      <span className="text-orange-600">{formatCurrency(Number(ord.total || 0), activeAccount?.currency || "TRY")}</span>
+                      <span className="text-orange-600">{formatCurrency(ordTotalNum, activeAccount?.currency || "TRY")}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+              <div className="px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2 shrink-0">
                 <a
-                  href="/admin/orders"
-                  className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-bold transition shadow-xs"
+                  href={`/admin/orders?search=${encodeURIComponent(ordNo)}`}
+                  className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-md text-xs font-bold transition shadow-xs"
                 >
                   Sipariş Yönetiminde Aç
                 </a>
                 <button
+                  type="button"
                   onClick={() => setSelectedOrderDetail(null)}
-                  className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-md text-xs font-bold transition cursor-pointer"
                 >
                   Kapat
                 </button>

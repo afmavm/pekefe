@@ -314,6 +314,7 @@ export async function GET(
         date: tx.date || new Date().toISOString(),
         type: tx.type || "İŞLEM",
         source: "TX",
+        paymentMethod: tx.paymentMethod || "",
         description: tx.description || `${tx.type || 'Finansal İşlem'}`,
         debit,
         credit,
@@ -345,13 +346,28 @@ export async function GET(
         }
       }
 
-      const linkedOrdLabel = inv.orderId ? ` (Sipariş #${inv.orderId})` : "";
+      const eInvoiceNoMatch = String(inv.notes || "").match(/e-Fatura No:\s*([A-Z0-9-]+)/i);
+      const eInvoiceNo = eInvoiceNoMatch ? eInvoiceNoMatch[1] : null;
+      const linkedOrdNo = inv.orderId || (String(inv.notes || "").match(/(PKF-?[A-Z0-9-]+|B2B-?[A-Z0-9-]+|ORD-?[A-Z0-9-]+)/i)?.[1] ?? null);
+      const docTypeTitle =
+        inv.type === "e-Arşiv"
+          ? "e-Arşiv Fatura"
+          : inv.type === "e-Fatura"
+          ? "e-Fatura"
+          : invTypeUpper.includes("ALIS") || invTypeUpper.includes("ALIŞ")
+          ? "Alış Faturası"
+          : "Satış Faturası";
+
+      const invoiceDescParts = [docTypeTitle];
+      if (eInvoiceNo) invoiceDescParts.push(`No: ${eInvoiceNo}`);
+      if (linkedOrdNo) invoiceDescParts.push(`Sipariş #${linkedOrdNo}`);
+
       allRows.push({
         id: inv.id,
         date: inv.date || new Date().toISOString(),
         type: inv.type || "FATURA",
         source: "INVOICE",
-        description: `Fatura #${inv.id}${linkedOrdLabel}`,
+        description: invoiceDescParts.join(" — "),
         debit,
         credit,
         runningBalance: 0,

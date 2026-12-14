@@ -379,6 +379,47 @@ export default function CariPage() {
 
   /* -------- EKSTRE CIKTI: PDF / EXCEL -------- */
 
+  const formatEkstreTypeLabel = (rawType?: string) => {
+    const t = String(rawType || "").trim();
+    const upper = t.toUpperCase();
+    const map: Record<string, string> = {
+      SATIS: "Satış",
+      TAHSILAT: "Tahsilat",
+      ODEME: "Ödeme",
+      ALIS: "Alış",
+      IPTAL: "İptal",
+      IADE: "İade",
+      ALACAK_DEVIR: "Alacak Devri",
+      BORC_DEVIR: "Borç Devri",
+      IS_ALMA: "İş Alma",
+      SIPARIS: "Sipariş",
+      "SİPARİŞ": "Sipariş",
+      FATURA: "Fatura",
+      "E-ARŞİV": "e-Arşiv Fatura",
+      "E-ARSIV": "e-Arşiv Fatura",
+      "E-FATURA": "e-Fatura",
+    };
+    return map[upper] || t || "İşlem";
+  };
+
+  const formatEkstreSourceLabel = (rawSource?: string, paymentMethod?: string) => {
+    const s = String(rawSource || "").toUpperCase();
+    if (s === "INVOICE") return "Fatura Belgesi";
+    if (s === "ORDER") return "Sipariş Kaydı";
+    if (s === "TX") return paymentMethod ? String(paymentMethod).replace(/\(card\)/gi, "").trim() : "Cari İşlem";
+    return s || "Kayıt";
+  };
+
+  const formatEkstreDescription = (rawDesc?: string, fallbackType?: string) => {
+    const text = String(rawDesc || "").trim();
+    if (!text) return formatEkstreTypeLabel(fallbackType);
+    // Ham veritabanı CUID kodlarını (#cmxn...) okunabilir ifadeyle sadeleştir
+    return text
+      .replace(/Fatura #[a-z0-9]{18,32}\s*\(([^)]+)\)/gi, "Satış Faturası — $1")
+      .replace(/Fatura #[a-z0-9]{18,32}/gi, "Satış Faturası")
+      .replace(/\(card\)/gi, "(3D Secure)");
+  };
+
   const handleEkstrePrint = (onlySelected = false) => {
     if (!ekstreData || !activeAccount) {
       toast.error("Ekstre verisi henüz yüklenmedi. Lütfen bekleyin.");
@@ -434,8 +475,8 @@ export default function CariPage() {
       const bal    = Number(row.runningBalance || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) + " ₺";
       return `<tr style="border-bottom:1px solid #f1f5f9">
         <td style="padding:7px 10px;color:#64748b;white-space:nowrap">${d}</td>
-        <td style="padding:7px 10px;font-weight:700;white-space:nowrap">${row.type} <span style="font-size:9px;color:#94a3b8;font-weight:600">(${row.source})</span></td>
-        <td style="padding:7px 10px;color:#334155">${row.description || "-"}</td>
+        <td style="padding:7px 10px;font-weight:700;white-space:nowrap">${formatEkstreTypeLabel(row.type)} <span style="font-size:9px;color:#94a3b8;font-weight:600">(${formatEkstreSourceLabel(row.source, row.paymentMethod)})</span></td>
+        <td style="padding:7px 10px;color:#334155">${formatEkstreDescription(row.description, row.type)}</td>
         <td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;white-space:nowrap">${debit}</td>
         <td style="padding:7px 10px;text-align:right;color:#059669;font-weight:700;white-space:nowrap">${credit}</td>
         <td style="padding:7px 10px;text-align:right;font-weight:800;color:#0f172a;white-space:nowrap">${bal}</td>
@@ -539,11 +580,11 @@ export default function CariPage() {
     lines.push(["Tarih","Tur","Kaynak","Aciklama","Borc","Alacak","Bakiye"].join(sep));
     rows.forEach(row => {
       const d = new Date(row.date).toLocaleDateString("tr-TR");
-      const desc = String(row.description || "-").replace(/"/g, "'");
+      const desc = formatEkstreDescription(row.description, row.type).replace(/"/g, "'");
       lines.push([
         d,
-        row.type,
-        row.source,
+        formatEkstreTypeLabel(row.type),
+        formatEkstreSourceLabel(row.source, row.paymentMethod),
         `"${desc}"`,
         row.debit  > 0 ? row.debit.toFixed(2)  : "0.00",
         row.credit > 0 ? row.credit.toFixed(2) : "0.00",
@@ -669,9 +710,9 @@ export default function CariPage() {
           doc.rect(margin, y - 4, pageW - margin * 2, 6.5, "F");
         }
         const dateStr = row.date ? new Date(row.date).toLocaleDateString("tr-TR") : "-";
-        const descStr = tr(row.description || "-").slice(0, 38);
+        const descStr = tr(formatEkstreDescription(row.description, row.type)).slice(0, 44);
         doc.text(dateStr, margin + 2, y);
-        doc.text(tr(row.type || "-").slice(0, 14), margin + 24, y);
+        doc.text(tr(formatEkstreTypeLabel(row.type)).slice(0, 14), margin + 24, y);
         doc.text(descStr, margin + 48, y);
         doc.text(row.debit > 0 ? Number(row.debit).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) : "-", margin + 128, y, { align: "right" });
         doc.text(row.credit > 0 ? Number(row.credit).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) : "-", margin + 154, y, { align: "right" });
@@ -2883,8 +2924,8 @@ export default function CariPage() {
                                   <div className="font-medium">{new Date(activeAccount.createdAt).toLocaleDateString("tr-TR")}</div>
                                   <div className="text-[10px] text-slate-400">{new Date(activeAccount.createdAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</div>
                                 </td>
-                                <td className="px-4 py-2.5"><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600">AÇILIŞ</span></td>
-                                <td className="px-4 py-2.5 font-bold text-slate-600">Açılış Bakiyesi</td>
+                                <td className="px-4 py-2.5"><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600">Açılış</span></td>
+                                <td className="px-4 py-2.5 font-bold text-slate-600">Hesap Açılış Bakiyesi</td>
                                 <td className="px-4 py-2.5 text-right">—</td>
                                 <td className="px-4 py-2.5 text-right">—</td>
                                 <td className="px-4 py-2.5 text-right font-black text-slate-800">{formatCurrency(convertLedgerAmount(activeAccount.openingBalance, activeAccount.currency), activeCurrencyView)}</td>
@@ -2936,11 +2977,17 @@ export default function CariPage() {
                                   </td>
                                   <td className="px-4 py-2.5">
                                     <div className="flex flex-col gap-0.5">
-                                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold w-fit ${typeColors[row.type] || "bg-slate-100 text-slate-600"}`}>{row.type}</span>
-                                      <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold w-fit ${srcColors[row.source] || ""}`}>{row.source}</span>
+                                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold w-fit whitespace-nowrap ${typeColors[row.type] || "bg-slate-100 text-slate-700"}`}>
+                                        {formatEkstreTypeLabel(row.type)}
+                                      </span>
+                                      <span className={`px-1.5 py-0.5 rounded text-[11px] font-semibold w-fit whitespace-nowrap ${srcColors[row.source] || "bg-slate-100 text-slate-500"}`}>
+                                        {formatEkstreSourceLabel(row.source, row.paymentMethod)}
+                                      </span>
                                     </div>
                                   </td>
-                                  <td className="px-4 py-2.5 text-slate-700 max-w-[220px] truncate" title={row.description}>{row.description}</td>
+                                  <td className="px-4 py-2.5 text-slate-700 min-w-[220px] max-w-md whitespace-normal leading-snug font-medium">
+                                    {formatEkstreDescription(row.description, row.type)}
+                                  </td>
                                   <td className="px-4 py-2.5 text-right font-bold text-red-600 whitespace-nowrap">{row.debit > 0 ? formatCurrency(convertLedgerAmount(row.debit, activeAccount.currency), activeCurrencyView) : "—"}</td>
                                   <td className="px-4 py-2.5 text-right font-bold text-emerald-600 whitespace-nowrap">{row.credit > 0 ? formatCurrency(convertLedgerAmount(row.credit, activeAccount.currency), activeCurrencyView) : "—"}</td>
                                   <td className={`px-4 py-2.5 text-right font-black whitespace-nowrap ${ row.runningBalance >= 0 ? "text-slate-800" : "text-emerald-600"}`}>

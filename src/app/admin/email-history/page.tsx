@@ -25,6 +25,9 @@ import {
   Monitor,
   Smartphone,
   Sparkles,
+  Phone,
+  MessageCircle,
+  ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -95,6 +98,39 @@ function getEventDisplay(eventType?: string | null) {
 function isSentStatus(status?: string | null): boolean {
   const s = String(status || "").toUpperCase();
   return s === "SENT" || s === "SUCCESS";
+}
+
+function isCorporateFooterLink(href: string): boolean {
+  const lower = href.toLowerCase();
+  if (lower.startsWith("tel:") || lower.startsWith("mailto:") || lower.includes("wa.me/")) return true;
+  try {
+    const u = new URL(href);
+    const p = u.pathname.replace(/\/+$/, "") || "/";
+    return p === "/" || ["/kategoriler", "/hesap", "/teslimat", "/iletisim"].includes(p) && !u.search;
+  } catch {
+    return false;
+  }
+}
+
+function getLinkMeta(href: string): { label: string; kind: "cta" | "phone" | "mail" | "whatsapp" | "nav" } {
+  const lower = href.toLowerCase();
+  if (lower.startsWith("tel:")) return { label: href.replace(/^tel:/i, ""), kind: "phone" };
+  if (lower.startsWith("mailto:")) return { label: href.replace(/^mailto:/i, ""), kind: "mail" };
+  if (lower.includes("wa.me/")) return { label: "WhatsApp Destek", kind: "whatsapp" };
+  if (isCorporateFooterLink(href)) {
+    try {
+      const p = new URL(href).pathname.replace(/\/+$/, "") || "/";
+      const map: Record<string, string> = {
+        "/": "Ana Sayfa",
+        "/kategoriler": "Mağaza",
+        "/hesap": "Hesabım",
+        "/teslimat": "Teslimat & İade",
+        "/iletisim": "İletişim",
+      };
+      return { label: map[p] || href, kind: "nav" };
+    } catch {}
+  }
+  return { label: href, kind: "cta" };
 }
 
 function isLegacyBrokenUrl(url: string): boolean {
@@ -193,6 +229,7 @@ export default function EmailHistoryPage() {
   const [selectedLog, setSelectedLog] = useState<EmailLog | null>(null);
   const [previewMode, setPreviewMode] = useState<"rendered" | "source">("rendered");
   const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
+  const [showFooterLinks, setShowFooterLinks] = useState(false);
 
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [retryRecipient, setRetryRecipient] = useState("");
@@ -257,6 +294,7 @@ export default function EmailHistoryPage() {
     setSelectedLog(log);
     setPreviewMode("rendered");
     setPreviewViewport("desktop");
+    setShowFooterLinks(false);
     setRetryRecipient(log.recipient);
     setRetrySuggestion(null);
   };
@@ -319,7 +357,7 @@ export default function EmailHistoryPage() {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
         <div>
           <h1 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-md bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
               <History className="w-5 h-5 text-[#b45309]" />
             </span>
             E-posta Gönderim Geçmişi &amp; Logları
@@ -332,14 +370,14 @@ export default function EmailHistoryPage() {
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <Link
             href="/admin/email-templates"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-md text-xs font-bold transition"
           >
             <FileText className="w-3.5 h-3.5 text-[#b45309]" />
             Şablonlar
           </Link>
           <Link
             href="/admin/email-settings"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-md text-xs font-bold transition"
           >
             <Settings className="w-3.5 h-3.5 text-slate-500" />
             SMTP Ayarları
@@ -347,7 +385,7 @@ export default function EmailHistoryPage() {
           <button
             onClick={() => fetchLogs()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6b1d2f] hover:bg-[#531322] disabled:opacity-60 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer ml-auto lg:ml-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6b1d2f] hover:bg-[#531322] disabled:opacity-60 text-white rounded-md text-xs font-bold transition shadow-sm cursor-pointer ml-auto lg:ml-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             Yenile
@@ -430,7 +468,7 @@ export default function EmailHistoryPage() {
                 placeholder="Alıcı, konu, şablon veya hata kodu ara (örn. hatmail, PKF2026)..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b45309] focus:bg-white text-xs font-semibold text-slate-800 transition"
+                className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:border-[#b45309] focus:bg-white text-xs font-semibold text-slate-800 transition"
               />
               {searchInput && (
                 <button
@@ -451,7 +489,7 @@ export default function EmailHistoryPage() {
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition shrink-0 cursor-pointer"
+              className="px-4 py-2.5 bg-slate-900 hover:bg-black text-white rounded-md text-xs font-bold transition shrink-0 cursor-pointer"
             >
               Ara
             </button>
@@ -462,7 +500,7 @@ export default function EmailHistoryPage() {
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b45309] text-xs font-semibold text-slate-800 cursor-pointer"
+              className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:border-[#b45309] text-xs font-semibold text-slate-800 cursor-pointer"
             >
               <option value="">Tüm Durumlar</option>
               <option value="SENT">Gönderildi (Başarılı)</option>
@@ -476,7 +514,7 @@ export default function EmailHistoryPage() {
             <select
               value={eventFilter}
               onChange={(e) => { setEventFilter(e.target.value); setPage(1); }}
-              className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b45309] text-xs font-semibold text-slate-800 cursor-pointer"
+              className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:border-[#b45309] text-xs font-semibold text-slate-800 cursor-pointer"
             >
               <option value="">Tüm Olay Tipleri</option>
               <option value="ORDER_CONFIRMED">Sipariş Alındı</option>
@@ -538,7 +576,7 @@ export default function EmailHistoryPage() {
           <button
             type="button"
             onClick={() => fetchLogs()}
-            className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition cursor-pointer self-start sm:self-auto"
+            className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-md text-xs font-bold transition cursor-pointer self-start sm:self-auto"
           >
             Tekrar Dene
           </button>
@@ -569,7 +607,7 @@ export default function EmailHistoryPage() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-md text-xs font-bold transition cursor-pointer"
               >
                 Tüm Kayıtları Göster
               </button>
@@ -660,7 +698,7 @@ export default function EmailHistoryPage() {
                                 type="button"
                                 onClick={() => handleRetryEmail(log)}
                                 disabled={retryingId === log.id}
-                                className="p-1.5 hover:bg-rose-50 text-rose-600 rounded-xl transition cursor-pointer disabled:opacity-50"
+                                className="p-1.5 hover:bg-rose-50 text-rose-600 rounded-md transition cursor-pointer disabled:opacity-50"
                                 title="Tekrar Gönder"
                               >
                                 <RotateCw className={`w-4 h-4 ${retryingId === log.id ? "animate-spin" : ""}`} />
@@ -669,7 +707,7 @@ export default function EmailHistoryPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenModal(log)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-xl text-[11px] font-bold transition cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-md text-[11px] font-bold transition cursor-pointer"
                               title="İçeriği ve Bağlantıları İncele"
                             >
                               <Eye className="w-3.5 h-3.5" /> İncele
@@ -718,7 +756,7 @@ export default function EmailHistoryPage() {
                           type="button"
                           onClick={() => handleRetryEmail(log)}
                           disabled={retryingId === log.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-[11px] font-bold transition cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-md text-[11px] font-bold transition cursor-pointer"
                         >
                           <RotateCw className={`w-3.5 h-3.5 ${retryingId === log.id ? "animate-spin" : ""}`} />
                           Tekrar Gönder
@@ -727,7 +765,7 @@ export default function EmailHistoryPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenModal(log)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 text-white rounded-xl text-[11px] font-bold transition cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 text-white rounded-md text-[11px] font-bold transition cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" /> Detayı Aç
                       </button>
@@ -752,7 +790,7 @@ export default function EmailHistoryPage() {
                   type="button"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-1.5 border border-slate-200 rounded-xl hover:bg-white bg-slate-50 disabled:opacity-40 transition cursor-pointer"
+                  className="p-1.5 border border-slate-200 rounded-md hover:bg-white bg-slate-50 disabled:opacity-40 transition cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -763,7 +801,7 @@ export default function EmailHistoryPage() {
                   type="button"
                   onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
                   disabled={page === pagination.totalPages}
-                  className="p-1.5 border border-slate-200 rounded-xl hover:bg-white bg-slate-50 disabled:opacity-40 transition cursor-pointer"
+                  className="p-1.5 border border-slate-200 rounded-md hover:bg-white bg-slate-50 disabled:opacity-40 transition cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -776,209 +814,260 @@ export default function EmailHistoryPage() {
       {/* Log Detail Preview Modal */}
       {selectedLog && (() => {
         const extractedLinks = extractEmailLinks(selectedLog.bodyHtml);
+        const primaryLinks = extractedLinks.filter((href) => !isCorporateFooterLink(href));
+        const footerLinks = extractedLinks.filter((href) => isCorporateFooterLink(href));
         const ev = getEventDisplay(selectedLog.eventType);
+        const isUnknownMailbox = /550|5\.1\.1|user unknown|no such user/i.test(selectedLog.errorMessage || "");
+        const recipientUnchanged = retryRecipient.trim().toLowerCase() === selectedLog.recipient.trim().toLowerCase();
+
         return (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center p-3 sm:p-4">
-            <div className="bg-white rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col max-h-[92vh]">
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center p-2 sm:p-4">
+            <div className="bg-white rounded-lg w-full max-w-6xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col h-[92vh] max-h-[820px]">
               {/* Header */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex justify-between items-center bg-slate-50 shrink-0">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-base font-extrabold text-slate-900">E-posta Gönderim Detayı</h2>
+                    <h2 className="text-sm sm:text-base font-extrabold text-slate-900">E-posta Gönderim Detayı</h2>
                     <StatusBadge status={selectedLog.status} />
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                  <p className="text-[11px] text-slate-500 mt-0.5 font-medium">
                     Gönderilen nihai HTML çıktısı, müşteri bağlantıları ve gönderim kayıt detayları.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}
-                  className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-xl transition cursor-pointer"
+                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-md transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Content */}
-              <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 text-xs">
-                {selectedLog.status === "FAILED" && (
-                  <div className="bg-rose-50 border border-rose-200 p-4 rounded-2xl space-y-3 text-rose-800 font-semibold">
-                    {selectedLog.errorMessage && (
-                      <div className="flex items-start gap-2.5">
-                        <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                        <div className="min-w-0">
-                          <h4 className="font-extrabold text-rose-900 uppercase">Hata Ayrıntısı</h4>
-                          <p className="font-mono text-[11px] mt-1 whitespace-pre-wrap break-all">
-                            {selectedLog.errorMessage}
-                          </p>
+              {/* 2-Column Content (Preview immediately visible on desktop without vertical scroll) */}
+              <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
+                {/* Left Column: Error, Meta, Links */}
+                <div className="lg:col-span-5 lg:overflow-y-auto lg:border-r border-slate-200 p-4 space-y-3.5 text-xs bg-white">
+                  {selectedLog.status === "FAILED" && (
+                    <div className="bg-rose-50 border border-rose-200 p-3.5 rounded-md space-y-2.5 text-rose-800 font-semibold">
+                      {selectedLog.errorMessage && (
+                        <div className="flex items-start gap-2">
+                          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <h4 className="font-extrabold text-[11px] text-rose-900 uppercase">Hata Ayrıntısı</h4>
+                            <p className="font-mono text-[11px] mt-1 whitespace-pre-wrap break-words leading-relaxed">
+                              {selectedLog.errorMessage}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Inline Fix & Retry Bar */}
-                    <div className="pt-2 border-t border-rose-200/80 space-y-2">
-                      <label className="text-[11px] font-extrabold text-rose-900 block">
-                        Alıcı Adresini Düzelterek veya Mevcut Adresle Tekrar Gönder
-                      </label>
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="email"
-                          value={retryRecipient}
-                          onChange={(e) => {
-                            setRetryRecipient(e.target.value);
-                            setRetrySuggestion(null);
-                          }}
-                          className="flex-1 px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500"
-                          placeholder="ornek@hotmail.com"
-                        />
+                      {/* Inline Fix & Retry Bar */}
+                      <div className="pt-2.5 border-t border-rose-200/80 space-y-2">
+                        <label className="text-[11px] font-extrabold text-rose-900 block">
+                          {isUnknownMailbox && recipientUnchanged
+                            ? "Bu posta kutusu mevcut değil — Alıcı adresini düzeltip gönderin"
+                            : "Alıcı Adresini Düzelterek veya Mevcut Adresle Tekrar Gönder"}
+                        </label>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="email"
+                            value={retryRecipient}
+                            onChange={(e) => {
+                              setRetryRecipient(e.target.value);
+                              setRetrySuggestion(null);
+                            }}
+                            className="flex-1 min-w-0 px-3 py-2 bg-white border border-rose-200 rounded-md text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500"
+                            placeholder="ornek@hotmail.com"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRetryEmail(selectedLog, retryRecipient)}
+                            disabled={retryingId === selectedLog.id}
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-md text-xs font-bold transition cursor-pointer shrink-0"
+                          >
+                            <RotateCw className={`w-3.5 h-3.5 ${retryingId === selectedLog.id ? "animate-spin" : ""}`} />
+                            {retryingId === selectedLog.id ? "Gönderiliyor..." : "Tekrar Gönder"}
+                          </button>
+                        </div>
+                        {retrySuggestion && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRetryRecipient(retrySuggestion);
+                              setRetrySuggestion(null);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-amber-50 border border-amber-300 text-amber-900 rounded-md text-[11px] font-bold transition cursor-pointer"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                            Önerilen adresi uygula: {retrySuggestion}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Meta Info Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-md border border-slate-200 font-semibold">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Alıcı E-posta</span>
+                      <div className="flex items-center gap-1 mt-0.5">
+                        <span className="text-xs font-bold text-slate-900 break-all">{selectedLog.recipient}</span>
                         <button
                           type="button"
-                          onClick={() => handleRetryEmail(selectedLog, retryRecipient)}
-                          disabled={retryingId === selectedLog.id}
-                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition cursor-pointer shrink-0"
+                          onClick={() => handleCopyText(selectedLog.recipient, "Alıcı e-posta")}
+                          className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer shrink-0"
+                          title="Kopyala"
                         >
-                          <RotateCw className={`w-3.5 h-3.5 ${retryingId === selectedLog.id ? "animate-spin" : ""}`} />
-                          {retryingId === selectedLog.id ? "Gönderiliyor..." : "Tekrar Gönder"}
+                          <Copy className="w-3 h-3" />
                         </button>
                       </div>
-                      {retrySuggestion && (
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Olay / Şablon Tipi</span>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span className={`px-2 py-0.5 text-[10px] font-bold border rounded-md ${ev.badgeClass}`}>
+                          {ev.label}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-500">{ev.code}</span>
+                      </div>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Konu Başlığı</span>
+                      <span className="text-xs font-bold text-slate-900 mt-0.5 block break-words">{selectedLog.subject}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Gönderim Tarihi</span>
+                      <span className="text-xs text-slate-700 mt-0.5 block">{formatDate(selectedLog.createdAt)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Log Kayıt ID</span>
+                      <div className="flex items-center gap-1 mt-0.5">
+                        <span className="text-[11px] text-slate-500 font-mono truncate">{selectedLog.id}</span>
                         <button
                           type="button"
-                          onClick={() => {
-                            setRetryRecipient(retrySuggestion);
-                            setRetrySuggestion(null);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-amber-50 border border-amber-300 text-amber-900 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                          onClick={() => handleCopyText(selectedLog.id, "Log ID")}
+                          className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer shrink-0"
+                          title="ID kopyala"
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                          Önerilen adresi uygula: {retrySuggestion}
+                          <Copy className="w-3 h-3" />
                         </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Extracted Customer Links Audit */}
+                  {extractedLinks.length > 0 && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-md p-3.5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                          <Link2 className="w-3.5 h-3.5 text-[#b45309]" />
+                          Bağlantılar ({extractedLinks.length})
+                        </span>
+                        {footerLinks.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFooterLinks((prev) => !prev)}
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
+                          >
+                            {showFooterLinks ? "Alt linkleri gizle" : `Kurumsal alt linkler (${footerLinks.length})`}
+                            <ChevronDown className={`w-3 h-3 transition-transform ${showFooterLinks ? "rotate-180" : ""}`} />
+                          </button>
+                        )}
+                      </div>
+
+                      {primaryLinks.length > 0 ? (
+                        <div className="space-y-1.5">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Ana İşlem Bağlantısı (CTA)</span>
+                          <div className="flex flex-col gap-1.5">
+                            {primaryLinks.map((href) => {
+                              const broken = isLegacyBrokenUrl(href);
+                              return (
+                                <a
+                                  key={href}
+                                  href={href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`inline-flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
+                                    broken
+                                      ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100"
+                                      : "bg-white border-slate-200 text-slate-700 hover:border-amber-300 hover:text-amber-900"
+                                  }`}
+                                  title={href}
+                                >
+                                  <span className="truncate">{href}</span>
+                                  <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
+                                </a>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-slate-500">Özel işlem bağlantısı yok (yalnızca kurumsal alt linkler mevcut).</p>
+                      )}
+
+                      {(showFooterLinks || primaryLinks.length === 0) && footerLinks.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70">
+                          {footerLinks.map((href) => {
+                            const meta = getLinkMeta(href);
+                            const isExternal = href.startsWith("http://") || href.startsWith("https://");
+                            return (
+                              <a
+                                key={href}
+                                href={href}
+                                target={isExternal ? "_blank" : undefined}
+                                rel={isExternal ? "noopener noreferrer" : undefined}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:border-amber-300 hover:text-amber-900 transition"
+                                title={href}
+                              >
+                                {meta.kind === "phone" && <Phone className="w-3 h-3 text-slate-500" />}
+                                {meta.kind === "mail" && <Mail className="w-3 h-3 text-slate-500" />}
+                                {meta.kind === "whatsapp" && <MessageCircle className="w-3 h-3 text-emerald-600" />}
+                                <span>{meta.label}</span>
+                                {isExternal && <ExternalLink className="w-2.5 h-2.5 opacity-50" />}
+                              </a>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
-                  </div>
-                )}
-
-                {/* Meta Info Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 font-semibold">
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Alıcı E-posta</span>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="text-xs font-bold text-slate-900 break-all">{selectedLog.recipient}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyText(selectedLog.recipient, "Alıcı e-posta")}
-                        className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
-                        title="Kopyala"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Olay / Şablon Tipi</span>
-                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                      <span className={`px-2 py-0.5 text-[10px] font-bold border rounded-md ${ev.badgeClass}`}>
-                        {ev.label}
-                      </span>
-                      <span className="text-[10px] font-mono text-slate-500">{ev.code}</span>
-                    </div>
-                  </div>
-                  <div className="md:col-span-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Konu Başlığı</span>
-                    <span className="text-xs font-bold text-slate-900 mt-0.5 block">{selectedLog.subject}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Gönderim Tarihi</span>
-                    <span className="text-xs text-slate-700 mt-0.5 block">{formatDate(selectedLog.createdAt)}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Log Kayıt ID</span>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="text-xs text-slate-500 font-mono break-all">{selectedLog.id}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyText(selectedLog.id, "Log ID")}
-                        className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
-                        title="ID kopyala"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
+                  )}
                 </div>
 
-                {/* Extracted Customer Links Audit */}
-                {extractedLinks.length > 0 && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <Link2 className="w-3.5 h-3.5 text-[#b45309]" />
-                        E-postada Yer Alan Bağlantılar ({extractedLinks.length})
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-medium">Tıklanınca yeni sekmede açılır</span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {extractedLinks.map((href) => {
-                        const broken = isLegacyBrokenUrl(href);
-                        const isExternal = href.startsWith("http://") || href.startsWith("https://");
-                        return (
-                          <a
-                            key={href}
-                            href={href}
-                            target={isExternal ? "_blank" : undefined}
-                            rel={isExternal ? "noopener noreferrer" : undefined}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border transition ${
-                              broken
-                                ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100"
-                                : "bg-white border-slate-200 text-slate-700 hover:border-amber-300 hover:text-amber-900"
-                            }`}
-                            title={broken ? "Eski/yerel domain uyarısı" : href}
-                          >
-                            <span className="truncate max-w-[320px]">{href}</span>
-                            {isExternal && <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Email Body Iframe Preview */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="text-xs font-bold text-slate-700 uppercase block">Gönderilen HTML İçerik</label>
+                {/* Right Column: Sticky Email Preview */}
+                <div className="lg:col-span-7 flex flex-col min-h-[420px] lg:min-h-0 bg-slate-100/70">
+                  <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <span className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
+                      Gönderilen HTML İçerik
+                    </span>
                     <div className="flex items-center gap-2">
                       {previewMode === "rendered" && (
-                        <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                        <div className="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200">
                           <button
                             type="button"
                             onClick={() => setPreviewViewport("desktop")}
-                            className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                            className={`px-2 py-1 rounded-sm text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
                               previewViewport === "desktop" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
                             }`}
-                            title="Masaüstü görünümü"
                           >
                             <Monitor className="w-3 h-3" /> Masaüstü
                           </button>
                           <button
                             type="button"
                             onClick={() => setPreviewViewport("mobile")}
-                            className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                            className={`px-2 py-1 rounded-sm text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
                               previewViewport === "mobile" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
                             }`}
-                            title="Mobil görünümü (375px)"
                           >
                             <Smartphone className="w-3 h-3" /> Mobil
                           </button>
                         </div>
                       )}
 
-                      <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                      <div className="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200">
                         <button
                           type="button"
                           onClick={() => setPreviewMode("rendered")}
-                          className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-sm text-[11px] font-bold transition cursor-pointer ${
                             previewMode === "rendered" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
                           }`}
                         >
@@ -987,7 +1076,7 @@ export default function EmailHistoryPage() {
                         <button
                           type="button"
                           onClick={() => setPreviewMode("source")}
-                          className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-sm text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
                             previewMode === "source" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
                           }`}
                         >
@@ -997,37 +1086,35 @@ export default function EmailHistoryPage() {
                     </div>
                   </div>
 
-                  {previewMode === "rendered" ? (
-                    <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-100/70 h-[420px] flex justify-center">
+                  <div className="flex-1 min-h-0 p-3 flex justify-center overflow-hidden">
+                    {previewMode === "rendered" ? (
                       <iframe
                         key={`${selectedLog.id}-${previewViewport}`}
                         srcDoc={prepareEmailPreviewHtml(selectedLog.bodyHtml)}
                         title="Email Log Preview"
-                        className={`h-full bg-white transition-all ${
-                          previewViewport === "mobile"
-                            ? "w-[375px] max-w-full border-x border-slate-200 shadow-sm"
-                            : "w-full"
+                        className={`h-full bg-white rounded-md border border-slate-200 shadow-xs transition-all ${
+                          previewViewport === "mobile" ? "w-[375px] max-w-full" : "w-full"
                         }`}
                         sandbox="allow-popups allow-popups-to-escape-sandbox"
                       />
-                    </div>
-                  ) : (
-                    <pre className="border border-slate-200 rounded-2xl bg-slate-900 text-slate-100 p-4 h-[420px] overflow-auto text-[11px] font-mono whitespace-pre-wrap break-all">
-                      {selectedLog.bodyHtml}
-                    </pre>
-                  )}
+                    ) : (
+                      <pre className="w-full h-full border border-slate-200 rounded-md bg-slate-900 text-slate-100 p-4 overflow-auto text-[11px] font-mono whitespace-pre-wrap break-words">
+                        {selectedLog.bodyHtml}
+                      </pre>
+                    )}
+                  </div>
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center gap-2">
+              <div className="px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-between items-center gap-2 shrink-0">
                 <span className="text-[11px] text-slate-400 font-medium">
                   Deneme sayısı: {selectedLog.retryCount}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}
-                  className="px-5 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                  className="px-5 py-2 bg-slate-900 hover:bg-black text-white rounded-md text-xs font-bold transition cursor-pointer"
                 >
                   Kapat
                 </button>

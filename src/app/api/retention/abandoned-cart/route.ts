@@ -5,6 +5,7 @@ import {
   upsertAbandonedCart,
 } from '@/lib/retention-service';
 import { getPublishedProductsServer } from '@/lib/category-server';
+import { validateEmailDomain } from '@/lib/email-domain-validator';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,10 +100,19 @@ export async function POST(request: Request) {
       Number(body.subtotal || 0) ||
       items.reduce((acc: number, i: any) => acc + i.price * i.quantity, 0);
 
+    let safeEmail = String(body.email || '').trim().toLowerCase();
+    if (safeEmail === 'admin@pekefe.com' || safeEmail === 'guest@nexab2b.com') {
+      safeEmail = '';
+    } else if (safeEmail && safeEmail.includes('@')) {
+      const check = await validateEmailDomain(safeEmail);
+      if (!check.valid) safeEmail = '';
+      else safeEmail = check.normalizedEmail;
+    }
+
     const record = await upsertAbandonedCart({
       sessionKey: body.sessionKey,
       customerName: body.customerName,
-      email: body.email,
+      email: safeEmail,
       phone: body.phone,
       items,
       subtotal,

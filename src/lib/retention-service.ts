@@ -236,7 +236,8 @@ export async function upsertAbandonedCart(input: {
   items: RetentionCartItem[];
   subtotal: number;
 }): Promise<AbandonedCartRecord | null> {
-  const cleanEmail = String(input.email || '').trim().toLowerCase();
+  const rawEmail = String(input.email || '').trim().toLowerCase();
+  const cleanEmail = rawEmail === 'admin@pekefe.com' || rawEmail === 'guest@nexab2b.com' ? '' : rawEmail;
   const cleanPhone = normalizePhoneTr(input.phone);
   if (!cleanEmail && !cleanPhone) return null;
   if (!Array.isArray(input.items) || input.items.length === 0) return null;
@@ -353,7 +354,8 @@ export function buildAbandonedCartMessages(
   cart: AbandonedCartRecord,
   config: RetentionConfig
 ): { subject: string; emailHtml: string; whatsappText: string } {
-  const firstName = (cart.customerName || 'Değerli Müşterimiz').split(' ')[0];
+  const rawFirstName = (cart.customerName || 'Değerli Müşterimiz').trim().split(' ')[0];
+  const firstName = !rawFirstName || /^pekefe$/i.test(rawFirstName) ? 'Değerli Müşterimiz' : rawFirstName;
   const couponParam = config.abandonedCartCouponCode
     ? `&coupon=${encodeURIComponent(config.abandonedCartCouponCode)}`
     : '';
@@ -536,6 +538,12 @@ export async function getReorderCandidates(config?: RetentionConfig): Promise<Re
   try {
     orders = await withTimeout(
       prisma.order.findMany({
+        where: { isDeleted: false },
+        include: {
+          currentAccount: {
+            select: { name: true, email: true, phone: true },
+          },
+        },
         orderBy: { date: 'desc' },
         take: 250,
       }),
@@ -554,8 +562,9 @@ export async function getReorderCandidates(config?: RetentionConfig): Promise<Re
     if (statusLower.includes('iptal') || statusLower.includes('cancel') || statusLower.includes('iade')) {
       continue;
     }
-    const email = String(o.customerEmail || o.email || '').trim().toLowerCase();
-    const phone = normalizePhoneTr(o.customerPhone || o.phone || '');
+    const rawEmail = String(o.currentAccount?.email || o.customerEmail || o.email || '').trim().toLowerCase();
+    const email = rawEmail === 'admin@pekefe.com' || rawEmail === 'guest@nexab2b.com' ? '' : rawEmail;
+    const phone = normalizePhoneTr(o.currentAccount?.phone || o.customerPhone || o.phone || '');
     const key = email || phone;
     if (!key) continue;
     if (!latestByCustomer.has(key)) {
@@ -565,22 +574,21 @@ export async function getReorderCandidates(config?: RetentionConfig): Promise<Re
 
   const candidates: ReorderCandidate[] = [];
   for (const [, o] of latestByCustomer.entries()) {
-    const createdMs = new Date(o.createdAt).getTime();
+    const orderDateVal = o.date || o.createdAt;
+    const createdMs = new Date(orderDateVal).getTime();
     if (!Number.isFinite(createdMs)) continue;
     const ageMs = now - createdMs;
     if (ageMs < minMs || ageMs > maxMs) continue;
 
-    let itemsArr: any[] = [];
-    if (Array.isArray(o.items)) itemsArr = o.items;
-    else if (typeof o.items === 'string') {
-      try {
-        itemsArr = JSON.parse(o.items);
-      } catch {}
+    let itemsSummary = '';
+    if (Array.isArray(o.items)) {
+      itemsSummary = o.items
+        .slice(0, 4)
+        .map((i: any) => `${i.name || i.title || 'Ürün'} (${i.quantity || i.qty || 1} adet)`)
+        .join(', ');
+    } else if (typeof o.summary === 'string' && o.summary.trim()) {
+      itemsSummary = o.summary.replace(/^\[[^\]]+\]\s*/, '').slice(0, 140);
     }
-    const itemsSummary = itemsArr
-      .slice(0, 4)
-      .map((i: any) => `${i.name || i.title || 'Ürün'} (${i.quantity || i.qty || 1} adet)`)
-      .join(', ');
 
     const orderId = String(o.id);
     const sentInfo = cfg.reorderedOrderIds?.[orderId];
@@ -588,12 +596,12 @@ export async function getReorderCandidates(config?: RetentionConfig): Promise<Re
     candidates.push({
       orderId,
       orderNumber: String(o.orderNumber || o.id),
-      customerName: String(o.customerName || o.client || 'PEKEFE Müşterisi'),
+      customerName: String(o.currentAccount?.name || o.customerName || o.client || 'PEKEFE Müşterisi'),
       email: o._email,
       phone: o._phone,
       total: Number(o.total || o.amount || 0),
       itemsSummary,
-      orderDate: new Date(o.createdAt).toISOString(),
+      orderDate: new Date(orderDateVal).toISOString(),
       daysAgo: Math.floor(ageMs / (24 * 60 * 60 * 1000)),
       alreadySent: Boolean(sentInfo),
       sentAt: sentInfo?.sentAt || null,
@@ -626,26 +634,34 @@ export async function sendAbandonedCartReminder(
   const nowIso = new Date().toISOString();
 
   let emailOk = false;
+  let emailError = '';
   let whatsappOk = false;
 
   if (config.channels.email && cart.email) {
-    const res = await emailNotificationService.sendCustomHtmlEmail(
-      cart.email,
-      subject,
-      emailHtml,
-      'ABANDONED_CART'
-    );
-    emailOk = res.success;
-    logs.unshift({
-      id: `log-${Date.now()}-e`,
-      type: 'abandoned_cart',
-      channel: 'email',
-      recipient: cart.email,
-      customerName: cart.customerName,
-      status: res.success ? 'sent' : 'failed',
-      detail: res.error || subject,
-      createdAt: nowIso,
-    });
+    const isInternalAddress =
+      cart.email === 'admin@pekefe.com' || cart.email === 'guest@nexab2b.com';
+    if (isInternalAddress) {
+      emailError = 'Dahili yönetici/misafir adresine e-posta gönderilmez.';
+    } else {
+      const res = await emailNotificationService.sendCustomHtmlEmail(
+        cart.email,
+        subject,
+        emailHtml,
+        'ABANDONED_CART'
+      );
+      emailOk = res.success;
+      emailError = res.error || '';
+      logs.unshift({
+        id: `log-${Date.now()}-e`,
+        type: 'abandoned_cart',
+        channel: 'email',
+        recipient: cart.email,
+        customerName: cart.customerName,
+        status: res.success ? 'sent' : 'failed',
+        detail: res.error || subject,
+        createdAt: nowIso,
+      });
+    }
   }
 
   if (config.channels.whatsapp && cart.phone) {
@@ -676,6 +692,16 @@ export async function sendAbandonedCartReminder(
       status: 'reminded',
       remindedAt: nowIso,
       reminderCount: (cart.reminderCount || 0) + 1,
+      updatedAt: nowIso,
+    };
+  } else {
+    const isPermanentBounce =
+      /550|5\.1\.1|user unknown|domain not found|rejected|dahili/i.test(emailError);
+    const nextCount = (cart.reminderCount || 0) + 1;
+    updatedCarts[cartIdx] = {
+      ...cart,
+      status: isPermanentBounce || nextCount >= 2 ? 'expired' : cart.status,
+      reminderCount: nextCount,
       updatedAt: nowIso,
     };
   }

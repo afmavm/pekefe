@@ -82,7 +82,10 @@ export default function Odeme() {
   // Sessiz Terk Edilen Sepet Yakalama (Retention Engine — 2.5s debounce)
   useEffect(() => {
     if (!Array.isArray(cartItems) || cartItems.length === 0) return;
-    const emailVal = (formData.email || session?.user?.email || "").trim();
+    const sessionRole = String(session?.user?.role || "").toUpperCase();
+    const isStaff = ["ADMIN", "SUPER_ADMIN", "ORDER_MANAGER", "STOCK_MANAGER", "ACCOUNTANT", "PRODUCTION_MANAGER", "CONTENT_EDITOR", "SUPPORT_AGENT", "BRANCH_MANAGER", "WAREHOUSE_SUPERVISOR", "SALES_STAFF"].includes(sessionRole);
+    const rawEmail = (formData.email || (!isStaff ? session?.user?.email : "") || "").trim().toLowerCase();
+    const emailVal = (rawEmail === "admin@pekefe.com" || rawEmail === "guest@nexab2b.com") ? "" : rawEmail;
     const phoneVal = (formData.phone || "").trim();
     if ((!emailVal || !emailVal.includes("@")) && phoneVal.replace(/\D/g, "").length < 10) return;
 

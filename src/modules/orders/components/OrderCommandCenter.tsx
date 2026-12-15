@@ -716,6 +716,149 @@ export default function OrderCommandCenter() {
     }
   };
 
+  // Format multi-part CMS address cleanly without raw ASCII dashed dividers
+  const formatCompanyAddressLines = (raw?: string): string[] => {
+    const fallback = "Çamlıca Mah. No:00 İspir / Erzurum";
+    const text = String(raw || fallback)
+      .replace(/[-_=]{3,}/g, "\n")
+      .replace(/\s*(?=Adres\s*-?\s*\d+\s*:)/gi, "\n")
+      .replace(/\bAdres\s*-\s*(\d+)\s*:\s*/gi, (_, num) => `Adres ${num}: `)
+      .replace(/\bAdres\s+\d+\s*:\s*(?=(Fabrika|Satış|Mağaza|Merkez|Şube)\b)/gi, "");
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    return lines.length > 0 ? lines : [fallback];
+  };
+
+  // Shared print-ready A4 Order Invoice / Receipt card builder
+  const buildOrderReceiptCardHtml = (order: Order, opts: { dateLabel: string; footerHeading: string; footerSubline: string }) => {
+    const rawCompanyName = String(cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER").trim();
+    const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
+    const addressLines = formatCompanyAddressLines(cmsSettings?.contactAddress);
+    const companyPhone = cmsSettings?.contactPhone || cmsSettings?.companyGsm || "+90 534 270 91 40";
+    const companyEmail = cmsSettings?.contactEmail || "info@pekefe.com";
+    const companyTaxNo = cmsSettings?.companyTaxNo || "3250088534";
+    const logoUrl = cmsSettings?.logoUrl || "/logo.png";
+    const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
+    const fmtTry = (v: number) => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const clientAcc = findClientAccount(order.client);
+    const orderShipping = Math.max(0, Number((order as any).shippingFee || 0));
+    let receiptItems = parseOrderSummary(
+      order.summary,
+      order.amount,
+      (order as any).items,
+      orderShipping,
+      (order as any).cargoCompany
+    );
+    if (!receiptItems || receiptItems.length === 0) {
+      const netFallback = Math.round(((order.amount || 0) / 1.01) * 100) / 100;
+      receiptItems = [{ name: order.summary || "PEKEFE Geleneksel Ürün", measure: "Standart Paket", quantity: 1, price: netFallback, taxRate: 1 }];
+    }
+
+    const { subtotal, vat1, vat20, vatOther, grandTotal } = calculateTaxBreakdown(receiptItems, order.amount);
+
+    const itemsRowsHtml = receiptItems.map((item, idx) => `
+      <tr style="border-bottom: 1px solid #f1f5f9; background-color: ${idx % 2 === 0 ? '#f8fafc' : '#ffffff'};">
+        <td style="padding: 11px 12px; font-weight: 700; font-size: 12px; color: #0f172a; line-height: 1.45;">${item.name}</td>
+        <td style="padding: 11px 8px; text-align: center; font-size: 11px; color: #475569; font-weight: 700; white-space: nowrap;">${item.measure || "Standart Paket"}</td>
+        <td style="padding: 11px 8px; text-align: center; font-size: 12px; color: #475569; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;">${item.quantity} Adet</td>
+        <td style="padding: 11px 8px; text-align: center; font-size: 11px; color: #64748b; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;">%${item.taxRate ?? 1}</td>
+        <td style="padding: 11px 10px; text-align: right; font-size: 12px; color: #475569; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;">₺${fmtTry(item.price)}</td>
+        <td style="padding: 11px 12px; text-align: right; font-size: 12px; font-weight: 800; color: #0f172a; white-space: nowrap; font-variant-numeric: tabular-nums;">₺${fmtTry(item.price * item.quantity)}</td>
+      </tr>
+    `).join("");
+
+    const clientAddress = order.address || clientAcc?.address || "Adres bilgisi girilmemiştir.";
+    const clientPhone = order.phone || clientAcc?.phone || "Belirtilmedi";
+    const clientEmail = order.email || clientAcc?.email || "Belirtilmedi";
+    const addressHtml = addressLines
+      .map((line) => `<p style="margin: 2px 0 0 0; font-size: 11px; color: #475569; font-weight: 500; line-height: 1.45;">${line}</p>`)
+      .join("");
+
+    return `
+      <div class="card" style="padding: 36px; border: 1px solid #e2e8f0; border-radius: 18px; margin: 20px auto; max-width: 820px; background: #fff; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.04); page-break-after: always; break-after: page; box-sizing: border-box;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; border-bottom: 2px solid ${primaryColor}; padding-bottom: 20px; margin-bottom: 24px;">
+          <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 0;">
+            <img src="${fullLogoUrl}" alt="PEKEFE" style="max-height: 62px; max-width: 120px; width: auto; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply;" onerror="this.style.display='none'" />
+            <div style="min-width: 0;">
+              <h2 style="margin: 0 0 4px 0; font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px;">${companyName.toUpperCase()}</h2>
+              ${addressHtml}
+              <p style="margin: 5px 0 0 0; font-size: 10.5px; color: #64748b; font-weight: 500;">Tel: ${companyPhone} · ${companyEmail} · VKN: ${companyTaxNo}</p>
+            </div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0; min-width: 185px;">
+            <span class="badge" style="background: ${primaryColor}1a; color: ${primaryColor}; padding: 5px 12px; font-size: 10px; font-weight: 800; border-radius: 7px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid ${primaryColor}33; display: inline-block; white-space: nowrap;">${order.type || 'B2C'} SİPARİŞ</span>
+            <p style="margin: 9px 0 0 0; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 17px; color: #0f172a; letter-spacing: -0.3px; white-space: nowrap;">#${order.orderNumber || order.id}</p>
+            <p style="margin: 4px 0 0 0; font-size: 10.5px; color: #64748b; font-weight: 600; white-space: nowrap;">${opts.dateLabel}: ${order.date || new Date().toLocaleDateString("tr-TR")}</p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; margin-bottom: 24px;">
+          <div>
+            <div class="section-title" style="font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #64748b; border-bottom: 1px dashed #cbd5e1; padding-bottom: 6px; margin-bottom: 10px;">Alıcı Bilgileri</div>
+            <div style="font-size: 12px; line-height: 1.6; color: #1e293b;">
+              <p style="margin: 0; font-weight: 800; font-size: 13px; color: #0f172a;">${order.client}</p>
+              <p style="margin: 4px 0 0 0; color: #475569; font-weight: 500;">${clientAddress}</p>
+              <p style="margin: 5px 0 0 0; color: #475569; font-weight: 500;"><b>Tel:</b> ${clientPhone} | <b>E-Posta:</b> ${clientEmail}</p>
+            </div>
+          </div>
+          <div style="border-left: 1px solid #e2e8f0; padding-left: 26px;">
+            <div class="section-title" style="font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #64748b; border-bottom: 1px dashed #cbd5e1; padding-bottom: 6px; margin-bottom: 10px;">Ödeme &amp; Sevkiyat</div>
+            <div style="font-size: 12px; line-height: 1.65; color: #1e293b;">
+              <p style="margin: 0; font-weight: 500;"><b>Sipariş Tarihi:</b> <span style="font-weight: 700;">${order.date || "-"}</span></p>
+              <p style="margin: 4px 0 0 0; font-weight: 500;"><b>Ödeme Yöntemi:</b> <span style="font-weight: 700;">${order.method || 'Kredi Kartı / Havale'}</span></p>
+              <p style="margin: 6px 0 0 0; font-weight: 500;"><b>Durum:</b> <span style="display: inline-block; padding: 2px 9px; border-radius: 999px; background: ${primaryColor}15; color: ${primaryColor}; border: 1px solid ${primaryColor}33; font-size: 11px; font-weight: 800;">${order.status || 'Hazırlanıyor'}</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 22px;">
+          <table style="width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left;">
+            <thead>
+              <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                <th style="width: 44%; padding: 11px 12px; font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px;">Ürün Açıklaması</th>
+                <th style="width: 14%; padding: 11px 8px; font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; text-align: center; white-space: nowrap;">Ölçü / Birim</th>
+                <th style="width: 11%; padding: 11px 8px; font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; text-align: center; white-space: nowrap;">Miktar</th>
+                <th style="width: 7%; padding: 11px 8px; font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; text-align: center; white-space: nowrap;">KDV</th>
+                <th style="width: 12%; padding: 11px 10px; font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; text-align: right; white-space: nowrap;">Birim Fiyat</th>
+                <th style="width: 12%; padding: 11px 12px; font-size: 9.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; text-align: right; white-space: nowrap;">Toplam Tutar</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsRowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <div style="width: 310px; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 7px; color: #64748b;">
+              <span>Ara Toplam (KDV Hariç):</span>
+              <span style="color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums;">₺${fmtTry(subtotal)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 7px; color: #64748b;">
+              <span>KDV (%1 — Gıda):</span>
+              <span style="color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums;">₺${fmtTry(vat1 + vatOther)}</span>
+            </div>
+            ${vat20 > 0 ? `
+            <div style="display: flex; justify-content: space-between; margin-bottom: 7px; color: #64748b;">
+              <span>KDV (%20 — Kargo):</span>
+              <span style="color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums;">₺${fmtTry(vat20)}</span>
+            </div>` : ""}
+            <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; color: ${primaryColor}; margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 10px;">
+              <span>Genel Toplam:</span>
+              <span style="font-variant-numeric: tabular-nums;">₺${fmtTry(grandTotal)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 32px; border-top: 1px solid #e2e8f0; padding-top: 14px; text-align: center; font-size: 11px; color: #64748b; line-height: 1.6;">
+          <p style="margin: 0; color: #334155; font-weight: 800;">${opts.footerHeading}</p>
+          <p style="margin: 3px 0 0 0;">${opts.footerSubline || `Müşteri Destek &amp; Sipariş Takibi: ${companyEmail} · www.pekefe.com`}</p>
+        </div>
+      </div>
+    `;
+  };
+
   // Bulk Invoicing
   const handleBulkGenerateInvoices = async () => {
     const selectedOrders = orders.filter(o => 
@@ -734,132 +877,14 @@ export default function OrderCommandCenter() {
       return;
     }
 
-    const rawCompanyName = String(cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER").trim();
-    const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
-    const companyAddress = cmsSettings?.contactAddress || "Çamlıca Mah. No:00 İspir / Erzurum";
-    const companyPhone = cmsSettings?.contactPhone || cmsSettings?.companyGsm || "+90 534 270 91 40";
     const companyEmail = cmsSettings?.contactEmail || "info@pekefe.com";
-    const companyTaxNo = cmsSettings?.companyTaxNo || "3250088534";
-    const logoUrl = cmsSettings?.logoUrl || "/logo.png";
-    const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
-    const fmtTry = (v: number) => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    const invoicesHtml = selectedOrders.map(order => {
-      const clientAcc = findClientAccount(order.client);
-      const orderShipping = Math.max(0, Number((order as any).shippingFee || 0));
-      let receiptItems = parseOrderSummary(
-        order.summary,
-        order.amount,
-        (order as any).items,
-        orderShipping,
-        (order as any).cargoCompany
-      );
-      if (!receiptItems || receiptItems.length === 0) {
-        const netFallback = Math.round(((order.amount || 0) / 1.01) * 100) / 100;
-        receiptItems = [{ name: order.summary || "PEKEFE Geleneksel Ürün", measure: "Standart Paket", quantity: 1, price: netFallback, taxRate: 1 }];
-      }
-
-      const { subtotal, vat1, vat20, vatOther, totalVat, grandTotal } = calculateTaxBreakdown(receiptItems, order.amount);
-
-      const itemsRowsHtml = receiptItems.map((item, idx) => `
-        <tr style="border-bottom: 1px solid #f1f5f9; background-color: ${idx % 2 === 0 ? '#f8fafc' : '#ffffff'};">
-          <td style="padding: 12px 10px; font-weight: 700; font-size: 12px; color: #1e293b;">${item.name}</td>
-          <td style="padding: 12px 10px; text-align: center; font-size: 11px; color: #475569; font-weight: 700;">${item.measure || "Standart Paket"}</td>
-          <td style="padding: 12px 10px; text-align: center; font-size: 12px; color: #475569; font-weight: 600;">${item.quantity} Adet</td>
-          <td style="padding: 12px 10px; text-align: center; font-size: 11px; color: #64748b; font-weight: 600;">%${item.taxRate ?? 1}</td>
-          <td style="padding: 12px 10px; text-align: right; font-size: 12px; color: #475569; font-weight: 600;">₺${fmtTry(item.price)}</td>
-          <td style="padding: 12px 10px; text-align: right; font-size: 12px; font-weight: 800; color: #1e293b;">₺${fmtTry(item.price * item.quantity)}</td>
-        </tr>
-      `).join("");
-
-      const clientAddress = order.address || clientAcc?.address || "Adres bilgisi girilmemiştir.";
-      const clientPhone = order.phone || clientAcc?.phone || "Belirtilmedi";
-      const clientEmail = order.email || clientAcc?.email || "Belirtilmedi";
-
-      return `
-        <div class="card" style="padding: 40px; border: 1px solid #e2e8f0; border-radius: 20px; margin: 20px auto; max-width: 800px; background: #fff; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.04); page-break-after: always; box-sizing: border-box;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid ${primaryColor}; padding-bottom: 20px; margin-bottom: 25px;">
-            <div style="display: flex; align-items: center; gap: 16px;">
-              <img src="${fullLogoUrl}" alt="PEKEFE" style="max-height: 55px; max-width: 140px; object-fit: contain;" onerror="this.style.display='none'" />
-              <div>
-                <h2 style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 900; color: #1e293b; letter-spacing: -0.5px;">${companyName.toUpperCase()}</h2>
-                <p style="margin: 4px 0 0 0; font-size: 11px; color: #64748b; font-weight: 600; line-height: 1.4;">${companyAddress}</p>
-                <p style="margin: 2px 0 0 0; font-size: 10px; color: #64748b;">Tel: ${companyPhone} · ${companyEmail} · VKN: ${companyTaxNo}</p>
-              </div>
-            </div>
-            <div style="text-align: right;">
-              <span class="badge" style="background: ${primaryColor}1a; color: ${primaryColor}; padding: 6px 12px; font-size: 10px; font-weight: 800; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid ${primaryColor}26; display: inline-block;">${order.type || 'B2C'} SİPARİŞ</span>
-              <p style="margin: 8px 0 0 0; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 17px; color: #1e293b; letter-spacing: -0.5px;">#${order.orderNumber || order.id}</p>
-              <p style="margin: 3px 0 0 0; font-size: 10px; color: #94a3b8; font-weight: 600;">Tarih: ${order.date || new Date().toLocaleDateString("tr-TR")}</p>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
-            <div>
-              <div class="section-title" style="font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; border-bottom: 1px dashed #e2e8f0; padding-bottom: 6px; margin-bottom: 12px;">Alıcı Bilgileri</div>
-              <div style="font-size: 12px; line-height: 1.6; color: #1e293b;">
-                <p style="margin: 0; font-weight: 800; font-size: 13px;">${order.client}</p>
-                <p style="margin: 4px 0 0 0; color: #475569; font-weight: 500; max-width: 320px;">${clientAddress}</p>
-                <p style="margin: 4px 0 0 0; color: #475569; font-weight: 500;"><b>Tel:</b> ${clientPhone} | <b>E-Posta:</b> ${clientEmail}</p>
-              </div>
-            </div>
-            <div style="border-left: 1px solid #f1f5f9; padding-left: 30px;">
-              <div class="section-title" style="font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; border-bottom: 1px dashed #e2e8f0; padding-bottom: 6px; margin-bottom: 12px;">Ödeme & Sevkiyat</div>
-              <div style="font-size: 12px; line-height: 1.6; color: #1e293b;">
-                <p style="margin: 0; font-weight: 500;"><b>Sipariş Tarihi:</b> <span style="font-weight: 700;">${order.date}</span></p>
-                <p style="margin: 4px 0 0 0; font-weight: 500;"><b>Ödeme Yöntemi:</b> <span style="font-weight: 700;">${order.method || 'Kredi Kartı / Havale'}</span></p>
-                <p style="margin: 4px 0 0 0; font-weight: 500;"><b>Durum:</b> <span style="font-weight: 700; color: ${primaryColor};">${order.status || 'Hazırlanıyor'}</span></p>
-              </div>
-            </div>
-          </div>
-
-          <div style="border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 25px;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
-              <thead>
-                <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                  <th style="padding: 12px 10px; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Ürün Açıklaması</th>
-                  <th style="padding: 12px 10px; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">Ölçü / Birim</th>
-                  <th style="padding: 12px 10px; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">Miktar</th>
-                  <th style="padding: 12px 10px; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">KDV</th>
-                  <th style="padding: 12px 10px; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; text-align: right;">Birim Fiyat</th>
-                  <th style="padding: 12px 10px; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; text-align: right;">Toplam Tutar</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${itemsRowsHtml}
-              </tbody>
-            </table>
-          </div>
-
-          <div style="display: flex; justify-content: flex-end;">
-            <div style="width: 280px; font-size: 12px;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                <span>Ara Toplam (KDV Hariç):</span>
-                <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(subtotal)}</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                <span>KDV (%1 — Gıda):</span>
-                <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat1 + vatOther)}</span>
-              </div>
-              ${vat20 > 0 ? `
-              <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                <span>KDV (%20 — Kargo):</span>
-                <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat20)}</span>
-              </div>` : ""}
-              <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; color: ${primaryColor}; margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
-                <span>Genel Toplam:</span>
-                <span>₺${fmtTry(grandTotal)}</span>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 16px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.6;">
-            <p style="margin: 0; color: #475569; font-weight: 800;">PEKEFE · Geleneksel ve Doğal Lezzetleri Tercih Ettiğiniz İçin Teşekkür Ederiz!</p>
-            <p style="margin: 4px 0 0 0;">Müşteri Destek & Sipariş Takibi: ${companyEmail} · www.pekefe.com</p>
-          </div>
-        </div>
-      `;
-    }).join("");
+    const invoicesHtml = selectedOrders.map(order =>
+      buildOrderReceiptCardHtml(order, {
+        dateLabel: "Tarih",
+        footerHeading: "PEKEFE · Geleneksel ve Doğal Lezzetleri Tercih Ettiğiniz İçin Teşekkür Ederiz!",
+        footerSubline: `Müşteri Destek &amp; Sipariş Takibi: ${companyEmail} · www.pekefe.com`,
+      })
+    ).join("");
 
     printWindow.document.write(`
       <html>
@@ -867,10 +892,12 @@ export default function OrderCommandCenter() {
           <title>Toplu Sipariş Faturaları - PEKEFE</title>
           <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
           <style>
+            @page { size: A4 portrait; margin: 12mm; }
             body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
+            .card:last-child { page-break-after: auto !important; break-after: auto !important; }
             @media print {
               body { background: #fff; padding: 0; }
-              .card { border: none !important; box-shadow: none !important; margin: 0 !important; padding: 20px !important; page-break-after: always; }
+              .card { border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
             }
           </style>
           <script>
@@ -913,7 +940,7 @@ export default function OrderCommandCenter() {
 
     const rawCompanyName = cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
     const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
-    const companyAddress = cmsSettings?.contactAddress || "Çamlıca Mah. No: 00, İspir / ERZURUM";
+    const companyAddress = formatCompanyAddressLines(cmsSettings?.contactAddress).join(" · ");
     const companyPhone = cmsSettings?.contactPhone || cmsSettings?.companyGsm || "0534 270 91 40";
     const companyTaxNo = cmsSettings?.companyTaxNo || "3250088534";
     const logoUrl = cmsSettings?.logoUrl || "/logo.png";
@@ -1362,7 +1389,7 @@ export default function OrderCommandCenter() {
 
     const rawCompanyName = cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
     const companyName = /^pekefe/i.test(rawCompanyName) ? rawCompanyName : `PEKEFE · ${rawCompanyName}`;
-    const companyAddress = cmsSettings?.contactAddress || "Çamlıca Mah. No: 00, İspir / ERZURUM";
+    const companyAddress = formatCompanyAddressLines(cmsSettings?.contactAddress).join(" · ");
     const companyPhone = cmsSettings?.contactPhone || cmsSettings?.companyGsm || "0534 270 91 40";
     const companyTaxNo = cmsSettings?.companyTaxNo || "3250088534";
     const logoUrl = cmsSettings?.logoUrl || "/logo.png";
@@ -1385,22 +1412,22 @@ export default function OrderCommandCenter() {
             body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 32px; background: #fff; color: #334155; }
             table { width: 100%; border-collapse: collapse; margin-top: 24px; }
             th { background: #f8fafc; padding: 12px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; border-bottom: 2px solid #e2e8f0; text-align: left; }
-            .badge { background: ${primaryColor}; color: white; padding: 6px 14px; font-size: 13px; font-weight: 800; border-radius: 6px; display: inline-block; }
+            .badge { background: ${primaryColor}; color: white; padding: 6px 14px; font-size: 13px; font-weight: 800; border-radius: 6px; display: inline-block; white-space: nowrap; }
           </style>
         </head>
         <body onload="window.print()">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid ${primaryColor}; padding-bottom: 16px;">
-            <div style="display: flex; align-items: center; gap: 16px;">
-              <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 48px; object-fit: contain;" onerror="this.style.display='none'" />
-              <div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 2px solid ${primaryColor}; padding-bottom: 16px;">
+            <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 0;">
+              <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 52px; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply;" onerror="this.style.display='none'" />
+              <div style="min-width: 0;">
                 <h1 style="margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.5px; color: #1e293b;">${companyName}</h1>
                 <p style="margin: 3px 0 0 0; color: #64748b; font-size: 12px; font-weight: 600;">Depo Sevkiyat & Toplu Çeki Listesi (Warehouse Picking List)</p>
-                <p style="margin: 2px 0 0 0; color: #94a3b8; font-size: 10px;">${companyAddress} · Tel: ${companyPhone}${companyTaxNo ? ` · VKN: ${companyTaxNo}` : ""}</p>
+                <p style="margin: 2px 0 0 0; color: #64748b; font-size: 10px; line-height: 1.4;">${companyAddress} · Tel: ${companyPhone}${companyTaxNo ? ` · VKN: ${companyTaxNo}` : ""}</p>
               </div>
             </div>
-            <div style="text-align: right;">
+            <div style="text-align: right; flex-shrink: 0;">
               <span class="badge">${selectedOrders.length} Sipariş Birleştirildi</span>
-              <p style="margin: 6px 0 0 0; font-size: 11px; color: #64748b; font-weight: 600;">Oluşturulma: ${new Date().toLocaleString("tr-TR")}</p>
+              <p style="margin: 6px 0 0 0; font-size: 11px; color: #64748b; font-weight: 600; white-space: nowrap;">Oluşturulma: ${new Date().toLocaleString("tr-TR")}</p>
             </div>
           </div>
           <table>
@@ -1533,140 +1560,36 @@ export default function OrderCommandCenter() {
 
   // Single PDF print receipt handler
   const handlePrintSingleReceipt = (order: Order) => {
-    const clientAcc = findClientAccount(order.client);
-    const orderShipping = Math.max(0, Number((order as any).shippingFee || 0));
-    const receiptItems = parseOrderSummary(
-      order.summary,
-      order.amount,
-      (order as any).items,
-      orderShipping,
-      (order as any).cargoCompany
-    );
-    const fmtTry = (v: number) => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    const { subtotal, vat1, vat20, vatOther, totalVat, grandTotal } = calculateTaxBreakdown(receiptItems, order.amount);
-
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       toast.error("Yazdırılma penceresi engellendi.");
       return;
     }
 
-    const companyName = cmsSettings?.companyName || "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
-    const logoUrl = cmsSettings?.logoUrl || "/logo.png";
-    const fullLogoUrl = window.location.origin + logoUrl;
-
-    const itemsRowsHtml = receiptItems.map((item, idx) => `
-      <tr style="border-bottom: 1px solid #f1f5f9; background-color: ${idx % 2 === 0 ? '#f8fafc' : '#ffffff'};">
-        <td style="padding: 12px 10px; font-weight: 700; font-size: 12px; color: #1e293b;">${item.name}</td>
-        <td style="padding: 12px 10px; text-align: center; font-size: 11px; color: #475569; font-weight: 700;">${item.measure || "Standart Paket"}</td>
-        <td style="padding: 12px 10px; text-align: center; font-size: 12px; color: #475569; font-weight: 600;">${item.quantity} Adet</td>
-        <td style="padding: 12px 10px; text-align: center; font-size: 11px; color: #64748b; font-weight: 600;">%${item.taxRate ?? 1}</td>
-        <td style="padding: 12px 10px; text-align: right; font-size: 12px; color: #475569; font-weight: 600;">₺${fmtTry(item.price)}</td>
-        <td style="padding: 12px 10px; text-align: right; font-size: 12px; font-weight: 800; color: #1e293b;">₺${fmtTry(item.price * item.quantity)}</td>
-      </tr>
-    `).join("");
-
-    const clientAddress = order.address || clientAcc?.address || "Adres bilgisi girilmemiştir.";
-    const clientPhone = order.phone || clientAcc?.phone || "Belirtilmedi";
-    const clientEmail = order.email || clientAcc?.email || "Belirtilmedi";
+    const companyEmail = cmsSettings?.contactEmail || "info@pekefe.com";
+    const cardHtml = buildOrderReceiptCardHtml(order, {
+      dateLabel: "Makbuz Tarihi",
+      footerHeading: "Bizi tercih ettiğiniz için teşekkür ederiz!",
+      footerSubline: `PEKEFE Geleneksel &amp; Doğal Lezzetler Destek Hattı: ${companyEmail} · www.pekefe.com`,
+    });
 
     printWindow.document.write(`
       <html>
         <head>
-          <title>Sipariş Makbuzu - #${order.orderNumber}</title>
-          <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+          <title>Sipariş Makbuzu - #${order.orderNumber || order.id}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
           <style>
-            body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 40px; background: #f8fafc; color: #334155; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .card { padding: 45px; border: 1px solid #e2e8f0; border-radius: 24px; margin: 0 auto; max-width: 800px; background: #fff; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.04); }
-            .badge { background: ${primaryColor}1a; color: ${primaryColor}; padding: 6px 12px; font-size: 10px; font-weight: 800; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid ${primaryColor}26; display: inline-block; }
-            .section-title { font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 900; text-transform: uppercase; tracking: 1px; color: #94a3b8; border-bottom: 1px dashed #e2e8f0; padding-bottom: 6px; margin-bottom: 12px; }
+            @page { size: A4 portrait; margin: 12mm; }
+            body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; background: #f8fafc; color: #334155; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
+            .card:last-child { page-break-after: auto !important; break-after: auto !important; }
             @media print {
               body { background: #fff; padding: 0; }
-              .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+              .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
             }
           </style>
         </head>
         <body onload="window.print()">
-          <div class="card">
-            
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid ${primaryColor}; padding-bottom: 25px; margin-bottom: 25px;">
-              <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="${fullLogoUrl}" alt="Logo" style="max-height: 55px; max-width: 180px; object-fit: contain;" onError="this.style.display='none'" />
-                <div>
-                  <h2 style="margin: 0; font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 900; color: #1e293b; text-transform: uppercase; letter-spacing: -0.5px;">${companyName.toUpperCase()}</h2>
-                  <p style="margin: 4px 0 0 0; font-size: 11px; color: #64748b; font-weight: 500; max-width: 320px; line-height: 1.5;">${cmsSettings?.contactAddress || "Çamlıca Mah. No:00 İspir / Erzurum"}</p>
-                </div>
-              </div>
-              <div style="text-align: right;">
-                <span class="badge">${order.type} SİPARİŞ</span>
-                <p style="margin: 8px 0 0 0; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 18px; color: #1e293b; letter-spacing: -0.5px;">#${order.orderNumber}</p>
-                <p style="margin: 3px 0 0 0; font-size: 10px; color: #94a3b8; font-weight: 600;">Makbuz Tarihi: ${new Date().toLocaleDateString("tr-TR")}</p>
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
-              <div>
-                <div class="section-title">Alıcı Bilgileri</div>
-                <div style="font-size: 12px; line-height: 1.6; color: #1e293b;">
-                  <p style="margin: 0; font-weight: 800; font-size: 13px;">${order.client}</p>
-                  <p style="margin: 4px 0 0 0; color: #475569; font-weight: 500; max-width: 320px;">${clientAddress}</p>
-                  <p style="margin: 4px 0 0 0; color: #475569; font-weight: 500;"><b>Tel:</b> ${clientPhone} | <b>E-Posta:</b> ${clientEmail}</p>
-                </div>
-              </div>
-              <div style="border-left: 1px solid #f1f5f9; padding-left: 30px;">
-                <div class="section-title">Ödeme & Sevkiyat</div>
-                <div style="font-size: 12px; line-height: 1.6; color: #1e293b;">
-                  <p style="margin: 0; font-weight: 500;"><b>Sipariş Tarihi:</b> <span style="font-weight: 700;">${order.date}</span></p>
-                  <p style="margin: 4px 0 0 0; font-weight: 500;"><b>Ödeme Yöntemi:</b> <span style="font-weight: 700;">${order.method}</span></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="section-title" style="margin-bottom: 5px;">Sipariş Kalemleri</div>
-            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-              <thead>
-                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; font-size: 9px; font-weight: 900; color: #94a3b8; text-transform: uppercase;">
-                  <th style="padding-bottom: 10px; width: 38%;">Açıklama</th>
-                  <th style="padding-bottom: 10px; text-align: center; width: 14%;">Ölçü / Birim</th>
-                  <th style="padding-bottom: 10px; text-align: center; width: 12%;">Miktar</th>
-                  <th style="padding-bottom: 10px; text-align: center; width: 8%;">KDV</th>
-                  <th style="padding-bottom: 10px; text-align: right; width: 14%;">Birim Fiyat</th>
-                  <th style="padding-bottom: 10px; text-align: right; width: 14%;">Toplam</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${itemsRowsHtml}
-              </tbody>
-            </table>
-
-            <div style="margin-top: 35px; display: flex; justify-content: flex-end;">
-              <div style="width: 280px; font-size: 12px; border-top: 2px solid #e2e8f0; padding-top: 15px;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                  <span>Ara Toplam (KDV Hariç):</span>
-                  <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(subtotal)}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                  <span>KDV (%1 — Gıda):</span>
-                  <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat1 + vatOther)}</span>
-                </div>
-                ${vat20 > 0 ? `
-                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #64748b;">
-                  <span>KDV (%20 — Kargo):</span>
-                  <span style="color: #1e293b; font-weight: 700;">₺${fmtTry(vat20)}</span>
-                </div>` : ""}
-                <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; color: ${primaryColor}; margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
-                  <span>Genel Toplam:</span>
-                  <span>₺${fmtTry(grandTotal)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div style="margin-top: 60px; border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.6;">
-              <p style="margin: 0; color: #475569; font-weight: 800;">Bizi tercih ettiğiniz için teşekkür ederiz!</p>
-              <p style="margin: 4px 0 0 0;">PEKEFE Geleneksel & Doğal Lezzetler Destek Hattı: info@pekefe.com</p>
-            </div>
-          </div>
+          ${cardHtml}
         </body>
       </html>
     `);

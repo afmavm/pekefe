@@ -4,43 +4,53 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PEKEFE İspir Y\xf6resel \xdcr\xfcnler</title>
+  <style>
+    @media only screen and (max-width: 600px) {
+      .pekefe-shell { padding: 12px 6px !important; }
+      .pekefe-card { border-radius: 14px !important; }
+      .pekefe-header { padding: 22px 16px 18px 16px !important; }
+      .pekefe-body { padding: 22px 16px 18px 16px !important; }
+      .pekefe-footer { padding: 20px 16px !important; }
+      .pekefe-trust-cell { display: block !important; width: 100% !important; padding: 3px 0 !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#f6f1ee;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;color:#1e293b;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f6f1ee;padding:24px 12px;">
+<body style="margin:0;padding:0;background-color:#f6f1ee;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;color:#1e293b;-webkit-text-size-adjust:100%;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="pekefe-shell" style="background-color:#f6f1ee;padding:20px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="620" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:620px;background-color:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #ece3de;box-shadow:0 12px 36px rgba(92,17,34,0.08);">
+        <table role="presentation" width="620" cellspacing="0" cellpadding="0" border="0" class="pekefe-card" style="width:100%;max-width:620px;background-color:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #ece3de;box-shadow:0 12px 36px rgba(92,17,34,0.08);">
           <!-- Kurumsal Header & Logo -->
           <tr>
-            <td align="center" style="background:linear-gradient(135deg,#6b1d2f 0%,#3a0a16 100%);padding:30px 28px 26px 28px;border-bottom:3px solid #d4a359;">
+            <td align="center" class="pekefe-header" style="background-color:#6b1d2f;background:linear-gradient(135deg,#6b1d2f 0%,#3a0a16 100%);padding:24px 24px 20px 24px;border-bottom:3px solid #d4a359;">
               <a href="${p}" target="_blank" style="text-decoration:none;display:inline-block;">
-                <img src="https://www.pekefe.com/logo.png" alt="PEKEFE İspir Y\xf6resel \xdcr\xfcnler" width="68" height="68" style="display:block;margin:0 auto 12px auto;border-radius:14px;background-color:#ffffff;padding:4px;border:2px solid #d4a359;object-fit:contain;" />
+                <img src="https://www.pekefe.com/logo.png" alt="PEKEFE İspir Y\xf6resel \xdcr\xfcnler" width="62" height="62" style="display:block;margin:0 auto 10px auto;border-radius:14px;background-color:#ffffff;padding:4px;border:2px solid #d4a359;object-fit:contain;" />
               </a>
-              <div style="color:#ffffff;font-size:24px;font-weight:900;letter-spacing:0.14em;line-height:1.2;">PEKEFE</div>
-              <div style="color:#f5d598;font-size:10.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-top:6px;">${b}</div>
+              <div style="color:#ffffff;font-size:22px;font-weight:900;letter-spacing:0.14em;line-height:1.2;">PEKEFE</div>
+              <div style="color:#f5d598;font-size:10.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-top:5px;">${b}</div>
             </td>
           </tr>
 
           <!-- İ\xe7erik G\xf6vdesi -->
           <tr>
-            <td style="padding:32px 28px 24px 28px;font-size:14px;line-height:1.7;color:#334155;">
-              ${a?`<div style="margin-bottom:16px;"><span style="display:inline-block;background-color:#fdf2f4;color:#881337;border:1px solid #fbcfe8;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">${a}</span></div>`:""}
-              ${c?`<h1 style="margin:0 0 16px 0;font-size:22px;font-weight:800;color:#1a0a10;line-height:1.3;">${c}</h1>`:""}
+            <td class="pekefe-body" style="padding:26px 26px 22px 26px;font-size:14px;line-height:1.7;color:#334155;">
+              ${a?`<div style="margin-bottom:14px;"><span style="display:inline-block;background-color:#fdf2f4;color:#881337;border:1px solid #fbcfe8;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">${a}</span></div>`:""}
+              ${c?`<h1 style="margin:0 0 14px 0;font-size:21px;font-weight:800;color:#1a0a10;line-height:1.3;">${c}</h1>`:""}
               ${d}
-              ${e&&f?`<div style="text-align:center;margin:28px 0 8px 0;">
-                      <a href="${f}" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#6b1d2f 0%,#8b263c 100%);color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 32px;border-radius:999px;box-shadow:0 4px 14px rgba(107,29,47,0.28);">${e}</a>
+              ${e&&f?`<div style="text-align:center;margin:26px 0 6px 0;">
+                      <a href="${f}" target="_blank" style="display:inline-block;background-color:#6b1d2f;background:linear-gradient(135deg,#6b1d2f 0%,#8b263c 100%);color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 32px;border-radius:999px;box-shadow:0 4px 14px rgba(107,29,47,0.28);">${e}</a>
                     </div>`:""}
             </td>
           </tr>
 
           <!-- G\xfcven & Hızlı Erişim Şeridi -->
           <tr>
-            <td style="background-color:#fdf9f6;border-top:1px solid #f1e8e3;border-bottom:1px solid #f1e8e3;padding:14px 24px;text-align:center;">
+            <td style="background-color:#fdf9f6;border-top:1px solid #f1e8e3;border-bottom:1px solid #f1e8e3;padding:12px 20px;text-align:center;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td align="center" style="font-size:11px;font-weight:700;color:#6b1d2f;padding:2px 6px;">%100 Doğal İspir Mahsul\xfc</td>
-                  <td align="center" style="font-size:11px;font-weight:700;color:#6b1d2f;padding:2px 6px;">256-Bit SSL G\xfcvenli \xd6deme</td>
-                  <td align="center" style="font-size:11px;font-weight:700;color:#6b1d2f;padding:2px 6px;">\xd6zenli &amp; Sigortalı Kargo</td>
+                  <td align="center" class="pekefe-trust-cell" style="font-size:11px;font-weight:700;color:#6b1d2f;padding:2px 6px;">%100 Doğal İspir Mahsul\xfc</td>
+                  <td align="center" class="pekefe-trust-cell" style="font-size:11px;font-weight:700;color:#6b1d2f;padding:2px 6px;">256-Bit SSL G\xfcvenli \xd6deme</td>
+                  <td align="center" class="pekefe-trust-cell" style="font-size:11px;font-weight:700;color:#6b1d2f;padding:2px 6px;">\xd6zenli &amp; Sigortalı Kargo</td>
                 </tr>
               </table>
             </td>
@@ -48,7 +58,7 @@
 
           <!-- Kurumsal Firma Bilgileri Footer -->
           <tr>
-            <td style="background-color:#260811;color:#e2d5d8;padding:26px 28px;text-align:center;font-size:12px;line-height:1.7;">
+            <td class="pekefe-footer" style="background-color:#260811;color:#e2d5d8;padding:24px 26px;text-align:center;font-size:12px;line-height:1.7;">
               <div style="color:#ffffff;font-weight:800;font-size:13px;letter-spacing:0.06em;margin-bottom:6px;">PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER</div>
               <div style="color:#d6c3c7;font-size:11.5px;">\xc7amlıca Mahallesi, 25900 İspir / Erzurum, T\xfcrkiye</div>
               <div style="margin-top:8px;font-size:12px;">

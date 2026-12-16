@@ -4,6 +4,7 @@ import { PaymentService, PaymentRequest } from '@/modules/orders/server/payment-
 import { emailNotificationService } from '@/lib/email-notification-service';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { wrapPekefeEmail, PEKEFE_SITE_URL } from '@/lib/email-brand-layout';
+import { resolveActiveFirmBanks } from '@/lib/bank-accounts';
 import fs from 'fs';
 import path from 'path';
 import { getServerSession } from "next-auth/next";
@@ -785,9 +786,6 @@ export async function POST(request: NextRequest) {
     // 5. Arka Plan Bildirimleri (Asenkron - Kullanıcıyı bekletmez)
     (async () => {
       try {
-        const formatIban = (raw?: string | null) =>
-          String(raw || "").replace(/\s+/g, "").toUpperCase().replace(/(.{4})/g, "$1 ").trim();
-
         const customerOrderItemsText = cart
           .map((item: any) => `• ${item.name} × ${item.quantity} adet — ₺${(Number(item.price) * Number(item.quantity)).toLocaleString("tr-TR")}`)
           .join("\n");
@@ -805,120 +803,195 @@ export async function POST(request: NextRequest) {
 
         // Banka Havalesi / EFT seçildiyse güncel banka & IBAN bilgilerini çekip özel bilgilendirme e-postası + WhatsApp gönder
         if (paymentMethod === "bankTransfer") {
-          let activeBanks: Array<{ bankName: string; branch?: string; accountHolder: string; iban: string }> = [];
-          let legalHolder = "PEKEFE İSPİR YÖRESEL ÜRÜNLER";
+          const { banks: activeBanks, legalHolder, whatsappUrl } = await resolveActiveFirmBanks();
 
-          try {
-            const cms = await prisma.cMSData.findUnique({ where: { id: "singleton" } }).catch(() => null);
-            if (cms?.companyName) legalHolder = cms.companyName;
+          const escapeHtml = (val: unknown) =>
+            String(val ?? "")
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&#39;");
 
-            const dbBanks = await ((prisma as any).bankAccount?.findMany({
-              where: { status: "active" },
-              orderBy: { createdAt: "desc" },
-            }) ?? Promise.resolve([])).catch(() => []);
+          const formatTl = (val: number) =>
+            `₺${Number(val || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-            if (Array.isArray(dbBanks) && dbBanks.length > 0) {
-              activeBanks = dbBanks
-                .filter((b: any) => b.iban && String(b.iban).trim())
-                .map((b: any) => ({
-                  bankName: b.bankName || b.name || "Banka Hesabı",
-                  branch: b.branch || "",
-                  accountHolder: b.accountHolder || legalHolder,
-                  iban: formatIban(b.iban),
-                }));
-            }
-
-            if (activeBanks.length === 0 && cms?.bankIban) {
-              activeBanks.push({
-                bankName: cms.bankName || "HALKBANK",
-                branch: "",
-                accountHolder: legalHolder,
-                iban: formatIban(cms.bankIban),
-              });
-            }
-          } catch {}
-
-          // Yerel yedek ayar dosyasından banka bilgisi fallback
-          if (activeBanks.length === 0) {
-            try {
-              const fbPath = path.join(process.cwd(), "public", "data", "cms_settings_fallback.json");
-              if (fs.existsSync(fbPath)) {
-                const fb = JSON.parse(fs.readFileSync(fbPath, "utf-8"));
-                if (fb?.companyName) legalHolder = fb.companyName;
-                if (fb?.bankIban) {
-                  activeBanks.push({
-                    bankName: fb.bankName || "HALKBANK",
-                    branch: "",
-                    accountHolder: legalHolder,
-                    iban: formatIban(fb.bankIban),
-                  });
-                }
-              }
-            } catch {}
-          }
-
-          const amountStr = `₺${verifiedTotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          const amountStr = formatTl(verifiedTotal);
+          const safeOrderId = escapeHtml(finalOrderId);
+          const safeName = escapeHtml(name);
+          const safePhone = escapeHtml(phone);
+          const safeAddress = escapeHtml(address);
+          const carrierLabel = selectedCarrierName || "Standart Kargo";
+          const safeCarrier = escapeHtml(carrierLabel);
+          const primaryHolder = escapeHtml(activeBanks[0]?.accountHolder || legalHolder);
+          const orderTrackUrl = `${PEKEFE_SITE_URL}/hesap?siparis=${encodeURIComponent(finalOrderId)}`;
 
           // 5A. Müşteriye Özel Banka Havalesi / EFT Ödeme Bilgilendirme E-postası
           if (customerEmail && customerEmail !== "guest@nexab2b.com" && customerEmail.includes("@")) {
             const bankBlocksHtml = activeBanks.length > 0
               ? activeBanks
-                  .map(
-                    (b) => `
-                  <div style="margin:12px 0;padding:16px 18px;border-radius:14px;background-color:#fffbeb;border:1.5px solid #fcd34d;">
-                    <div style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:0.08em;">
-                      ${b.bankName}${b.branch ? ` · ${b.branch}` : ""}
-                    </div>
-                    <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:4px;">
-                      Alıcı Ünvanı: <strong>${b.accountHolder}</strong>
-                    </div>
-                    <div style="margin-top:8px;padding:10px 12px;border-radius:10px;background-color:#ffffff;border:1px solid #fde68a;font-family:monospace;font-size:15px;font-weight:900;color:#6b1d2f;letter-spacing:0.06em;">
-                      ${b.iban}
-                    </div>
-                  </div>`
-                  )
+                  .map((b) => {
+                    const bankTypeLabel = [b.currency || "TRY", b.type === "VADELI" ? "Vadeli" : "Vadesiz"]
+                      .filter(Boolean)
+                      .join(" · ");
+                    return `
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:10px 0;border-radius:14px;background-color:#fffdf7;border:1.5px solid #e8c97a;">
+                    <tr>
+                      <td style="padding:15px 16px;">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                          <tr>
+                            <td align="left" style="font-size:13px;font-weight:900;color:#6b1d2f;text-transform:uppercase;letter-spacing:0.05em;">
+                              ${escapeHtml(b.bankName)}${b.branch ? ` <span style="font-weight:700;color:#92400e;">· ${escapeHtml(b.branch)}</span>` : ""}
+                            </td>
+                            <td align="right" style="white-space:nowrap;">
+                              <span style="display:inline-block;padding:3px 9px;border-radius:999px;background-color:#fef3c7;border:1px solid #fde68a;font-size:10px;font-weight:800;color:#92400e;letter-spacing:0.04em;">${escapeHtml(bankTypeLabel)}</span>
+                            </td>
+                          </tr>
+                        </table>
+                        <div style="margin-top:8px;font-size:13px;color:#334155;line-height:1.5;">
+                          <span style="color:#64748b;">Alıcı Ünvanı:</span> <strong style="color:#0f172a;">${escapeHtml(b.accountHolder)}</strong>
+                          ${b.accountNumber ? `<br /><span style="color:#64748b;">Hesap No:</span> <strong style="color:#0f172a;font-family:'Courier New',Courier,monospace;">${escapeHtml(b.accountNumber)}</strong>` : ""}
+                        </div>
+                        <div style="margin-top:10px;padding:11px 13px;border-radius:10px;background-color:#ffffff;border:1px dashed #d4a359;">
+                          <div style="font-size:10px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;">IBAN Numarası</div>
+                          <div style="font-family:'Courier New',Courier,monospace;font-size:15px;font-weight:900;color:#6b1d2f;letter-spacing:0.06em;word-break:break-all;">${escapeHtml(b.iban)}</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>`;
+                  })
                   .join("")
-              : `<p style="font-size:13px;color:#475569;">Güncel banka hesap bilgilerimiz için bizimle WhatsApp veya telefon üzerinden iletişime geçebilirsiniz.</p>`;
+              : `
+                <div style="margin:10px 0;padding:14px 16px;border-radius:12px;background-color:#fffbeb;border:1px solid #fde68a;font-size:13px;color:#78350f;line-height:1.6;">
+                  Güncel banka hesap bilgilerimiz için
+                  <a href="${whatsappUrl}" target="_blank" style="color:#6b1d2f;font-weight:800;text-decoration:underline;">WhatsApp Destek Hattımız</a>
+                  veya <a href="tel:+905342709140" style="color:#6b1d2f;font-weight:800;text-decoration:none;">+90 534 270 91 40</a> üzerinden bize ulaşabilirsiniz.
+                </div>`;
 
-            const itemsHtml = cart
-              .map(
-                (item: any) => `
+            const itemsHtml = serverCartItems
+              .map((srvItem, idx) => {
+                const rawCartItem = cart[idx] || {};
+                const baseName = String(srvItem.name || "").trim();
+                const vLabel = String(rawCartItem.variantLabel || "").trim();
+                const hasLabelInName = vLabel && baseName.toLowerCase().includes(vLabel.toLowerCase());
+                const displayName = vLabel && !hasLabelInName ? `${baseName} (${vLabel})` : baseName;
+                const lineTotal = Number(srvItem.price) * Number(srvItem.quantity);
+                return `
                 <tr>
-                  <td style="padding:8px 10px;border-bottom:1px solid #f1e8e3;font-size:13px;color:#1e293b;font-weight:600;">${item.name}</td>
-                  <td align="center" style="padding:8px 8px;border-bottom:1px solid #f1e8e3;font-size:13px;color:#475569;">${item.quantity}</td>
-                  <td align="right" style="padding:8px 10px;border-bottom:1px solid #f1e8e3;font-size:13px;color:#6b1d2f;font-weight:700;">₺${(Number(item.price) * Number(item.quantity)).toLocaleString("tr-TR")}</td>
-                </tr>`
-              )
+                  <td style="padding:10px 12px;border-bottom:1px solid #f1e8e3;font-size:13px;color:#1e293b;font-weight:600;line-height:1.4;">${escapeHtml(displayName)}</td>
+                  <td align="center" style="padding:10px 8px;border-bottom:1px solid #f1e8e3;font-size:13px;color:#475569;white-space:nowrap;">${srvItem.quantity} Adet</td>
+                  <td align="right" style="padding:10px 8px;border-bottom:1px solid #f1e8e3;font-size:12px;color:#64748b;white-space:nowrap;">${formatTl(srvItem.price)}</td>
+                  <td align="right" style="padding:10px 12px;border-bottom:1px solid #f1e8e3;font-size:13px;color:#6b1d2f;font-weight:800;white-space:nowrap;">${formatTl(lineTotal)}</td>
+                </tr>`;
+              })
               .join("");
 
+            const discountRowsHtml = [
+              serverBreakdown.itemDiscountTotal > 0
+                ? `<tr><td colspan="3" align="right" style="padding:6px 12px;font-size:12px;color:#15803d;">Ürün İndirimi</td><td align="right" style="padding:6px 12px;font-size:12px;font-weight:700;color:#15803d;white-space:nowrap;">-${formatTl(serverBreakdown.itemDiscountTotal)}</td></tr>`
+                : "",
+              serverBreakdown.cartDiscount > 0
+                ? `<tr><td colspan="3" align="right" style="padding:6px 12px;font-size:12px;color:#15803d;">Sepet Kampanya İndirimi</td><td align="right" style="padding:6px 12px;font-size:12px;font-weight:700;color:#15803d;white-space:nowrap;">-${formatTl(serverBreakdown.cartDiscount)}</td></tr>`
+                : "",
+              verifiedCouponDiscount > 0
+                ? `<tr><td colspan="3" align="right" style="padding:6px 12px;font-size:12px;color:#15803d;">Kupon İndirimi${cleanCouponCode ? ` (${escapeHtml(cleanCouponCode)})` : ""}</td><td align="right" style="padding:6px 12px;font-size:12px;font-weight:700;color:#15803d;white-space:nowrap;">-${formatTl(verifiedCouponDiscount)}</td></tr>`
+                : "",
+              serverBreakdown.bankTransferDiscount > 0
+                ? `<tr><td colspan="3" align="right" style="padding:6px 12px;font-size:12px;color:#15803d;">Havale / EFT İndirimi (%${serverBreakdown.bankTransferDiscountRate})</td><td align="right" style="padding:6px 12px;font-size:12px;font-weight:700;color:#15803d;white-space:nowrap;">-${formatTl(serverBreakdown.bankTransferDiscount)}</td></tr>`
+                : "",
+            ].join("");
+
             const bankEmailBody = `
-              <p style="margin:0 0 12px 0;font-size:15px;line-height:1.65;color:#334155;">
-                Merhaba <strong>${name}</strong>,
+              <p style="margin:0 0 10px 0;font-size:15px;line-height:1.6;color:#1e293b;">
+                Merhaba <strong>${safeName}</strong>,
               </p>
               <p style="margin:0 0 16px 0;font-size:14px;line-height:1.7;color:#475569;">
-                <strong>#${finalOrderId}</strong> numaralı siparişiniz başarıyla oluşturuldu. Banka Havalesi / EFT ödemenizi aşağıdaki resmi PEKEFE banka hesabımıza gerçekleştirebilirsiniz.
+                <strong>#${safeOrderId}</strong> numaralı siparişiniz başarıyla oluşturuldu. Ödemenizi aşağıdaki resmi PEKEFE banka hesabımıza Havale / EFT veya FAST ile gerçekleştirebilirsiniz.
               </p>
-              <div style="margin:16px 0;padding:14px 18px;border-radius:12px;background-color:#faf6f4;border:1px solid #ece3de;">
-                <div style="font-size:12px;color:#64748b;">Sipariş Numarası: <strong style="color:#6b1d2f;">#${finalOrderId}</strong></div>
-                <div style="font-size:12px;color:#64748b;margin-top:4px;">Ödenecek Net Tutar: <strong style="font-size:16px;color:#6b1d2f;">${amountStr}</strong></div>
-              </div>
-              <div style="margin:18px 0 6px 0;font-size:12px;font-weight:800;color:#6b1d2f;text-transform:uppercase;letter-spacing:0.08em;">
+
+              <!-- Sipariş & Tutar Özeti -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:14px 0 18px 0;border-radius:14px;background-color:#faf6f4;border:1px solid #ece3de;">
+                <tr>
+                  <td style="padding:14px 16px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="padding:4px 0;font-size:12.5px;color:#64748b;">Sipariş Numarası</td>
+                        <td align="right" style="padding:4px 0;font-size:13px;font-weight:800;color:#6b1d2f;font-family:'Courier New',Courier,monospace;">#${safeOrderId}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding:4px 0;font-size:12.5px;color:#64748b;">Sipariş Tarihi</td>
+                        <td align="right" style="padding:4px 0;font-size:12.5px;font-weight:600;color:#334155;">${escapeHtml(orderDateStr)}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding:4px 0;font-size:12.5px;color:#64748b;">Ödeme Yöntemi</td>
+                        <td align="right" style="padding:4px 0;font-size:12.5px;font-weight:700;color:#1e293b;">Banka Havalesi / EFT</td>
+                      </tr>
+                      <tr>
+                        <td colspan="2" style="padding-top:8px;border-top:1px dashed #e2d5ce;"></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:4px 0 0 0;font-size:13px;font-weight:800;color:#1e293b;">Ödenecek Net Tutar</td>
+                        <td align="right" style="padding:4px 0 0 0;font-size:18px;font-weight:900;color:#6b1d2f;white-space:nowrap;">${amountStr}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Resmi Banka Hesapları -->
+              <div style="margin:18px 0 8px 0;font-size:12px;font-weight:900;color:#6b1d2f;text-transform:uppercase;letter-spacing:0.08em;">
                 PEKEFE Resmi Banka Hesap Bilgileri
               </div>
               ${bankBlocksHtml}
-              <div style="margin:16px 0;padding:13px 16px;border-radius:12px;background-color:#fef2f2;border:1px solid #fecaca;font-size:13px;color:#7f1d1d;line-height:1.6;">
-                <strong>Önemli:</strong> Havale / EFT açıklama kısmına mutlaka <strong>#${finalOrderId}</strong> sipariş numaranızı yazınız. Ödemeniz hesabımıza ulaştığında siparişiniz onaylanıp aynı gün kargoya hazırlanacaktır.
+
+              <!-- Önemli Havale Notu -->
+              <div style="margin:16px 0;padding:13px 16px;border-radius:12px;background-color:#fef2f2;border:1px solid #fecaca;font-size:13px;color:#7f1d1d;line-height:1.65;">
+                <strong>Önemli Ödeme Talimatı:</strong><br />
+                • Havale / EFT açıklama alanına mutlaka <strong>#${safeOrderId}</strong> sipariş numaranızı yazınız.<br />
+                • Alıcı ünvanı olarak <strong>${primaryHolder}</strong> bilgisini giriniz.<br />
+                • Ödemeniz hesabımıza ulaştığında siparişiniz onaylanarak kargo hazırlığına alınacaktır. İsterseniz dekontunuzu <a href="${whatsappUrl}" target="_blank" style="color:#6b1d2f;font-weight:800;text-decoration:underline;">WhatsApp Destek Hattımız</a> üzerinden paylaşabilirsiniz.
               </div>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #ece3de;border-radius:12px;overflow:hidden;margin-top:16px;">
-                <thead>
-                  <tr style="background-color:#faf6f4;">
-                    <th align="left" style="padding:8px 10px;font-size:11px;color:#64748b;">ÜRÜN</th>
-                    <th align="center" style="padding:8px 8px;font-size:11px;color:#64748b;">ADET</th>
-                    <th align="right" style="padding:8px 10px;font-size:11px;color:#64748b;">TUTAR</th>
-                  </tr>
-                </thead>
-                <tbody>${itemsHtml}</tbody>
-              </table>
+
+              <!-- Ürün ve Fiyat Dökümü -->
+              <div style="margin:18px 0 8px 0;font-size:12px;font-weight:900;color:#334155;text-transform:uppercase;letter-spacing:0.08em;">
+                Sipariş Kalemleri &amp; Tutar Dökümü
+              </div>
+              <div style="border:1px solid #ece3de;border-radius:12px;overflow:hidden;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+                  <thead>
+                    <tr style="background-color:#faf6f4;">
+                      <th align="left" style="padding:9px 12px;font-size:11px;font-weight:800;color:#64748b;border-bottom:1px solid #ece3de;">ÜRÜN</th>
+                      <th align="center" style="padding:9px 8px;font-size:11px;font-weight:800;color:#64748b;border-bottom:1px solid #ece3de;white-space:nowrap;">ADET</th>
+                      <th align="right" style="padding:9px 8px;font-size:11px;font-weight:800;color:#64748b;border-bottom:1px solid #ece3de;white-space:nowrap;">BİRİM</th>
+                      <th align="right" style="padding:9px 12px;font-size:11px;font-weight:800;color:#64748b;border-bottom:1px solid #ece3de;white-space:nowrap;">TOPLAM</th>
+                    </tr>
+                  </thead>
+                  <tbody>${itemsHtml}</tbody>
+                  <tfoot style="background-color:#fdfaf8;">
+                    <tr>
+                      <td colspan="3" align="right" style="padding:8px 12px 4px 12px;font-size:12px;color:#64748b;">Ürünler Ara Toplamı</td>
+                      <td align="right" style="padding:8px 12px 4px 12px;font-size:12px;font-weight:700;color:#334155;white-space:nowrap;">${formatTl(serverBreakdown.subtotal)}</td>
+                    </tr>
+                    ${discountRowsHtml}
+                    <tr>
+                      <td colspan="3" align="right" style="padding:4px 12px 8px 12px;font-size:12px;color:#64748b;">Kargo Ücreti (${safeCarrier})</td>
+                      <td align="right" style="padding:4px 12px 8px 12px;font-size:12px;font-weight:700;color:${verifiedShippingFee === 0 ? "#15803d" : "#334155"};white-space:nowrap;">${verifiedShippingFee === 0 ? "Ücretsiz" : formatTl(verifiedShippingFee)}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="3" align="right" style="padding:10px 12px;border-top:1px solid #ece3de;font-size:13px;font-weight:800;color:#1e293b;">Ödenecek Net Tutar</td>
+                      <td align="right" style="padding:10px 12px;border-top:1px solid #ece3de;font-size:15px;font-weight:900;color:#6b1d2f;white-space:nowrap;">${amountStr}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- Teslimat Bilgileri -->
+              <div style="margin:16px 0 4px 0;padding:13px 16px;border-radius:12px;background-color:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;color:#475569;line-height:1.6;">
+                <div style="font-size:11px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Teslimat Bilgileri</div>
+                <strong>Alıcı:</strong> ${safeName} · ${safePhone}<br />
+                <strong>Kargo Seçimi:</strong> ${safeCarrier}<br />
+                <strong>Adres:</strong> ${safeAddress}
+              </div>
             `;
 
             const bankEmailHtml = wrapPekefeEmail({
@@ -926,7 +999,7 @@ export async function POST(request: NextRequest) {
               title: `Siparişiniz Alındı (#${finalOrderId})`,
               bodyHtml: bankEmailBody,
               ctaText: "Siparişimi Görüntüle →",
-              ctaUrl: `${PEKEFE_SITE_URL}/hesap`,
+              ctaUrl: orderTrackUrl,
             });
 
             await emailNotificationService.sendCustomHtmlEmail(
@@ -939,16 +1012,21 @@ export async function POST(request: NextRequest) {
 
           // 5B. Müşteriye Otomatik WhatsApp Banka Havalesi Bilgilendirmesi
           if (phone && phone.replace(/\D/g, "").length >= 10) {
-            const firstBank = activeBanks[0];
+            const banksText = activeBanks
+              .slice(0, 2)
+              .map(
+                (b) =>
+                  `🏦 *Banka:* ${b.bankName}${b.branch ? ` (${b.branch})` : ""}\n👤 *Alıcı:* ${b.accountHolder}\n🔢 *IBAN:* ${b.iban}`
+              )
+              .join("\n\n");
+
             const waMsg = [
               `Merhaba ${name} 👋`,
               `PEKEFE siparişiniz (*#${finalOrderId}*) başarıyla oluşturuldu.`,
               `💳 *Ödenecek Tutar:* ${amountStr}`,
-              firstBank
-                ? `🏦 *Banka:* ${firstBank.bankName}${firstBank.branch ? ` (${firstBank.branch})` : ""}\n👤 *Alıcı:* ${firstBank.accountHolder}\n🔢 *IBAN:* ${firstBank.iban}`
-                : "",
-              `📝 Lütfen havale/EFT açıklama kısmına *#${finalOrderId}* sipariş numaranızı yazınız. Ödeme teyidi sonrası siparişiniz aynı gün kargoya hazırlanacaktır.`,
-              `Sipariş takibi: ${PEKEFE_SITE_URL}/hesap`,
+              banksText,
+              `📝 Lütfen havale/EFT açıklama kısmına *#${finalOrderId}* sipariş numaranızı yazınız. Ödemeniz hesabımıza ulaştığında siparişiniz onaylanarak kargo hazırlığına alınacaktır.`,
+              `Sipariş takibi: ${orderTrackUrl}`,
               `_PEKEFE İspir Yöresel Ürünler_`,
             ]
               .filter(Boolean)

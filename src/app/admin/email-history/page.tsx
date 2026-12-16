@@ -66,6 +66,7 @@ const EVENT_LABEL_MAP: Record<string, { label: string; badgeClass: string }> = {
   ORDER_STATUS_UPDATED: { label: "Sipariş Durumu", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" },
   ORDER_DELIVERED: { label: "Teslim Edildi", badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   PAYMENT_RECEIVED: { label: "Ödeme Onayı", badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+  BANK_TRANSFER_INSTRUCTIONS: { label: "Havale / EFT Talimatı", badgeClass: "bg-amber-50 text-amber-900 border-amber-200" },
   ORDER_CANCELLED: { label: "Sipariş İptal", badgeClass: "bg-rose-50 text-rose-800 border-rose-200" },
   NEWSLETTER_WELCOME: { label: "Bülten Hoş Geldin", badgeClass: "bg-purple-50 text-purple-800 border-purple-200" },
   WELCOME: { label: "Yeni Üyelik", badgeClass: "bg-amber-50 text-amber-900 border-amber-200" },

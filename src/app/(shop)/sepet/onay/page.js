@@ -515,7 +515,13 @@ function SepetOnayContent() {
       ? "Kapıda Ödeme"
       : "Kredi / Banka Kartı (3D Secure)";
 
-  const activeBanks = (bankAccounts || []).filter((b) => b?.status === "active" && b?.iban);
+  const activeBanks = (bankAccounts || [])
+    .filter((b) => b?.status !== "inactive" && b?.iban)
+    .map((b) => ({
+      ...b,
+      bankName: b.bankName || b.name || "Banka Hesabı",
+      accountHolder: b.accountHolder || siteSettings?.companyName || "İLHAN EFE",
+    }));
   const banksToDisplay =
     activeBanks.length > 0
       ? activeBanks

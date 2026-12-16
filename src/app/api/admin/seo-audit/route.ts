@@ -6,12 +6,95 @@ import { requireAdmin } from "@/lib/auth-helpers";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+function parseAttrs(raw: any): Record<string, any> {
+  if (!raw) return {};
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) || {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === "object" ? raw : {};
+}
+
+function stripHtmlWords(text: string): number {
+  const plain = String(text || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.authorized) return auth.response;
 
   try {
-    const products = readLocalProducts().filter((p: any) => !p.isDeleted && p.active !== false);
+    const dbProducts = await withTimeout(
+      prisma.product.findMany({
+        where: { isDeleted: false },
+        select: {
+          id: true,
+          name: true,
+          sku: true,
+          desc: true,
+          seoTitle: true,
+          seoDesc: true,
+          seoKeywords: true,
+          attributes: true,
+          isRawMaterial: true,
+        },
+        orderBy: { name: "asc" },
+      }),
+      4000,
+      [] as any[]
+    ).catch(() => []);
+
+    const productMap = new Map<string, any>();
+
+    for (const p of dbProducts || []) {
+      const attrs = parseAttrs(p.attributes);
+      const isActive =
+        attrs.isActive !== undefined
+          ? Boolean(attrs.isActive)
+          : attrs.active !== undefined
+            ? Boolean(attrs.active)
+            : true;
+      if (p.isRawMaterial || !isActive) continue;
+
+      productMap.set(String(p.id), {
+        id: String(p.id),
+        name: p.name,
+        sku: p.sku,
+        slug: attrs.slug || p.id,
+        desc: p.desc || "",
+        seoTitle: p.seoTitle || "",
+        seoDesc: p.seoDesc || "",
+        seoKeywords: p.seoKeywords || "",
+      });
+    }
+
+    if (productMap.size === 0) {
+      const localProducts = readLocalProducts().filter(
+        (p: any) => p && !p.isDeleted && p.active !== false && !p.isRawMaterial
+      );
+      for (const lp of localProducts) {
+        const attrs = parseAttrs(lp.attributes);
+        productMap.set(String(lp.id), {
+          id: String(lp.id),
+          name: lp.name,
+          sku: lp.sku,
+          slug: (lp as any).slug || attrs.slug || lp.id,
+          desc: lp.desc || (lp as any).description || "",
+          seoTitle: lp.seoTitle || "",
+          seoDesc: lp.seoDesc || "",
+          seoKeywords: lp.seoKeywords || "",
+        });
+      }
+    }
+
+    const products = Array.from(productMap.values());
 
     // 1. Eksik meta açıklaması olan ürünler
     const missingMeta = products
@@ -24,7 +107,7 @@ export async function GET(request: NextRequest) {
         fixed: false,
       }));
 
-    // 2. Görsel alt/SEO başlığı optimize edilmemiş ürünler
+    // 2. Görsel alt/anahtar kelimesi optimize edilmemiş ürünler
     const missingAlt = products
       .filter((p: any) => !p.seoKeywords || String(p.seoKeywords).trim().length < 5)
       .map((p: any) => ({
@@ -57,28 +140,21 @@ export async function GET(request: NextRequest) {
         fixed: false,
       }));
 
-    // 4. Düşük kelime sayısına sahip ürün açıklamaları (< 25 kelime)
+    // 4. Kısa ürün açıklamalarına sahip ürünler (< 25 kelime)
     const lowWordCount = products
-      .filter((p: any) => {
-        const text = `${p.desc || ""} ${p.description || ""}`.trim();
-        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
-        return words < 25;
-      })
-      .map((p: any) => {
-        const text = `${p.desc || ""} ${p.description || ""}`.trim();
-        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
-        return {
-          id: String(p.id),
-          name: p.name,
-          path: `/urun/${p.slug || p.id}`,
-          currentWords: words,
-          targetWords: 30,
-          textToAdd: "",
-          fixed: false,
-        };
-      });
+      .filter((p: any) => stripHtmlWords(p.desc || "") < 25)
+      .map((p: any) => ({
+        id: String(p.id),
+        name: p.name,
+        path: `/urun/${p.slug || p.id}`,
+        currentWords: stripHtmlWords(p.desc || ""),
+        targetWords: 30,
+        textToAdd: "",
+        fixed: false,
+      }));
 
     return NextResponse.json({
+      totalScanned: products.length,
       counts: {
         meta: missingMeta.length,
         alt: missingAlt.length,
@@ -108,43 +184,54 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Geçersiz parametreler." }, { status: 400 });
     }
 
-    const products = readLocalProducts();
-    const target = products.find((p: any) => String(p.id) === String(id));
-    if (!target) {
+    const cleanVal = String(value).trim();
+    const productId = String(id);
+
+    const dbTarget = await withTimeout(
+      prisma.product.findUnique({
+        where: { id: productId },
+        select: { id: true, desc: true },
+      }),
+      2500,
+      null as any
+    ).catch(() => null);
+
+    const localProducts = readLocalProducts();
+    const localTarget = localProducts.find((p: any) => String(p.id) === productId);
+
+    if (!dbTarget && !localTarget) {
       return NextResponse.json({ error: "Ürün bulunamadı." }, { status: 404 });
     }
 
-    const cleanVal = String(value).trim();
-    const updatePatch: any = { ...target };
+    const existingDesc = dbTarget?.desc || localTarget?.desc || "";
     const prismaPatch: any = {};
 
     if (type === "meta") {
-      updatePatch.seoDesc = cleanVal;
       prismaPatch.seoDesc = cleanVal;
     } else if (type === "alt") {
-      updatePatch.seoKeywords = cleanVal;
       prismaPatch.seoKeywords = cleanVal;
     } else if (type === "duplicate") {
-      updatePatch.seoTitle = cleanVal;
       prismaPatch.seoTitle = cleanVal;
     } else if (type === "wordcount") {
-      const combined = `${target.desc || ""} ${cleanVal}`.trim();
-      updatePatch.desc = combined;
-      prismaPatch.desc = combined;
+      prismaPatch.desc = `${existingDesc} ${cleanVal}`.trim();
+    } else {
+      return NextResponse.json({ error: "Geçersiz SEO güncelleme türü." }, { status: 400 });
     }
 
-    saveLocalProduct(updatePatch, true);
-
-    try {
+    if (dbTarget) {
       await withTimeout(
         prisma.product.update({
-          where: { id: String(id) },
+          where: { id: productId },
           data: prismaPatch,
         }),
-        1500,
-        null
+        3000,
+        null as any
       );
-    } catch {}
+    }
+
+    if (localTarget) {
+      saveLocalProduct({ ...localTarget, ...prismaPatch }, true);
+    }
 
     return NextResponse.json({ success: true });
   } catch (err: any) {

@@ -16,6 +16,8 @@ interface SeoIssueItem {
 
 export default function SeoIssuesWidget() {
   const [loadingAudit, setLoadingAudit] = useState(true);
+  const [totalScanned, setTotalScanned] = useState<number>(0);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState({
     meta: 0,
     alt: 0,
@@ -39,6 +41,7 @@ export default function SeoIssuesWidget() {
       if (!res.ok) return;
       const data = await res.json();
       if (data?.counts) {
+        setTotalScanned(Number(data.totalScanned || 0));
         setCounts(data.counts);
         setMetaPages(data.metaPages || []);
         setAltImages(data.altImages || []);
@@ -122,7 +125,7 @@ export default function SeoIssuesWidget() {
         <div className="flex items-center gap-1 bg-amber-50 border border-amber-100 rounded-lg px-2 py-0.5">
           <Sparkles className="w-3 h-3 text-amber-500" />
           <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest">
-            {loadingAudit ? "Taranıyor..." : "Gerçek Katalog Taraması"}
+            {loadingAudit ? "Taranıyor..." : `Gerçek Katalog Taraması (${totalScanned} Ürün)`}
           </span>
         </div>
       </div>
@@ -203,7 +206,8 @@ export default function SeoIssuesWidget() {
             <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-slate-50/30">
               {activeType === "meta" &&
                 metaPages.map((page) => {
-                  let textInput = page.desc || "";
+                  const draftKey = `meta:${page.id}`;
+                  const val = drafts[draftKey] ?? (page.desc || "");
                   return (
                     <div key={page.id} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
                       <div className="flex items-center justify-between">
@@ -219,15 +223,16 @@ export default function SeoIssuesWidget() {
                       <div className="flex gap-2">
                         <input
                           type="text"
-                          defaultValue={page.desc}
+                          value={val}
                           placeholder="120-160 karakterlik SEO meta açıklamasını yazın..."
                           className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-slate-900 bg-white"
                           onChange={(e) => {
-                            textInput = e.target.value;
+                            const nextVal = e.target.value;
+                            setDrafts((prev) => ({ ...prev, [draftKey]: nextVal }));
                           }}
                         />
                         <button
-                          onClick={() => handleSaveSeoItem("meta", page.id, textInput)}
+                          onClick={() => handleSaveSeoItem("meta", page.id, val)}
                           disabled={savingId === page.id}
                           className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shrink-0 transition"
                         >
@@ -241,7 +246,8 @@ export default function SeoIssuesWidget() {
 
               {activeType === "alt" &&
                 altImages.map((img) => {
-                  let textInput = img.alt || "";
+                  const draftKey = `alt:${img.id}`;
+                  const val = drafts[draftKey] ?? (img.alt || "");
                   return (
                     <div key={img.id} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
                       <div className="flex items-center justify-between">
@@ -255,15 +261,16 @@ export default function SeoIssuesWidget() {
                       <div className="flex gap-2">
                         <input
                           type="text"
-                          defaultValue={img.alt}
+                          value={val}
                           placeholder="Örn: İspir Dut Pekmezi, Doğal Gün Pekmezi, PEKEFE"
                           className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-900 bg-white"
                           onChange={(e) => {
-                            textInput = e.target.value;
+                            const nextVal = e.target.value;
+                            setDrafts((prev) => ({ ...prev, [draftKey]: nextVal }));
                           }}
                         />
                         <button
-                          onClick={() => handleSaveSeoItem("alt", img.id, textInput)}
+                          onClick={() => handleSaveSeoItem("alt", img.id, val)}
                           disabled={savingId === img.id}
                           className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shrink-0 transition shadow-sm"
                         >
@@ -277,7 +284,8 @@ export default function SeoIssuesWidget() {
 
               {activeType === "duplicate" &&
                 duplicatePages.map((page) => {
-                  let textInput = page.newTitle || "";
+                  const draftKey = `duplicate:${page.id}`;
+                  const val = drafts[draftKey] ?? (page.newTitle || "");
                   return (
                     <div key={page.id} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
                       <div className="flex items-center justify-between">
@@ -292,15 +300,16 @@ export default function SeoIssuesWidget() {
                       <div className="flex gap-2">
                         <input
                           type="text"
-                          defaultValue={page.newTitle}
+                          value={val}
                           placeholder="Benzersiz SEO başlığı yazın..."
                           className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 bg-white"
                           onChange={(e) => {
-                            textInput = e.target.value;
+                            const nextVal = e.target.value;
+                            setDrafts((prev) => ({ ...prev, [draftKey]: nextVal }));
                           }}
                         />
                         <button
-                          onClick={() => handleSaveSeoItem("duplicate", page.id, textInput)}
+                          onClick={() => handleSaveSeoItem("duplicate", page.id, val)}
                           disabled={savingId === page.id}
                           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shrink-0 transition shadow-sm"
                         >
@@ -314,7 +323,8 @@ export default function SeoIssuesWidget() {
 
               {activeType === "wordcount" &&
                 lowWords.map((page) => {
-                  let textInput = "";
+                  const draftKey = `wordcount:${page.id}`;
+                  const val = drafts[draftKey] ?? "";
                   return (
                     <div key={page.id} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
                       <div className="flex items-center justify-between">
@@ -329,16 +339,18 @@ export default function SeoIssuesWidget() {
                         </div>
                       </div>
                       <textarea
+                        value={val}
                         placeholder="Ürün açıklamasını zenginleştirmek için en az 15 kelimelik bilgi ekleyin..."
                         rows={3}
                         className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-slate-900 bg-white resize-none"
                         onChange={(e) => {
-                          textInput = e.target.value;
+                          const nextVal = e.target.value;
+                          setDrafts((prev) => ({ ...prev, [draftKey]: nextVal }));
                         }}
                       />
                       <div className="flex justify-end">
                         <button
-                          onClick={() => handleSaveSeoItem("wordcount", page.id, textInput)}
+                          onClick={() => handleSaveSeoItem("wordcount", page.id, val)}
                           disabled={savingId === page.id}
                           className="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 transition shadow-sm"
                         >

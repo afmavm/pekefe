@@ -560,7 +560,7 @@ export async function GET(request: Request) {
     // En hızlı tükenen ürünler (gerçek çıkış hareketlerinden)
     const depletionMap: Record<string, { name: string; sku: string; qty: number }> = {};
     (outboundTransactions || []).forEach((t: any) => {
-      if (t.product) {
+      if (t.product && !t.product.isDeleted) {
         if (!depletionMap[t.product.id]) {
           depletionMap[t.product.id] = { name: t.product.name, sku: t.product.sku, qty: 0 };
         }

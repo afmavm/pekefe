@@ -1093,9 +1093,12 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
                       }`}
                     >
                       <td className="px-5 py-4">
-                        <span className="font-mono text-xs font-semibold text-slate-500">
+                        <Link
+                          href="/admin/orders"
+                          className="font-mono text-xs font-semibold text-slate-600 hover:text-orange-600 transition"
+                        >
                           #{order.orderNumber || order.id}
-                        </span>
+                        </Link>
                       </td>
                       <td className="px-5 py-4">
                         <span className="text-sm font-medium text-slate-700">
@@ -1213,7 +1216,7 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
                   erpStock.recentMovements?.map((m: any) => (
                     <tr key={m.id} className="hover:bg-slate-50/50 transition">
                       <td className="px-4 py-3">
-                        <span className="block font-bold text-slate-700 truncate max-w-[150px]" title={m.productName}>{m.productName}</span>
+                        <span className="block font-bold text-slate-700 truncate max-w-[260px] sm:max-w-[340px]" title={m.productName}>{m.productName}</span>
                         <span className="text-[9px] font-mono text-slate-400">{m.sku}</span>
                       </td>
                       <td className="px-4 py-3 text-slate-500">{m.warehouseName}</td>

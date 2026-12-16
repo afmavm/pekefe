@@ -95,6 +95,7 @@ export async function GET(request: Request) {
       integrations,
       errorLogs,
       dbAccountsCount,
+      cmsCriticalRow,
     ] = await Promise.all([
       withTimeout(
         prisma.order.findMany({
@@ -102,15 +103,27 @@ export async function GET(request: Request) {
           orderBy: { date: 'desc' },
           include: { currentAccount: true },
         }),
-        2000,
+        4000,
         [] as any[]
       ),
       withTimeout(
         prisma.product.findMany({
           where: { isDeleted: false },
-          include: { locations: true },
+          select: {
+            id: true,
+            name: true,
+            sku: true,
+            category: true,
+            stock: true,
+            criticalLimit: true,
+            cost: true,
+            price: true,
+            isRawMaterial: true,
+            attributes: true,
+            locations: { select: { stock: true } },
+          },
         }),
-        2000,
+        5000,
         [] as any[]
       ),
       withTimeout(
@@ -189,6 +202,14 @@ export async function GET(request: Request) {
         }),
         1500,
         0
+      ),
+      withTimeout(
+        prisma.cMSData.findUnique({
+          where: { id: 'singleton' },
+          select: { defaultCriticalStockLimit: true },
+        }),
+        1500,
+        null as any
       ),
     ]);
 
@@ -317,6 +338,19 @@ export async function GET(request: Request) {
       pendingCargoQueue = Number(res?.[0]?.cnt || 0);
     } catch {}
 
+    const defaultCriticalLimit =
+      cmsCriticalRow?.defaultCriticalStockLimit && Number(cmsCriticalRow.defaultCriticalStockLimit) > 0
+        ? Number(cmsCriticalRow.defaultCriticalStockLimit)
+        : 5;
+
+    const parseAttrs = (raw: any): Record<string, any> => {
+      if (!raw) return {};
+      if (typeof raw === 'string') {
+        try { return JSON.parse(raw) || {}; } catch { return {}; }
+      }
+      return typeof raw === 'object' ? raw : {};
+    };
+
     // Ürün & Stok birleştirme (Prisma + Local JSON)
     const productMap = new Map<string, any>();
     for (const p of dbProducts || []) {
@@ -326,15 +360,24 @@ export async function GET(request: Request) {
           : Number(p.stock || 0);
       const costNum = typeof p.cost?.toNumber === 'function' ? p.cost.toNumber() : Number(p.cost || 0);
       const priceNum = typeof p.price?.toNumber === 'function' ? p.price.toNumber() : Number(p.price || 0);
+      const attrs = parseAttrs(p.attributes);
+      const isActive = attrs.isActive !== undefined
+        ? Boolean(attrs.isActive)
+        : attrs.active !== undefined
+          ? Boolean(attrs.active)
+          : true;
+      const rawLimit = Number(p.criticalLimit || 0);
       productMap.set(String(p.id), {
         id: String(p.id),
         name: p.name,
         sku: p.sku,
         category: p.category || 'Diğer',
         stock: locStock,
-        criticalLimit: Number(p.criticalLimit ?? 5),
+        criticalLimit: rawLimit > 0 ? rawLimit : defaultCriticalLimit,
         cost: costNum,
         price: priceNum,
+        isRawMaterial: Boolean(p.isRawMaterial),
+        active: isActive,
         locations: p.locations || [],
       });
     }
@@ -343,21 +386,33 @@ export async function GET(request: Request) {
       if (!lp || lp.isDeleted) continue;
       const pid = String(lp.id);
       if (!productMap.has(pid)) {
+        const attrs = parseAttrs(lp.attributes);
+        const isActive = lp.active !== undefined
+          ? Boolean(lp.active)
+          : attrs.isActive !== undefined
+            ? Boolean(attrs.isActive)
+            : attrs.active !== undefined
+              ? Boolean(attrs.active)
+              : true;
+        const rawLimit = Number(lp.criticalLimit || 0);
         productMap.set(pid, {
           id: pid,
           name: lp.name,
           sku: lp.sku,
           category: lp.category || 'Diğer',
           stock: Number(lp.stock ?? lp.stock_quantity ?? 0),
-          criticalLimit: Number(lp.criticalLimit ?? 5),
+          criticalLimit: rawLimit > 0 ? rawLimit : defaultCriticalLimit,
           cost: Number(lp.cost ?? 0),
           price: Number(lp.price ?? lp.sale_price ?? 0),
+          isRawMaterial: Boolean((lp as any).isRawMaterial),
+          active: isActive,
           locations: [],
         });
       }
     }
 
     const combinedProducts = Array.from(productMap.values());
+    const activeCatalogProductCount = combinedProducts.filter((p) => p.active !== false && !p.isRawMaterial).length;
 
     // Kritik stok ve tükenen ürünler (Tükenenler ile kritik stoklar çakışmaz)
     const depletedProductsList = combinedProducts
@@ -636,7 +691,9 @@ export async function GET(request: Request) {
         },
         kpis: {
           totalRevenue,
+          totalProducts: activeCatalogProductCount,
           orderCount,
+          monthOrderCount: orderCount,
           cancelledOrderCount: cancelledOrdersInRange.length,
           averageOrderValue,
           activeDealerCount,

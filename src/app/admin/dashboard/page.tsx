@@ -43,6 +43,8 @@ async function getInitialDashboardData() {
           sku: true,
           stock: true,
           criticalLimit: true,
+          isRawMaterial: true,
+          attributes: true,
           locations: { select: { stock: true } },
           price: true,
           cost: true
@@ -178,7 +180,23 @@ async function getInitialDashboardData() {
     const totalAR = arSum._sum.balance ? arSum._sum.balance.toNumber() : localAR;
     const totalAP = apSum._sum.balance ? apSum._sum.balance.toNumber() : localAP;
 
-    const criticalStockCount = finalProducts.filter(p => Number(p.stock) <= Number(p.criticalLimit || 5)).length;
+    const criticalStockCount = finalProducts.filter(p => {
+      const rawLimit = Number(p.criticalLimit || 0);
+      const effLimit = rawLimit > 0 ? rawLimit : 5;
+      return Number(p.stock) <= effLimit;
+    }).length;
+    const activeCatalogProductCount = finalProducts.filter((p: any) => {
+      if (p.isRawMaterial) return false;
+      if (p.active === false) return false;
+      let attrs = p.attributes;
+      if (typeof attrs === 'string') {
+        try { attrs = JSON.parse(attrs); } catch { attrs = null; }
+      }
+      if (attrs && typeof attrs === 'object') {
+        if (attrs.isActive === false || attrs.active === false) return false;
+      }
+      return true;
+    }).length;
 
     const totalRevenue = monthOrders.reduce((sum, o: any) => {
       const val = typeof o.total?.toNumber === 'function' ? o.total.toNumber() : Number(o.total || o.amount || 0);
@@ -396,8 +414,9 @@ async function getInitialDashboardData() {
       },
       kpis: {
         totalRevenue,
-        totalProducts: finalProducts.length,
+        totalProducts: activeCatalogProductCount,
         orderCount: monthOrders.length,
+        monthOrderCount: monthOrders.length,
         cancelledOrderCount,
         averageOrderValue,
         activeDealerCount,

@@ -482,58 +482,37 @@ export default function DashboardToolbar({ siteName, domain, stats, scanResults 
     if (isScanning) return;
     setIsScanning(true);
 
-    toast.info("Site taraması başlatıldı. Sayfalar denetleniyor...", {
-      duration: 1500
+    toast.info("Canlı mağaza ve veritabanı hız testi başlatıldı...", {
+      duration: 2000,
     });
 
-    // Step-by-step audit simulation
-    setTimeout(() => {
-      toast.info("Sayfa hızları ve LCP/CLS metrikleri ölçülüyor...");
-    }, 1500);
+    try {
+      const probeStart = performance.now();
+      await fetch(`/?perf_probe=${Date.now()}`, { cache: "no-store" }).catch(() => null);
+      const clientLoadMs = Math.round(performance.now() - probeStart);
 
-    setTimeout(() => {
-      toast.info("Veritabanı bağlantısı ve API yanıt süreleri kontrol ediliyor...");
-    }, 3000);
+      const res = await fetch("/api/admin/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientLoadMs }),
+      });
 
-    setTimeout(() => {
-      toast.info("SEO başlıkları, meta açıklamaları ve görseller denetleniyor...");
-    }, 4500);
-
-    setTimeout(async () => {
-      try {
-        // Generate new excellent dynamic values
-        const newScore = Math.floor(Math.random() * 8 + 92); // 92 - 99
-        const newLoadTime = (Math.random() * 1.1 + 1.05).toFixed(2) + "s"; // 1.05s - 2.15s
-        const newInteractivity = Math.floor(Math.random() * 65 + 45) + "ms"; // 45ms - 110ms
-        const newVisualStability = (Math.random() * 0.04 + 0.01).toFixed(2); // 0.01 - 0.05
-        const newServerResponse = (Math.random() * 0.7 + 0.15).toFixed(2) + "s"; // 0.15s - 0.85s
-
-        const res = await fetch("/api/admin/scan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            speedScore: newScore,
-            loadTime: newLoadTime,
-            interactivity: newInteractivity,
-            visualStability: newVisualStability,
-            serverResponse: newServerResponse
-          })
-        });
-
-        if (res.ok) {
-          router.refresh();
-          toast.success(`Tebrikler! Site taraması tamamlandı. Performans skoru ${newScore}/100 olarak güncellendi ve kaydedildi!`, {
-            duration: 5000
-          });
-        } else {
-          toast.error("Tarama sonuçları kaydedilirken hata oluştu.");
-        }
-      } catch (error) {
-        toast.error("Bağlantı hatası oluştu.");
-      } finally {
-        setIsScanning(false);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.results) {
+        window.dispatchEvent(new CustomEvent("pekefe-scan-updated", { detail: data.results }));
+        router.refresh();
+        toast.success(
+          `Gerçek site ölçümü tamamlandı: Skor ${data.results.speedScore}/100 · Yükleme ${data.results.loadTime} · Sunucu ${data.results.serverResponse}`,
+          { duration: 5000 }
+        );
+      } else {
+        toast.error(data?.error || "Tarama sonuçları ölçülürken hata oluştu.");
       }
-    }, 6000);
+    } catch {
+      toast.error("Bağlantı hatası oluştu.");
+    } finally {
+      setIsScanning(false);
+    }
   };
 
   return (

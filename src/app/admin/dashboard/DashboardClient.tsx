@@ -172,6 +172,8 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
   domain: string;
 }) {
   const [data, setData] = useState(initialData);
+  const [liveScan, setLiveScan] = useState(scanResults);
+  const [scanLoading, setScanLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [pollingActive, setPollingActive] = useState(true);
   
@@ -249,7 +251,45 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
     return () => clearInterval(appInterval);
   }, []);
 
-  const speedScore = scanResults?.speedScore || 85;
+  useEffect(() => {
+    setLiveScan(scanResults);
+  }, [scanResults]);
+
+  useEffect(() => {
+    const onScanUpdated = (ev: any) => {
+      if (ev?.detail) setLiveScan(ev.detail);
+    };
+    window.addEventListener("pekefe-scan-updated", onScanUpdated);
+    return () => window.removeEventListener("pekefe-scan-updated", onScanUpdated);
+  }, []);
+
+  const handleRunLiveSpeedTest = async () => {
+    if (scanLoading) return;
+    setScanLoading(true);
+    try {
+      const start = performance.now();
+      await fetch(`/?perf_probe=${Date.now()}`, { cache: "no-store" }).catch(() => null);
+      const clientLoadMs = Math.round(performance.now() - start);
+      const res = await fetch("/api/admin/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientLoadMs }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.results) {
+        setLiveScan(json.results);
+        toast.success(`Canlı hız ölçümü güncellendi: ${json.results.speedScore}/100 (${json.results.loadTime})`);
+      } else {
+        toast.error(json?.error || "Canlı ölçüm yapılamadı.");
+      }
+    } catch {
+      toast.error("Ölçüm sırasında bağlantı hatası oluştu.");
+    } finally {
+      setScanLoading(false);
+    }
+  };
+
+  const speedScore = liveScan?.speedScore || 85;
   const speedLabel = speedScore >= 80 ? "Mükemmel" : speedScore >= 50 ? "İyileştirme Gerekli" : "Zayıf";
   const speedColor = speedScore >= 80 ? "#10b981" : speedScore >= 50 ? "#f59e0b" : "#ef4444";
 
@@ -738,15 +778,24 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-orange-500" />
-              <h2 className="text-sm font-bold text-slate-700">Mağaza Performans Skoru</h2>
+              <div>
+                <h2 className="text-sm font-bold text-slate-700 leading-tight">Mağaza Performans Skoru</h2>
+                {liveScan?.lastScanDate && (
+                  <p className="text-[10px] text-slate-400 font-medium">
+                    Son ölçüm: {liveScan.lastScanDate}
+                  </p>
+                )}
+              </div>
             </div>
             <div className="flex items-center gap-2">
-              {loading && <RefreshCw className="w-4 h-4 text-slate-400 animate-spin" />}
-              <button 
-                onClick={() => fetchDashboardData(true)} 
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition"
+              <button
+                type="button"
+                onClick={handleRunLiveSpeedTest}
+                disabled={scanLoading}
+                title="Canlı Sayfa & Veritabanı Hızını Şimdi Ölç"
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className={`w-4 h-4 ${scanLoading ? "animate-spin text-orange-500" : ""}`} />
               </button>
             </div>
           </div>
@@ -777,10 +826,10 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
           {/* Page speed metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "Yükleme Süresi", value: scanResults?.loadTime || "2.4s", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
-              { label: "Etkileşim", value: scanResults?.interactivity || "120ms", icon: Zap, color: "text-violet-500", bg: "bg-violet-50" },
-              { label: "Görsel Stabil.", value: scanResults?.visualStability || "0.05", icon: BarChart3, color: "text-emerald-500", bg: "bg-emerald-50" },
-              { label: "Sunucu Yanıtı", value: scanResults?.serverResponse || "1.1s", icon: RefreshCw, color: "text-orange-500", bg: "bg-orange-50" },
+              { label: "Yükleme Süresi", value: liveScan?.loadTime || "Ölçülmedi", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
+              { label: "DB / API Yanıtı", value: liveScan?.interactivity || "Ölçülmedi", icon: Zap, color: "text-violet-500", bg: "bg-violet-50" },
+              { label: "Görsel Stabil.", value: liveScan?.visualStability || "0.00", icon: BarChart3, color: "text-emerald-500", bg: "bg-emerald-50" },
+              { label: "Sunucu Yanıtı", value: liveScan?.serverResponse || "Ölçülmedi", icon: RefreshCw, color: "text-orange-500", bg: "bg-orange-50" },
             ].map((m) => {
               const Icon = m.icon;
               return (
@@ -808,7 +857,7 @@ export default function DashboardClient({ initialData, scanResults, siteName, do
           <div className="mt-4">
             <span className="text-3xl font-black text-slate-900">{kpis.orderCount || 0} Sipariş</span>
             <p className="text-xs text-slate-400 mt-1">
-              {kpis.cancelledOrderCount > 0 ? `${kpis.cancelledOrderCount} iptal sipariş hariç` : "Bu ay tamamlanan aktif sipariş"}
+              {kpis.cancelledOrderCount > 0 ? `${kpis.cancelledOrderCount} iptal sipariş hariç` : "Bu ay alınan aktif sipariş (iptal hariç)"}
             </p>
           </div>
           <div className="h-[70px] mt-4">

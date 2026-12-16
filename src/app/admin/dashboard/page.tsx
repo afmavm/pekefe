@@ -16,6 +16,12 @@ async function getInitialDashboardData() {
     const { readLocalOrders } = await import("@/lib/jsonOrderDb");
     const { readLocalAccounts } = await import("@/lib/jsonCurrentAccountsDb");
     const { getVisitorStats, getIstanbulDateString } = await import("@/lib/visitor-analytics");
+    const {
+      computeCariLiquidity,
+      calculateOrdersNetProfit,
+      PENDING_SHIPPING_STATUSES,
+      PENDING_INVOICE_STATUSES,
+    } = await import("@/lib/dashboard-financials");
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -33,7 +39,9 @@ async function getInitialDashboardData() {
       invoiceItems,
       outboundTransactions,
       arSum,
-      apSum
+      apSum,
+      dbAccountsList,
+      pendingInvoicesCount
     ] = await Promise.all([
       prisma.product.findMany({
         where: { isDeleted: false },
@@ -46,6 +54,7 @@ async function getInitialDashboardData() {
           isRawMaterial: true,
           attributes: true,
           locations: { select: { stock: true } },
+          variants: { select: { id: true, sku: true, cost: true, price: true } },
           price: true,
           cost: true
         }
@@ -86,7 +95,18 @@ async function getInitialDashboardData() {
           isDeleted: false
         },
         _sum: { balance: true }
-      }).catch(() => ({ _sum: { balance: null } }))
+      }).catch(() => ({ _sum: { balance: null } })),
+      prisma.currentAccount.findMany({
+        where: { isDeleted: false },
+        select: { id: true, type: true, balance: true }
+      }).catch(() => []),
+      prisma.invoice.count({
+        where: {
+          status: { in: PENDING_INVOICE_STATUSES },
+          type: { not: "e-İrsaliye" },
+          isDeleted: false
+        }
+      }).catch(() => 0)
     ]);
 
     // Merge with Local JSON DB for offline/local resilience
@@ -117,6 +137,7 @@ async function getInitialDashboardData() {
           return {
             ...o,
             status: local.status || o.status,
+            items: Array.isArray(local.items) ? local.items : ((o as any).items || []),
             total: { toNumber: () => Number(local.total || local.amount || (typeof o.total?.toNumber === 'function' ? o.total.toNumber() : o.total)) }
           };
         }
@@ -168,17 +189,10 @@ async function getInitialDashboardData() {
     const monthOrdersCount = monthOrders.length;
     const lastMonthOrdersCount = lastMonthOrders.length;
 
-    // Financial calculations
-    const localAR = localAccounts
-      .filter((a: any) => (a.type?.includes('MUSTERI') || a.type?.includes('BAYI') || a.type?.includes('customer')) && Number(a.balance || 0) > 0)
-      .reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
-
-    const localAP = localAccounts
-      .filter((a: any) => (a.type?.includes('TEDARIKCI') || a.type?.includes('supplier')) && Number(a.balance || 0) > 0)
-      .reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
-
-    const totalAR = arSum._sum.balance ? arSum._sum.balance.toNumber() : localAR;
-    const totalAP = apSum._sum.balance ? apSum._sum.balance.toNumber() : localAP;
+    // Financial calculations (B2C, B2B, BAYI, MUSTERI, TEDARIKCI, HER_IKISI)
+    const { totalAR, totalAP } = computeCariLiquidity(dbAccountsList || [], localAccounts || []);
+    void arSum;
+    void apSum;
 
     const criticalStockCount = finalProducts.filter(p => {
       const rawLimit = Number(p.criticalLimit || 0);
@@ -205,40 +219,12 @@ async function getInitialDashboardData() {
 
     const averageOrderValue = monthOrders.length > 0 ? Math.round(totalRevenue / monthOrders.length) : 0;
 
-    // Gerçek ürün maliyetine göre net kâr (maliyet girilmemiş kalemlerde %55 fallback)
-    const prodById = new Map(finalProducts.map((p: any) => [String(p.id), p]));
-    const prodByName = new Map(finalProducts.map((p: any) => [String(p.name || '').toLowerCase(), p]));
-    let ssrRealCostItems = 0;
-    let ssrTotalItems = 0;
-    let ssrComputedCost = 0;
-    for (const o of monthOrders as any[]) {
-      if (Array.isArray(o.items) && o.items.length > 0) {
-        let itemsRev = 0;
-        let itemsCost = 0;
-        for (const it of o.items) {
-          const qty = Number(it.quantity || 1);
-          const rev = Number(it.price || it.total || 0) * qty;
-          itemsRev += rev;
-          ssrTotalItems += 1;
-          const m = prodById.get(String(it.productId || it.id || '')) || prodByName.get(String(it.name || it.productName || '').toLowerCase());
-          const mCost = typeof m?.cost?.toNumber === 'function' ? m.cost.toNumber() : Number(m?.cost || 0);
-          if (m && mCost > 0) {
-            itemsCost += mCost * qty;
-            ssrRealCostItems += 1;
-          } else {
-            itemsCost += rev * 0.55;
-          }
-        }
-        const orderTotal = typeof o.total?.toNumber === 'function' ? o.total.toNumber() : Number(o.total || o.amount || 0);
-        ssrComputedCost += itemsRev > 0 ? itemsCost : orderTotal * 0.55;
-      } else {
-        const orderTotal = typeof o.total?.toNumber === 'function' ? o.total.toNumber() : Number(o.total || o.amount || 0);
-        ssrComputedCost += orderTotal * 0.55;
-      }
-    }
-    const hasRealCostData = ssrTotalItems > 0 && ssrRealCostItems > 0;
-    const totalProfit = Math.max(0, totalRevenue - ssrComputedCost);
-    const profitMargin = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 100) : 0;
+    // Gerçek ürün/varyant maliyetine göre net kâr
+    const { totalProfit, profitMargin, hasRealCostData } = calculateOrdersNetProfit(
+      monthOrders as any[],
+      finalProducts as any[],
+      totalRevenue
+    );
 
     // ERP Stok & Depo Değerlemeleri (Yalnızca aktif/silinmemiş ürünler ve tek tutarlı birim maliyet formülü)
     const getUnitVal = (costRaw: any, priceRaw: any) => {
@@ -427,8 +413,8 @@ async function getInitialDashboardData() {
         hasRealCostData,
         totalAR,
         totalAP,
-        pendingIncomingInvoices: 0,
-        pendingShippingOrders: activeOrders.filter(o => ['Yeni', 'Yeni Sipariş', 'Hazırlanıyor', 'Hazirlaniyor', 'Ödeme Bekliyor', 'Ödeme Bekleniyor'].includes(o.status)).length,
+        pendingIncomingInvoices: Number(pendingInvoicesCount || 0),
+        pendingShippingOrders: activeOrders.filter(o => PENDING_SHIPPING_STATUSES.has(String(o.status || ''))).length,
         pendingCargoQueue: 0,
         pendingDespatchAdvices: activeOrders.filter(o => o.status === 'Paketlendi').length,
         b2bOrderCount,
@@ -459,6 +445,12 @@ export default async function AdminDashboardPage() {
     const { readLocalOrders } = await import("@/lib/jsonOrderDb");
     const { readLocalAccounts } = await import("@/lib/jsonCurrentAccountsDb");
     const { getVisitorStats, getIstanbulDateString } = await import("@/lib/visitor-analytics");
+    const {
+      computeCariLiquidity,
+      calculateOrdersNetProfit,
+      PENDING_SHIPPING_STATUSES,
+      PENDING_INVOICE_STATUSES,
+    } = await import("@/lib/dashboard-financials");
 
     [productCount, todayOrders, dealerCount, pageCount, cmsData] = await Promise.all([
       prisma.product.count({ where: { isDeleted: false } }).catch(() => 0),

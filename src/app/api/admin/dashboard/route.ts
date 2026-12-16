@@ -5,6 +5,12 @@ import { readLocalOrders } from '@/lib/jsonOrderDb';
 import { readLocalProducts } from '@/lib/jsonProductDb';
 import { readLocalAccounts } from '@/lib/jsonCurrentAccountsDb';
 import { getVisitorStats, getIstanbulDateString } from '@/lib/visitor-analytics';
+import {
+  computeCariLiquidity,
+  calculateOrdersNetProfit,
+  PENDING_SHIPPING_STATUSES,
+  PENDING_INVOICE_STATUSES,
+} from '@/lib/dashboard-financials';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -96,6 +102,7 @@ export async function GET(request: Request) {
       errorLogs,
       dbAccountsCount,
       cmsCriticalRow,
+      dbAccountsList,
     ] = await Promise.all([
       withTimeout(
         prisma.order.findMany({
@@ -121,6 +128,7 @@ export async function GET(request: Request) {
             isRawMaterial: true,
             attributes: true,
             locations: { select: { stock: true } },
+            variants: { select: { id: true, sku: true, cost: true, price: true } },
           },
         }),
         5000,
@@ -211,6 +219,14 @@ export async function GET(request: Request) {
         1500,
         null as any
       ),
+      withTimeout(
+        prisma.currentAccount.findMany({
+          where: { isDeleted: false },
+          select: { id: true, type: true, balance: true },
+        }),
+        3000,
+        [] as any[]
+      ),
     ]);
 
     // 2. Yerel JSON DB verilerini oku ve Prisma ile tekilleştirerek birleştir
@@ -282,36 +298,14 @@ export async function GET(request: Request) {
     const cancelledOrdersInRange = rangedOrders.filter((o) => isOrderCancelledOrReturned(o.status));
     const allActiveOrders = modeFilteredOrders.filter((o) => !isOrderCancelledOrReturned(o.status));
 
-    // Finansal AR / AP
-    const localAR = localAccounts
-      .filter(
-        (a: any) =>
-          (a.type?.includes('MUSTERI') || a.type?.includes('BAYI') || a.type?.includes('customer')) &&
-          Number(a.balance || 0) > 0
-      )
-      .reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
-
-    const localAP = localAccounts
-      .filter((a: any) => (a.type?.includes('TEDARIKCI') || a.type?.includes('supplier')) && Number(a.balance || 0) > 0)
-      .reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
-
-    const dbAR = arSum?._sum?.balance
-      ? typeof arSum._sum.balance.toNumber === 'function'
-        ? arSum._sum.balance.toNumber()
-        : Number(arSum._sum.balance)
-      : 0;
-    const dbAP = apSum?._sum?.balance
-      ? typeof apSum._sum.balance.toNumber === 'function'
-        ? apSum._sum.balance.toNumber()
-        : Number(apSum._sum.balance)
-      : 0;
-
-    const totalAR = dbAR > 0 ? dbAR : localAR;
-    const totalAP = dbAP > 0 ? dbAP : localAP;
+    // Finansal AR / AP (B2C, B2B, BAYI, MUSTERI, TEDARIKCI, HER_IKISI dahil doğru işaret yönü)
+    const { totalAR, totalAP } = computeCariLiquidity(dbAccountsList || [], localAccounts || []);
+    void arSum;
+    void apSum;
 
     // Aksiyon metrikleri (tüm aktif siparişlerden hesaplanır)
     const pendingShippingOrders = allActiveOrders.filter((o) =>
-      ['Yeni', 'Yeni Sipariş', 'Hazırlanıyor', 'Hazirlaniyor', 'Ödeme Bekliyor', 'Ödeme Bekleniyor'].includes(o.status)
+      PENDING_SHIPPING_STATUSES.has(String(o.status || ''))
     ).length;
 
     const pendingDespatchAdvices = allActiveOrders.filter((o) => o.status === 'Paketlendi').length;
@@ -319,8 +313,14 @@ export async function GET(request: Request) {
     let pendingIncomingInvoices = 0;
     try {
       const invCnt = await withTimeout(
-        prisma.invoice.count({ where: { status: { in: ['Bekliyor', 'Onay Bekliyor'] } } }),
-        1000,
+        prisma.invoice.count({
+          where: {
+            status: { in: PENDING_INVOICE_STATUSES },
+            type: { not: 'e-İrsaliye' },
+            isDeleted: false,
+          },
+        }),
+        1500,
         0
       );
       pendingIncomingInvoices = Number(invCnt || 0);
@@ -379,6 +379,7 @@ export async function GET(request: Request) {
         isRawMaterial: Boolean(p.isRawMaterial),
         active: isActive,
         locations: p.locations || [],
+        variants: p.variants || [],
       });
     }
 
@@ -490,41 +491,12 @@ export async function GET(request: Request) {
     const orderCount = activeOrdersInRange.length;
     const averageOrderValue = orderCount > 0 ? Math.round(totalRevenue / orderCount) : 0;
 
-    // Gerçek ürün maliyetine göre COGS hesaplama (maliyet girilmemiş kalemlerde %55 tahmini fallback)
-    const productById = new Map(combinedProducts.map((p) => [String(p.id), p]));
-    const productByName = new Map(combinedProducts.map((p) => [String(p.name || '').toLowerCase(), p]));
-    let realCostItems = 0;
-    let totalItemCount = 0;
-    let computedCost = 0;
-
-    for (const order of activeOrdersInRange) {
-      if (Array.isArray(order.items) && order.items.length > 0) {
-        let orderItemsRev = 0;
-        let orderItemsCost = 0;
-        for (const it of order.items) {
-          const qty = Number(it.quantity || 1);
-          const itemRev = Number(it.price || it.total || 0) * qty;
-          orderItemsRev += itemRev;
-          totalItemCount += 1;
-          const matched =
-            productById.get(String(it.productId || it.id || '')) ||
-            productByName.get(String(it.name || it.productName || '').toLowerCase());
-          if (matched && Number(matched.cost || 0) > 0) {
-            orderItemsCost += Number(matched.cost) * qty;
-            realCostItems += 1;
-          } else {
-            orderItemsCost += itemRev * 0.55;
-          }
-        }
-        computedCost += orderItemsRev > 0 ? orderItemsCost : Number(order.total || 0) * 0.55;
-      } else {
-        computedCost += Number(order.total || 0) * 0.55;
-      }
-    }
-
-    const hasRealCostData = totalItemCount > 0 && realCostItems > 0;
-    const totalProfit = Math.max(0, totalRevenue - computedCost);
-    const profitMargin = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 100) : 0;
+    // Gerçek ürün/varyant maliyetine göre COGS & Net Kâr
+    const { totalProfit, profitMargin, hasRealCostData } = calculateOrdersNetProfit(
+      activeOrdersInRange,
+      combinedProducts,
+      totalRevenue
+    );
 
     // Gerçek günlük satış grafiği
     const salesByDay = activeOrdersInRange.reduce((acc: any, order) => {

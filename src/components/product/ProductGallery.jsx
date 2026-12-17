@@ -65,7 +65,7 @@ export function ProductGallery({
 
         {isVideo ? (
           <div className="w-full h-full relative flex items-center justify-center bg-black rounded-xl overflow-hidden">
-            {videoEmbed && (videoEmbed.kind === "youtube" || videoEmbed.kind === "vimeo") ? (
+            {videoEmbed && (videoEmbed.kind === "youtube" || videoEmbed.kind === "vimeo" || videoEmbed.kind === "gdrive") ? (
               <iframe
                 key={videoEmbed.embedUrl}
                 src={videoEmbed.embedUrl}
@@ -82,7 +82,9 @@ export function ProductGallery({
                 controls
                 autoPlay
                 muted
+                loop
                 playsInline
+                preload="metadata"
                 className="w-full h-full object-contain"
               />
             )}
@@ -127,11 +129,19 @@ export function ProductGallery({
                     const thumbInfo = getVideoEmbedInfo(item.url);
                     return (
                       <div className="relative w-full h-full bg-on-surface flex flex-col items-center justify-center text-white rounded-lg overflow-hidden">
-                        {thumbInfo.thumbnailUrl && (
+                        {thumbInfo.thumbnailUrl ? (
                           <img
                             src={thumbInfo.thumbnailUrl}
                             alt={`${product?.name || "Ürün"} video önizlemesi`}
                             className="absolute inset-0 w-full h-full object-cover opacity-55"
+                          />
+                        ) : (
+                          <video
+                            src={`${item.url}#t=0.5`}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
                           />
                         )}
                         <span className="relative z-10 material-symbols-outlined text-2xl text-white drop-shadow">play_circle</span>

@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth-helpers";
 
 const ALLOWED_EXTENSIONS = new Set([
   ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".jfif", ".bmp", ".heic",
-  ".pdf", ".xlsx", ".xls", ".mp4", ".webm", ".ogg", ".mov",
+  ".pdf", ".xlsx", ".xls", ".mp4", ".m4v", ".webm", ".ogg", ".mov",
 ]);
 
 const ALLOWED_MIME_PREFIXES = [
@@ -19,6 +19,7 @@ const ALLOWED_MIME_PREFIXES = [
   "image/heic",
   "image/heif",
   "video/mp4",
+  "video/x-m4v",
   "video/webm",
   "video/ogg",
   "video/quicktime",
@@ -56,6 +57,7 @@ function verifyMagicBytes(buffer: Buffer, ext: string): boolean {
     case ".ogg":
       return buffer.slice(0, 4).toString("ascii") === "OggS";
     case ".mp4":
+    case ".m4v":
     case ".mov":
     case ".avif":
     case ".heic":
@@ -102,11 +104,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2. Dosya boyutu doğrulaması (Maksimum 50 MB)
-    const maxSizeBytes = 50 * 1024 * 1024;
+    // 2. Dosya boyutu doğrulaması (Videolar için 100 MB, diğerleri için 50 MB)
+    const isVideoUpload = cleanMime.startsWith("video/") || [".mp4", ".m4v", ".webm", ".ogg", ".mov"].includes(fileExt);
+    const maxSizeBytes = isVideoUpload ? 100 * 1024 * 1024 : 50 * 1024 * 1024;
     if (file.size <= 0 || file.size > maxSizeBytes) {
       return NextResponse.json(
-        { error: "Dosya boyutu 50MB limitini aşamaz." },
+        { error: `Dosya boyutu ${isVideoUpload ? "100MB" : "50MB"} limitini aşamaz.` },
         { status: 400 }
       );
     }

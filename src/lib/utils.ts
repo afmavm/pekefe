@@ -172,7 +172,8 @@ export function isVideoUrl(url?: string | null): boolean {
     clean.includes("youtube.com") ||
     clean.includes("youtube-nocookie.com") ||
     clean.includes("youtu.be") ||
-    clean.includes("vimeo.com")
+    clean.includes("vimeo.com") ||
+    clean.includes("drive.google.com/file/d/")
   );
 }
 
@@ -212,8 +213,14 @@ export function extractVimeoVideoId(url?: string | null): string | null {
   return match?.[1] || null;
 }
 
+export function extractGoogleDriveFileId(url?: string | null): string | null {
+  if (!url || typeof url !== "string") return null;
+  const match = url.trim().match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+  return match?.[1] || null;
+}
+
 export function getVideoEmbedInfo(url?: string | null): {
-  kind: "youtube" | "vimeo" | "direct";
+  kind: "youtube" | "vimeo" | "gdrive" | "direct";
   embedUrl: string;
   thumbnailUrl?: string;
   videoId?: string;
@@ -238,6 +245,15 @@ export function getVideoEmbedInfo(url?: string | null): {
       kind: "vimeo",
       videoId: vimeoId,
       embedUrl: `https://player.vimeo.com/video/${vimeoId}?title=0&byline=0&portrait=0`,
+    };
+  }
+
+  const driveId = extractGoogleDriveFileId(cleanUrl);
+  if (driveId) {
+    return {
+      kind: "gdrive",
+      videoId: driveId,
+      embedUrl: `https://drive.google.com/file/d/${driveId}/preview`,
     };
   }
 

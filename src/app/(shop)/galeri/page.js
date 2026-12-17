@@ -342,7 +342,7 @@ export default function Galeri() {
               {selectedMedia.type === "video" ? (
                 (() => {
                   const embed = getVideoEmbedInfo(selectedMedia.src);
-                  if (embed.kind === "youtube" || embed.kind === "vimeo") {
+                  if (embed.kind === "youtube" || embed.kind === "vimeo" || embed.kind === "gdrive") {
                     return (
                       <iframe
                         key={embed.embedUrl}

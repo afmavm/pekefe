@@ -17,14 +17,31 @@ const MIME_TYPES: Record<string, string> = {
   ".heic": "image/heic",
   ".ico": "image/x-icon",
   ".mp4": "video/mp4",
+  ".m4v": "video/mp4",
   ".webm": "video/webm",
   ".mov": "video/quicktime",
   ".ogg": "video/ogg",
   ".pdf": "application/pdf",
 };
 
+function nodeStreamToWebStream(nodeStream: fs.ReadStream): ReadableStream<Uint8Array> {
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      nodeStream.on("data", (chunk: Buffer | string) => {
+        const bytes = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+        controller.enqueue(new Uint8Array(bytes));
+      });
+      nodeStream.on("end", () => controller.close());
+      nodeStream.on("error", (err) => controller.error(err));
+    },
+    cancel() {
+      nodeStream.destroy();
+    },
+  });
+}
+
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
   try {
@@ -60,20 +77,66 @@ export async function GET(
 
     const ext = path.extname(foundPath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    const fileBuffer = fs.readFileSync(foundPath);
+    const stat = fs.statSync(foundPath);
+    const totalSize = stat.size;
 
-    const headers: Record<string, string> = {
+    const baseHeaders: Record<string, string> = {
       "Content-Type": contentType,
+      "Accept-Ranges": "bytes",
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     };
     if (ext === ".svg") {
-      headers["Content-Security-Policy"] = "sandbox";
+      baseHeaders["Content-Security-Policy"] = "sandbox";
     }
 
-    return new NextResponse(fileBuffer, {
+    // HTTP 206 Partial Content support (required by Safari/iOS/Chrome for MP4/MOV/WebM playback & seeking)
+    const rangeHeader = request.headers.get("range");
+    if (rangeHeader && totalSize > 0) {
+      const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+      if (match) {
+        const startStr = match[1];
+        const endStr = match[2];
+        let start = startStr ? parseInt(startStr, 10) : 0;
+        let end = endStr ? parseInt(endStr, 10) : totalSize - 1;
+
+        if (!startStr && endStr) {
+          // Suffix-byte-range-spec: bytes=-N
+          start = Math.max(0, totalSize - parseInt(endStr, 10));
+          end = totalSize - 1;
+        }
+        end = Math.min(end, totalSize - 1);
+
+        if (isNaN(start) || isNaN(end) || start < 0 || start >= totalSize || start > end) {
+          return new NextResponse("Requested Range Not Satisfiable", {
+            status: 416,
+            headers: {
+              "Content-Range": `bytes */${totalSize}`,
+            },
+          });
+        }
+
+        const chunkSize = end - start + 1;
+        const stream = nodeStreamToWebStream(fs.createReadStream(foundPath, { start, end }));
+
+        return new NextResponse(stream, {
+          status: 206,
+          headers: {
+            ...baseHeaders,
+            "Content-Range": `bytes ${start}-${end}/${totalSize}`,
+            "Content-Length": String(chunkSize),
+          },
+        });
+      }
+    }
+
+    const fullStream = nodeStreamToWebStream(fs.createReadStream(foundPath));
+    return new NextResponse(fullStream, {
       status: 200,
-      headers,
+      headers: {
+        ...baseHeaders,
+        "Content-Length": String(totalSize),
+      },
     });
   } catch (err) {
     console.error("[API UPLOADS SERVE ERROR]:", err);

@@ -111,7 +111,7 @@ export function ProductModals({
               if (isModalVideo) {
                 return (
                   <div className="relative max-w-4xl w-full h-[65vh] md:h-[75vh] flex items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black shadow-2xl">
-                    {modalVideoEmbed && (modalVideoEmbed.kind === "youtube" || modalVideoEmbed.kind === "vimeo") ? (
+                    {modalVideoEmbed && (modalVideoEmbed.kind === "youtube" || modalVideoEmbed.kind === "vimeo" || modalVideoEmbed.kind === "gdrive") ? (
                       <iframe
                         key={modalVideoEmbed.embedUrl}
                         src={modalVideoEmbed.embedUrl}
@@ -127,7 +127,9 @@ export function ProductModals({
                         src={modalUrl}
                         controls
                         autoPlay
+                        muted
                         playsInline
+                        preload="metadata"
                         className="w-full h-full object-contain"
                       />
                     )}

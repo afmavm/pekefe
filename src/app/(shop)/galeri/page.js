@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Toast } from "@/components/ui/Toast";
+import { getVideoEmbedInfo } from "@/lib/utils";
 
 export default function Galeri() {
   const [activeTab, setActiveTab] = useState("all");
@@ -339,7 +340,23 @@ export default function Galeri() {
 
             <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
               {selectedMedia.type === "video" ? (
-                <video src={selectedMedia.src} controls autoPlay className="w-full h-full object-contain" />
+                (() => {
+                  const embed = getVideoEmbedInfo(selectedMedia.src);
+                  if (embed.kind === "youtube" || embed.kind === "vimeo") {
+                    return (
+                      <iframe
+                        key={embed.embedUrl}
+                        src={embed.embedUrl}
+                        title={selectedMedia.title || "Pekefe Video"}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="w-full h-full border-0"
+                      />
+                    );
+                  }
+                  return <video src={selectedMedia.src} controls autoPlay className="w-full h-full object-contain" />;
+                })()
               ) : (
                 <Image
                   src={selectedMedia.src}

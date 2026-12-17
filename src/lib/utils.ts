@@ -162,14 +162,89 @@ export interface ProductMediaObject {
 export function isVideoUrl(url?: string | null): boolean {
   if (!url || typeof url !== "string") return false;
   const clean = url.toLowerCase().trim();
+  const withoutQuery = clean.split("?")[0].split("#")[0];
   return (
-    clean.endsWith(".mp4") ||
-    clean.endsWith(".webm") ||
-    clean.endsWith(".ogg") ||
+    withoutQuery.endsWith(".mp4") ||
+    withoutQuery.endsWith(".webm") ||
+    withoutQuery.endsWith(".ogg") ||
+    withoutQuery.endsWith(".mov") ||
+    withoutQuery.endsWith(".m4v") ||
     clean.includes("youtube.com") ||
+    clean.includes("youtube-nocookie.com") ||
     clean.includes("youtu.be") ||
     clean.includes("vimeo.com")
   );
+}
+
+export function extractYouTubeVideoId(url?: string | null): string | null {
+  if (!url || typeof url !== "string") return null;
+  const raw = url.trim();
+  try {
+    const parsed = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+    const host = parsed.hostname.toLowerCase();
+
+    if (host.includes("youtu.be")) {
+      const seg = parsed.pathname.split("/").filter(Boolean)[0];
+      return seg && /^[a-zA-Z0-9_-]{6,20}$/.test(seg) ? seg : null;
+    }
+
+    if (host.includes("youtube.com") || host.includes("youtube-nocookie.com")) {
+      const vParam = parsed.searchParams.get("v");
+      if (vParam && /^[a-zA-Z0-9_-]{6,20}$/.test(vParam)) return vParam;
+
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      const markerIdx = parts.findIndex((p) => ["shorts", "embed", "live", "v", "e"].includes(p.toLowerCase()));
+      if (markerIdx !== -1 && parts[markerIdx + 1]) {
+        const candidate = parts[markerIdx + 1];
+        return /^[a-zA-Z0-9_-]{6,20}$/.test(candidate) ? candidate : null;
+      }
+    }
+  } catch {
+    const match = raw.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,20})/i);
+    if (match?.[1]) return match[1];
+  }
+  return null;
+}
+
+export function extractVimeoVideoId(url?: string | null): string | null {
+  if (!url || typeof url !== "string") return null;
+  const match = url.trim().match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  return match?.[1] || null;
+}
+
+export function getVideoEmbedInfo(url?: string | null): {
+  kind: "youtube" | "vimeo" | "direct";
+  embedUrl: string;
+  thumbnailUrl?: string;
+  videoId?: string;
+  isShorts?: boolean;
+} {
+  const cleanUrl = String(url || "").trim();
+  const ytId = extractYouTubeVideoId(cleanUrl);
+  if (ytId) {
+    const isShorts = /\/shorts\//i.test(cleanUrl);
+    return {
+      kind: "youtube",
+      videoId: ytId,
+      isShorts,
+      embedUrl: `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`,
+      thumbnailUrl: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+    };
+  }
+
+  const vimeoId = extractVimeoVideoId(cleanUrl);
+  if (vimeoId) {
+    return {
+      kind: "vimeo",
+      videoId: vimeoId,
+      embedUrl: `https://player.vimeo.com/video/${vimeoId}?title=0&byline=0&portrait=0`,
+    };
+  }
+
+  return {
+    kind: "direct",
+    embedUrl: cleanUrl,
+  };
 }
 
 export function resolveProductImage(image: any, images: any): string {

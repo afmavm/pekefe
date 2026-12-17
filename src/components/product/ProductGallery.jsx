@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { isVideoUrl } from "@/lib/utils";
+import { isVideoUrl, getVideoEmbedInfo } from "@/lib/utils";
 
 /**
  * ProductGallery
@@ -26,6 +26,7 @@ export function ProductGallery({
   const isVideo =
     selectedMedia &&
     (selectedMedia.type === "video" || isVideoUrl(selectedMedia.url));
+  const videoEmbed = isVideo ? getVideoEmbedInfo(selectedMedia.url) : null;
 
   const badge1 = product?.badgeText1 || product?.attributes?.badgeText1;
   const badge2 = product?.badgeText2 || product?.attributes?.badgeText2;
@@ -38,8 +39,10 @@ export function ProductGallery({
         onClick={() => {
           if (!isVideo) onImageClick?.();
         }}
-        className="bg-white rounded-2xl overflow-hidden border border-outline-variant/15 aspect-square max-h-[650px] w-full relative shadow-md group cursor-zoom-in"
-        title="Görseli büyütmek için tıklayın"
+        className={`bg-white rounded-2xl overflow-hidden border border-outline-variant/15 aspect-square max-h-[650px] w-full relative shadow-md group ${
+          isVideo ? "cursor-default" : "cursor-zoom-in"
+        }`}
+        title={isVideo ? product?.name || "Ürün Tanıtım Videosu" : "Görseli büyütmek için tıklayın"}
       >
         {/* Top Left: Badges (Badge 1 & Badge 2 & Tag) */}
         <div className="absolute top-4 left-4 z-10 flex flex-col items-start gap-1.5 max-w-[75%] pointer-events-none">
@@ -61,15 +64,28 @@ export function ProductGallery({
         </div>
 
         {isVideo ? (
-          <div className="w-full h-full relative flex items-center justify-center bg-on-surface rounded-xl overflow-hidden">
-            <video
-              src={selectedMedia.url}
-              controls
-              autoPlay
-              muted
-              playsInline
-              className="w-full h-full object-contain"
-            />
+          <div className="w-full h-full relative flex items-center justify-center bg-black rounded-xl overflow-hidden">
+            {videoEmbed && (videoEmbed.kind === "youtube" || videoEmbed.kind === "vimeo") ? (
+              <iframe
+                key={videoEmbed.embedUrl}
+                src={videoEmbed.embedUrl}
+                title={product?.name ? `${product.name} Tanıtım Videosu` : "Ürün Tanıtım Videosu"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="w-full h-full border-0"
+              />
+            ) : (
+              <video
+                key={selectedMedia.url}
+                src={selectedMedia.url}
+                controls
+                autoPlay
+                muted
+                playsInline
+                className="w-full h-full object-contain"
+              />
+            )}
           </div>
         ) : (
           <>
@@ -107,10 +123,22 @@ export function ProductGallery({
                 }`}
               >
                 {item.type === "video" || isVideoUrl(item.url) ? (
-                  <div className="relative w-full h-full bg-on-surface flex flex-col items-center justify-center text-secondary rounded-lg">
-                    <span className="material-symbols-outlined text-2xl animate-pulse">play_circle</span>
-                    <span className="text-[8px] font-black uppercase tracking-wider mt-0.5">VIDEO</span>
-                  </div>
+                  (() => {
+                    const thumbInfo = getVideoEmbedInfo(item.url);
+                    return (
+                      <div className="relative w-full h-full bg-on-surface flex flex-col items-center justify-center text-white rounded-lg overflow-hidden">
+                        {thumbInfo.thumbnailUrl && (
+                          <img
+                            src={thumbInfo.thumbnailUrl}
+                            alt={`${product?.name || "Ürün"} video önizlemesi`}
+                            className="absolute inset-0 w-full h-full object-cover opacity-55"
+                          />
+                        )}
+                        <span className="relative z-10 material-symbols-outlined text-2xl text-white drop-shadow">play_circle</span>
+                        <span className="relative z-10 text-[8px] font-black uppercase tracking-wider mt-0.5 drop-shadow">VIDEO</span>
+                      </div>
+                    );
+                  })()
                 ) : (
                   <Image
                     className="object-cover"

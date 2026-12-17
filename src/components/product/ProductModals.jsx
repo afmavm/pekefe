@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Input } from "@/components/ui/Input";
+import { isVideoUrl, getVideoEmbedInfo } from "@/lib/utils";
 
 /**
  * ProductModals
@@ -102,33 +103,68 @@ export function ProductModals({
               </button>
             )}
 
-            <div
-              onMouseEnter={() => setIsHoveringZoom(true)}
-              onMouseLeave={() => { setIsHoveringZoom(false); setMousePos({ x: 50, y: 50 }); }}
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                setMousePos({ x: ((e.clientX - rect.left) / rect.width) * 100, y: ((e.clientY - rect.top) / rect.height) * 100 });
-              }}
-              className="relative max-w-4xl w-full h-[65vh] md:h-[75vh] flex items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-on-surface/60 shadow-2xl cursor-crosshair group"
-            >
-              <Image
-                src={selectedMedia?.url || mainImage || "/premium-pekefe-kavanoz.png"}
-                alt={product?.name || "Detaylı Ürün Görseli"}
-                fill
-                priority
-                className="object-contain transition-transform duration-150 ease-out"
-                style={{
-                  transformOrigin: `${mousePos.x}% ${mousePos.y}%`,
-                  transform: `scale(${isHoveringZoom && zoomScale === 1 ? 2.2 : zoomScale})`,
-                }}
-              />
-              {!isHoveringZoom && (
-                <div className="absolute bottom-6 bg-on-surface/80 text-secondary/50 border border-secondary/30 px-5 py-2 rounded-full text-xs font-bold flex items-center gap-2 backdrop-blur-md shadow-2xl pointer-events-none animate-pulse">
-                  <span className="material-symbols-outlined text-base">center_focus_strong</span>
-                  <span>Büyüteç etkisi için imleci görsel üzerinde gezdirin</span>
+            {(() => {
+              const modalUrl = selectedMedia?.url || mainImage || "/premium-pekefe-kavanoz.png";
+              const isModalVideo = selectedMedia?.type === "video" || isVideoUrl(modalUrl);
+              const modalVideoEmbed = isModalVideo ? getVideoEmbedInfo(modalUrl) : null;
+
+              if (isModalVideo) {
+                return (
+                  <div className="relative max-w-4xl w-full h-[65vh] md:h-[75vh] flex items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black shadow-2xl">
+                    {modalVideoEmbed && (modalVideoEmbed.kind === "youtube" || modalVideoEmbed.kind === "vimeo") ? (
+                      <iframe
+                        key={modalVideoEmbed.embedUrl}
+                        src={modalVideoEmbed.embedUrl}
+                        title={product?.name ? `${product.name} Tanıtım Videosu` : "Ürün Videosu"}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="w-full h-full border-0"
+                      />
+                    ) : (
+                      <video
+                        key={modalUrl}
+                        src={modalUrl}
+                        controls
+                        autoPlay
+                        playsInline
+                        className="w-full h-full object-contain"
+                      />
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <div
+                  onMouseEnter={() => setIsHoveringZoom(true)}
+                  onMouseLeave={() => { setIsHoveringZoom(false); setMousePos({ x: 50, y: 50 }); }}
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setMousePos({ x: ((e.clientX - rect.left) / rect.width) * 100, y: ((e.clientY - rect.top) / rect.height) * 100 });
+                  }}
+                  className="relative max-w-4xl w-full h-[65vh] md:h-[75vh] flex items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-on-surface/60 shadow-2xl cursor-crosshair group"
+                >
+                  <Image
+                    src={modalUrl}
+                    alt={product?.name || "Detaylı Ürün Görseli"}
+                    fill
+                    priority
+                    className="object-contain transition-transform duration-150 ease-out"
+                    style={{
+                      transformOrigin: `${mousePos.x}% ${mousePos.y}%`,
+                      transform: `scale(${isHoveringZoom && zoomScale === 1 ? 2.2 : zoomScale})`,
+                    }}
+                  />
+                  {!isHoveringZoom && (
+                    <div className="absolute bottom-6 bg-on-surface/80 text-secondary/50 border border-secondary/30 px-5 py-2 rounded-full text-xs font-bold flex items-center gap-2 backdrop-blur-md shadow-2xl pointer-events-none animate-pulse">
+                      <span className="material-symbols-outlined text-base">center_focus_strong</span>
+                      <span>Büyüteç etkisi için imleci görsel üzerinde gezdirin</span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
 
             {(mediaList.length > 1 || (product?.images && product.images.length > 1)) && (
               <button type="button" onClick={() => navigateImage(1)} className="absolute right-2 md:right-6 z-20 w-12 h-12 rounded-full bg-on-surface/80 hover:bg-secondary text-white border border-white/20 flex items-center justify-center cursor-pointer shadow-2xl backdrop-blur-md transition-all hover:scale-110">
@@ -145,15 +181,26 @@ export function ProductModals({
                 : (product?.images || [mainImage]).map((img) => ({ type: "image", url: img }))
               ).map((item, index) => {
                 const itemUrl = typeof item === "string" ? item : item.url;
+                const isItemVideo = (typeof item === "object" && item.type === "video") || isVideoUrl(itemUrl);
+                const itemThumb = isItemVideo ? getVideoEmbedInfo(itemUrl).thumbnailUrl : null;
                 const isCurrent = (selectedMedia?.url || mainImage) === itemUrl;
                 return (
                   <button
                     key={index}
                     type="button"
-                    onClick={() => setSelectedMedia(typeof item === "string" ? { type: "image", url: item } : item)}
+                    onClick={() => setSelectedMedia(typeof item === "string" ? { type: isItemVideo ? "video" : "image", url: item } : item)}
                     className={`relative w-16 h-16 rounded-xl border-2 overflow-hidden cursor-pointer shrink-0 transition-all ${isCurrent ? "border-secondary/60 scale-105 shadow-lg shadow-secondary/30" : "border-white/20 opacity-60 hover:opacity-100"}`}
                   >
-                    <Image src={itemUrl} alt={`Görsel ${index + 1}`} fill className="object-cover" sizes="64px" />
+                    {isItemVideo ? (
+                      <div className="relative w-full h-full bg-black flex items-center justify-center">
+                        {itemThumb && (
+                          <img src={itemThumb} alt={`Video ${index + 1}`} className="absolute inset-0 w-full h-full object-cover opacity-55" />
+                        )}
+                        <span className="relative z-10 material-symbols-outlined text-white text-xl">play_circle</span>
+                      </div>
+                    ) : (
+                      <Image src={itemUrl} alt={`Görsel ${index + 1}`} fill className="object-cover" sizes="64px" />
+                    )}
                   </button>
                 );
               })}

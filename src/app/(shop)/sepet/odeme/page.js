@@ -932,6 +932,7 @@ export default function Odeme() {
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleInputChange}
+                  autoComplete="given-name"
                   className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none"
                   placeholder="Ahmet"
                   type="text"
@@ -945,6 +946,7 @@ export default function Odeme() {
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleInputChange}
+                  autoComplete="family-name"
                   className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none"
                   placeholder="Yılmaz"
                   type="text"
@@ -958,6 +960,8 @@ export default function Odeme() {
                   name="phone"
                   value={formData.phone}
                   onChange={handleInputChange}
+                  autoComplete="tel"
+                  inputMode="tel"
                   className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none"
                   placeholder="05XX XXX XX XX"
                   type="tel"
@@ -971,6 +975,9 @@ export default function Odeme() {
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
                   className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none"
                   placeholder="ahmet@example.com"
                   type="email"
@@ -983,6 +990,7 @@ export default function Odeme() {
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
+                  autoComplete="address-level1"
                   required
                   className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none cursor-pointer"
                 >
@@ -1004,6 +1012,7 @@ export default function Odeme() {
                     name="district"
                     value={formData.district}
                     onChange={handleInputChange}
+                    autoComplete="address-level2"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none cursor-pointer"
                   >
@@ -1019,6 +1028,7 @@ export default function Odeme() {
                     name="district"
                     value={formData.district}
                     onChange={handleInputChange}
+                    autoComplete="address-level2"
                     className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none"
                     placeholder="İlçe giriniz"
                     type="text"
@@ -1033,6 +1043,7 @@ export default function Odeme() {
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
+                  autoComplete="street-address"
                   className="w-full px-4 py-3 rounded-xl border border-outline-variant/30 bg-surface-container-lowest focus:bg-surface focus:border-primary focus:ring-2 focus:ring-[#6b1d2f]/10 transition-all text-sm outline-none resize-none"
                   placeholder="Mahalle, Sokak, Bina No, Daire No..."
                   rows={3}

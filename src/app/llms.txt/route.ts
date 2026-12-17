@@ -73,10 +73,23 @@ export async function GET() {
     return `${idx + 1}. **${p.name}**${priceText}: ${BASE_URL}/urun/${slug}`;
   });
 
+  const categoryById = new Map<string, any>();
+  for (const c of categories) {
+    if (c?.id) categoryById.set(String(c.id), c);
+  }
+
   const categoryLines = categories
-    .filter((c: any) => c?.slug && c?.name)
-    .slice(0, 20)
-    .map((c: any) => `- **${c.name}:** ${BASE_URL}/${c.slug}`);
+    .filter((c: any) => c?.slug && c?.name && c?.isActive !== false)
+    .map((c: any) => {
+      if (c.parentId) {
+        const parent = categoryById.get(String(c.parentId));
+        if (!parent?.slug) return null;
+        return `- **${c.name}:** ${BASE_URL}/${parent.slug}/${c.slug}`;
+      }
+      return `- **${c.name}:** ${BASE_URL}/${c.slug}`;
+    })
+    .filter((line): line is string => Boolean(line))
+    .slice(0, 30);
 
   const blogLines = blogs
     .filter((b: any) => b?.slug && b?.title)

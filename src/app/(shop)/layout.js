@@ -2,10 +2,6 @@ import ShopClientLayout from "@/components/providers/ShopClientLayout";
 
 export const metadata = {
   metadataBase: new URL('https://www.pekefe.com'),
-  title: {
-    default: 'PEKEFE | Doğanın En Saf Hali — İspir Yöresel Ürünler',
-    template: '%s | PEKEFE'
-  },
   description: "Erzurum İspir'den güneşte yoğunlaşan dut gün pekmezi, yaprak dut pestili, cevizli köme, Horis (peynir helvası), İspir kuru kaymağı ve Coğrafi İşaretli İspir fasulyesi.",
   keywords: ['pekefe', 'ispir pekmezi', 'dut pekmezi', 'organik bal', 'yöresel ürünler', 'erzurum', 'coğrafi işaret'],
   authors: [{ name: 'PEKEFE İspir Yöresel Ürünler', url: 'https://www.pekefe.com' }],

@@ -42,16 +42,18 @@ export const getVariantLabel = (v) => {
   return v.size || v.name || "";
 };
 
-export function useProductDetailState(params) {
+export function useProductDetailState(params, initialProduct = null) {
   const resolvedParams = use(params);
   const slugOrId = resolvedParams?.slug || resolvedParams?.id;
 
-  const [productState, setProductState] = useState(null);
-  const [isLoading,    setIsLoading]    = useState(true);
+  const [productState, setProductState] = useState(initialProduct || null);
+  const [isLoading,    setIsLoading]    = useState(!initialProduct);
 
   useEffect(() => {
-    const cached = getProductBySlug(slugOrId);
-    if (cached) { setProductState(cached); setIsLoading(false); }
+    if (!initialProduct) {
+      const cached = getProductBySlug(slugOrId);
+      if (cached) { setProductState(cached); setIsLoading(false); }
+    }
 
     const loadProduct = async () => {
       try {
@@ -140,7 +142,7 @@ export function useProductDetailState(params) {
     return resolveProductMediaItems(product.image, product.images, product.videoUrl);
   }, [product]);
 
-  const [selectedMedia, setSelectedMedia] = useState(null);
+  const [selectedMedia, setSelectedMedia] = useState(() => (mediaList.length > 0 ? mediaList[0] : null));
   useEffect(() => {
     if (mediaList.length > 0) setSelectedMedia(mediaList[0]);
     else if (product) setSelectedMedia({ id: "def", type: "image", url: product.image || "/premium-pekefe-kavanoz.png", name: "Görsel" });
@@ -153,7 +155,7 @@ export function useProductDetailState(params) {
     return [];
   }, [product]);
 
-  const [selectedVariant, setSelectedVariant] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(() => (variantsList.length > 0 ? variantsList[0] : null));
   useEffect(() => {
     if (variantsList.length > 0) {
       setSelectedVariant((prev) => {

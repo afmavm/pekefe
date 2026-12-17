@@ -214,6 +214,7 @@ export async function getPublishedProductsServer(): Promise<any[]> {
         stock_quantity: effectiveStock,
         image: p.image || '/pekefe-dut-pekmezi-kavanoz-tr.jpg',
         images: Array.isArray(p.images) ? p.images : [],
+        videoUrl: p.videoUrl || attrs?.videoUrl || null,
         desc: p.desc || '',
         shortDesc: p.shortDesc || attrs?.shortDesc || '',
         isCampaignActive: Boolean(p.isCampaignActive),

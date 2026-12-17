@@ -9,10 +9,10 @@ export const DEFAULT_SETTINGS = {
   companyTitle: "Pekefe Geleneksel Gıda Ürünleri Ltd. Şti.",
   shippingNote: "Pazartesi-Perşembe günleri saat 14:00'e kadar verilen siparişler aynı gün, diğer günlerdeki siparişler ise ürünlerin tazeliğini korumak amacıyla takip eden ilk iş günü kargoya teslim edilir.",
   mapsLink: "https://maps.google.com/?q=Çamlıca+Mahallesi+İspir+Erzurum",
-  instagram: "https://instagram.com/pekefe",
+  instagram: "https://www.instagram.com/pekefe.ispir",
   whatsapp: "https://wa.me/905342709140",
   facebook: "https://facebook.com/pekefe",
-  youtube: "https://youtube.com/@pekefe",
+  youtube: "https://www.youtube.com/@pekefeispir",
 };
 
 export function getSettings() {

@@ -14,8 +14,8 @@ import { ProductRecommendations } from "@/components/product/ProductRecommendati
 import { useProductDetailState, getVariantLabel } from "@/components/product/useProductDetailState";
 import { PEKEFE_DEFAULT_CATEGORIES, resolveProductCategories } from "@/lib/category-utils";
 
-export default function UrunDetay({ params }) {
-  const state = useProductDetailState(params);
+export default function UrunDetay({ params, initialProduct = null }) {
+  const state = useProductDetailState(params, initialProduct);
   const trackedProductIdRef = useRef(null);
   const [showStickyAtc, setShowStickyAtc] = useState(false);
 

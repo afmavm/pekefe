@@ -64,7 +64,7 @@ export default function Footer() {
               {/* Instagram */}
               <a
                 className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-[#6b1d2f] hover:text-white hover:bg-gradient-to-br hover:from-[#833ab4] hover:via-[#fd1d1d] hover:to-[#fcb045] hover:border-transparent hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
-                href={settings.instagram || "https://instagram.com/pekefe"}
+                href={settings.instagram || "https://www.instagram.com/pekefe.ispir"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Pekefe Instagram Sayfası"
@@ -135,7 +135,7 @@ export default function Footer() {
               {/* YouTube */}
               <a
                 className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-[#6b1d2f] hover:text-white hover:bg-[#FF0000] hover:border-[#FF0000] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
-                href={settings.youtube || "https://youtube.com/@pekefe"}
+                href={settings.youtube || "https://www.youtube.com/@pekefeispir"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Pekefe YouTube Kanalı"

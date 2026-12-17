@@ -25,8 +25,8 @@ export const metadata = {
     title: "PEKEFE",
   },
   title: {
-    default: "PEKEFE | Geleneksel İspir Dut Gün Pekmezi, Pestil & Cevizli Köme",
-    template: "%s | PEKEFE İspir Yöresel Ürünler",
+    default: "PEKEFE | Doğanın En Saf Hali — İspir Yöresel Ürünler",
+    template: "%s | PEKEFE",
   },
   description: "2014'ten bu yana Erzurum İspir yaylalarından sofranıza uzanan; yüksek ateşte kaynatılmadan güneşin doğal sıcaklığıyla yoğunlaştırılan %100 doğal İspir dut gün pekmezi, yaprak dut pestili, cevizli köme, Horis (peynir helvası), kuru kaymak ve Coğrafi İşaretli İspir fasulyesi.",
   keywords: [
@@ -125,9 +125,9 @@ const organizationSchema = {
     email: "info@pekefe.com",
   },
   sameAs: [
-    "https://www.instagram.com/ulkuefe255",
+    "https://www.instagram.com/pekefe.ispir",
     "https://www.facebook.com/ulkuefe255",
-    "https://youtube.com/@pekefe",
+    "https://www.youtube.com/@pekefeispir",
   ],
 };
 

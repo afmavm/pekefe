@@ -80,7 +80,7 @@ function CampaignCountdownTimer({ endDate }) {
         </div>
 
         {/* SANİYE */}
-        <div className="flex flex-col items-center justify-center bg-red-600 text-white border-2 border-red-700 py-2 sm:py-2.5 rounded-xl shadow-md animate-pulse">
+        <div className="flex flex-col items-center justify-center bg-red-600 text-white border-2 border-red-700 py-2 sm:py-2.5 rounded-xl shadow-md animate-pulse motion-reduce:animate-none">
           <span className="text-2xl sm:text-3xl font-black text-white leading-none font-mono">
             {String(timeLeft.seconds).padStart(2, '0')}
           </span>
@@ -239,7 +239,7 @@ export function ProductConfigurator({
             </span>
           )}
           {discountPercent > 0 && (
-            <span className="text-xs font-black text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-1 rounded-full animate-pulse font-mono">
+            <span className="text-xs font-black text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-1 rounded-full animate-pulse motion-reduce:animate-none font-mono">
               %{discountPercent} İNDİRİM
             </span>
           )}

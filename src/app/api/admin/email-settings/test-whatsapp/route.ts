@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/auth-helpers";
 import { withRateLimit } from "@/lib/rate-limit";
+import { getLiveEnv } from "@/lib/env-helper";
+import { WhatsAppNotificationService } from "@/lib/whatsapp-service";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +20,9 @@ export const POST = withAuth<any>(
         twilioWhatsappFrom,
         metaWhatsappToken,
         metaPhoneNumberId,
+        metaMessageType,
+        metaTemplateName,
+        metaTemplateLang,
         recipient,
         message
       } = body;
@@ -33,9 +38,9 @@ export const POST = withAuth<any>(
       const testMsg = message || "B2B WhatsApp Entegrasyon Test Mesajı";
 
       if (activeProvider === "twilio") {
-        const sid = twilioAccountSid || process.env.TWILIO_ACCOUNT_SID;
-        const token = twilioAuthToken || process.env.TWILIO_AUTH_TOKEN;
-        const from = twilioWhatsappFrom || process.env.TWILIO_WHATSAPP_FROM || "whatsapp:+14155238886";
+        const sid = twilioAccountSid || getLiveEnv("TWILIO_ACCOUNT_SID");
+        const token = twilioAuthToken || getLiveEnv("TWILIO_AUTH_TOKEN");
+        const from = twilioWhatsappFrom || getLiveEnv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886");
 
         if (!sid || !token) {
           return NextResponse.json({
@@ -86,61 +91,66 @@ export const POST = withAuth<any>(
           });
         }
       } else if (activeProvider === "meta") {
-        const token = metaWhatsappToken || process.env.META_WHATSAPP_TOKEN;
-        const phoneNumId = metaPhoneNumberId || process.env.META_PHONE_NUMBER_ID;
+        const token = metaWhatsappToken || getLiveEnv("META_WHATSAPP_TOKEN");
+        const phoneNumId = metaPhoneNumberId || getLiveEnv("META_PHONE_NUMBER_ID");
 
         if (!token || !phoneNumId) {
           return NextResponse.json({
             success: false,
             stage: "CREDENTIALS",
-            message: "Meta Cloud Token veya Telefon Numarası ID tanımlı değil."
+            message: "Meta Access Token veya Phone Number ID tanımlı değil."
           });
         }
 
-        const cleanTo = recipient.replace(/[^0-9]/g, "");
-
-        try {
-          const res = await fetch(`https://graph.facebook.com/v19.0/${phoneNumId}/messages`, {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              messaging_product: "whatsapp",
-              to: cleanTo,
-              type: "text",
-              text: { body: testMsg },
-            }),
-          });
-
-          const data = await res.json();
-          if (!res.ok) {
-            return NextResponse.json({
-              success: false,
-              stage: "SEND_API",
-              message: data.error?.message || "Meta Cloud API hatası.",
-              errorDetails: JSON.stringify(data)
-            });
-          }
-
-          return NextResponse.json({
-            success: true,
-            message: `Meta Cloud üzerinden mesaj gönderildi. Mesaj ID: ${data.messages?.[0]?.id}`,
-            provider: "meta"
-          });
-        } catch (err: any) {
+        const cleanTo = WhatsAppNotificationService.normalizeWhatsAppDigits(recipient);
+        if (!cleanTo) {
           return NextResponse.json({
             success: false,
-            stage: "NETWORK",
-            message: "Meta Cloud API bağlantı hatası.",
-            errorDetails: err.message || String(err)
+            stage: "VALIDATION",
+            message: "Geçerli bir alıcı telefon numarası giriniz (ör: +905342709140)."
           });
         }
+
+        const useTemplate = metaMessageType === "template";
+        const payload = useTemplate
+          ? {
+              messaging_product: "whatsapp",
+              to: cleanTo,
+              type: "template",
+              template: {
+                name: (metaTemplateName || "hello_world").trim(),
+                language: { code: (metaTemplateLang || "en_US").trim() }
+              }
+            }
+          : {
+              messaging_product: "whatsapp",
+              recipient_type: "individual",
+              to: cleanTo,
+              type: "text",
+              text: { preview_url: false, body: testMsg }
+            };
+
+        const result = await WhatsAppNotificationService.sendMetaPayload(token, phoneNumId, payload);
+        if (!result.success) {
+          return NextResponse.json({
+            success: false,
+            stage: "SEND_API",
+            message: result.error || "Meta Cloud API hatası.",
+            errorDetails: result.raw ? JSON.stringify(result.raw) : undefined
+          });
+        }
+
+        return NextResponse.json({
+          success: true,
+          message: useTemplate
+            ? `Meta onaylı şablon (${(metaTemplateName || "hello_world").trim()}) gönderildi. Mesaj ID: ${result.messageId}`
+            : `Meta Cloud üzerinden metin mesajı gönderildi. Mesaj ID: ${result.messageId}`,
+          provider: "meta",
+          messageId: result.messageId
+        });
       } else {
         // wame link generator
-        const phone = recipient.replace(/[^0-9]/g, "");
-        const link = `https://wa.me/${phone}?text=${encodeURIComponent(testMsg)}`;
+        const link = WhatsAppNotificationService.buildWaLink(recipient, testMsg);
         return NextResponse.json({
           success: true,
           message: "wame yönlendirme bağlantısı başarıyla oluşturuldu.",

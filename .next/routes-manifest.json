@@ -1974,6 +1974,12 @@
       "namedRegex": "^/api/webhooks/meta\\-instagram(?:/)?$"
     },
     {
+      "page": "/api/webhooks/meta-whatsapp",
+      "regex": "^/api/webhooks/meta\\-whatsapp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/webhooks/meta\\-whatsapp(?:/)?$"
+    },
+    {
       "page": "/api/webhooks/paytr",
       "regex": "^/api/webhooks/paytr(?:/)?$",
       "routeKeys": {},

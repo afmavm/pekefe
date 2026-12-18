@@ -186,6 +186,7 @@
   "/api/uploads/[...path]/route": "app/api/uploads/[...path]/route.js",
   "/api/user/route": "app/api/user/route.js",
   "/api/webhooks/meta-instagram/route": "app/api/webhooks/meta-instagram/route.js",
+  "/api/webhooks/meta-whatsapp/route": "app/api/webhooks/meta-whatsapp/route.js",
   "/api/webhooks/paytr/route": "app/api/webhooks/paytr/route.js",
   "/callback.php/route": "app/callback.php/route.js",
   "/paytr_callback.php/route": "app/paytr_callback.php/route.js",

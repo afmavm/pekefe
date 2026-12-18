@@ -6,7 +6,71 @@ interface WhatsAppPayload {
   message: string;   // Gönderilecek mesaj metni
 }
 
+export const META_GRAPH_API_VERSION = "v21.0";
+
+export interface MetaSendResult {
+  success: boolean;
+  messageId?: string;
+  error?: string;
+  raw?: unknown;
+}
+
 export class WhatsAppNotificationService {
+  /**
+   * Telefon numarasını Meta Cloud API ve wa.me uyumlu rakam biçimine (ülke kodu dâhil, '+' olmadan) normalize eder.
+   * Örn: "0534 270 91 40" -> "905342709140", "+905342709140" -> "905342709140", "5342709140" -> "905342709140".
+   */
+  public static normalizeWhatsAppDigits(to: string): string {
+    let digits = String(to || "").replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("00") && digits.length > 4) {
+      digits = digits.slice(2);
+    }
+    if (digits.startsWith("0") && digits.length === 11) {
+      return `90${digits.slice(1)}`;
+    }
+    if (digits.length === 10 && digits.startsWith("5")) {
+      return `90${digits}`;
+    }
+    return digits;
+  }
+
+  /**
+   * Meta Cloud API'ye ham JSON payload gönderir (hem servis hem admin test ucu tarafından paylaşılır).
+   */
+  public static async sendMetaPayload(
+    token: string,
+    phoneNumId: string,
+    payload: Record<string, unknown>
+  ): Promise<MetaSendResult> {
+    if (!token || !phoneNumId) {
+      return { success: false, error: "Meta Cloud API kimlik bilgileri eksik." };
+    }
+
+    try {
+      const res = await fetch(`https://graph.facebook.com/${META_GRAPH_API_VERSION}/${encodeURIComponent(phoneNumId)}/messages`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10000),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        return {
+          success: false,
+          error: data?.error?.message || "Meta Cloud API hatası.",
+          raw: data,
+        };
+      }
+      return { success: true, messageId: data?.messages?.[0]?.id, raw: data };
+    } catch (err: any) {
+      return { success: false, error: err?.message || "Meta Cloud API bağlantı hatası." };
+    }
+  }
   /**
    * Twilio API entegrasyonu ile WhatsApp mesajı gönderir.
    */
@@ -46,49 +110,69 @@ export class WhatsAppNotificationService {
   }
 
   /**
-   * Meta Cloud API entegrasyonu ile WhatsApp mesajı gönderir.
+   * Meta Cloud API entegrasyonu ile WhatsApp metin mesajı gönderir.
    */
   private static async sendViaMeta(to: string, message: string): Promise<{ success: boolean; messageId?: string; error?: string }> {
-    const token       = getLiveEnv("META_WHATSAPP_TOKEN");
-    const phoneNumId  = getLiveEnv("META_PHONE_NUMBER_ID");
-
-    if (!token || !phoneNumId) {
-      return { success: false, error: "Meta Cloud API kimlik bilgileri eksik." };
+    const token = getLiveEnv("META_WHATSAPP_TOKEN");
+    const phoneNumId = getLiveEnv("META_PHONE_NUMBER_ID");
+    const cleanTo = this.normalizeWhatsAppDigits(to);
+    if (!cleanTo) {
+      return { success: false, error: "Geçersiz alıcı telefon numarası." };
     }
 
-    // Numarayı temizleyelim (sadece rakamlar ve başında artı olmadan)
-    const cleanTo = to.replace(/[^0-9]/g, "");
+    const res = await this.sendMetaPayload(token, phoneNumId, {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: cleanTo,
+      type: "text",
+      text: { preview_url: false, body: message },
+    });
+    return { success: res.success, messageId: res.messageId, error: res.error };
+  }
 
-    try {
-      const res = await fetch(`https://graph.facebook.com/v19.0/${phoneNumId}/messages`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
+  /**
+   * Meta Cloud API üzerinden onaylı şablon (template) mesajı gönderir (24 saat penceresi dışı bildirimler ve ilk testler için).
+   */
+  public static async sendWhatsAppTemplate(
+    to: string,
+    templateName: string,
+    languageCode = "tr",
+    bodyParams: string[] = []
+  ): Promise<MetaSendResult> {
+    const token = getLiveEnv("META_WHATSAPP_TOKEN");
+    const phoneNumId = getLiveEnv("META_PHONE_NUMBER_ID");
+    const cleanTo = this.normalizeWhatsAppDigits(to);
+    if (!cleanTo) {
+      return { success: false, error: "Geçersiz alıcı telefon numarası." };
+    }
+
+    const template: Record<string, unknown> = {
+      name: templateName,
+      language: { code: languageCode },
+    };
+
+    if (bodyParams.length > 0) {
+      template.components = [
+        {
+          type: "body",
+          parameters: bodyParams.map((text) => ({ type: "text", text })),
         },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: cleanTo,
-          type: "text",
-          text: { body: message },
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        return { success: false, error: data.error?.message || "Meta Cloud API hatası." };
-      }
-      return { success: true, messageId: data.messages?.[0]?.id };
-    } catch (err: any) {
-      return { success: false, error: err.message || "Meta Cloud API bağlantı hatası." };
+      ];
     }
+
+    return this.sendMetaPayload(token, phoneNumId, {
+      messaging_product: "whatsapp",
+      to: cleanTo,
+      type: "template",
+      template,
+    });
   }
 
   /**
    * WhatsApp wa.me deep-link oluşturur.
    */
   public static buildWaLink(to: string, message: string): string {
-    const phone = to.replace(/[^0-9]/g, "");
+    const phone = this.normalizeWhatsAppDigits(to);
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   }
 

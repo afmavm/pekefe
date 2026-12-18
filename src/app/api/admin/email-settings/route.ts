@@ -51,19 +51,27 @@ export const GET = withAuth<any>(
         smtpHost: getLiveEnv("SMTP_HOST", "smtp.turkticaret.net"),
         smtpPort,
         smtpUser: getLiveEnv("SMTP_USER", ""),
-        smtpPass: getLiveEnv("SMTP_PASS", ""),
+        smtpPass: "",
+        hasSmtpPass: Boolean(getLiveEnv("SMTP_PASS", "")),
         smtpFromName: getLiveEnv("SMTP_FROM_NAME", "PEKEFE Geleneksel & Doğal Lezzetler B2B"),
         smtpSecure,
         smtpMaxRetries: Number(getLiveEnv("SMTP_MAX_RETRIES", "3")) || 3,
         smtpRetryDelay: Number(getLiveEnv("SMTP_RETRY_DELAY", "5")) || 5,
         adminNotificationEmail: getLiveEnv("ADMIN_NOTIFICATION_EMAIL", ""),
-        // WhatsApp settings
+        // WhatsApp settings (gizli anahtarlar plaintext olarak istemciye dönülmez)
         whatsappProvider: getLiveEnv("WHATSAPP_PROVIDER", "wame"),
         twilioAccountSid: getLiveEnv("TWILIO_ACCOUNT_SID", ""),
-        twilioAuthToken: getLiveEnv("TWILIO_AUTH_TOKEN", ""),
+        twilioAuthToken: "",
+        hasTwilioAuthToken: Boolean(getLiveEnv("TWILIO_AUTH_TOKEN", "")),
         twilioWhatsappFrom: getLiveEnv("TWILIO_WHATSAPP_FROM", ""),
-        metaWhatsappToken: getLiveEnv("META_WHATSAPP_TOKEN", ""),
+        metaWhatsappToken: "",
+        hasMetaWhatsappToken: Boolean(getLiveEnv("META_WHATSAPP_TOKEN", "")),
         metaPhoneNumberId: getLiveEnv("META_PHONE_NUMBER_ID", ""),
+        metaWebhookVerifyToken: "",
+        hasMetaWebhookVerifyToken: Boolean(
+          getLiveEnv("META_WHATSAPP_WEBHOOK_VERIFY_TOKEN", "") || getLiveEnv("META_WEBHOOK_VERIFY_TOKEN", "")
+        ),
+        hasMetaAppSecret: Boolean(getLiveEnv("META_APP_SECRET", "")),
         adminNotificationWhatsapp: getLiveEnv("ADMIN_NOTIFICATION_WHATSAPP", "")
       });
     } catch (error) {
@@ -98,6 +106,8 @@ export const POST = withAuth<any>(
         twilioWhatsappFrom,
         metaWhatsappToken,
         metaPhoneNumberId,
+        metaWebhookVerifyToken,
+        metaAppSecret,
         adminNotificationWhatsapp
       } = body;
 
@@ -129,6 +139,8 @@ export const POST = withAuth<any>(
       if (twilioWhatsappFrom !== undefined) process.env.TWILIO_WHATSAPP_FROM = twilioWhatsappFrom;
       if (metaWhatsappToken !== undefined) process.env.META_WHATSAPP_TOKEN = metaWhatsappToken;
       if (metaPhoneNumberId !== undefined) process.env.META_PHONE_NUMBER_ID = metaPhoneNumberId;
+      if (metaWebhookVerifyToken !== undefined) process.env.META_WHATSAPP_WEBHOOK_VERIFY_TOKEN = metaWebhookVerifyToken;
+      if (metaAppSecret !== undefined) process.env.META_APP_SECRET = metaAppSecret;
       if (adminNotificationWhatsapp !== undefined) process.env.ADMIN_NOTIFICATION_WHATSAPP = adminNotificationWhatsapp;
 
       // Write to physical .env file
@@ -153,6 +165,8 @@ export const POST = withAuth<any>(
       if (twilioWhatsappFrom !== undefined) updates.TWILIO_WHATSAPP_FROM = twilioWhatsappFrom;
       if (metaWhatsappToken !== undefined) updates.META_WHATSAPP_TOKEN = metaWhatsappToken;
       if (metaPhoneNumberId !== undefined) updates.META_PHONE_NUMBER_ID = metaPhoneNumberId;
+      if (metaWebhookVerifyToken !== undefined) updates.META_WHATSAPP_WEBHOOK_VERIFY_TOKEN = metaWebhookVerifyToken;
+      if (metaAppSecret !== undefined) updates.META_APP_SECRET = metaAppSecret;
       if (adminNotificationWhatsapp !== undefined) updates.ADMIN_NOTIFICATION_WHATSAPP = adminNotificationWhatsapp;
 
       updateEnvFile(updates);
@@ -160,7 +174,7 @@ export const POST = withAuth<any>(
       return NextResponse.json({ success: true, message: "Entegrasyon Ayarları başarıyla güncellendi." });
     } catch (error) {
       console.error("Error writing settings:", error);
-      return NextResponse.json({ error: "Ayarlar kaydedilerken bir hata oluştu." }, { status: 500 });
+      return NextResponse.json({ error: "Ayarlar kaydedilirken bir hata oluştu." }, { status: 500 });
     }
   },
   { role: "ADMIN", requireApproved: true }

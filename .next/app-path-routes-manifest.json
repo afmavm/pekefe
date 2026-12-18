@@ -186,6 +186,7 @@
   "/api/uploads/[...path]/route": "/api/uploads/[...path]",
   "/api/user/route": "/api/user",
   "/api/webhooks/meta-instagram/route": "/api/webhooks/meta-instagram",
+  "/api/webhooks/meta-whatsapp/route": "/api/webhooks/meta-whatsapp",
   "/api/webhooks/paytr/route": "/api/webhooks/paytr",
   "/callback.php/route": "/callback.php",
   "/paytr_callback.php/route": "/paytr_callback.php",

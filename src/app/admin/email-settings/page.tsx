@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { 
   Mail, Settings, Save, Send, ShieldCheck, ShieldAlert,
-  Info, Server, Key, User, RefreshCw,
+  Info, Server, Key, User, RefreshCw, Copy, Check,
   Sliders, Eye, EyeOff, MessageSquare, Phone, Terminal, Bell
 } from "lucide-react";
 import { toast } from "sonner";
@@ -26,7 +26,17 @@ interface SettingsForm {
   twilioWhatsappFrom: string;
   metaWhatsappToken: string;
   metaPhoneNumberId: string;
+  metaWebhookVerifyToken: string;
+  metaAppSecret: string;
   adminNotificationWhatsapp: string;
+}
+
+interface SavedSecretFlags {
+  hasSmtpPass?: boolean;
+  hasTwilioAuthToken?: boolean;
+  hasMetaWhatsappToken?: boolean;
+  hasMetaWebhookVerifyToken?: boolean;
+  hasMetaAppSecret?: boolean;
 }
 
 export default function EmailSettingsPage() {
@@ -47,8 +57,13 @@ export default function EmailSettingsPage() {
     twilioWhatsappFrom: "",
     metaWhatsappToken: "",
     metaPhoneNumberId: "",
+    metaWebhookVerifyToken: "",
+    metaAppSecret: "",
     adminNotificationWhatsapp: ""
   });
+
+  const [savedFlags, setSavedFlags] = useState<SavedSecretFlags>({});
+  const [copiedWebhookUrl, setCopiedWebhookUrl] = useState(false);
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -71,6 +86,9 @@ export default function EmailSettingsPage() {
   // WhatsApp Test states
   const [testPhone, setTestPhone] = useState("");
   const [testMessage, setTestMessage] = useState("");
+  const [metaMessageType, setMetaMessageType] = useState<"template" | "text">("template");
+  const [metaTemplateName, setMetaTemplateName] = useState("hello_world");
+  const [metaTemplateLang, setMetaTemplateLang] = useState("en_US");
   const [testingWa, setTestingWa] = useState(false);
   const [waTestResult, setWaTestResult] = useState<{
     success: boolean;
@@ -105,12 +123,21 @@ export default function EmailSettingsPage() {
           twilioWhatsappFrom: data.twilioWhatsappFrom || "",
           metaWhatsappToken: "",
           metaPhoneNumberId: data.metaPhoneNumberId || "",
+          metaWebhookVerifyToken: "",
+          metaAppSecret: "",
           adminNotificationWhatsapp: data.adminNotificationWhatsapp || ""
+        });
+        setSavedFlags({
+          hasSmtpPass: Boolean(data.hasSmtpPass),
+          hasTwilioAuthToken: Boolean(data.hasTwilioAuthToken),
+          hasMetaWhatsappToken: Boolean(data.hasMetaWhatsappToken),
+          hasMetaWebhookVerifyToken: Boolean(data.hasMetaWebhookVerifyToken),
+          hasMetaAppSecret: Boolean(data.hasMetaAppSecret),
         });
       }
     } catch (error: any) {
       console.error("Error fetching settings:", error);
-    } fontally: {
+    } finally {
       setLoading(false);
     }
   };
@@ -146,6 +173,12 @@ export default function EmailSettingsPage() {
       if (form.metaWhatsappToken.trim()) {
         payload.metaWhatsappToken = form.metaWhatsappToken.trim();
       }
+      if (form.metaWebhookVerifyToken.trim()) {
+        payload.metaWebhookVerifyToken = form.metaWebhookVerifyToken.trim();
+      }
+      if (form.metaAppSecret.trim()) {
+        payload.metaAppSecret = form.metaAppSecret.trim();
+      }
 
       const res = await fetch("/api/admin/email-settings", {
         method: "POST",
@@ -159,7 +192,15 @@ export default function EmailSettingsPage() {
       }
 
       toast.success("Entegrasyon ayarları başarıyla güncellendi.");
-      setForm(prev => ({ ...prev, smtpPass: "", twilioAuthToken: "", metaWhatsappToken: "" }));
+      setForm(prev => ({
+        ...prev,
+        smtpPass: "",
+        twilioAuthToken: "",
+        metaWhatsappToken: "",
+        metaWebhookVerifyToken: "",
+        metaAppSecret: ""
+      }));
+      await fetchSettings();
     } catch (error: any) {
       toast.error(error.message || "Ayarlar kaydedilirken hata oluştu.");
     } finally {
@@ -234,6 +275,9 @@ export default function EmailSettingsPage() {
         twilioWhatsappFrom: form.twilioWhatsappFrom.trim(),
         metaWhatsappToken: form.metaWhatsappToken.trim(),
         metaPhoneNumberId: form.metaPhoneNumberId.trim(),
+        metaMessageType: form.whatsappProvider === "meta" ? metaMessageType : undefined,
+        metaTemplateName: form.whatsappProvider === "meta" ? metaTemplateName.trim() : undefined,
+        metaTemplateLang: form.whatsappProvider === "meta" ? metaTemplateLang.trim() : undefined,
         recipient: testPhone.trim(),
         message: testMessage.trim() || undefined
       };
@@ -578,18 +622,30 @@ export default function EmailSettingsPage() {
 
                   {/* Meta Fields */}
                   {form.whatsappProvider === "meta" && (
-                    <div className="space-y-4 border border-slate-200 rounded-xl p-4 bg-slate-50/50">
-                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 uppercase">
-                        <Key className="w-4 h-4 text-[#b45309]" /> Meta Developer API Kimlik Bilgileri
+                    <div className="space-y-4 border border-emerald-200 rounded-xl p-4 bg-emerald-50/30">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 uppercase">
+                          <Key className="w-4 h-4 text-[#b45309]" /> Meta WhatsApp Cloud API Bilgileri
+                        </div>
+                        {savedFlags.hasMetaWhatsappToken && form.metaPhoneNumberId ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                            <ShieldCheck className="w-3 h-3" /> Token &amp; ID Kayıtlı
+                          </span>
+                        ) : null}
                       </div>
-                      
+
                       <div className="space-y-3">
                         <div>
-                          <label className="text-xs font-bold text-slate-700 block mb-1">Meta Access Token</label>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-xs font-bold text-slate-700">Meta Access Token *</label>
+                            {savedFlags.hasMetaWhatsappToken && (
+                              <span className="text-[10px] font-bold text-emerald-700">✓ Kayıtlı (değiştirmek için yenisini girin)</span>
+                            )}
+                          </div>
                           <div className="relative">
                             <input
                               type={showMetaToken ? "text" : "password"}
-                              placeholder="Meta Access Token giriniz..."
+                              placeholder={savedFlags.hasMetaWhatsappToken ? "Kayıtlı token korunuyor (yenilemek için yapıştırın)" : "EAAxxxxxxxxxxxxxxxx..."}
                               value={form.metaWhatsappToken}
                               onChange={e => setForm({ ...form, metaWhatsappToken: e.target.value })}
                               className="w-full pl-3.5 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
@@ -605,14 +661,77 @@ export default function EmailSettingsPage() {
                         </div>
 
                         <div>
-                          <label className="text-xs font-bold text-slate-700 block mb-1">Meta Phone Number ID</label>
+                          <label className="text-xs font-bold text-slate-700 block mb-1">Meta Phone Number ID *</label>
                           <input
                             type="text"
-                            placeholder="10984126XXXXXXXX"
+                            placeholder="Örn: 10984126XXXXXXXX"
                             value={form.metaPhoneNumberId}
                             onChange={e => setForm({ ...form, metaPhoneNumberId: e.target.value })}
                             className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
                           />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-xs font-bold text-slate-700">Webhook Verify Token</label>
+                              {savedFlags.hasMetaWebhookVerifyToken && (
+                                <span className="text-[10px] font-bold text-emerald-700">✓ Kayıtlı</span>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              placeholder={savedFlags.hasMetaWebhookVerifyToken ? "Kayıtlı (güncellemek için girin)" : "Örn: pekefe_wa_verify_2026"}
+                              value={form.metaWebhookVerifyToken}
+                              onChange={e => setForm({ ...form, metaWebhookVerifyToken: e.target.value })}
+                              className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-xs font-bold text-slate-700">Meta App Secret (İsteğe Bağlı)</label>
+                              {savedFlags.hasMetaAppSecret && (
+                                <span className="text-[10px] font-bold text-emerald-700">✓ Kayıtlı</span>
+                              )}
+                            </div>
+                            <input
+                              type="password"
+                              placeholder={savedFlags.hasMetaAppSecret ? "Kayıtlı (güncellemek için girin)" : "App Dashboard > Basic > Secret"}
+                              value={form.metaAppSecret}
+                              onChange={e => setForm({ ...form, metaAppSecret: e.target.value })}
+                              className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-extrabold text-slate-700">Meta Webhook Callback URL</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                                  navigator.clipboard.writeText("https://www.pekefe.com/api/webhooks/meta-whatsapp");
+                                  setCopiedWebhookUrl(true);
+                                  setTimeout(() => setCopiedWebhookUrl(false), 2000);
+                                  toast.success("Callback URL kopyalandı.");
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 text-[10px] font-bold text-[#b45309] hover:text-amber-800 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg cursor-pointer"
+                            >
+                              {copiedWebhookUrl ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                              {copiedWebhookUrl ? "Kopyalandı" : "Kopyala"}
+                            </button>
+                          </div>
+                          <code className="block text-[11px] font-mono text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 select-all">
+                            https://www.pekefe.com/api/webhooks/meta-whatsapp
+                          </code>
+                          <ol className="text-[11px] text-slate-600 space-y-1 list-decimal list-inside pt-1">
+                            <li>Meta for Developers → Uygulamanız → <strong>WhatsApp &gt; API Setup</strong> bölümünden <strong>Phone Number ID</strong> alın.</li>
+                            <li>Canlı kullanım için <strong>Business Settings &gt; System Users</strong> altından süresiz <strong>Permanent Token</strong> üretip yukarı yapıştırın.</li>
+                            <li><strong>WhatsApp &gt; Configuration</strong> alanında Callback URL ve Verify Token bilgilerini doğrulayın, ardından sağdan <strong>Şablon (hello_world)</strong> ile test edin.</li>
+                          </ol>
                         </div>
                       </div>
                     </div>
@@ -783,23 +902,64 @@ export default function EmailSettingsPage() {
                     <input
                       type="text"
                       required
-                      placeholder="+905301234567"
+                      placeholder="+905342709140"
                       value={testPhone}
                       onChange={e => setTestPhone(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 block">Test Mesajı</label>
-                    <textarea
-                      placeholder="PEKEFE WhatsApp test mesajı."
-                      rows={3}
-                      value={testMessage}
-                      onChange={e => setTestMessage(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
-                    />
-                  </div>
+                  {form.whatsappProvider === "meta" && (
+                    <div className="space-y-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-700 block">Meta Test Gönderim Tipi</label>
+                        <select
+                          value={metaMessageType}
+                          onChange={e => setMetaMessageType(e.target.value as "template" | "text")}
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 outline-none focus:border-[#b45309] cursor-pointer"
+                        >
+                          <option value="template">Onaylı Şablon (hello_world — İlk Kurulum Testi İçin Önerilen)</option>
+                          <option value="text">Serbest Metin (Son 24 Saat Yanıt Penceresinde)</option>
+                        </select>
+                      </div>
+
+                      {metaMessageType === "template" && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[11px] font-bold text-slate-600 block mb-1">Şablon Adı</label>
+                            <input
+                              type="text"
+                              value={metaTemplateName}
+                              onChange={e => setMetaTemplateName(e.target.value)}
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-bold text-slate-600 block mb-1">Dil Kodu</label>
+                            <input
+                              type="text"
+                              value={metaTemplateLang}
+                              onChange={e => setMetaTemplateLang(e.target.value)}
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {(form.whatsappProvider !== "meta" || metaMessageType === "text") && (
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-700 block">Test Mesajı</label>
+                      <textarea
+                        placeholder="PEKEFE WhatsApp test mesajı."
+                        rows={3}
+                        value={testMessage}
+                        onChange={e => setTestMessage(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"
+                      />
+                    </div>
+                  )}
 
                   <button
                     type="submit"

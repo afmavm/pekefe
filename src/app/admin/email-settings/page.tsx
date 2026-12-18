@@ -728,7 +728,7 @@ export default function EmailSettingsPage() {
                             https://www.pekefe.com/api/webhooks/meta-whatsapp
                           </code>
                           <ol className="text-[11px] text-slate-600 space-y-1 list-decimal list-inside pt-1">
-                            <li>Meta for Developers → Uygulamanız → <strong>WhatsApp &gt; API Setup</strong> bölümünden <strong>Phone Number ID</strong> alın.</li>
+                            <li>Meta Cloud API gönderici hattı olarak <strong>+90 531 967 54 73</strong> numarasını Meta paneline ekleyip doğrulayın ve çıkan <strong>Phone Number ID</strong> değerini yukarı yapıştırın. <em>(Müşteri destek hattı olan +90 537 440 85 70 telefonunuzdaki WhatsApp Business uygulamasında bağımsız çalışır.)</em></li>
                             <li>Canlı kullanım için <strong>Business Settings &gt; System Users</strong> altından süresiz <strong>Permanent Token</strong> üretip yukarı yapıştırın.</li>
                             <li><strong>WhatsApp &gt; Configuration</strong> alanında Callback URL ve Verify Token bilgilerini doğrulayın, ardından sağdan <strong>Şablon (hello_world)</strong> ile test edin.</li>
                           </ol>
@@ -750,7 +750,7 @@ export default function EmailSettingsPage() {
                         <input
                           type="text"
                           required
-                          placeholder="+905301234567"
+                          placeholder="+905374408570"
                           value={form.adminNotificationWhatsapp}
                           onChange={e => setForm({ ...form, adminNotificationWhatsapp: e.target.value })}
                           className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#b45309]"
@@ -902,7 +902,7 @@ export default function EmailSettingsPage() {
                     <input
                       type="text"
                       required
-                      placeholder="+905342709140"
+                      placeholder="+905374408570"
                       value={testPhone}
                       onChange={e => setTestPhone(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:border-[#b45309] outline-none"

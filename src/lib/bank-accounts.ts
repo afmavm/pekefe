@@ -57,12 +57,12 @@ function normalizeWhatsappUrl(rawWhatsapp?: string | null, rawPhone?: string | n
   if (raw.startsWith("http://") || raw.startsWith("https://")) {
     return raw;
   }
-  const digits = String(raw || rawPhone || "905342709140").replace(/\D/g, "");
+  const digits = String(raw || rawPhone || "905374408570").replace(/\D/g, "");
   const normalized = digits.startsWith("0")
     ? `9${digits}`
     : digits.length === 10
       ? `90${digits}`
-      : digits || "905342709140";
+      : digits || "905374408570";
   return `https://wa.me/${normalized}`;
 }
 
@@ -143,7 +143,7 @@ export async function resolveActiveFirmBanks(): Promise<FirmBankContext> {
     repairMojibake(fb?.companyName) ||
     "İLHAN EFE";
 
-  const contactPhone = repairMojibake(cms?.contactPhone) || repairMojibake(fb?.contactPhone) || "+90 534 270 91 40";
+  const contactPhone = repairMojibake(cms?.contactPhone) || repairMojibake(fb?.contactPhone) || "+90 537 440 85 70";
   const whatsappUrl = normalizeWhatsappUrl(cms?.socialWhatsapp || fb?.socialWhatsapp, contactPhone);
 
   const byIban = new Map<string, FirmBankAccount>();

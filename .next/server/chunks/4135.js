@@ -62,9 +62,9 @@
               <div style="color:#ffffff;font-weight:800;font-size:13px;letter-spacing:0.06em;margin-bottom:6px;">PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER</div>
               <div style="color:#d6c3c7;font-size:11.5px;">\xc7amlıca Mahallesi, 25900 İspir / Erzurum, T\xfcrkiye</div>
               <div style="margin-top:8px;font-size:12px;">
-                <a href="tel:+905342709140" style="color:#f5d598;text-decoration:none;font-weight:700;">+90 534 270 91 40</a>
+                <a href="tel:+905374408570" style="color:#f5d598;text-decoration:none;font-weight:700;">+90 537 440 85 70</a>
                 &nbsp;•&nbsp;
-                <a href="https://wa.me/905342709140" target="_blank" style="color:#86efac;text-decoration:none;font-weight:700;">WhatsApp Destek</a>
+                <a href="https://wa.me/905374408570" target="_blank" style="color:#86efac;text-decoration:none;font-weight:700;">WhatsApp Destek</a>
                 &nbsp;•&nbsp;
                 <a href="mailto:info@pekefe.com" style="color:#f5d598;text-decoration:none;font-weight:700;">info@pekefe.com</a>
               </div>
@@ -276,7 +276,7 @@
               </div>
 
               <p style="color: #64748b; font-size: 12.5px; line-height: 1.6; text-align: center; margin-bottom: 0;">
-                Herhangi bir sorunuz veya yeni sipariş desteğiniz i\xe7in <a href="mailto:info@pekefe.com" style="color: #6b1d2f; font-weight: 700;">info@pekefe.com</a> adresinden veya <strong>+90 534 270 91 40</strong> numaralı WhatsApp hattımızdan bize ulaşabilirsiniz.
+                Herhangi bir sorunuz veya yeni sipariş desteğiniz i\xe7in <a href="mailto:info@pekefe.com" style="color: #6b1d2f; font-weight: 700;">info@pekefe.com</a> adresinden veya <strong>+90 537 440 85 70</strong> numaralı WhatsApp hattımızdan bize ulaşabilirsiniz.
               </p>
             </div>
             <!-- Footer -->
@@ -432,8 +432,8 @@
           <p style="color:#ffffff;font-weight:800;font-size:13px;letter-spacing:0.06em;margin:0 0 4px;">PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER</p>
           <p style="color:#d6c3c7;font-size:11.5px;margin:0 0 6px;">\xc7amlıca Mahallesi, 25900 İspir / Erzurum, T\xfcrkiye</p>
           <p style="margin:0 0 10px;">
-            <a href="tel:+905342709140" style="color:#f5d598;text-decoration:none;font-weight:700;">+90 534 270 91 40</a> &nbsp;&bull;&nbsp;
-            <a href="https://wa.me/905342709140" target="_blank" style="color:#86efac;text-decoration:none;font-weight:700;">WhatsApp Destek</a> &nbsp;&bull;&nbsp;
+            <a href="tel:+905374408570" style="color:#f5d598;text-decoration:none;font-weight:700;">+90 537 440 85 70</a> &nbsp;&bull;&nbsp;
+            <a href="https://wa.me/905374408570" target="_blank" style="color:#86efac;text-decoration:none;font-weight:700;">WhatsApp Destek</a> &nbsp;&bull;&nbsp;
             <a href="mailto:info@pekefe.com" style="color:#f5d598;text-decoration:none;font-weight:700;">info@pekefe.com</a>
           </p>
           <p style="margin:10px 0 6px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);font-size:11px;">

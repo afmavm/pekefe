@@ -107,7 +107,7 @@ export const POST = withAuth<any>(
           return NextResponse.json({
             success: false,
             stage: "VALIDATION",
-            message: "Geçerli bir alıcı telefon numarası giriniz (ör: +905342709140)."
+            message: "Geçerli bir alıcı telefon numarası giriniz (ör: +905374408570)."
           });
         }
 

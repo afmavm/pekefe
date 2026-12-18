@@ -59,13 +59,13 @@ export const PLATFORM_CAPABILITIES: PlatformCapabilitySpec[] = [
   {
     id: 'whatsapp',
     name: 'WhatsApp Business',
-    handle: '+90 534 270 91 40',
+    handle: '+90 537 440 85 70',
     formats: ['Kare Kart 1080×1080', 'Katalog / Ürün Bilgilendirme'],
     apiStatus: 'REAL_API',
     apiStatusLabel: 'Meta Cloud API / wa.me (Aktif)',
     supportsAutoPublish: true,
     supportsInsights: false,
-    notes: 'Meta WhatsApp Cloud API ile onaylı duyuru ve tek tıkla wa.me paylaşımı.',
+    notes: 'Müşteri hattı +90 537 440 85 70 (wa.me); Meta Cloud API otomasyon hattı +90 531 967 54 73.',
   },
   {
     id: 'youtube',

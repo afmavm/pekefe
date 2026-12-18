@@ -119,7 +119,7 @@ const organizationSchema = {
   },
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+90-534-270-91-40",
+    telephone: "+90-537-440-85-70",
     contactType: "customer service",
     availableLanguage: ["Turkish"],
     email: "info@pekefe.com",

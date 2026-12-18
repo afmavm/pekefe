@@ -254,8 +254,8 @@ export default function Footer() {
             </li>
             <li className="flex gap-3 text-on-surface-variant items-center">
               <span className="material-symbols-outlined text-primary text-lg" aria-hidden="true">phone</span>
-              <a href={`tel:${(settings.phone || "05342709140").replace(/[^0-9+]/g, "")}`} className="hover:text-primary transition-colors">
-                {settings.phone || "0534 270 91 40"}
+              <a href={`tel:${(settings.phone || "05374408570").replace(/[^0-9+]/g, "")}`} className="hover:text-primary transition-colors">
+                {settings.phone || "0537 440 85 70"}
               </a>
             </li>
             <li className="flex gap-3 text-on-surface-variant items-start">

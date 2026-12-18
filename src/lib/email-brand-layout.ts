@@ -100,9 +100,9 @@ export function wrapPekefeEmail({
               <div style="color:#ffffff;font-weight:800;font-size:13px;letter-spacing:0.06em;margin-bottom:6px;">PEKEFE İSPİR YÖRESEL ÜRÜNLER</div>
               <div style="color:#d6c3c7;font-size:11.5px;">Çamlıca Mahallesi, 25900 İspir / Erzurum, Türkiye</div>
               <div style="margin-top:8px;font-size:12px;">
-                <a href="tel:+905342709140" style="color:#f5d598;text-decoration:none;font-weight:700;">+90 534 270 91 40</a>
+                <a href="tel:+905374408570" style="color:#f5d598;text-decoration:none;font-weight:700;">+90 537 440 85 70</a>
                 &nbsp;•&nbsp;
-                <a href="https://wa.me/905342709140" target="_blank" style="color:#86efac;text-decoration:none;font-weight:700;">WhatsApp Destek</a>
+                <a href="https://wa.me/905374408570" target="_blank" style="color:#86efac;text-decoration:none;font-weight:700;">WhatsApp Destek</a>
                 &nbsp;•&nbsp;
                 <a href="mailto:info@pekefe.com" style="color:#f5d598;text-decoration:none;font-weight:700;">info@pekefe.com</a>
               </div>

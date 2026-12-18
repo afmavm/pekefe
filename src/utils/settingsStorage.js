@@ -4,13 +4,13 @@ const SETTINGS_KEY = "pekefe_global_settings";
 
 export const DEFAULT_SETTINGS = {
   email: "info@pekefe.com",
-  phone: "0534 270 91 40",
+  phone: "0537 440 85 70",
   address: "Çamlıca Mahallesi, İspir / Erzurum",
   companyTitle: "Pekefe Geleneksel Gıda Ürünleri Ltd. Şti.",
   shippingNote: "Pazartesi-Perşembe günleri saat 14:00'e kadar verilen siparişler aynı gün, diğer günlerdeki siparişler ise ürünlerin tazeliğini korumak amacıyla takip eden ilk iş günü kargoya teslim edilir.",
   mapsLink: "https://maps.google.com/?q=Çamlıca+Mahallesi+İspir+Erzurum",
   instagram: "https://www.instagram.com/pekefe.ispir",
-  whatsapp: "https://wa.me/905342709140",
+  whatsapp: "https://wa.me/905374408570",
   facebook: "https://www.facebook.com/profile.php?id=61596982989457",
   youtube: "https://www.youtube.com/@pekefeispir",
 };

@@ -2,6 +2,7 @@ import { prisma, withTimeout } from "./prisma";
 import nodemailer from "nodemailer";
 import { v4 as uuidv4 } from "uuid";
 import { getLiveEnv } from "./env-helper";
+import { getSmtpTlsOptions } from "./smtp-tls";
 import { wrapPekefeEmail } from "./email-brand-layout";
 import { validateEmailDomain } from "./email-domain-validator";
 
@@ -46,9 +47,7 @@ export class EmailNotificationService {
       connectionTimeout: 12000,
       greetingTimeout: 10000,
       socketTimeout: 15000,
-      tls: {
-        rejectUnauthorized: false,
-      },
+      tls: getSmtpTlsOptions(),
     });
 
     return { transporter, fromEmail, fromName };

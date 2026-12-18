@@ -1,5 +1,6 @@
 import { prisma } from './prisma';
 import nodemailer from 'nodemailer';
+import { getSmtpTlsOptions } from './smtp-tls';
 
 interface QueueItem {
   id: string;
@@ -142,9 +143,7 @@ Body snippet: ${item.bodyHtml.substring(0, 150)}...`);
       port,
       secure: isSecure,
       auth: { user, pass },
-      tls: {
-        rejectUnauthorized: false
-      }
+      tls: getSmtpTlsOptions(),
     });
 
     await transporter.sendMail({

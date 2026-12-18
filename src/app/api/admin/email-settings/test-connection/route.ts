@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/auth-helpers";
 import { withRateLimit } from "@/lib/rate-limit";
 import { getLiveEnv } from "@/lib/env-helper";
+import { getSmtpTlsOptions } from "@/lib/smtp-tls";
 import nodemailer from "nodemailer";
 
 export const dynamic = "force-dynamic";
@@ -45,9 +46,7 @@ export const POST = withAuth<any>(
         connectionTimeout: 8000, // 8 seconds timeout
         greetingTimeout: 5000,
         socketTimeout: 10000,
-        tls: {
-          rejectUnauthorized: false // Allow self-signed or internal certificates in test mode
-        }
+        tls: getSmtpTlsOptions(Boolean(body?.allowInsecureTls)),
       });
 
       // Step 1: Verify Connection

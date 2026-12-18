@@ -126,7 +126,7 @@ const organizationSchema = {
   },
   sameAs: [
     "https://www.instagram.com/pekefe.ispir",
-    "https://www.facebook.com/ulkuefe255",
+    "https://www.facebook.com/profile.php?id=61596982989457",
     "https://www.youtube.com/@pekefeispir",
   ],
 };

@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS = {
   mapsLink: "https://maps.google.com/?q=Çamlıca+Mahallesi+İspir+Erzurum",
   instagram: "https://www.instagram.com/pekefe.ispir",
   whatsapp: "https://wa.me/905342709140",
-  facebook: "https://facebook.com/pekefe",
+  facebook: "https://www.facebook.com/profile.php?id=61596982989457",
   youtube: "https://www.youtube.com/@pekefeispir",
 };
 

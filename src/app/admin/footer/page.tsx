@@ -40,7 +40,7 @@ export default function FooterAdminPage() {
       setContactEmail(cmsData.contactEmail ?? "info@pekefe.com");
       setContactAddress(cmsData.contactAddress ?? "Atatürk Cad. No:42, İspir, Erzurum, Türkiye");
       setSocialInstagram(cmsData.socialInstagram ?? "https://www.instagram.com/pekefe.ispir/");
-      setSocialFacebook(cmsData.socialFacebook ?? "https://facebook.com/pekefe");
+      setSocialFacebook(cmsData.socialFacebook ?? "https://www.facebook.com/profile.php?id=61596982989457");
       setSocialYoutube(cmsData.socialYoutube ?? "https://www.youtube.com/@pekefeispir");
       setSocialWhatsapp(cmsData.socialWhatsapp ?? "https://wa.me/904425110000");
       setMapCoordinates(cmsData.mapCoordinates ?? "");
@@ -260,7 +260,7 @@ export default function FooterAdminPage() {
                 value={socialFacebook}
                 onChange={(e) => setSocialFacebook(e.target.value)}
                 className={inputClass}
-                placeholder="facebook.com/pekefe"
+                placeholder="https://www.facebook.com/profile.php?id=61596982989457"
               />
             </div>
 

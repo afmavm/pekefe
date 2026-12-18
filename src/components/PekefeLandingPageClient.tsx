@@ -158,7 +158,7 @@ export default function PekefeLandingPageClient({
               },
               "sameAs": [
                 cmsData?.socialInstagram || "https://www.instagram.com/pekefe.ispir/",
-                cmsData?.socialFacebook || "https://facebook.com/pekefe",
+                cmsData?.socialFacebook || "https://www.facebook.com/profile.php?id=61596982989457",
                 cmsData?.socialYoutube || "https://www.youtube.com/@pekefeispir"
               ]
             })

@@ -121,7 +121,7 @@ export default function Footer() {
               {/* Facebook */}
               <a
                 className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-[#6b1d2f] hover:text-white hover:bg-[#1877F2] hover:border-[#1877F2] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
-                href={settings.facebook || "https://facebook.com/pekefe"}
+                href={settings.facebook || "https://www.facebook.com/profile.php?id=61596982989457"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Pekefe Facebook Sayfası"

@@ -461,7 +461,7 @@ export default function SeoAdminPage() {
                     value={seo.socialFacebook}
                     onChange={(e) => update("socialFacebook", e.target.value)}
                     className={inputClass + " pl-10"}
-                    placeholder="https://facebook.com/pekefe"
+                    placeholder="https://www.facebook.com/profile.php?id=61596982989457"
                   />
                 </div>
               </div>

@@ -394,21 +394,7 @@ export default function B2b() {
     return raw;
   };
 
-  // 1. Loading Screen
-  if (status === "loading") {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#fbf9f6] dark:bg-[#0e0f11]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 rounded-3xl bg-[#6b1d2f] text-white shadow-xl flex items-center justify-center">
-            <Store className="w-8 h-8 text-amber-300 animate-pulse" />
-          </div>
-          <p className="text-sm font-bold text-[#6b1d2f] dark:text-amber-400">Pekefe B2B Portalı Yükleniyor...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. GUEST VIEW (Giriş Yapmamış veya Standart Müşteri Başvuru Ekranı)
+  // 1. GUEST / SSR INITIAL VIEW (Giriş Yapmamış veya Oturum Yüklenirken Vitrin & Başvuru Görünümü)
   if (!isAuthenticated) {
     return (
       <main className="min-h-screen w-full bg-[#fbf9f6] dark:bg-[#0e0f11] py-12 px-4 md:px-8">
@@ -417,9 +403,17 @@ export default function B2b() {
           {/* Banner */}
           <div className="bg-gradient-to-r from-[#6b1d2f] via-[#4a1220] to-[#1a0a10] rounded-3xl p-8 md:p-12 text-white shadow-2xl relative overflow-hidden">
             <div className="relative z-10 max-w-xl">
-              <span className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-3.5 py-1 text-amber-300 text-xs font-bold uppercase tracking-widest mb-4">
-                Pekefe Kurumsal Ailesi
-              </span>
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-3.5 py-1 text-amber-300 text-xs font-bold uppercase tracking-widest">
+                  Pekefe Kurumsal Ailesi
+                </span>
+                {status === "loading" && (
+                  <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-full px-3 py-1 text-white/80 text-[11px] font-medium">
+                    <Store className="w-3.5 h-3.5 animate-pulse" />
+                    Oturum kontrol ediliyor…
+                  </span>
+                )}
+              </div>
               <h1 className="text-3xl md:text-4xl font-serif font-black leading-tight mb-4">
                 B2B Kurumsal Bayilik Sistemine Katılın
               </h1>
@@ -641,7 +635,7 @@ export default function B2b() {
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700">
             <div className="text-[10px] text-slate-500 uppercase tracking-wider font-extrabold">Cari Ünvan</div>
             <div className="font-bold text-xs text-[#6b1d2f] dark:text-rose-400 truncate mt-0.5">
-              {dealerAccount?.name || session?.user?.name || "Muhammed AKÇELİK"}
+              {dealerAccount?.name || session?.user?.name || "Kurumsal Bayi"}
             </div>
             <div className="text-[10px] text-emerald-600 font-bold mt-1.5 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>

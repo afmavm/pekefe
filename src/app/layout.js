@@ -72,10 +72,10 @@ export const metadata = {
     siteName: "PEKEFE İspir Yöresel Ürünler",
     images: [
       {
-        url: "https://www.pekefe.com/pekefe-dut-pekmezi-kavanoz-tr.jpg",
+        url: "https://www.pekefe.com/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "PEKEFE Geleneksel İspir Dut Gün Pekmezi Kavanozu",
+        alt: "PEKEFE İspir Geleneksel Lezzetleri",
       },
     ],
     locale: "tr_TR",
@@ -85,7 +85,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "PEKEFE | Geleneksel İspir Dut Gün Pekmezi, Pestil & Köme",
     description: "%100 Katkısız, İspir yaylalarından güneş altında doğal olarak yoğunlaştırılan geleneksel dut pekmezi, pestil ve cevizli köme.",
-    images: ["https://www.pekefe.com/pekefe-dut-pekmezi-kavanoz-tr.jpg"],
+    images: ["https://www.pekefe.com/og-image.jpg"],
     creator: "@pekefe",
   },
   robots: {

@@ -14,10 +14,20 @@ import { ProductRecommendations } from "@/components/product/ProductRecommendati
 import { useProductDetailState, getVariantLabel } from "@/components/product/useProductDetailState";
 import { PEKEFE_DEFAULT_CATEGORIES, resolveProductCategories } from "@/lib/category-utils";
 
-export default function UrunDetay({ params, initialProduct = null }) {
-  const state = useProductDetailState(params, initialProduct);
+export default function UrunDetay({ params, initialProduct = null, initialReviews = [] }) {
+  const state = useProductDetailState(params, initialProduct, initialReviews);
   const trackedProductIdRef = useRef(null);
   const [showStickyAtc, setShowStickyAtc] = useState(false);
+
+  const jumpToProductTab = (tabKey) => {
+    state.setActiveTab(tabKey);
+    if (typeof document !== "undefined") {
+      const el = document.getElementById("product-tabs");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -140,6 +150,9 @@ export default function UrunDetay({ params, initialProduct = null }) {
             isFavorite={state.isFavorite}
             handleFavoriteToggle={state.handleFavoriteToggle}
             handleShareClick={state.handleShareClick}
+            reviewsList={state.reviewsList}
+            onReviewsClick={() => jumpToProductTab("yorumlar")}
+            onReportClick={() => jumpToProductTab("besin")}
           />
         </div>
 

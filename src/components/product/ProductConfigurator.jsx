@@ -116,8 +116,15 @@ export function ProductConfigurator({
   isFavorite,
   handleFavoriteToggle,
   handleShareClick,
+  reviewsList = [],
+  onReviewsClick,
+  onReportClick,
 }) {
   const mainStock = Number(product?.stock ?? product?.stock_quantity ?? 0);
+  const reviewsCount = Array.isArray(reviewsList) ? reviewsList.length : 0;
+  const avgRating = reviewsCount > 0
+    ? Number((reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0) / reviewsCount).toFixed(1))
+    : 0;
   const variantStock =
     selectedVariant && selectedVariant.stock !== undefined && selectedVariant.stock !== null
       ? Number(selectedVariant.stock)
@@ -147,24 +154,37 @@ export function ProductConfigurator({
           {product?.name}
         </h1>
 
-        <div className="flex items-center gap-3 pt-0.5">
-          <div className="flex text-amber-500">
-            {[...Array(5)].map((_, i) => (
-              <span
-                key={i}
-                className="material-symbols-outlined text-[17px]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                star
-              </span>
-            ))}
-          </div>
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">5.0</span>
-          <span className="text-slate-300 dark:text-slate-700">·</span>
-          <span className="text-xs font-bold text-secondary hover:underline cursor-pointer flex items-center gap-1">
-            <span className="material-symbols-outlined text-[15px]">verified</span>
+        <div className="flex flex-wrap items-center gap-3 pt-0.5">
+          <button
+            type="button"
+            onClick={onReviewsClick}
+            className="inline-flex items-center gap-2 cursor-pointer hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-lg px-1 -ml-1"
+            aria-label={reviewsCount > 0 ? `${avgRating} puan, ${reviewsCount} müşteri yorumu` : "Müşteri yorumlarını incele veya yaz"}
+          >
+            <div className="flex text-amber-500">
+              {[...Array(5)].map((_, i) => (
+                <span
+                  key={i}
+                  className="material-symbols-outlined text-[17px]"
+                  style={{ fontVariationSettings: reviewsCount === 0 || i < Math.round(avgRating) ? "'FILL' 1" : "'FILL' 0" }}
+                >
+                  star
+                </span>
+              ))}
+            </div>
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 font-mono">
+              {reviewsCount > 0 ? `${avgRating.toFixed(1)} (${reviewsCount})` : "İlk Yorumu Yaz"}
+            </span>
+          </button>
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={onReportClick}
+            className="text-xs font-bold text-secondary hover:underline cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-lg px-1"
+          >
+            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>
             Doğrulanmış Mahsul Raporlu
-          </span>
+          </button>
         </div>
       </div>
 

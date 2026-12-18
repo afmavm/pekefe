@@ -183,7 +183,16 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/((?!_next/static|_next/image|uploads|favicon.ico|.*\\.).*)",
+        source: "/((?!_next/static|_next/image|uploads|favicon.ico|admin|hesap|sepet|giris|kayit|login|api|.*\\.).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+      {
+        source: "/(admin|hesap|sepet|giris|kayit|login|api)(.*)",
         headers: [
           {
             key: "Cache-Control",

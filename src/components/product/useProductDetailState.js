@@ -42,7 +42,7 @@ export const getVariantLabel = (v) => {
   return v.size || v.name || "";
 };
 
-export function useProductDetailState(params, initialProduct = null) {
+export function useProductDetailState(params, initialProduct = null, initialReviews = []) {
   const resolvedParams = use(params);
   const slugOrId = resolvedParams?.slug || resolvedParams?.id;
 
@@ -252,7 +252,7 @@ export function useProductDetailState(params, initialProduct = null) {
   const [isReviewModalOpen, setIsReviewModalOpen]= useState(false);
   const [isShareModalOpen,  setIsShareModalOpen] = useState(false);
   const [newReview,         setNewReview]        = useState({ author: "", rating: 5, comment: "" });
-  const [reviewsList,       setReviewsList]      = useState([]);
+  const [reviewsList,       setReviewsList]      = useState(() => (Array.isArray(initialReviews) ? initialReviews : []));
 
   // Canlı onaylı müşteri yorumlarını veritabanından çek
   useEffect(() => {

@@ -133,6 +133,7 @@ export default async function UrunDetayPage({ params }) {
 
   let productJsonLd = null;
   let breadcrumbJsonLd = null;
+  let initialReviews = [];
 
   if (product) {
     const canonicalSlug = product.slug || slugifyTr(product.name) || product.id;
@@ -163,6 +164,13 @@ export default async function UrunDetayPage({ params }) {
     });
     const specificReviews = parsedReviews.filter((r) => r.productSlug === canonicalSlug.toLowerCase());
     const effectiveReviews = specificReviews.length > 0 ? specificReviews : parsedReviews.filter((r) => !r.productSlug);
+    initialReviews = specificReviews.map((r, idx) => ({
+      id: `ssr-rev-${idx}`,
+      author: r.author,
+      rating: r.rating,
+      date: r.datePublished ? new Date(r.datePublished).toLocaleDateString("tr-TR") : "",
+      comment: r.body,
+    }));
 
     const ratingBlock =
       effectiveReviews.length > 0
@@ -309,7 +317,11 @@ export default async function UrunDetayPage({ params }) {
           }}
         />
       )}
-      <ProductDetailClient params={params} initialProduct={product} />
+      <ProductDetailClient
+        params={params}
+        initialProduct={product}
+        initialReviews={initialReviews}
+      />
     </>
   );
 }

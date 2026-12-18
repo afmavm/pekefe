@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { getProductDetailProfile } from "@/lib/product-detail-pillars";
+import { sanitizeRichHtml } from "@/lib/sanitize-html";
 
 /**
  * ProductTabs
@@ -59,7 +60,7 @@ export function ProductTabs({
   const detailProfile = getProductDetailProfile(product);
 
   return (
-    <div className="border-t border-outline-variant/15 pt-12">
+    <div id="product-tabs" className="border-t border-outline-variant/15 pt-12 scroll-mt-24">
       {/* Segmented Tab Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-2 rounded-2xl border border-outline-variant/20 bg-surface-container-low/90 shadow-sm mb-8">
         <button onClick={() => setActiveTab("urun_aciklamasi")} className={tabClass("urun_aciklamasi")}>
@@ -96,7 +97,7 @@ export function ProductTabs({
                 {fullDescriptionText && /\<[a-z][\s\S]*>/i.test(fullDescriptionText) ? (
                   <div
                     className="pekefe-rich-content w-full text-slate-800 dark:text-slate-100 font-sans leading-relaxed text-base md:text-[16.5px]"
-                    dangerouslySetInnerHTML={{ __html: fullDescriptionText }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(fullDescriptionText) }}
                   />
                 ) : (
                   <div className="text-slate-700 dark:text-slate-200 font-sans leading-relaxed text-base md:text-[16.5px] whitespace-pre-line space-y-4">
@@ -169,7 +170,7 @@ export function ProductTabs({
                 {typeof harvestStoryText === "string" && /\<[a-z][\s\S]*>/i.test(harvestStoryText) ? (
                   <div
                     className="w-full text-slate-800 dark:text-slate-100 font-sans leading-relaxed text-base md:text-[16.5px] prose max-w-none dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-200 prose-p:leading-relaxed prose-p:mb-4 prose-strong:text-slate-900 dark:prose-strong:text-white prose-strong:font-bold prose-headings:text-primary dark:prose-headings:text-amber-400"
-                    dangerouslySetInnerHTML={{ __html: harvestStoryText }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(harvestStoryText) }}
                   />
                 ) : (
                   <div className="text-slate-700 dark:text-slate-200 font-sans leading-relaxed text-base md:text-[16.5px] whitespace-pre-line space-y-4">
@@ -258,7 +259,7 @@ export function ProductTabs({
                   {guideContent && /\<[a-z][\s\S]*>/i.test(guideContent) ? (
                     <div
                       className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed space-y-2.5 prose dark:prose-invert max-w-none prose-strong:text-primary dark:prose-strong:text-amber-300 prose-strong:font-bold prose-p:my-1.5 font-medium"
-                      dangerouslySetInnerHTML={{ __html: guideContent }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(guideContent) }}
                     />
                   ) : (
                     <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium whitespace-pre-line">{guideContent}</p>

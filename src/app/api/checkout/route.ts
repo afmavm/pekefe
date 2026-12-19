@@ -1012,43 +1012,48 @@ export async function POST(request: NextRequest) {
 
           // 5B. Müşteriye Otomatik WhatsApp Banka Havalesi Bilgilendirmesi
           if (phone && phone.replace(/\D/g, "").length >= 10) {
-            const banksText = activeBanks
-              .slice(0, 2)
-              .map(
-                (b) =>
-                  `🏦 *Banka:* ${b.bankName}${b.branch ? ` (${b.branch})` : ""}\n👤 *Alıcı:* ${b.accountHolder}\n🔢 *IBAN:* ${b.iban}`
-              )
-              .join("\n\n");
+            const firstBank = activeBanks[0];
+            const accountInfo = firstBank
+              ? `${firstBank.bankName} (${firstBank.accountHolder}) — ${firstBank.iban}`
+              : `${legalHolder} — Güncel IBAN için WhatsApp destek`;
 
-            const waMsg = [
-              `Merhaba ${name} 👋`,
-              `PEKEFE siparişiniz (*#${finalOrderId}*) başarıyla oluşturuldu.`,
-              `💳 *Ödenecek Tutar:* ${amountStr}`,
-              banksText,
-              `📝 Lütfen havale/EFT açıklama kısmına *#${finalOrderId}* sipariş numaranızı yazınız. Ödemeniz hesabımıza ulaştığında siparişiniz onaylanarak kargo hazırlığına alınacaktır.`,
-              `Sipariş takibi: ${orderTrackUrl}`,
-              `_PEKEFE İspir Yöresel Ürünler_`,
-            ]
-              .filter(Boolean)
-              .join("\n\n");
-
-            await WhatsAppNotificationService.sendWhatsApp(phone, waMsg).catch(() => {});
+            await WhatsAppNotificationService.sendCustomerBankTransferInstructions({
+              to: phone,
+              customerName: name,
+              orderId: finalOrderId,
+              amount: verifiedTotal,
+              accountInfo,
+              siteUrl: hostUrl,
+            }).catch(() => {});
           }
-        } else if (customerEmail !== "guest@nexab2b.com") {
-          await emailNotificationService.queueEmail(customerEmail, "order_received", {
-            kullanici_adi: name,
-            siparis_no: finalOrderId,
-            siparis_tutari: verifiedTotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-            siparis_icerik: customerOrderItemsText,
-            odeme_yontemi: paymentLabel,
-            kargo_adresi: address,
-            kargo_sirketi: selectedCarrierName || "Standart Kargo",
-            tarih: orderDateStr,
-            detay_linki: `${hostUrl}/hesap`
-          });
+        } else {
+          if (customerEmail !== "guest@nexab2b.com") {
+            await emailNotificationService.queueEmail(customerEmail, "order_received", {
+              kullanici_adi: name,
+              siparis_no: finalOrderId,
+              siparis_tutari: verifiedTotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+              siparis_icerik: customerOrderItemsText,
+              odeme_yontemi: paymentLabel,
+              kargo_adresi: address,
+              kargo_sirketi: selectedCarrierName || "Standart Kargo",
+              tarih: orderDateStr,
+              detay_linki: `${hostUrl}/hesap`
+            });
+          }
+
+          if (phone && phone.replace(/\D/g, "").length >= 10) {
+            await WhatsAppNotificationService.sendCustomerOrderConfirmation({
+              to: phone,
+              customerName: name,
+              orderId: finalOrderId,
+              amount: verifiedTotal,
+              paymentMethod: paymentLabel,
+              siteUrl: hostUrl,
+            }).catch(() => {});
+          }
         }
 
-        // Yöneticiye yeni sipariş bildirimi gönder
+        // Yöneticiye yeni sipariş bildirimi gönder (E-posta + WhatsApp)
         const adminEmail = emailNotificationService.getAdminEmail();
         if (adminEmail) {
           await emailNotificationService.queueEmail(adminEmail, "admin_new_order", {
@@ -1061,6 +1066,16 @@ export async function POST(request: NextRequest) {
             detay_linki: `${emailNotificationService.getSiteUrl()}/admin/orders`
           });
         }
+
+        await WhatsAppNotificationService.sendAdminNewOrderNotification({
+          siparisNo: finalOrderId,
+          kullaniciAdi: name,
+          siparisTutari: verifiedTotal,
+          odemeYontemi: paymentLabel,
+          orderId: finalOrderId,
+          siparisIcerik: customerOrderItemsText,
+          hostUrl,
+        }).catch(() => {});
       } catch (asyncErr) {
         console.error("[ASYNC CHECKOUT NOTIFICATIONS ERROR]:", asyncErr);
       }

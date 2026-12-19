@@ -359,9 +359,25 @@ export async function POST(request: NextRequest) {
       }
 
       if (customerPhone) {
-        const msg = `Sayın ${customerName}, #${finalOrderId} nolu Pekefe siparişinizin PayTR ödemesi (₺${orderTotal.toLocaleString('tr-TR')}) başarıyla alındı. Teşekkür ederiz!`;
-        WhatsAppNotificationService.sendWhatsApp(customerPhone, msg).catch(() => {});
+        WhatsAppNotificationService.sendCustomerOrderConfirmation({
+          to: customerPhone,
+          customerName,
+          orderId: finalOrderId,
+          amount: orderTotal,
+          paymentMethod: 'PayTR 3D Secure Kredi Kartı',
+          siteUrl: emailNotificationService.getSiteUrl(),
+        }).catch(() => {});
       }
+
+      WhatsAppNotificationService.sendAdminNewOrderNotification({
+        siparisNo: finalOrderId,
+        kullaniciAdi: customerName,
+        siparisTutari: orderTotal,
+        odemeYontemi: 'PayTR 3D Secure Kredi Kartı',
+        orderId: finalOrderId,
+        siparisIcerik: orderSummary,
+        hostUrl: emailNotificationService.getSiteUrl(),
+      }).catch(() => {});
 
       console.log(`[PAYTR SUCCESS] Order ${finalOrderId} (${merchantOid}) confirmed.`);
       return okResponse();

@@ -412,25 +412,21 @@ export const POST = withAuth<any>(
           // 1. Müşteriye WhatsApp Bildirimi
           const phone = cariAccount?.phone?.replace(/[^0-9+]/g, "");
           if (phone && phone.length >= 10) {
-            const targetPhone = phone.startsWith("+") ? phone : `+90${phone.replace(/^0/, "")}`;
-            const formattedAmt = Number(amount || 0).toLocaleString("tr-TR", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            });
-            const customerWaMsg = [
-              `Merhaba ${cariAccount?.name || "Değerli Müşterimiz"} 👋`,
-              `PEKEFE siparişiniz (*#${result.id}*) başarıyla oluşturuldu.`,
-              `💰 *Tutar:* ₺${formattedAmt}`,
-              `Sipariş takibi: ${hostUrl}/hesap`,
-              `_PEKEFE İspir Yöresel Ürünler_`,
-            ].join("\n\n");
-            await WhatsAppNotificationService.sendWhatsApp(targetPhone, customerWaMsg).catch(() => {});
+            await WhatsAppNotificationService.sendCustomerOrderConfirmation({
+              to: phone,
+              customerName: cariAccount?.name || "Değerli Müşterimiz",
+              orderId: result.id,
+              amount: Number(amount || 0),
+              paymentMethod: method || "Sipariş Oluşturuldu",
+              siteUrl: hostUrl,
+            }).catch(() => {});
           }
 
           // 2. Yöneticiye E-posta ve WhatsApp Bildirimleri
           const cmsSettings = await prisma.cMSData.findUnique({ where: { id: 'singleton' } });
           const adminNotificationEmail = process.env.ADMIN_NOTIFICATION_EMAIL || cmsSettings?.contactEmail;
-          const adminNotificationWhatsapp = process.env.ADMIN_NOTIFICATION_WHATSAPP || cmsSettings?.contactPhone;
+          const { getLiveEnv } = await import('@/lib/env-helper');
+          const adminNotificationWhatsapp = getLiveEnv("ADMIN_NOTIFICATION_WHATSAPP") || cmsSettings?.contactPhone;
           const localDateString = new Date().toLocaleDateString("tr-TR", {
             day: "2-digit",
             month: "long",
@@ -557,20 +553,21 @@ export const PATCH = withAuth<any>(
       const { updateLocalOrderStatus } = await import('@/lib/jsonOrderDb');
       const localUpdated = updateLocalOrderStatus(orderId, { status });
 
-      // Durum değişikliğinde müşteriye otomatik bilgilendirme e-postası gönder
+      // Durum değişikliğinde müşteriye otomatik bilgilendirme e-postası ve Kargoda WhatsApp bildirimi gönder
+      const { buildCarrierTrackingUrl } = await import('@/lib/cargo-tracking-url');
+      const siteUrl = emailNotificationService.getSiteUrl();
+      const carrierMatch = String(existingOrder?.summary || localUpdated?.summary || "").match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
+      const cargoName = carrierMatch ? carrierMatch[1].trim() : (localUpdated?.cargoCompany || "Standart Kargo");
+      const rawTracking = (carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : String(localUpdated?.trackingNo || "").trim());
+      const hasRealTracking = Boolean(rawTracking && rawTracking !== "—" && rawTracking !== "-");
+      const isShipped = /kargoland|kargoya/i.test(String(status || ""));
+      const isDelivered = /teslim\s*edildi|tamamland/i.test(String(status || ""));
+      const detailLink = hasRealTracking
+        ? (buildCarrierTrackingUrl(cargoName, rawTracking) || `${siteUrl}/hesap`)
+        : `${siteUrl}/hesap`;
+
       const customerEmail = existingOrder?.currentAccount?.email || localUpdated?.email;
       if (customerEmail && customerEmail !== "guest@nexab2b.com") {
-        const { buildCarrierTrackingUrl } = await import('@/lib/cargo-tracking-url');
-        const siteUrl = emailNotificationService.getSiteUrl();
-        const carrierMatch = String(existingOrder?.summary || localUpdated?.summary || "").match(/^\[([^\]|]+)(?:\s*\|\s*([^\]]+))?\]/);
-        const cargoName = carrierMatch ? carrierMatch[1].trim() : (localUpdated?.cargoCompany || "Standart Kargo");
-        const rawTracking = (carrierMatch && carrierMatch[2] ? carrierMatch[2].trim() : String(localUpdated?.trackingNo || "").trim());
-        const hasRealTracking = Boolean(rawTracking && rawTracking !== "—" && rawTracking !== "-");
-        const isShipped = /kargoland|kargoya/i.test(String(status || ""));
-        const isDelivered = /teslim\s*edildi|tamamland/i.test(String(status || ""));
-        const detailLink = hasRealTracking
-          ? (buildCarrierTrackingUrl(cargoName, rawTracking) || `${siteUrl}/hesap`)
-          : `${siteUrl}/hesap`;
         const targetTemplate = isDelivered
           ? "order_delivered"
           : isShipped && hasRealTracking
@@ -591,6 +588,18 @@ export const PATCH = withAuth<any>(
             detay_linki: detailLink,
           })
           .catch(() => {});
+      }
+
+      const customerPhone = existingOrder?.currentAccount?.phone || localUpdated?.phone;
+      if (isShipped && customerPhone && String(customerPhone).replace(/\D/g, "").length >= 10) {
+        WhatsAppNotificationService.sendCustomerCargoShipped({
+          to: customerPhone,
+          customerName: existingOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
+          orderId: existingOrder?.id || orderId,
+          carrierName: cargoName,
+          trackingNo: hasRealTracking ? rawTracking : undefined,
+          trackingUrl: detailLink,
+        }).catch(() => {});
       }
 
       return NextResponse.json(updatedOrder);

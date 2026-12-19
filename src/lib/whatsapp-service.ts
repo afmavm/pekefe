@@ -131,6 +131,29 @@ export class WhatsAppNotificationService {
   }
 
   /**
+   * Meta template gövde parametrelerini Meta kurallarına göre temizler (yeni satır/tab yasak, ardışık boşluk teklenir).
+   */
+  public static sanitizeTemplateParam(val: unknown, fallback = "-", maxLen = 180): string {
+    const cleaned = String(val ?? "")
+      .replace(/[\r\n\t]+/g, ", ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    if (!cleaned) return fallback;
+    return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen - 3)}...` : cleaned;
+  }
+
+  private static formatOrderNoParam(orderId: string): string {
+    return this.sanitizeTemplateParam(String(orderId || "").replace(/^#+/, ""), "PKF");
+  }
+
+  private static formatAmountParam(amount: number): string {
+    return Number(amount || 0).toLocaleString("tr-TR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  /**
    * Meta Cloud API üzerinden onaylı şablon (template) mesajı gönderir (24 saat penceresi dışı bildirimler ve ilk testler için).
    */
   public static async sendWhatsAppTemplate(
@@ -155,7 +178,10 @@ export class WhatsAppNotificationService {
       template.components = [
         {
           type: "body",
-          parameters: bodyParams.map((text) => ({ type: "text", text })),
+          parameters: bodyParams.map((text) => ({
+            type: "text",
+            text: this.sanitizeTemplateParam(text),
+          })),
         },
       ];
     }
@@ -166,6 +192,44 @@ export class WhatsAppNotificationService {
       type: "template",
       template,
     });
+  }
+
+  /**
+   * Meta Cloud aktifse önce onaylı şablonu dener; şablon henüz değerlendirmedeyse/başarısız olursa standart metne düşer.
+   */
+  public static async sendWhatsAppSmart(opts: {
+    to: string;
+    templateName: string;
+    templateLang?: string;
+    bodyParams: string[];
+    fallbackText: string;
+  }): Promise<{ success: boolean; provider: string; usedTemplate?: boolean; messageId?: string; link?: string; fallbackLink?: string; error?: string }> {
+    const provider = getLiveEnv("WHATSAPP_PROVIDER", "wame");
+    if (!opts.to) {
+      return { success: false, provider, error: "Telefon numarası belirtilmemiş." };
+    }
+
+    if (provider === "meta") {
+      const tplRes = await this.sendWhatsAppTemplate(
+        opts.to,
+        opts.templateName,
+        opts.templateLang || "tr",
+        opts.bodyParams
+      );
+      if (tplRes.success) {
+        return {
+          success: true,
+          provider: "meta",
+          usedTemplate: true,
+          messageId: tplRes.messageId,
+        };
+      }
+      console.warn(
+        `[WhatsAppService] Şablon (${opts.templateName}) gönderilemedi (${tplRes.error || "bilinmeyen hata"}); 24s serbest metin yedeği deneniyor.`
+      );
+    }
+
+    return this.sendWhatsApp(opts.to, opts.fallbackText);
   }
 
   /**
@@ -204,7 +268,118 @@ export class WhatsAppNotificationService {
   }
 
   /**
-   * Yeni sipariş alındığında yöneticiye WhatsApp bildirimi gönderir.
+   * Müşteriye sipariş onay bildirimi gönderir (Meta `pekefe_siparis_onayi` şablonu + serbest metin yedeği).
+   */
+  public static async sendCustomerOrderConfirmation(opts: {
+    to: string;
+    customerName: string;
+    orderId: string;
+    amount: number;
+    paymentMethod: string;
+    siteUrl?: string;
+  }) {
+    const orderNo = this.formatOrderNoParam(opts.orderId);
+    const amountStr = this.formatAmountParam(opts.amount);
+    const customerName = this.sanitizeTemplateParam(opts.customerName, "Değerli Müşterimiz", 80);
+    const paymentMethod = this.sanitizeTemplateParam(opts.paymentMethod, "Online Ödeme", 60);
+    const site = (opts.siteUrl || "https://www.pekefe.com").replace(/\/$/, "");
+
+    const fallbackText = [
+      `Değerli Müşterimiz ${customerName},`,
+      `#` + `${orderNo} numaralı PEKEFE siparişiniz alınmıştır.`,
+      `▪ *Toplam Tutar:* ${amountStr} TL`,
+      `▪ *Ödeme Yöntemi:* ${paymentMethod}`,
+      `Sipariş takibi: ${site}/hesap | Destek: +90 537 440 85 70`,
+    ].join("\n\n");
+
+    return this.sendWhatsAppSmart({
+      to: opts.to,
+      templateName: getLiveEnv("META_WA_TPL_ORDER", "pekefe_siparis_onayi"),
+      templateLang: "tr",
+      bodyParams: [customerName, orderNo, amountStr, paymentMethod],
+      fallbackText,
+    });
+  }
+
+  /**
+   * Müşteriye Banka Havalesi / EFT ödeme bilgilerini gönderir (`pekefe_havale_bilgisi` şablonu + yedek).
+   */
+  public static async sendCustomerBankTransferInstructions(opts: {
+    to: string;
+    customerName: string;
+    orderId: string;
+    amount: number;
+    accountInfo: string;
+    siteUrl?: string;
+  }) {
+    const orderNo = this.formatOrderNoParam(opts.orderId);
+    const amountStr = this.formatAmountParam(opts.amount);
+    const customerName = this.sanitizeTemplateParam(opts.customerName, "Değerli Müşterimiz", 80);
+    const accountInfo = this.sanitizeTemplateParam(
+      opts.accountInfo,
+      "İLHAN EFE — TR02 0001 2001 3350 0009 1000 39",
+      180
+    );
+    const site = (opts.siteUrl || "https://www.pekefe.com").replace(/\/$/, "");
+
+    const fallbackText = [
+      `Sayın ${customerName},`,
+      `#${orderNo} numaralı siparişiniz oluşturuldu. Banka Havalesi / EFT ödemeniz için:`,
+      `▪ *Ödeme Tutarı:* ${amountStr} TL`,
+      `▪ *Hesap / IBAN:* ${accountInfo}`,
+      `▪ *Açıklama:* #${orderNo}`,
+      `Detaylar: ${site}/hesap | Destek: +90 537 440 85 70`,
+    ].join("\n\n");
+
+    return this.sendWhatsAppSmart({
+      to: opts.to,
+      templateName: getLiveEnv("META_WA_TPL_BANK", "pekefe_havale_bilgisi"),
+      templateLang: "tr",
+      bodyParams: [customerName, orderNo, amountStr, accountInfo],
+      fallbackText,
+    });
+  }
+
+  /**
+   * Müşteriye siparişin kargoya verildiğini bildirir (`pekefe_kargo_bilgisi` şablonu + yedek).
+   */
+  public static async sendCustomerCargoShipped(opts: {
+    to: string;
+    customerName: string;
+    orderId: string;
+    carrierName: string;
+    trackingNo?: string;
+    trackingUrl?: string;
+  }) {
+    const orderNo = this.formatOrderNoParam(opts.orderId);
+    const customerName = this.sanitizeTemplateParam(opts.customerName, "Değerli Müşterimiz", 80);
+    const carrierName = this.sanitizeTemplateParam(opts.carrierName, "Anlaşmalı Kargo", 60);
+    const trackingNo = this.sanitizeTemplateParam(
+      opts.trackingNo,
+      "Şube çıkışı sonrası güncellenecektir",
+      80
+    );
+    const link = opts.trackingUrl || "https://www.pekefe.com/hesap";
+
+    const fallbackText = [
+      `Sayın ${customerName},`,
+      `#${orderNo} numaralı siparişiniz kargo firmasına teslim edilmiştir.`,
+      `▪ *Kargo Firması:* ${carrierName}`,
+      `▪ *Takip Numarası:* ${trackingNo}`,
+      `Takip & Detay: ${link} | Destek: +90 537 440 85 70`,
+    ].join("\n\n");
+
+    return this.sendWhatsAppSmart({
+      to: opts.to,
+      templateName: getLiveEnv("META_WA_TPL_CARGO", "pekefe_kargo_bilgisi"),
+      templateLang: "tr",
+      bodyParams: [customerName, orderNo, carrierName, trackingNo],
+      fallbackText,
+    });
+  }
+
+  /**
+   * Yeni sipariş alındığında yöneticiye WhatsApp bildirimi gönderir (`pekefe_yonetici_siparis` şablonu + yedek).
    */
   public static async sendAdminNewOrderNotification(order: {
     siparisNo: string;
@@ -231,7 +406,11 @@ export class WhatsAppNotificationService {
       ? "https://www.pekefe.com"
       : rawHost.replace(/\/$/, "");
     const detayLink = `${host}/admin/orders/${order.orderId}`;
-    const formattedAmount = order.siparisTutari.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const orderNo = this.formatOrderNoParam(order.siparisNo);
+    const formattedAmount = this.formatAmountParam(order.siparisTutari);
+    const customerLabel = this.sanitizeTemplateParam(order.kullaniciAdi, "Müşteri", 80);
+    const paymentLabel = this.sanitizeTemplateParam(order.odemeYontemi, "Belirtilmedi", 60);
+    const itemsSummary = this.sanitizeTemplateParam(order.siparisIcerik, "Sipariş detayları panelde", 180);
     const localDateStr = new Date().toLocaleDateString("tr-TR", {
       day: "2-digit",
       month: "long",
@@ -244,7 +423,7 @@ export class WhatsAppNotificationService {
       `🚨 *YENİ SİPARİŞ BİLDİRİMİ* 🚨`,
       `────────────────────────`,
       `👤 *Müşteri / Cari:* ${order.kullaniciAdi}`,
-      `📋 *Sipariş No:* #${order.siparisNo}`,
+      `📋 *Sipariş No:* #${orderNo}`,
       `📦 *Sipariş İçeriği:*`,
       `${order.siparisIcerik}`,
       `💰 *Tutar:* ₺${formattedAmount}`,
@@ -256,11 +435,17 @@ export class WhatsAppNotificationService {
     ].join("\n");
 
     console.log(`[WhatsAppService] Yönetici sipariş bildirimi gönderiliyor. Alıcı: ${adminPhone}`);
-    const res = await this.sendWhatsApp(adminPhone, message);
+    const res = await this.sendWhatsAppSmart({
+      to: adminPhone,
+      templateName: getLiveEnv("META_WA_TPL_ADMIN_ORDER", "pekefe_yonetici_siparis"),
+      templateLang: "tr",
+      bodyParams: [orderNo, customerLabel, formattedAmount, paymentLabel, itemsSummary],
+      fallbackText: message,
+    });
     if (!res.success) {
       console.error(`[WhatsAppService] WhatsApp notification failed! Provider: ${res.provider}, Error: ${res.error}`);
     } else {
-      console.log(`[WhatsAppService] WhatsApp notification successfully dispatched. Provider: ${res.provider}`);
+      console.log(`[WhatsAppService] WhatsApp notification successfully dispatched. Provider: ${res.provider}, Template: ${Boolean(res.usedTemplate)}`);
     }
     return res;
   }

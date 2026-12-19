@@ -1,9 +1,49 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getLiveEnv } from "@/lib/env-helper";
+import { WhatsAppNotificationService } from "@/lib/whatsapp-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const DEFAULT_SUPPORT_WHATSAPP = "905374408570";
+const MAX_PROCESSED_IDS = 500;
+const processedInboundIds = new Set<string>();
+
+function markInboundSeen(id: string): boolean {
+  if (!id) return false;
+  if (processedInboundIds.has(id)) return true;
+  if (processedInboundIds.size >= MAX_PROCESSED_IDS) {
+    const oldest = processedInboundIds.values().next().value;
+    if (oldest) processedInboundIds.delete(oldest);
+  }
+  processedInboundIds.add(id);
+  return false;
+}
+
+function extractInboundMessageText(msg: Record<string, any>): string {
+  const msgType = String(msg?.type || "").toLowerCase();
+  if (msgType === "text" && msg?.text?.body) {
+    return String(msg.text.body).trim();
+  }
+  if (msgType === "button" && msg?.button?.text) {
+    return String(msg.button.text).trim();
+  }
+  if (msgType === "interactive") {
+    const interactiveTitle =
+      msg?.interactive?.button_reply?.title || msg?.interactive?.list_reply?.title;
+    if (interactiveTitle) return String(interactiveTitle).trim();
+  }
+  const caption = msg?.[msgType]?.caption;
+  if (caption) return `[${msgType}] ${String(caption).trim()}`;
+  return `[${msgType || "mesaj"}]`;
+}
+
+function resolveContactName(contacts: any[], fromId: string): string {
+  if (!Array.isArray(contacts)) return "";
+  const match = contacts.find((c) => String(c?.wa_id || "") === String(fromId || ""));
+  return String(match?.profile?.name || contacts[0]?.profile?.name || "").trim();
+}
 
 function verifyMetaWebhookSignature(rawBody: string, headerSig: string | null): boolean {
   const secret = getLiveEnv("META_APP_SECRET", "");
@@ -72,9 +112,97 @@ export async function POST(request: NextRequest) {
         }
 
         if (Array.isArray(val.messages) && val.messages.length > 0) {
-          console.log(
-            `[MetaWhatsAppWebhook] ${val.messages.length} gelen mesaj olayı alındı (phone_number_id: ${val?.metadata?.phone_number_id || "-"}).`
+          const phoneNumId = String(
+            val?.metadata?.phone_number_id || getLiveEnv("META_PHONE_NUMBER_ID", "")
+          ).trim();
+          const token = getLiveEnv("META_WHATSAPP_TOKEN", "");
+          const supportDigits =
+            WhatsAppNotificationService.normalizeWhatsAppDigits(
+              getLiveEnv("SUPPORT_WHATSAPP_NUMBER", DEFAULT_SUPPORT_WHATSAPP)
+            ) || DEFAULT_SUPPORT_WHATSAPP;
+          const adminDigits =
+            WhatsAppNotificationService.normalizeWhatsAppDigits(
+              getLiveEnv("ADMIN_NOTIFICATION_WHATSAPP", supportDigits)
+            ) || supportDigits;
+          const botDisplayDigits = WhatsAppNotificationService.normalizeWhatsAppDigits(
+            String(val?.metadata?.display_phone_number || "")
           );
+
+          for (const msg of val.messages) {
+            const msgId = String(msg?.id || "").trim();
+            if (msgId && markInboundSeen(msgId)) continue;
+
+            const fromDigits = WhatsAppNotificationService.normalizeWhatsAppDigits(
+              String(msg?.from || "")
+            );
+            if (!fromDigits || (botDisplayDigits && fromDigits === botDisplayDigits)) {
+              continue;
+            }
+
+            const preview = extractInboundMessageText(msg).slice(0, 500);
+            const senderName = resolveContactName(val.contacts, msg?.from);
+
+            console.log(
+              `[MetaWhatsAppWebhook] Gelen mesaj (${fromDigits}, phone_number_id: ${phoneNumId || "-"}): ${preview.slice(0, 120)}`
+            );
+
+            if (!token || !phoneNumId) continue;
+
+            if (fromDigits === adminDigits) {
+              await WhatsAppNotificationService.sendMetaPayload(token, phoneNumId, {
+                messaging_product: "whatsapp",
+                recipient_type: "individual",
+                to: adminDigits,
+                type: "text",
+                text: {
+                  preview_url: false,
+                  body: "✅ PEKEFE Meta Cloud API bildirim hattı aktif. 24 saatlik yönetici yanıt pencereniz açık.",
+                },
+              }).catch(() => {});
+              continue;
+            }
+
+            // 1. Müşteriyi ücretsiz 24 saatlik yanıt penceresinde gerçek destek hattına yönlendir
+            const autoReplyText = [
+              `Merhaba${senderName ? ` ${senderName}` : ""},`,
+              `Bu hat *PEKEFE İspir Yöresel Ürünler* otomatik sipariş bildirim sistemidir.`,
+              ``,
+              `Canlı müşteri temsilcimizle doğrudan görüşmek için lütfen resmi destek hattımıza yazın:`,
+              `👉 https://wa.me/${supportDigits} (+90 537 440 85 70)`,
+            ].join("\n");
+
+            await WhatsAppNotificationService.sendMetaPayload(token, phoneNumId, {
+              messaging_product: "whatsapp",
+              recipient_type: "individual",
+              to: fromDigits,
+              type: "text",
+              text: { preview_url: false, body: autoReplyText },
+            }).catch((err) => {
+              console.error("[MetaWhatsAppWebhook] Otomatik yanıt hatası:", err?.message || err);
+            });
+
+            // 2. Yönetici telefonuna müşterinin mesajını ve tek tıkla yanıt linkini ilet
+            if (adminDigits) {
+              const forwardText = [
+                `📩 *OTOMATİK HAT YANITI (Müşteri Mesajı)*`,
+                `────────────────────────`,
+                `👤 *Gönderen:* ${senderName || "Müşteri"} (+${fromDigits})`,
+                `💬 *Mesaj:* ${preview}`,
+                `────────────────────────`,
+                `↩️ *Hızlı Yanıtla:* https://wa.me/${fromDigits}`,
+              ].join("\n");
+
+              await WhatsAppNotificationService.sendMetaPayload(token, phoneNumId, {
+                messaging_product: "whatsapp",
+                recipient_type: "individual",
+                to: adminDigits,
+                type: "text",
+                text: { preview_url: false, body: forwardText },
+              }).catch((err) => {
+                console.error("[MetaWhatsAppWebhook] Yönetici yönlendirme hatası:", err?.message || err);
+              });
+            }
+          }
         }
       }
     }

@@ -665,9 +665,24 @@ export async function sendAbandonedCartReminder(
   }
 
   if (config.channels.whatsapp && cart.phone) {
-    const waRes = await WhatsAppNotificationService.sendWhatsApp(cart.phone, whatsappText);
+    const itemsSummary = cart.items.map((i) => `${i.name} (${i.quantity} adet)`).join(", ");
+    const specialNote = config.abandonedCartCouponCode
+      ? `${config.abandonedCartCouponCode} kodu (${config.abandonedCartDiscountText || "Sepette özel indirim"})`
+      : "Aynı gün kırılma korumalı özenli sevkiyat";
+    const waRes = await WhatsAppNotificationService.sendCustomerAbandonedCart({
+      to: cart.phone,
+      customerName: cart.customerName || "Değerli Müşterimiz",
+      itemsSummary,
+      amount: Number(cart.subtotal || 0),
+      specialNote,
+      fallbackText: whatsappText,
+    });
     const isRealApiSend = Boolean(
-      waRes.success && waRes.provider && waRes.provider !== 'deep-link' && waRes.provider !== 'none'
+      waRes.success &&
+        waRes.provider &&
+        waRes.provider !== 'wame' &&
+        waRes.provider !== 'deep-link' &&
+        waRes.provider !== 'none'
     );
     whatsappOk = isRealApiSend;
     logs.unshift({
@@ -752,7 +767,11 @@ export async function sendReorderReminder(
   if (config.channels.whatsapp && candidate.phone) {
     const waRes = await WhatsAppNotificationService.sendWhatsApp(candidate.phone, whatsappText);
     const isRealApiSend = Boolean(
-      waRes.success && waRes.provider && waRes.provider !== 'deep-link' && waRes.provider !== 'none'
+      waRes.success &&
+        waRes.provider &&
+        waRes.provider !== 'wame' &&
+        waRes.provider !== 'deep-link' &&
+        waRes.provider !== 'none'
     );
     whatsappOk = isRealApiSend;
     logs.unshift({

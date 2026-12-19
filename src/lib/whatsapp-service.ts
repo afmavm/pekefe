@@ -379,6 +379,63 @@ export class WhatsAppNotificationService {
   }
 
   /**
+   * Sipariş teslim edildiğinde müşteriye teşekkür ve değerlendirme daveti gönderir (`pekefe_teslim_onayi`).
+   */
+  public static async sendCustomerOrderDelivered(opts: {
+    to: string;
+    customerName: string;
+    orderId: string;
+    siteUrl?: string;
+  }) {
+    const orderNo = this.formatOrderNoParam(opts.orderId);
+    const customerName = this.sanitizeTemplateParam(opts.customerName, "Değerli Müşterimiz", 80);
+    const site = (opts.siteUrl || "https://www.pekefe.com").replace(/\/$/, "");
+
+    const fallbackText = [
+      `Sayın ${customerName},`,
+      `#${orderNo} numaralı PEKEFE siparişinizin teslimatı tamamlanmıştır. İspir yaylalarından sofranıza ulaşan doğal lezzetlerimizi afiyetle tüketmenizi dileriz.`,
+      `Siparişinizi değerlendirmek için: ${site}/hesap | Destek: +90 537 440 85 70`,
+    ].join("\n\n");
+
+    return this.sendWhatsAppSmart({
+      to: opts.to,
+      templateName: getLiveEnv("META_WA_TPL_DELIVERED", "pekefe_teslim_onayi"),
+      templateLang: "tr",
+      bodyParams: [customerName, orderNo],
+      fallbackText,
+    });
+  }
+
+  /**
+   * Terk edilen sepetler için Meta Pazarlama şablonu (`pekefe_sepet_hatirlatma`) + serbest metin yedeği gönderir.
+   */
+  public static async sendCustomerAbandonedCart(opts: {
+    to: string;
+    customerName: string;
+    itemsSummary: string;
+    amount: number;
+    specialNote?: string;
+    fallbackText: string;
+  }) {
+    const customerName = this.sanitizeTemplateParam(opts.customerName, "Değerli Müşterimiz", 60);
+    const itemsSummary = this.sanitizeTemplateParam(opts.itemsSummary, "Seçtiğiniz İspir ürünleri", 180);
+    const amountStr = this.formatAmountParam(opts.amount);
+    const specialNote = this.sanitizeTemplateParam(
+      opts.specialNote,
+      "Aynı gün kırılma korumalı özenli sevkiyat",
+      120
+    );
+
+    return this.sendWhatsAppSmart({
+      to: opts.to,
+      templateName: getLiveEnv("META_WA_TPL_ABANDONED_CART", "pekefe_sepet_hatirlatma"),
+      templateLang: "tr",
+      bodyParams: [customerName, itemsSummary, amountStr, specialNote],
+      fallbackText: opts.fallbackText,
+    });
+  }
+
+  /**
    * Yeni sipariş alındığında yöneticiye WhatsApp bildirimi gönderir (`pekefe_yonetici_siparis` şablonu + yedek).
    */
   public static async sendAdminNewOrderNotification(order: {

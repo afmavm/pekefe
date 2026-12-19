@@ -591,15 +591,26 @@ export const PATCH = withAuth<any>(
       }
 
       const customerPhone = existingOrder?.currentAccount?.phone || localUpdated?.phone;
-      if (isShipped && customerPhone && String(customerPhone).replace(/\D/g, "").length >= 10) {
-        WhatsAppNotificationService.sendCustomerCargoShipped({
-          to: customerPhone,
-          customerName: existingOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
-          orderId: existingOrder?.id || orderId,
-          carrierName: cargoName,
-          trackingNo: hasRealTracking ? rawTracking : undefined,
-          trackingUrl: detailLink,
-        }).catch(() => {});
+      if (customerPhone && String(customerPhone).replace(/\D/g, "").length >= 10) {
+        const customerFullName = existingOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz";
+        const targetOrderId = existingOrder?.id || orderId;
+        if (isDelivered) {
+          WhatsAppNotificationService.sendCustomerOrderDelivered({
+            to: customerPhone,
+            customerName: customerFullName,
+            orderId: targetOrderId,
+            siteUrl,
+          }).catch(() => {});
+        } else if (isShipped) {
+          WhatsAppNotificationService.sendCustomerCargoShipped({
+            to: customerPhone,
+            customerName: customerFullName,
+            orderId: targetOrderId,
+            carrierName: cargoName,
+            trackingNo: hasRealTracking ? rawTracking : undefined,
+            trackingUrl: detailLink,
+          }).catch(() => {});
+        }
       }
 
       return NextResponse.json(updatedOrder);

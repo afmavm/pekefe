@@ -117,6 +117,7 @@
   "/api/admin/analytics/visitors/route": "app/api/admin/analytics/visitors/route.js",
   "/api/admin/dashboard/route": "app/api/admin/dashboard/route.js",
   "/api/admin/email-history/route": "app/api/admin/email-history/route.js",
+  "/api/admin/email-settings/bulk-whatsapp/route": "app/api/admin/email-settings/bulk-whatsapp/route.js",
   "/api/admin/email-settings/route": "app/api/admin/email-settings/route.js",
   "/api/admin/email-settings/test-connection/route": "app/api/admin/email-settings/test-connection/route.js",
   "/api/admin/email-settings/test-whatsapp/route": "app/api/admin/email-settings/test-whatsapp/route.js",

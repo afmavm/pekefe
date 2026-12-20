@@ -10,6 +10,7 @@
         }
       ]
     },
+    "/api/admin/email-settings/bulk-whatsapp": {},
     "/api/admin/social-media/brand-bundle": {},
     "/api/admin/social-media/brand-docs": {},
     "/api/social-media/ai-visual": {},

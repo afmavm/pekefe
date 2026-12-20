@@ -2,6 +2,7 @@ import { prisma, withTimeout } from '@/lib/prisma';
 import { wrapPekefeEmail, PEKEFE_SITE_URL } from '@/lib/email-brand-layout';
 import { emailNotificationService } from '@/lib/email-notification-service';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
+import { getWhatsAppOptOutSet } from '@/lib/whatsapp-broadcast';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -665,38 +666,52 @@ export async function sendAbandonedCartReminder(
   }
 
   if (config.channels.whatsapp && cart.phone) {
-    const itemsSummary = cart.items.map((i) => `${i.name} (${i.quantity} adet)`).join(", ");
-    const specialNote = config.abandonedCartCouponCode
-      ? `${config.abandonedCartCouponCode} kodu (${config.abandonedCartDiscountText || "Sepette özel indirim"})`
-      : "Aynı gün kırılma korumalı özenli sevkiyat";
-    const waRes = await WhatsAppNotificationService.sendCustomerAbandonedCart({
-      to: cart.phone,
-      customerName: cart.customerName || "Değerli Müşterimiz",
-      itemsSummary,
-      amount: Number(cart.subtotal || 0),
-      specialNote,
-      fallbackText: whatsappText,
-    });
-    const isRealApiSend = Boolean(
-      waRes.success &&
-        waRes.provider &&
-        waRes.provider !== 'wame' &&
-        waRes.provider !== 'deep-link' &&
-        waRes.provider !== 'none'
-    );
-    whatsappOk = isRealApiSend;
-    logs.unshift({
-      id: `log-${Date.now()}-w`,
-      type: 'abandoned_cart',
-      channel: 'whatsapp',
-      recipient: cart.phone,
-      customerName: cart.customerName,
-      status: isRealApiSend ? 'sent' : 'skipped',
-      detail: isRealApiSend
-        ? `Otomatik gönderildi (${waRes.provider})`
-        : 'WhatsApp API bağlı değil — tablodaki yeşil WA butonu ile tek tıkla gönderebilirsiniz.',
-      createdAt: nowIso,
-    });
+    const cleanCartDigits = WhatsAppNotificationService.normalizeWhatsAppDigits(cart.phone);
+    if (cleanCartDigits && getWhatsAppOptOutSet().has(cleanCartDigits)) {
+      logs.unshift({
+        id: `log-${Date.now()}-w`,
+        type: 'abandoned_cart',
+        channel: 'whatsapp',
+        recipient: cart.phone,
+        customerName: cart.customerName,
+        status: 'skipped',
+        detail: 'Müşteri WhatsApp duyuru çıkış (opt-out) listesinde olduğu için gönderilmedi.',
+        createdAt: nowIso,
+      });
+    } else {
+      const itemsSummary = cart.items.map((i) => `${i.name} (${i.quantity} adet)`).join(", ");
+      const specialNote = config.abandonedCartCouponCode
+        ? `${config.abandonedCartCouponCode} kodu (${config.abandonedCartDiscountText || "Sepette özel indirim"})`
+        : "Aynı gün kırılma korumalı özenli sevkiyat";
+      const waRes = await WhatsAppNotificationService.sendCustomerAbandonedCart({
+        to: cart.phone,
+        customerName: cart.customerName || "Değerli Müşterimiz",
+        itemsSummary,
+        amount: Number(cart.subtotal || 0),
+        specialNote,
+        fallbackText: whatsappText,
+      });
+      const isRealApiSend = Boolean(
+        waRes.success &&
+          waRes.provider &&
+          waRes.provider !== 'wame' &&
+          waRes.provider !== 'deep-link' &&
+          waRes.provider !== 'none'
+      );
+      whatsappOk = isRealApiSend;
+      logs.unshift({
+        id: `log-${Date.now()}-w`,
+        type: 'abandoned_cart',
+        channel: 'whatsapp',
+        recipient: cart.phone,
+        customerName: cart.customerName,
+        status: isRealApiSend ? 'sent' : 'skipped',
+        detail: isRealApiSend
+          ? `Otomatik gönderildi (${waRes.provider})`
+          : 'WhatsApp API bağlı değil — tablodaki yeşil WA butonu ile tek tıkla gönderebilirsiniz.',
+        createdAt: nowIso,
+      });
+    }
   }
 
   const sent = emailOk || whatsappOk;

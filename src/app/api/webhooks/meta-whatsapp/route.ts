@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getLiveEnv } from "@/lib/env-helper";
 import { WhatsAppNotificationService } from "@/lib/whatsapp-service";
+import { addWhatsAppOptOut, isWhatsAppOptOutCommand } from "@/lib/whatsapp-broadcast";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -145,6 +146,23 @@ export async function POST(request: NextRequest) {
             console.log(
               `[MetaWhatsAppWebhook] Gelen mesaj (${fromDigits}, phone_number_id: ${phoneNumId || "-"}): ${preview.slice(0, 120)}`
             );
+
+            if (fromDigits !== adminDigits && isWhatsAppOptOutCommand(preview)) {
+              addWhatsAppOptOut(fromDigits, `Müşteri yanıtı: ${preview}`);
+              if (token && phoneNumId) {
+                await WhatsAppNotificationService.sendMetaPayload(token, phoneNumId, {
+                  messaging_product: "whatsapp",
+                  recipient_type: "individual",
+                  to: fromDigits,
+                  type: "text",
+                  text: {
+                    preview_url: false,
+                    body: "Talebiniz kaydedilmiştir. Bundan böyle bu hattan kampanya/duyuru mesajı almayacaksınız. Sipariş desteği için +90 537 440 85 70 üzerinden bize ulaşabilirsiniz.",
+                  },
+                }).catch(() => {});
+              }
+              continue;
+            }
 
             if (!token || !phoneNumId) continue;
 

@@ -1266,6 +1266,12 @@
       "namedRegex": "^/api/admin/email\\-settings(?:/)?$"
     },
     {
+      "page": "/api/admin/email-settings/bulk-whatsapp",
+      "regex": "^/api/admin/email\\-settings/bulk\\-whatsapp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/email\\-settings/bulk\\-whatsapp(?:/)?$"
+    },
+    {
       "page": "/api/admin/email-settings/test-connection",
       "regex": "^/api/admin/email\\-settings/test\\-connection(?:/)?$",
       "routeKeys": {},

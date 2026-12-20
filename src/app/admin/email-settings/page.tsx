@@ -4,9 +4,10 @@ import { useState, useEffect } from "react";
 import { 
   Mail, Settings, Save, Send, ShieldCheck, ShieldAlert,
   Info, Server, Key, User, RefreshCw, Copy, Check,
-  Sliders, Eye, EyeOff, MessageSquare, Phone, Terminal, Bell
+  Sliders, Eye, EyeOff, MessageSquare, Phone, Terminal, Bell, Megaphone
 } from "lucide-react";
 import { toast } from "sonner";
+import WhatsAppBulkTab from "@/components/admin/WhatsAppBulkTab";
 
 interface SettingsForm {
   // SMTP
@@ -40,7 +41,7 @@ interface SavedSecretFlags {
 }
 
 export default function EmailSettingsPage() {
-  const [activeTab, setActiveTab] = useState<"email" | "whatsapp">("email");
+  const [activeTab, setActiveTab] = useState<"email" | "whatsapp" | "bulk">("email");
   const [form, setForm] = useState<SettingsForm>({
     smtpHost: "smtp.gmail.com",
     smtpPort: "587",
@@ -345,10 +346,19 @@ export default function EmailSettingsPage() {
           >
             <MessageSquare className="w-4 h-4" /> WhatsApp API
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("bulk")}
+            className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${activeTab === "bulk" ? "bg-white text-[#b45309] shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+          >
+            <Megaphone className="w-4 h-4" /> Toplu WhatsApp Duyuru
+          </button>
         </div>
       </div>
 
-      {loading ? (
+      {activeTab === "bulk" ? (
+        <WhatsAppBulkTab />
+      ) : loading ? (
         <div className="bg-white border border-slate-200 rounded-2xl p-20 flex flex-col items-center justify-center shadow-sm">
           <RefreshCw className="w-8 h-8 text-[#b45309] animate-spin" />
           <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-3">Entegrasyon ayarları yükleniyor...</p>

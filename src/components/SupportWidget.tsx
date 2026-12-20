@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { MessageCircle, X, Bot, ArrowLeft } from "lucide-react";
-import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
+import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS, formatWhatsAppUrl } from "@/utils/settingsStorage";
 import { SupportMenuTab } from "./support/SupportMenuTab";
 import { SupportChatTab } from "./support/SupportChatTab";
 import { SupportTicketModal } from "./support/SupportTicketModal";
@@ -52,20 +52,7 @@ export default function SupportWidget() {
 
   const getWhatsAppLink = () => {
     if (customWhatsappUrl) return customWhatsappUrl;
-    const rawNumber = String(settings.whatsapp || settings.phone || "905374408570").trim();
-    if (rawNumber.startsWith("http://") || rawNumber.startsWith("https://")) {
-      return rawNumber;
-    }
-    if (rawNumber.startsWith("wa.me")) {
-      return `https://${rawNumber}`;
-    }
-    let digits = rawNumber.replace(/\D/g, "");
-    if (digits.startsWith("0") && digits.length === 11) {
-      digits = `90${digits.slice(1)}`;
-    } else if (digits.length === 10) {
-      digits = `90${digits}`;
-    }
-    return `https://wa.me/${digits || "905374408570"}`;
+    return formatWhatsAppUrl(settings.whatsapp || settings.phone);
   };
 
   const handleLiveChat = () => {
@@ -74,10 +61,10 @@ export default function SupportWidget() {
 
   return (
     <>
-      <div className="fixed bottom-[88px] right-3 lg:bottom-8 lg:right-8 z-40 flex flex-col items-end">
+      <div className="fixed bottom-[84px] right-3 md:bottom-8 md:right-8 z-40 flex flex-col items-end">
         {/* Floating Menu / Chatbot Window */}
         <div
-          className={`absolute bottom-16 lg:bottom-20 right-0 w-[calc(100vw-24px)] max-w-[360px] sm:w-[380px] bg-surface-container-lowest/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-outline-variant/20 transition-all duration-300 origin-bottom-right overflow-hidden flex flex-col ${
+          className={`absolute bottom-14 md:bottom-20 right-0 w-[calc(100vw-24px)] max-w-[360px] sm:w-[380px] bg-surface-container-lowest/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-outline-variant/20 transition-all duration-300 origin-bottom-right overflow-hidden flex flex-col ${
             isOpen ? "scale-100 opacity-100 pointer-events-auto" : "scale-0 opacity-0 pointer-events-none"
           }`}
           style={{ maxHeight: "540px" }}

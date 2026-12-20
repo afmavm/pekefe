@@ -14,7 +14,7 @@ export default function ShopClientLayout({ children }) {
   return (
     <CMSProvider>
       <MaintenanceGuard>
-        <div className="min-h-screen flex flex-col bg-surface text-on-surface overflow-x-clip pb-20 md:pb-0">
+        <div className="min-h-screen flex flex-col bg-surface text-on-surface overflow-x-clip pb-28 md:pb-0">
           <TopAnnouncementBar />
           <Header />
           <main className="flex-1">{children}</main>

@@ -4,7 +4,14 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Toast } from "@/components/ui/Toast";
-import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
+import {
+  getSettings,
+  fetchLiveSettings,
+  DEFAULT_SETTINGS,
+  formatWhatsAppUrl,
+  formatStoreAddress,
+  formatMapsLink,
+} from "@/utils/settingsStorage";
 
 export default function Iletisim() {
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "success" });
@@ -94,25 +101,25 @@ export default function Iletisim() {
       </section>
 
       {/* Contact Info & Form Grid */}
-      <section className="pb-section-gap max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+      <section className="pb-28 md:pb-section-gap max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
           {/* Left Column: Contact Info */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="bg-surface-container-lowest p-8 rounded-xl premium-shadow space-y-8 border border-outline-variant/10">
+          <div className="lg:col-span-5 space-y-8 min-w-0">
+            <div className="bg-surface-container-lowest p-6 sm:p-8 rounded-xl premium-shadow space-y-8 border border-outline-variant/10">
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="bg-secondary-fixed text-secondary p-3 rounded-lg flex items-center justify-center">
-                    <span className="material-symbols-outlined">location_on</span>
+                  <div className="bg-secondary-fixed text-secondary p-3 rounded-lg flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined" aria-hidden="true">location_on</span>
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-label-md text-primary uppercase mb-1">Adres</h3>
                     <a
-                      href={settings.mapsLink}
+                      href={formatMapsLink(settings.mapsLink)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-body-md text-on-surface hover:text-primary transition-colors whitespace-pre-line"
+                      className="font-body-md text-on-surface hover:text-primary transition-colors whitespace-pre-line break-words block"
                     >
-                      {settings.address}
+                      {formatStoreAddress(settings.address)}
                     </a>
                   </div>
                 </div>
@@ -144,7 +151,7 @@ export default function Iletisim() {
                 <div className="flex flex-wrap gap-3 items-center">
                   {/* Instagram */}
                   <a
-                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-primary] hover:text-white hover:bg-gradient-to-br hover:from-[#833ab4] hover:via-[#fd1d1d] hover:to-[#fcb045] hover:border-transparent hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
+                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-primary hover:text-white hover:bg-gradient-to-br hover:from-[#833ab4] hover:via-[#fd1d1d] hover:to-[#fcb045] hover:border-transparent hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
                     href={settings.instagram || "https://www.instagram.com/pekefe.ispir"}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -160,8 +167,8 @@ export default function Iletisim() {
 
                   {/* WhatsApp Direct Line */}
                   <a
-                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-primary] hover:text-white hover:bg-[#25D366] hover:border-[#25D366] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
-                    href={settings.whatsapp || "https://wa.me/905374408570"}
+                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-primary hover:text-white hover:bg-[#25D366] hover:border-[#25D366] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
+                    href={formatWhatsAppUrl(settings.whatsapp || settings.phone)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => {

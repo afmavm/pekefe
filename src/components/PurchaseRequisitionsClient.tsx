@@ -275,7 +275,7 @@ export function PurchaseRequisitionsClient() {
           </button>
 
           <Link
-            href="/muhasebe/purchase-requisitions/new"
+            href="/admin/muhasebe/purchase-requisitions/new"
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition shadow-md flex items-center gap-1 hover:scale-[1.02]"
           >
             <Plus className="w-4 h-4" /> Yeni Talep Oluştur

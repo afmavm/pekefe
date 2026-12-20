@@ -33,22 +33,23 @@ export function Toast({
   };
 
   return (
-    <div className="fixed top-20 inset-x-4 md:inset-x-auto md:top-auto md:bottom-6 md:right-6 z-[60] animate-slide-in-right">
+    <div className="fixed bottom-[86px] inset-x-4 md:inset-x-auto md:bottom-6 md:right-6 z-[60] animate-slide-in-right pointer-events-none">
       <div
-        className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-xl font-body-md text-xs font-semibold ${bgClasses[type]}`}
+        className={`pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-xl font-body-md text-xs font-semibold ${bgClasses[type]}`}
         role="status"
         aria-live="polite"
       >
-        <span className="material-symbols-outlined text-[18px]">
+        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
           {iconNames[type]}
         </span>
         <span className="flex-1">{message}</span>
         <button
+          type="button"
           onClick={onClose}
           className="hover:opacity-80 ml-2 cursor-pointer flex items-center justify-center"
           aria-label="Bildirimi Kapat"
         >
-          <span className="material-symbols-outlined text-[16px]">close</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">close</span>
         </button>
       </div>
     </div>

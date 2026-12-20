@@ -517,11 +517,12 @@ export default function HomeClient({ initialProducts = [] }) {
                   }}
                   className={`group shrink-0 snap-start relative overflow-hidden inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-all duration-300 cursor-pointer ${
                     isAct
-                      ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-[0_6px_16px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
+                      ? "bg-[#7A1422] text-white border-[#610000] shadow-[0_6px_16px_rgba(97,0,0,0.20)] -translate-y-0.5 is-active"
                       : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20 hover:border-[#610000]/45 hover:text-[#610000] hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(97,0,0,0.03)]"
                   }`}
+                  style={isAct ? { backgroundImage: "linear-gradient(to right, #7A1422, #560712)", color: "#ffffff" } : undefined}
                 >
-                  <span className="pekefe-medallion-sheen" />
+                  <span className="pekefe-medallion-sheen pointer-events-none" aria-hidden="true" />
                   <span
                     className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
                       isAct ? "bg-white/15" : "bg-[#FAF2E6]"

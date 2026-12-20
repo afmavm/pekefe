@@ -61,7 +61,7 @@ export default function HarvestClubClient() {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/harvest-reservations", {
+      const res = await fetch("/api/harvest/pre-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

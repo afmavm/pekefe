@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
+import {
+  getSettings,
+  fetchLiveSettings,
+  DEFAULT_SETTINGS,
+  formatWhatsAppUrl,
+  formatStoreAddress,
+  formatMapsLink,
+} from "@/utils/settingsStorage";
 
 export default function Footer() {
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -36,12 +43,9 @@ export default function Footer() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const cleanAddress = String(settings.address || "Çamlıca Mahallesi, İspir / Erzurum")
-    .replace(/\bNo\s*:\s*0+\b/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-  const cleanMapsLink = String(settings.mapsLink || "https://maps.google.com/?q=Çamlıca+Mahallesi+İspir+Erzurum")
-    .replace(/No(?:%3A|:)(?:%20|\s)*0+(?:%20|\s)*/gi, "");
+  const cleanAddress = formatStoreAddress(settings.address);
+  const cleanMapsLink = formatMapsLink(settings.mapsLink);
+  const whatsappHref = formatWhatsAppUrl(settings.whatsapp || settings.phone);
 
   return (
     <footer className="bg-surface-container-lowest border-t border-outline-variant mt-auto" aria-label="Site Alt Bilgisi">
@@ -78,45 +82,26 @@ export default function Footer() {
               </a>
 
               {/* WhatsApp Direct Line */}
-              {(() => {
-                const rawWa = String(settings.whatsapp || "905441494851").trim();
-                let waUrl = "https://wa.me/905441494851";
-                if (rawWa.startsWith("http://") || rawWa.startsWith("https://")) {
-                  waUrl = rawWa;
-                } else if (rawWa.startsWith("wa.me")) {
-                  waUrl = `https://${rawWa}`;
-                } else {
-                  let digits = rawWa.replace(/\D/g, "");
-                  if (digits.startsWith("0") && digits.length === 11) {
-                    digits = `90${digits.slice(1)}`;
-                  } else if (digits.length === 10) {
-                    digits = `90${digits}`;
+              <a
+                className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-[#6b1d2f] hover:text-white hover:bg-[#25D366] hover:border-[#25D366] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(
+                      new CustomEvent("pekefe:open-whatsapp", { detail: { whatsappUrl: whatsappHref } })
+                    );
                   }
-                  if (digits) waUrl = `https://wa.me/${digits}`;
-                }
-                return (
-                  <a
-                    className="w-10 h-10 rounded-xl bg-white border border-outline-variant/40 shadow-sm flex items-center justify-center text-[#6b1d2f] hover:text-white hover:bg-[#25D366] hover:border-[#25D366] hover:shadow-md hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (typeof window !== "undefined") {
-                        window.dispatchEvent(
-                          new CustomEvent("pekefe:open-whatsapp", { detail: { whatsappUrl: waUrl } })
-                        );
-                      }
-                    }}
-                    aria-label="Pekefe WhatsApp Canlı Destek"
-                    title="WhatsApp Canlı İletişim"
-                  >
-                    <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.762.459 3.481 1.332 5.001L2 22l5.127-1.343c1.472.804 3.136 1.227 4.881 1.227h.004c5.506 0 9.99-4.478 9.99-9.985 0-2.667-1.039-5.176-2.928-7.064C17.186 3.041 14.677 2 12.012 2zm5.82 14.153c-.247.697-1.43 1.328-1.974 1.411-.504.077-1.161.115-3.32-.777-2.76-1.141-4.54-3.957-4.677-4.14-.136-.183-1.116-1.485-1.116-2.833 0-1.348.705-2.01.956-2.28.247-.27.538-.338.718-.338.18 0 .359.004.516.012.167.008.391-.063.612.467.225.539.764 1.86.832 1.997.067.137.112.298.022.476-.09.178-.135.29-.27.447-.135.158-.283.353-.404.474-.135.135-.276.282-.119.551.157.27.697 1.15 1.498 1.863 1.03 0.918 1.898 1.203 2.168 1.338.27.135.427.112.585-.067.157-.18.674-.787.854-1.056.18-.27.359-.225.606-.135.247.09 1.571.741 1.841.876.27.135.449.202.516.315.067.113.067.653-.18 1.35z"/>
-                    </svg>
-                  </a>
-                );
-              })()}
+                }}
+                aria-label="Pekefe WhatsApp Canlı Destek"
+                title="WhatsApp Canlı İletişim"
+              >
+                <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.762.459 3.481 1.332 5.001L2 22l5.127-1.343c1.472.804 3.136 1.227 4.881 1.227h.004c5.506 0 9.99-4.478 9.99-9.985 0-2.667-1.039-5.176-2.928-7.064C17.186 3.041 14.677 2 12.012 2zm5.82 14.153c-.247.697-1.43 1.328-1.974 1.411-.504.077-1.161.115-3.32-.777-2.76-1.141-4.54-3.957-4.677-4.14-.136-.183-1.116-1.485-1.116-2.833 0-1.348.705-2.01.956-2.28.247-.27.538-.338.718-.338.18 0 .359.004.516.012.167.008.391-.063.612.467.225.539.764 1.86.832 1.997.067.137.112.298.022.476-.09.178-.135.29-.27.447-.135.158-.283.353-.404.474-.135.135-.276.282-.119.551.157.27.697 1.15 1.498 1.863 1.03 0.918 1.898 1.203 2.168 1.338.27.135.427.112.585-.067.157-.18.674-.787.854-1.056.18-.27.359-.225.606-.135.247.09 1.571.741 1.841.876.27.135.449.202.516.315.067.113.067.653-.18 1.35z"/>
+                </svg>
+              </a>
 
               {/* Facebook */}
               <a
@@ -258,13 +243,13 @@ export default function Footer() {
                 {settings.phone || "0537 440 85 70"}
               </a>
             </li>
-            <li className="flex gap-3 text-on-surface-variant items-start">
+            <li className="flex gap-3 text-on-surface-variant items-start min-w-0">
               <span className="material-symbols-outlined text-primary text-lg shrink-0 mt-0.5" aria-hidden="true">location_on</span>
               <a
                 href={cleanMapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-primary transition-colors whitespace-pre-line"
+                className="hover:text-primary transition-colors whitespace-pre-line break-words min-w-0"
               >
                 {cleanAddress}
               </a>
@@ -300,8 +285,8 @@ export default function Footer() {
           </div>
 
           {/* SSL Protection Badge */}
-          <div className="flex items-center gap-1.5 text-xs text-on-surface-variant/70 border-l border-outline-variant/60 pl-4 sm:pl-5">
-            <span className="material-symbols-outlined text-base md:text-[18px] text-[#00A86B]" style={{ fontVariationSettings: "'FILL' 1" }}>
+          <div className="flex items-center gap-1.5 text-xs text-on-surface-variant/70 sm:border-l border-outline-variant/60 sm:pl-5">
+            <span aria-hidden="true" className="material-symbols-outlined text-base md:text-[18px] text-[#00A86B]" style={{ fontVariationSettings: "'FILL' 1" }}>
               verified_user
             </span>
             <span className="font-bold text-[9px] sm:text-[10px] tracking-wider uppercase">256-Bit SSL Güvenli Altyapı</span>
@@ -309,15 +294,16 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Back to top button — Mobilde SupportWidget ustunde net boslukla */}
+      {/* Back to top button — Mobilde sol altta, masaüstünde sağda SupportWidget üstünde */}
       <button
+        type="button"
         onClick={scrollToTop}
-        className={`fixed bottom-[168px] right-4 lg:bottom-28 lg:right-9 bg-primary text-on-primary w-10 h-10 lg:w-14 lg:h-14 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
+        className={`fixed bottom-[84px] left-3 md:left-auto md:bottom-28 md:right-9 bg-primary text-on-primary w-10 h-10 md:w-14 md:h-14 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
           showBackToTop ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-90 pointer-events-none"
         }`}
         aria-label="Yukarı Git"
       >
-        <span className="material-symbols-outlined text-lg lg:text-2xl">arrow_upward</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-lg md:text-2xl">arrow_upward</span>
       </button>
     </footer>
   );

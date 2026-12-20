@@ -15,6 +15,38 @@ export const DEFAULT_SETTINGS = {
   youtube: "https://www.youtube.com/@pekefeispir",
 };
 
+/** Normalizes any phone number, wa.me path, or URL into a valid https://wa.me/... link. */
+export function formatWhatsAppUrl(rawValue, fallbackDigits = "905374408570") {
+  const raw = String(rawValue || "").trim();
+  if (!raw) return `https://wa.me/${fallbackDigits}`;
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  if (raw.startsWith("wa.me/")) return `https://${raw}`;
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("0") && digits.length === 11) {
+    digits = `90${digits.slice(1)}`;
+  } else if (digits.length === 10 && digits.startsWith("5")) {
+    digits = `90${digits}`;
+  }
+  return `https://wa.me/${digits || fallbackDigits}`;
+}
+
+/** Strips No:00 placeholders and unbroken underscore/dash divider lines from CMS addresses. */
+export function formatStoreAddress(rawAddress) {
+  return String(rawAddress || "Çamlıca Mahallesi, İspir / Erzurum")
+    .replace(/\bNo\s*:\s*0+\b/gi, "")
+    .replace(/[_—-]{4,}/g, "\n")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s{2,}/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Normalizes CMS Google Maps URLs by removing No:00 placeholders. */
+export function formatMapsLink(rawLink) {
+  return String(rawLink || DEFAULT_SETTINGS.mapsLink)
+    .replace(/No(?:%3A|:)(?:%20|\s)*0+(?:%20|\s)*/gi, "");
+}
+
 export function getSettings() {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;
   try {

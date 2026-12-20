@@ -613,7 +613,7 @@ export default function Header() {
                   </div>
                 ) : (
                   <span className="relative z-10 w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[#610000] text-xl">person</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[#610000] text-xl">person</span>
                   </span>
                 )}
               </button>

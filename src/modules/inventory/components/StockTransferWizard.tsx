@@ -37,8 +37,6 @@ export default function StockTransferWizard({
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (!isOpen) return null;
-
   // Filter products by search
   const filteredProducts = useMemo(() => {
     return products.filter(
@@ -75,6 +73,8 @@ export default function StockTransferWizard({
     );
     return loc ? loc.stock : 0;
   }, [selectedProductId, fromWarehouseId, stockLocations]);
+
+  if (!isOpen) return null;
 
   // Reset form
   const handleReset = () => {

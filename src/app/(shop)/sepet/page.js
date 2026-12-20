@@ -437,7 +437,7 @@ export default function Sepet() {
                       </span>
                     )}
 
-                    <h3 className="font-display-lg text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug truncate">
+                    <h3 className="font-display-lg text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
                       {item.name}
                     </h3>
 
@@ -460,9 +460,10 @@ export default function Sepet() {
                       type="button"
                       onClick={() => updateQuantity(item.id, -1)}
                       className="w-7 h-7 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
+                      aria-label={`${item.name} adetini azalt`}
                       title="Adet Azalt"
                     >
-                      <span className="material-symbols-outlined text-base font-bold">remove</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-base font-bold">remove</span>
                     </button>
 
                     <span className="font-mono font-black text-sm sm:text-base min-w-[28px] text-center text-slate-900 dark:text-white">
@@ -473,9 +474,10 @@ export default function Sepet() {
                       type="button"
                       onClick={() => updateQuantity(item.id, 1)}
                       className="w-7 h-7 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
+                      aria-label={`${item.name} adetini artır`}
                       title="Adet Artır"
                     >
-                      <span className="material-symbols-outlined text-base font-bold">add</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-base font-bold">add</span>
                     </button>
                   </div>
 
@@ -496,9 +498,10 @@ export default function Sepet() {
                     type="button"
                     onClick={() => removeItem(item.id)}
                     className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl transition-all cursor-pointer"
+                    aria-label={`${item.name} ürününü sepetten çıkar`}
                     title="Ürünü Sepetten Kaldır"
                   >
-                    <span className="material-symbols-outlined text-xl">delete</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl">delete</span>
                   </button>
                 </div>
               </div>

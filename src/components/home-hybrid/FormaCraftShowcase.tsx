@@ -4,7 +4,6 @@ import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ShoppingBag, ShieldCheck, Sun, Award, Droplets } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
 
 interface FormaCraftShowcaseProps {
@@ -12,39 +11,15 @@ interface FormaCraftShowcaseProps {
   onQuickAdd: (product: any) => void;
 }
 
-const ANATOMY_CALLOUTS = [
-  {
-    id: "hasavan",
-    title: "Hasavan Keten Bez",
-    desc: "Olgun beyaz dutlar 4 kişinin gerdiği keten beze toprağa değmeden toplanır.",
-    position: "lg:top-6 lg:left-0 lg:text-right",
-    icon: ShieldCheck,
-  },
-  {
-    id: "gunes",
-    title: "Yüksek Ateşsiz Yoğunlaşma",
-    desc: "Dut şırası ateşte yakılmaz; İspir yaylasının nemsiz güneşiyle olgunlaşır.",
-    position: "lg:top-6 lg:right-0 lg:text-left",
-    icon: Sun,
-  },
-  {
-    id: "saf",
-    title: "0 g İlave Şeker & Katkı",
-    desc: "Kavanozda yalnızca beyaz dutun kendi öz meyve aroması ve kehribar rengi vardır.",
-    position: "lg:bottom-6 lg:left-0 lg:text-right",
-    icon: Droplets,
-  },
-  {
-    id: "standart",
-    title: "TKDK & AB Hijyen Standardı",
-    desc: "2014'ten bu yana İlhan Efe mirası, modern kapalı dolum tesisinde izlenebilir seri.",
-    position: "lg:bottom-6 lg:right-0 lg:text-left",
-    icon: Award,
-  },
+const MOBILE_ANATOMY = [
+  { title: "Hasavan Keten Bez", text: "Olgun dutlar toprağa değmeden bez üzerinde toplanır." },
+  { title: "Güneşle Yoğunlaşma", text: "Dut şırası yüksek ateşte yakılmadan güneşte olgunlaşır." },
+  { title: "0 g İlave Şeker", text: "Yalnızca meyvenin kendi doğal şekeri ve kehribar rengi." },
+  { title: "Yerli İspir Cevizi", text: "Köme ve tahinli pekmez ritüelinin doğal eşlikçisi." },
 ];
 
 export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseProps) {
-  const flagshipProduct = useMemo(() => {
+  const flagship = useMemo(() => {
     return (
       products.find((p) => {
         const n = String(p?.name || "").toLocaleLowerCase("tr-TR");
@@ -55,281 +30,285 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
     );
   }, [products]);
 
-  const flagshipHref = flagshipProduct
-    ? `/urun/${flagshipProduct.slug || slugifyTr(flagshipProduct.name) || flagshipProduct.id}`
+  const flagshipHref = flagship
+    ? `/urun/${flagship.slug || slugifyTr(flagship.name) || flagship.id}`
     : "/kategoriler";
 
   return (
-    <div className="w-full overflow-hidden">
-      {/* ─── BLOCK 1: CREAM EDITORIAL SPLIT (FORMA Section 1) ─── */}
-      <section className="bg-[#F2EBDD] text-[#493326] py-16 md:py-24 px-margin-mobile md:px-margin-desktop border-b border-[#8B5E3C]/15">
-        <div className="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+    <div id="zanaat" className="w-full overflow-hidden">
+      {/* ─── FORMA SECTION 1: CREAM EDITORIAL SPLIT (#F2EDE3) ─── */}
+      <section className="bg-[#F2EDE3] text-[#1D1A16] py-20 md:py-28 px-6 md:px-14">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left: High-Contrast Serif Headline + Minimal Subcopy + 1px Outlined Pill */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-6 space-y-5"
           >
-            <span className="inline-block text-xs font-extrabold uppercase tracking-[0.22em] text-[#8E531A]">
-              Bölüm 01 · İspir&apos;den Gelen Zanaat
-            </span>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-tight text-[#493326]">
-              Gelenek aceleye gelmez.
+            <h2
+              className="font-display font-bold tracking-[-0.03em] leading-[0.98] text-[#1D1A16]"
+              style={{ fontSize: "clamp(2.5rem, 5vw, 4.25rem)" }}
+            >
+              Gelenek burada
+              <br />
+              başlar.
             </h2>
-            <p className="text-base sm:text-lg text-[#493326]/80 max-w-lg leading-relaxed">
-              Emekli öğretmen <strong>İlhan Efe</strong>&apos;nin İspir topraklarındaki mirasından
-              bugüne; her hasatta yalnızca olgun beyaz dutlar, sabır ve güneş.
+
+            <p className="text-sm sm:text-base text-[#1D1A16]/70 max-w-sm leading-relaxed">
+              İspir güneşiyle yoğunlaşan beyaz dut. Aceleye yer yok.
             </p>
-            <div className="pt-2 flex flex-wrap gap-3">
+
+            <div className="pt-2">
               <Link
                 href="/hikayemiz"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#493326]/40 text-sm font-bold text-[#493326] hover:bg-[#493326] hover:text-[#F2EBDD] transition-all cursor-pointer"
+                className="inline-flex items-center px-5 py-2.5 rounded-full border border-[#1D1A16]/65 text-xs font-medium text-[#1D1A16] hover:bg-[#1D1A16] hover:text-[#F2EDE3] transition-colors cursor-pointer"
               >
-                <span>Zanaatımızı Keşfet</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/tesisimiz"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-[#6b1d2f] hover:underline cursor-pointer"
-              >
-                Üretim Tesisimiz
+                Zanaatımızı keşfet
               </Link>
             </div>
           </motion.div>
 
+          {/* Right: Borderless Levitating Subject + Soft Ambient Oval Shadow */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.65 }}
-            className="lg:col-span-6 flex justify-center lg:justify-end"
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-6 flex flex-col items-center justify-center relative"
           >
-            <div className="relative w-full max-w-lg">
-              <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden shadow-[0_28px_60px_-15px_rgba(73,51,38,0.28)] border border-[#493326]/10">
-                <Image
-                  src="/ispir-dut-hasadi.png"
-                  alt="İspir dut bahçelerinden hasat"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 520px"
-                  className="object-cover"
-                />
-              </div>
-              {/* Secondary overlapping founder portrait badge */}
-              <div className="hidden sm:block absolute -bottom-6 -left-6 w-36 h-36 rounded-2xl overflow-hidden shadow-2xl border-4 border-[#F2EBDD]">
-                <Image
-                  src="/ilhan-efe-baba.jpg"
-                  alt="İlhan Efe"
-                  fill
-                  sizes="144px"
-                  className="object-cover object-top"
-                />
-              </div>
-            </div>
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              className="relative w-56 h-72 sm:w-68 sm:h-88 md:w-72 md:h-96"
+              style={{ filter: "drop-shadow(0 18px 24px rgba(29,26,22,0.16))" }}
+            >
+              <Image
+                src="/cutouts/pekmez-jar.png"
+                alt="PEKEFE İspir Dut Gün Pekmezi"
+                fill
+                sizes="300px"
+                className="object-contain"
+              />
+            </motion.div>
+
+            {/* Diffused studio contact shadow beneath floating jar */}
+            <div
+              aria-hidden="true"
+              className="mt-2 w-44 sm:w-52 h-5 rounded-full bg-[#1D1A16]/20 blur-md"
+            />
           </motion.div>
         </div>
+
+        {/* FORMA centered 3 subtle pagination dots */}
+        <div aria-hidden="true" className="mt-14 flex items-center justify-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#1D1A16]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#1D1A16]/25" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#1D1A16]/25" />
+        </div>
       </section>
 
-      {/* ─── BLOCK 2: FULL-BLEED BURGUNDY/TERRACOTTA ANATOMY (FORMA Section 2) ─── */}
-      <section className="relative bg-gradient-to-b from-[#6B1D2F] via-[#7A1422] to-[#560C18] text-[#F2EBDD] py-20 md:py-28 px-margin-mobile md:px-margin-desktop">
-        <div className="max-w-container-max mx-auto space-y-14">
-          <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#FED488]">
-              Bölüm 02 · Saf Anatomi
+      {/* ─── FORMA SECTION 2: TERRACOTTA OVERHEAD INGREDIENT ANATOMY (#9F3524) ─── */}
+      <section className="relative bg-[#9F3524] text-[#F4EFE2] py-20 md:py-28 px-6 md:px-14">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center space-y-2.5 max-w-xl mx-auto mb-12 md:mb-16">
+            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-[#F4EFE2]/70">
+              BÖLÜM İKİ
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight text-white">
-              İçinde ne varsa sadece o.
+            <h2
+              className="font-display font-bold tracking-[-0.025em] leading-[1.02] text-white"
+              style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.6rem)" }}
+            >
+              İyiliğinden gelir.
             </h2>
-            <p className="text-sm sm:text-base text-[#F2EBDD]/85 leading-relaxed">
-              İspir beyaz dutu. Keten hasavan hasadı. Dağ güneşi. Katkı, glikoz şurubu veya
-              kıvam artırıcı yok.
+            <p className="text-xs sm:text-sm text-[#F4EFE2]/80">
+              İspir beyaz dutu. Keten hasavan bezi. Taş baskı tahin.
             </p>
           </div>
 
-          {/* Centered Hero Medallion + Radial Leader Lines */}
-          <div className="relative max-w-5xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
-              {/* Desktop Left Callouts */}
-              <div className="hidden lg:flex lg:col-span-4 flex-col justify-between gap-14">
-                {ANATOMY_CALLOUTS.filter((_, i) => i % 2 === 0).map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.id} className="text-right space-y-1.5 relative pr-6">
-                      <div className="inline-flex items-center justify-end gap-2 text-[#FED488] font-bold text-sm">
-                        <span>{item.title}</span>
-                        <Icon className="w-4 h-4 shrink-0" />
-                      </div>
-                      <p className="text-xs text-[#F2EBDD]/80 leading-relaxed">{item.desc}</p>
-                      <span
-                        aria-hidden="true"
-                        className="hidden xl:block absolute top-3 -right-6 w-10 h-[1px] bg-[#FED488]/45"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+          {/* Center Overhead Bowl Cutout + 45° Hairline Leader Lines (Desktop) */}
+          <div className="relative max-w-5xl mx-auto min-h-[340px] md:min-h-[460px] flex items-center justify-center">
+            {/* Floating detached mulberry accent (left, below label) */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ y: [0, -8, 0], rotate: [-12, -8, -12] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="hidden md:block absolute top-28 left-2 lg:top-32 lg:left-10 w-24 h-20 pointer-events-none"
+              style={{ filter: "drop-shadow(0 16px 20px rgba(0,0,0,0.3))" }}
+            >
+              <Image src="/cutouts/prop-mulberries.png" alt="" fill sizes="96px" className="object-contain" />
+            </motion.div>
 
-              {/* Center Spotlight Image */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.65 }}
-                className="lg:col-span-4 flex justify-center"
-              >
-                <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full p-2 bg-gradient-to-br from-[#FED488]/45 via-[#C58B32]/20 to-transparent shadow-[0_32px_70px_rgba(0,0,0,0.45)]">
-                  <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-[#FED488]/40 bg-white">
-                    <Image
-                      src="/pekefe-dut-pekmezi-kavanoz-tr.jpg"
-                      alt="PEKEFE Geleneksel İspir Dut Gün Pekmezi"
-                      fill
-                      sizes="320px"
-                      className="object-cover"
-                    />
-                  </div>
-                </div>
-              </motion.div>
+            {/* Floating detached walnut accent (right, symmetrically below top-right label) */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ y: [0, 9, 0], rotate: [16, 20, 16] }}
+              transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+              className="hidden md:block absolute top-28 right-2 lg:top-32 lg:right-10 w-24 h-20 pointer-events-none"
+              style={{ filter: "drop-shadow(0 16px 20px rgba(0,0,0,0.3))" }}
+            >
+              <Image src="/cutouts/prop-walnuts.png" alt="" fill sizes="96px" className="object-contain" />
+            </motion.div>
 
-              {/* Desktop Right Callouts */}
-              <div className="hidden lg:flex lg:col-span-4 flex-col justify-between gap-14">
-                {ANATOMY_CALLOUTS.filter((_, i) => i % 2 === 1).map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.id} className="text-left space-y-1.5 relative pl-6">
-                      <div className="inline-flex items-center gap-2 text-[#FED488] font-bold text-sm">
-                        <Icon className="w-4 h-4 shrink-0" />
-                        <span>{item.title}</span>
-                      </div>
-                      <p className="text-xs text-[#F2EBDD]/80 leading-relaxed">{item.desc}</p>
-                      <span
-                        aria-hidden="true"
-                        className="hidden xl:block absolute top-3 -left-6 w-10 h-[1px] bg-[#FED488]/45"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+            {/* Hairline SVG Leader Lines Overlay (lg+) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1000 460"
+              className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-20"
+              fill="none"
+            >
+              {/* Top-left leader */}
+              <circle cx="385" cy="145" r="3.5" fill="#F4EFE2" />
+              <polyline points="385,145 310,92 175,92" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.72" />
+              {/* Bottom-left leader */}
+              <circle cx="365" cy="275" r="3.5" fill="#F4EFE2" />
+              <polyline points="365,275 295,355 160,355" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.72" />
+              {/* Top-right leader */}
+              <circle cx="615" cy="145" r="3.5" fill="#F4EFE2" />
+              <polyline points="615,145 695,92 835,92" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.72" />
+              {/* Bottom-right leader (pointing to mulberries/walnuts on rim) */}
+              <circle cx="645" cy="310" r="3.5" fill="#F4EFE2" />
+              <polyline points="645,310 720,365 855,365" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.72" />
+            </svg>
+
+            {/* Desktop Callout Labels Positioned at SVG Endpoints */}
+            <div className="hidden lg:block absolute top-[46px] left-[24px] w-44 text-right z-30">
+              <p className="text-xs font-semibold text-white">Hasavan Keten Bez</p>
+              <p className="text-[11px] text-[#F4EFE2]/75">Toprağa değmeden hasat</p>
+            </div>
+            <div className="hidden lg:block absolute bottom-[78px] left-[16px] w-44 text-right z-30">
+              <p className="text-xs font-semibold text-white">0 g İlave Şeker</p>
+              <p className="text-[11px] text-[#F4EFE2]/75">Saf dut meyvesi özü</p>
+            </div>
+            <div className="hidden lg:block absolute top-[46px] right-[24px] w-44 text-left z-30">
+              <p className="text-xs font-semibold text-white">Ateşte Yakılmaz</p>
+              <p className="text-[11px] text-[#F4EFE2]/75">İspir güneşinde yoğunlaşır</p>
+            </div>
+            <div className="hidden lg:block absolute bottom-[68px] right-[10px] w-44 text-left z-30">
+              <p className="text-xs font-semibold text-white">Yerli İspir Cevizi</p>
+              <p className="text-[11px] text-[#F4EFE2]/75">Geleneksel sofra eşlikçisi</p>
             </div>
 
-            {/* Mobile / Tablet 2x2 Grid Callouts */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10 lg:hidden">
-              {ANATOMY_CALLOUTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.id}
-                    className="p-4 rounded-2xl bg-white/10 border border-white/15 space-y-1.5"
-                  >
-                    <div className="flex items-center gap-2 text-[#FED488] font-bold text-sm">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{item.title}</span>
-                    </div>
-                    <p className="text-xs text-[#F2EBDD]/85 leading-relaxed">{item.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
+            {/* Center Overhead Borderless Cutout Bowl */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.65 }}
+              className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-[390px] md:h-[390px] z-10"
+              style={{ filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.38))" }}
+            >
+              <Image
+                src="/cutouts/bowl-topdown.png"
+                alt="Üstten görünüm İspir dut gün pekmezi ve tahin kasesi"
+                fill
+                sizes="390px"
+                className="object-contain"
+              />
+            </motion.div>
+          </div>
+
+          {/* Mobile / Tablet Clean Minimal Callouts */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 lg:hidden">
+            {MOBILE_ANATOMY.map((item) => (
+              <div key={item.title} className="border-t border-[#F4EFE2]/25 pt-3">
+                <p className="text-xs font-semibold text-white">{item.title}</p>
+                <p className="text-[11px] text-[#F4EFE2]/80 mt-0.5">{item.text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ─── BLOCK 3: MATTE CHARCOAL HIGHLAND REVEAL + FLOATING ORDER CARD (FORMA Section 3) ─── */}
-      <section className="relative bg-[#1D1C1A] text-[#F2EBDD] pt-20 pb-24 md:py-28 px-margin-mobile md:px-margin-desktop">
-        <div className="max-w-container-max mx-auto space-y-12">
-          <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#C58B32]">
-              Bölüm 03 · Yayla Mikroklimasından Sofranıza
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight text-white">
-              Doğal ortamında, zamanında hazır.
-            </h2>
-            <p className="text-sm sm:text-base text-[#F2EBDD]/75 leading-relaxed">
-              Pazartesi–Perşembe 14:00&apos;e kadar verilen siparişler aynı gün korumalı ambalajla
-              kargoya teslim edilir.
-            </p>
-          </div>
+      {/* ─── FORMA SECTION 3: MATTE CHARCOAL (#1C1B19) + STRADDLING CREAM ORDER CARD ─── */}
+      <section className="bg-[#1C1B19] text-[#F4EFE2] pt-20 md:pt-28">
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-2.5">
+          <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-[#F4EFE2]/60">
+            BÖLÜM ÜÇ
+          </span>
+          <h2
+            className="font-display font-bold tracking-[-0.025em] leading-[1.02] text-white"
+            style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.6rem)" }}
+          >
+            Bir sonraki hasat sofranızda.
+          </h2>
+          <p className="text-xs sm:text-sm text-[#F4EFE2]/70">
+            Güneşte olgunlaşır. Korumalı ambalajla taze ulaşır.
+          </p>
+        </div>
 
-          {/* Highland Window Gallery Reveal */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
-              <Image
-                src="/ispir-manzara-hero.png"
-                alt="İspir Kaçkar etekleri doğal bahçe coğrafyası"
-                fill
-                sizes="(max-width: 768px) 100vw, 450px"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#FED488]">
-                  İspir Vadisi · Erzurum
-                </p>
-                <p className="font-display text-xl font-bold text-white">2200 Metre Doğal Ekosistem</p>
+        {/* Centered Isolated Cutout on Matte Charcoal */}
+        <div className="max-w-4xl mx-auto px-6 py-10 md:py-14 flex justify-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.65 }}
+            className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-[360px] md:h-[360px]"
+            style={{ filter: "drop-shadow(0 30px 44px rgba(0,0,0,0.65))" }}
+          >
+            <Image
+              src="/cutouts/kome-cutout.png"
+              alt="PEKEFE Geleneksel İspir Cevizli Dut Kömesi"
+              fill
+              sizes="360px"
+              className="object-contain"
+            />
+          </motion.div>
+        </div>
+
+        {/* Charcoal-to-Cream Boundary with Straddling Floating Order Card (Exact FORMA Geometry) */}
+        <div className="relative pt-2">
+          {/* Bottom Cream Band occupying lower half behind the card */}
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-[#F2EDE3]" />
+
+          <div className="relative z-10 max-w-xl mx-auto px-4 pb-8">
+            <div className="bg-[#FAF7F0] text-[#1D1A16] rounded-2xl px-5 py-4 sm:px-6 sm:py-5 border border-[#1D1A16]/10 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.28)] flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
+              {/* Mini Borderless Cutout Thumbnail */}
+              <div
+                className="relative w-16 h-20 shrink-0"
+                style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.18))" }}
+              >
+                <Image
+                  src="/cutouts/pekmez-jar.png"
+                  alt={flagship?.name || "PEKEFE İspir Dut Gün Pekmezi"}
+                  fill
+                  sizes="64px"
+                  className="object-contain"
+                />
               </div>
-            </div>
 
-            <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
-              <Image
-                src="/ispir-modern-tesis.png"
-                alt="PEKEFE TKDK ve AB standartlı modern üretim tesisi"
-                fill
-                sizes="(max-width: 768px) 100vw, 450px"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#FED488]">
-                  Hijyen &amp; Kalite Güvencesi
-                </p>
-                <p className="font-display text-xl font-bold text-white">Modern Kapalı Dolum Hattı</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Floating Cream/White Quick Order Card */}
-          {flagshipProduct && (
-            <div className="max-w-3xl mx-auto bg-[#FFFDF9] text-[#493326] rounded-[2rem] p-5 sm:p-7 shadow-[0_30px_70px_rgba(0,0,0,0.45)] border border-[#8B5E3C]/20 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-4 sm:gap-5 w-full sm:w-auto min-w-0">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-slate-100 border border-[#8B5E3C]/20 shrink-0">
-                  <Image
-                    src={flagshipProduct.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
-                    alt={flagshipProduct.name}
-                    fill
-                    sizes="96px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="min-w-0 space-y-1">
-                  <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#6B1D2F]">
-                    Amiral Mahsul
-                  </span>
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#493326] line-clamp-2">
-                    {flagshipProduct.name}
+              <div className="flex-1 min-w-0 text-center sm:text-left space-y-2.5">
+                <div>
+                  <h3 className="font-sans font-semibold text-sm sm:text-base text-[#1D1A16] truncate">
+                    {flagship?.name || "PEKEFE İspir Dut Gün Pekmezi"}
                   </h3>
-                  <p className="font-mono font-black text-lg text-[#6B1D2F]">
-                    {flagshipProduct.price}
-                  </p>
+                  {flagship?.price && (
+                    <p className="text-xs font-mono font-bold text-[#9F3524]">{flagship.price}</p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-center sm:justify-start gap-2.5">
+                  <Link
+                    href={flagshipHref}
+                    className="px-4 py-1.5 rounded-full border border-[#1D1A16]/60 text-[11px] font-medium text-[#1D1A16] hover:bg-[#1D1A16] hover:text-white transition-colors cursor-pointer"
+                  >
+                    İncele
+                  </Link>
+                  {flagship && (
+                    <button
+                      type="button"
+                      onClick={() => onQuickAdd(flagship)}
+                      className="px-5 py-1.5 rounded-full bg-[#9F3524] hover:bg-[#82291b] text-white text-[11px] font-semibold transition-colors cursor-pointer active:scale-95"
+                    >
+                      Sipariş Ver · Sepete Ekle
+                    </button>
+                  )}
                 </div>
               </div>
-
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto justify-end">
-                <Link
-                  href={flagshipHref}
-                  className="flex-1 sm:flex-none text-center px-5 py-3 rounded-full border border-[#493326]/30 text-xs font-bold text-[#493326] hover:bg-[#493326] hover:text-white transition-all cursor-pointer whitespace-nowrap"
-                >
-                  İncele
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => onQuickAdd(flagshipProduct)}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#6B1D2F] hover:bg-[#521422] text-white text-xs font-extrabold shadow-md transition-all cursor-pointer active:scale-95 whitespace-nowrap"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Sepete Ekle</span>
-                </button>
-              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
     </div>

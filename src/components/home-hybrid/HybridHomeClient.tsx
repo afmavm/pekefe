@@ -239,12 +239,15 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-surface text-on-surface overflow-x-clip">
+      <div className="bg-[#F2EDE3] text-[#1D1A16] overflow-x-clip">
         {/* 1. SHIZUKU-Inspired Interactive Liquid Showcase Hero */}
         <HybridShowcaseHero products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
 
-        {/* 2. Bespoke Category Medallion Strip */}
-        <section className="bg-[#FDFBF7] border-b border-outline-variant/15 relative z-20">
+        {/* 2. FORMA-Inspired Editorial Color-Blocked Scrollytelling + Straddling Order Card */}
+        <FormaCraftShowcase products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
+
+        {/* 3. Bespoke Category Medallion Strip (Directly on matching Cream surface) */}
+        <section className="bg-[#F2EDE3] border-y border-[#1D1A16]/10 relative z-20">
           <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-10">
             <CategoryMedallionStrip
               categories={categories}
@@ -253,9 +256,6 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
             />
           </div>
         </section>
-
-        {/* 3. FORMA-Inspired Editorial Color-Blocked Scrollytelling + Quick Order Card */}
-        <FormaCraftShowcase products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
 
         {/* 4. Deals & Bundles */}
         <DealSection />

@@ -2184,6 +2184,12 @@
       "namedRegex": "^/tadim\\-odasi(?:/)?$"
     },
     {
+      "page": "/tasarim-onizleme",
+      "regex": "^/tasarim\\-onizleme(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tasarim\\-onizleme(?:/)?$"
+    },
+    {
       "page": "/tesisimiz",
       "regex": "^/tesisimiz(?:/)?$",
       "routeKeys": {},

@@ -291,6 +291,7 @@
   "/(shop)/page": "app/(shop)/page.js",
   "/(shop)/rekolte-kulubu/page": "app/(shop)/rekolte-kulubu/page.js",
   "/(shop)/tadim-odasi/page": "app/(shop)/tadim-odasi/page.js",
+  "/(shop)/tasarim-onizleme/page": "app/(shop)/tasarim-onizleme/page.js",
   "/(shop)/urun/[slug]/page": "app/(shop)/urun/[slug]/page.js",
   "/(shop)/b2b/page": "app/(shop)/b2b/page.js",
   "/(shop)/blog/page": "app/(shop)/blog/page.js",

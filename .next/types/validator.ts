@@ -101,6 +101,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/(shop)/tasarim-onizleme/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/tasarim-onizleme">> = Specific
+  const handler = {} as typeof import("../../src/app/(shop)/tasarim-onizleme/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/403/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/403">> = Specific

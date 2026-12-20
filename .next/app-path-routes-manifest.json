@@ -291,6 +291,7 @@
   "/(shop)/page": "/",
   "/(shop)/rekolte-kulubu/page": "/rekolte-kulubu",
   "/(shop)/tadim-odasi/page": "/tadim-odasi",
+  "/(shop)/tasarim-onizleme/page": "/tasarim-onizleme",
   "/(shop)/urun/[slug]/page": "/urun/[slug]",
   "/(shop)/b2b/page": "/b2b",
   "/(shop)/blog/page": "/blog",

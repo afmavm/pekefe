@@ -84,25 +84,25 @@ const defaultCMSData: CMSData = {
   heroTitle: "İspir'in Doğal Mirası.",
   heroSubtitle: "Erzurum İspir'den güneşte yoğunlaşan Dut Gün Pekmezi, katkısız pestil, cevizli köme ve coğrafi işaretli İspir şeker fasulyesi.",
   buttonText: "Ürünleri Keşfet",
-  announcement: "Tüm Türkiye'ye Aynı Gün Kargo ve Fabrika Fiyatları!",
-  announcement2: "🔥 %100 Yerli İmalat & 304 Paslanmaz Çelik Garantisi",
+  announcement: "Türkiye'nin Her Yerine Özenli Paketleme ve Hızlı Kargo",
+  announcement2: "İspir Yaylalarından Katkısız Doğal Mahsuller",
   announcementActive: false,
   maintenanceMode: false,
   topBarText1: "Türkiye'nin Her Yerine Güvenli Sevkiyat",
-  topBarText2: "Yerli Üretim Paslanmaz Çelik",
+  topBarText2: "Erzurum İspir Yöresel Üretim · 2014'ten Beri",
   logoUrl: "/logo.png",
-  siteName: "PEKEFE Geleneksel & Doğal Lezzetler",
-  primaryColor: "#b45309",
-  footerSlogan: "FABRİKADAN DİREKT",
-  siteDescription: "Türkiye'nin 1 Numaralı Profesyonel geleneksel lezzetler Ekipmanı Üreticisi. Aradığınız tüm ürünleri buradan inceleyebilir ve güvenle sipariş verebilirsiniz.",
+  siteName: "PEKEFE İspir Yöresel Ürünler",
+  primaryColor: "#493326",
+  footerSlogan: "İspir'in Doğal Lezzet Mirası",
+  siteDescription: "2014'ten bu yana Erzurum İspir yaylalarından sofranıza uzanan katkısız dut gün pekmezi, yaprak dut pestili, cevizli köme, Horis ve coğrafi işaretli İspir şeker fasulyesi.",
   categoryTitle: "Ürün gruplarını hızlıca keşfedin.",
-  categorySubtitle: "Aradığınız yüksek kaliteli ekipmanlar, tek tık uzağınızda.",
+  categorySubtitle: "İspir yaylalarından özenle seçilen geleneksel mahsullerimizi inceleyin.",
   appTitle: "iOS ve Android ile hızlı sipariş takibi.",
   appSubtitle: "Akıllı liste özelliği ile sürekli aldığınız ürünleri kaydedin, tek tıkla sipariş verin. Teslimatınızı adım adım izleyin.",
-  contactPhone: "0544 149 48 51",
+  contactPhone: "+90 537 440 85 70",
   contactEmail: "info@pekefe.com",
-  socialInstagram: "",
-  socialWhatsapp: "05441494851",
+  socialInstagram: "https://www.instagram.com/pekefe.ispir",
+  socialWhatsapp: "905374408570",
   socialFacebook: "",
   socialYoutube: "https://www.youtube.com/@pekefeispir",
   faqData: [
@@ -118,7 +118,7 @@ const defaultCMSData: CMSData = {
       category: "İade ve Değişim",
       iconName: "RefreshCw",
       questions: [
-        { q: "İade şartlarınız nelerdir?", a: "Kullanılmamış yöresel ürünlernda 14 gün koşulsuz iade hakkınız bulunmaktadır." }
+        { q: "İade şartlarınız nelerdir?", a: "Açılmamış orijinal ambalajlı yöresel ürünlerde 14 gün koşulsuz iade ve destek güvencesi bulunmaktadır." }
       ]
     }
   ],
@@ -182,10 +182,10 @@ const defaultCMSData: CMSData = {
   ]`,
   savedSectionTemplates: `[
     {"id":"tmpl-5","name":"Hızlı Toptan Destek Bandı","blocksCount":3,"category":"Marketing","lastUpdated":"2 saat önce"},
-    {"id":"tmpl-6","name":"304 Paslanmaz Çelik & Yerli Üretim Rozeti","blocksCount":2,"category":"Layout","lastUpdated":"5 gün önce"},
+    {"id":"tmpl-6","name":"Güneş Kurutma & Saf İçerik Güvence Kartı","blocksCount":2,"category":"Layout","lastUpdated":"5 gün önce"},
     {"id":"tmpl-7","name":"Kargo Barem Tamamlama Widgetı","blocksCount":4,"category":"B2B Specific","lastUpdated":"2 hafta önce"}
   ]`,
-  popupConfig: `{"isActive":false,"title":"Bahar Kampanyası","description":"Tüm yöresel ürünlernda geçerli %20 indirim fırsatını kaçırmayın!","imageUrl":"https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=800&q=80","buttonText":"Fırsatları İncele","buttonLink":"/products"}`,
+  popupConfig: `{"isActive":false,"title":"Yeni Hasat Seçkisi","description":"İspir yaylalarından doğal gün pekmezi ve yöresel mahsullerimizi keşfedin.","imageUrl":"/pekefe-dut-pekmezi-kavanoz-tr.jpg","buttonText":"Koleksiyonu İncele","buttonLink":"/kategoriler"}`,
   mapCoordinates: ""
 };
 
@@ -222,23 +222,22 @@ function parseCMSData(data: any): any {
 }
 
 export function CMSProvider({ children, initialCMSData, initialPages }: CMSProviderProps) {
-  const [cmsData, setCmsData] = useState<CMSData>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem("pekefe_cms_cached_data");
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && typeof parsed === "object") {
-            return parseCMSData(parsed);
-          }
-        }
-      } catch (e) {}
-    }
-    const raw = initialCMSData || defaultCMSData;
-    return parseCMSData(raw);
-  });
+  const [cmsData, setCmsData] = useState<CMSData>(() => parseCMSData(initialCMSData || defaultCMSData));
   const [pages, setPages] = useState<Page[]>(initialPages || []);
   const locale = 'tr'; // hardcoded for admin panel
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const cached = localStorage.getItem("pekefe_cms_cached_data");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed === "object") {
+          Promise.resolve().then(() => setCmsData(parseCMSData(parsed)));
+        }
+      }
+    } catch (e) {}
+  }, []);
 
   const fetchCMSData = async () => {
     try {

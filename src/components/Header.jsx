@@ -612,8 +612,20 @@ export default function Header() {
                     </svg>
                   </div>
                 ) : (
-                  <span className="relative z-10 w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[#610000] text-xl">person</span>
+                  <span className="relative z-10 w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-[#610000]">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-[18px] h-[18px] md:w-5 md:h-5"
+                    >
+                      <circle cx="12" cy="8.5" r="3.5" />
+                      <path d="M5.5 19.5c1.3-3.1 3.7-4.5 6.5-4.5s5.2 1.4 6.5 4.5" />
+                    </svg>
                   </span>
                 )}
               </button>

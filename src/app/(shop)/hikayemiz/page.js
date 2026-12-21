@@ -469,7 +469,7 @@ export default function Hikayemiz() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20 z-0"></div>
         <div className="relative z-10 px-margin-mobile md:px-0 max-w-2xl mx-auto space-y-6">
           <span className="text-amber-200 text-xs font-mono uppercase tracking-[0.25em] font-bold">
-            GERÇEK LEZZETİ DENEYİMLEGİN
+            GERÇEK LEZZETİ DENEYİMLEYİN
           </span>
           <h2 className="font-display-lg text-3xl sm:text-4xl lg:text-[44px] font-bold leading-tight">
             İlhan Efe'nin Mirasını Keşfetmeye Hazır mısınız?

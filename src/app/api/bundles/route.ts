@@ -94,7 +94,7 @@ export async function GET() {
     await ensureBundleColumnsExist();
     const rows = await withTimeout(
       prisma.$queryRawUnsafe<any[]>(
-        "SELECT ispirBundlesActive, ispirBundlesConfig FROM CMSData WHERE id = 'default' LIMIT 1"
+        "SELECT id, ispirBundlesActive, ispirBundlesConfig FROM CMSData WHERE id IN ('singleton', 'default') ORDER BY CASE WHEN id = 'singleton' THEN 0 ELSE 1 END LIMIT 1"
       ),
       3500
     );
@@ -138,7 +138,7 @@ export async function PUT(request: Request) {
 
     await ensureBundleColumnsExist();
     const existing = await withTimeout(
-      prisma.$queryRawUnsafe<any[]>("SELECT id FROM CMSData WHERE id = 'default' LIMIT 1"),
+      prisma.$queryRawUnsafe<any[]>("SELECT id FROM CMSData WHERE id IN ('singleton', 'default') ORDER BY CASE WHEN id = 'singleton' THEN 0 ELSE 1 END LIMIT 1"),
       3500
     );
 
@@ -146,18 +146,20 @@ export async function PUT(request: Request) {
     const activeInt = active ? 1 : 0;
 
     if (Array.isArray(existing) && existing.length > 0) {
+      const targetId = String(existing[0].id || "singleton");
       await withTimeout(
         prisma.$executeRawUnsafe(
-          "UPDATE CMSData SET ispirBundlesActive = ?, ispirBundlesConfig = ? WHERE id = 'default'",
+          "UPDATE CMSData SET ispirBundlesActive = ?, ispirBundlesConfig = ? WHERE id = ?",
           activeInt,
-          jsonStr
+          jsonStr,
+          targetId
         ),
         4000
       );
     } else {
       await withTimeout(
         prisma.$executeRawUnsafe(
-          "INSERT INTO CMSData (id, ispirBundlesActive, ispirBundlesConfig) VALUES ('default', ?, ?)",
+          "INSERT INTO CMSData (id, ispirBundlesActive, ispirBundlesConfig) VALUES ('singleton', ?, ?)",
           activeInt,
           jsonStr
         ),

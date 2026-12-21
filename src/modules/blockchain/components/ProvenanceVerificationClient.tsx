@@ -11,27 +11,27 @@ const MOCK_PROVENANCE_RECORD: ProvenanceRecord = {
   blockHash: "0x8f3a92b4c1e7d5f0a2938475610b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b",
   blockNumber: 19842015,
   timestamp: "2026-07-15 08:30:00 UTC",
-  productName: "2026 İspir Yaylası Sınırlı Rekolte Dut Pekmezi",
+  productName: "2026 İspir Yaylası Geleneksel Dut Gün Pekmezi",
   batchNumber: "LOT-2026-ISP-04",
   rekolteYear: 2026,
   totalJarsInBatch: 500,
   jarNumber: 142,
   labAnalysis: {
-    c4SugarTest: "%0.00 (Tamamen Doğal Sükrozsuz)",
-    propolisRating: "98.4 / 100",
-    diastaseValue: "24.2 (Yüksek Canlılık)",
-    moistureRate: "%16.2 (İdeal Kıvam)",
-    pollenCount: "450+ Endemik Tür"
+    c4SugarTest: "%100 Saf Dut Şırası (İlave Şeker Yoktur)",
+    propolisRating: "Hasavan Keten Bez Hasadı",
+    diastaseValue: "İspir Güneşi Doğal Yoğunlaştırma",
+    moistureRate: "Yüksek Ateşte Kaynatılmaz",
+    pollenCount: "Koruyucu / Glikoz Tespit Edilmedi"
   },
   gps: {
     latitude: 40.4852,
     longitude: 40.9984,
-    locationName: "İspir Yaylası, Erzurum",
+    locationName: "Çamlıca Mah. · İspir, Erzurum",
     altitudeMeters: 2200,
-    producerName: "İlhan Efe & Zanaatkar Arıcı Ailesi"
+    producerName: "İlhan & Okan Efe · PEKEFE Geleneksel Üretim"
   },
-  certifier: "TÜBİTAK MAM & Akredite Gıda Analiz Laboratuvarı",
-  blockchainNetwork: "Polygon (POS) Immutable Ledger"
+  certifier: "TR-25-K-006126 İşletme Kayıt · Gıda Güvenliği Onayı",
+  blockchainNetwork: "PEKEFE Menşei Doğrulama Kaydı"
 };
 
 export default function ProvenanceVerificationClient() {

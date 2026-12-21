@@ -84,7 +84,7 @@ export function PwaRegister() {
   return (
     <aside
       aria-label="Uygulama Yükleme Bildirimi"
-      className="fixed bottom-6 right-6 z-50 max-w-sm w-[calc(100vw-3rem)] bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-[#6b1d2f]/15 dark:border-amber-400/20 shadow-2xl rounded-2xl p-4 transition-all duration-300 animate-in slide-in-from-bottom-5"
+      className="fixed bottom-[88px] right-4 md:bottom-24 md:right-8 z-50 max-w-sm w-[calc(100vw-2rem)] bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-[#6b1d2f]/15 dark:border-amber-400/20 shadow-2xl rounded-2xl p-4 transition-all duration-300 animate-in slide-in-from-bottom-5"
     >
       <div className="flex items-start gap-3.5">
         <div className="w-12 h-12 rounded-xl bg-white border border-stone-200/60 p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">

@@ -144,7 +144,7 @@ const BUNDLE_DEFINITIONS = [
     id: "bundle-kiler",
     eyebrow: "Çoruh Vadisi'nden mutfağınıza",
     title: "İspir Yöresel Kiler Paketi",
-    badge: "Coğrafi İşaretli Seçki",
+    badge: "Yayla Kiler Seçkisi",
     discountPct: 10,
     matchers: [
       { label: "Coğrafi İşaretli İspir Fasulyesi", test: (n: string) => n.includes("fasulye") },

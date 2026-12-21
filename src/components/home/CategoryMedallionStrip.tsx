@@ -11,6 +11,7 @@ interface CategoryMedallionStripProps {
   categories: CategoryItem[];
   activeCategory: string;
   onSelect: (categoryName: string) => void;
+  fadeFromClass?: string;
 }
 
 interface IconTheme {
@@ -295,7 +296,7 @@ function getCategoryTheme(rawName: string): IconTheme {
       accentFill: "rgba(96, 134, 52, 0.22)",
       activeAccentFill: "rgba(222, 240, 188, 0.30)",
       ringColor: "rgba(75, 104, 40, 0.30)",
-      tagline: "Coğrafi İşaretli",
+      tagline: "İspir Mahsulleri",
       animClass: "pekefe-medallion-kome",
       renderSvg: (s, accent) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
@@ -362,6 +363,7 @@ export function CategoryMedallionStrip({
   categories,
   activeCategory,
   onSelect,
+  fadeFromClass = "from-[#FDFBF7] via-[#FDFBF7]/75",
 }: CategoryMedallionStripProps) {
   if (!categories || categories.length <= 1) return null;
 
@@ -470,7 +472,7 @@ export function CategoryMedallionStrip({
       {/* Mobile subtle right-edge fade indicating horizontal scroll */}
       <div
         aria-hidden="true"
-        className="pointer-events-none md:hidden absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#FDFBF7] via-[#FDFBF7]/75 to-transparent z-20"
+        className={`pointer-events-none md:hidden absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l ${fadeFromClass} to-transparent z-20`}
       />
     </div>
   );

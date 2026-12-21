@@ -286,9 +286,19 @@ export default function Footer() {
 
           {/* SSL Protection Badge */}
           <div className="flex items-center gap-1.5 text-xs text-on-surface-variant/70 sm:border-l border-outline-variant/60 sm:pl-5">
-            <span aria-hidden="true" className="material-symbols-outlined text-base md:text-[18px] text-[#00A86B]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              verified_user
-            </span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4 md:w-[18px] md:h-[18px] text-[#00A86B]"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
             <span className="font-bold text-[9px] sm:text-[10px] tracking-wider uppercase">256-Bit SSL Güvenli Altyapı</span>
           </div>
         </div>
@@ -303,7 +313,19 @@ export default function Footer() {
         }`}
         aria-label="Yukarı Git"
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-lg md:text-2xl">arrow_upward</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-5 h-5 md:w-6 md:h-6"
+        >
+          <path d="M12 19V5" />
+          <path d="m5 12 7-7 7 7" />
+        </svg>
       </button>
     </footer>
   );

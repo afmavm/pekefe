@@ -82,7 +82,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
 
       <div className="relative z-10 p-6 pt-4 flex-1 flex flex-col justify-between gap-4">
         <div>
-          <Link href={href}>
+          <Link href={href} className="inline-block py-0.5">
             <h3 className="font-display font-bold text-lg text-[#1D1A16] leading-snug group-hover:text-[#9F3524] transition-colors line-clamp-2">
               {product?.name}
             </h3>
@@ -95,7 +95,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
           )}
 
           {variants.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-3" role="group" aria-label="Gramaj / seçenek">
+            <div className="flex flex-wrap gap-2 mt-3" role="group" aria-label="Gramaj / seçenek">
               {variants.slice(0, 4).map((v: any, idx: number) => {
                 const label = getVariantLabel(v);
                 if (!label) return null;
@@ -105,7 +105,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
                     key={v.id || idx}
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border transition-all cursor-pointer ${
+                    className={`min-h-[36px] px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold border transition-all cursor-pointer ${
                       isAct
                         ? "bg-[#1D1A16] text-[#FAF7F0] border-[#1D1A16]"
                         : "bg-white/70 text-[#1D1A16]/80 border-[#1D1A16]/18 hover:border-[#9F3524]/60"

@@ -184,31 +184,31 @@ export function HeritageFunnelShowcase() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 items-stretch">
-            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-[#1D1A16]/12 shadow-sm">
+          <div className="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-5 items-stretch">
+            <div className="relative aspect-[4/5] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#1D1A16]/12 shadow-sm">
               <Image
                 src="/uploads/ispir-kackar-yaylalari-manzara.webp"
                 alt="İspir Kaçkar Yaylaları"
                 fill
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 768px) 50vw, 33vw"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-              <span className="absolute bottom-5 left-5 text-white font-display text-lg font-bold">
+              <span className="absolute bottom-3.5 left-3.5 sm:bottom-5 sm:left-5 text-white font-display text-sm sm:text-lg font-bold">
                 İspir Yaylaları
               </span>
             </div>
 
-            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-[#1D1A16]/12 shadow-sm sm:mt-10">
+            <div className="relative aspect-[4/5] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#1D1A16]/12 shadow-sm sm:mt-10">
               <Image
                 src="/uploads/ispir_hikayemiz_ilhan_efe_beyaz_dut.jpg"
                 alt="İlhan Efe Geleneksel Hasat"
                 fill
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 768px) 50vw, 33vw"
                 className="object-cover object-top"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-              <span className="absolute bottom-5 left-5 text-white font-display text-lg font-bold">
+              <span className="absolute bottom-3.5 left-3.5 sm:bottom-5 sm:left-5 text-white font-display text-sm sm:text-lg font-bold">
                 İlhan Efe Hasadı
               </span>
             </div>
@@ -515,11 +515,11 @@ export function HeritageFunnelShowcase() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex overflow-x-auto snap-x snap-mandatory md:grid md:grid-cols-3 gap-4 md:gap-6 pb-2 -mx-2 px-2 md:mx-0 md:px-0 no-scrollbar">
             {REVIEWS.map((rev) => (
               <div
                 key={rev.name}
-                className="bg-[#FAF7F0] rounded-3xl p-7 border border-[#1D1A16]/12 flex flex-col justify-between space-y-5"
+                className="min-w-[82vw] sm:min-w-[58vw] md:min-w-0 snap-center bg-[#FAF7F0] rounded-3xl p-6 sm:p-7 border border-[#1D1A16]/12 flex flex-col justify-between space-y-5"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -565,11 +565,11 @@ export function HeritageFunnelShowcase() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {GALLERY.map((item) => (
               <div
                 key={item.src}
-                className={`relative aspect-square rounded-2xl overflow-hidden border border-[#1D1A16]/12 group ${item.span}`}
+                className={`relative aspect-[4/3] md:aspect-square rounded-2xl overflow-hidden border border-[#1D1A16]/12 group ${item.span}`}
               >
                 <Image
                   src={item.src}
@@ -578,8 +578,8 @@ export function HeritageFunnelShowcase() {
                   sizes="(max-width: 768px) 50vw, 25vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                  <span className="text-white text-xs font-mono uppercase tracking-wider font-semibold">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent md:bg-black/45 md:bg-none md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-end p-3 sm:p-4">
+                  <span className="text-white text-[10px] sm:text-xs font-mono uppercase tracking-wider font-semibold">
                     {item.label}
                   </span>
                 </div>

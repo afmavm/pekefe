@@ -37,14 +37,14 @@ const CRAFT_CHAPTERS = [
   },
   {
     id: "kome",
-    tab: "03 · Tek Çekim Köme",
+    tab: "03 · Çift Çekim Köme",
     headlineTop: "Pamuk ipe",
     headlineBottom: "dizilen ceviz.",
-    copy: "Yerli İspir cevizleri dut herlesine batırılarak askılarda doğal kurutmayla hazırlanır; kesiti ince, ceviz oranı cömerttir.",
+    copy: "Yerli İspir cevizleri beyaz dut şırası, süt ve un harcına iki kez çekilip serin yayla rüzgârında kıvam alır.",
     ctaText: "Köme çeşitlerini gör",
     ctaHref: "/kategoriler",
-    cutout: "/cutouts/kome-cutout.png",
-    alt: "PEKEFE Geleneksel İspir Cevizli Dut Kömesi",
+    cutout: "/cutouts/kome-cift-cekim.png",
+    alt: "PEKEFE İspir Çift Çekim Cevizli Dut Kömesi",
   },
 ];
 
@@ -221,8 +221,8 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
             </p>
           </div>
 
-          {/* Center Overhead Rotating Bowl Cutout + Percentage-Locked Leader Lines */}
-          <div className="relative max-w-5xl mx-auto aspect-[1000/460] min-h-[290px] flex items-center justify-center">
+          {/* Center Overhead Rotating Bowl Cutout + Percentage-Locked Leader Lines (aspect lock lg+ only) */}
+          <div className="relative max-w-5xl mx-auto w-full py-3 lg:py-0 lg:aspect-[1000/460] lg:min-h-[290px] flex items-center justify-center">
             <motion.div
               aria-hidden="true"
               animate={{ y: [0, -8, 0], rotate: [-12, -8, -12] }}
@@ -313,7 +313,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                       setShowHorisNote(false);
                       setActiveNoteId(note.id);
                     }}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                    className={`min-h-[38px] px-3.5 py-2 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
                       act
                         ? "bg-[#FAF7F0] text-[#1D1A16] border-[#FAF7F0]"
                         : "border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10"

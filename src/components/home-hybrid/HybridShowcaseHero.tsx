@@ -74,7 +74,7 @@ const SCENES: FlavorScene[] = [
     desc: "Kaşıktan süzülen koyu kehribar sizi yanıltmasın: yüksek alevde yakılarak değil, 2200m İspir güneşinde sabırla yoğunlaştı. Boğazı yakmayan saf dut özünü ilk kaşıkta hissedin.",
     chips: ["Hasavan Hasadı", "%100 Beyaz Dut Şırası", "İlave Şekersiz"],
     cutoutSrc: "/cutouts/pekmez-jar.png",
-    cutoutAspectClass: "w-[170px] h-[225px] sm:w-[215px] sm:h-[275px] lg:w-[210px] lg:h-[245px] xl:w-[275px] xl:h-[375px]",
+    cutoutAspectClass: "w-[138px] h-[168px] sm:w-[215px] sm:h-[275px] lg:w-[210px] lg:h-[245px] xl:w-[275px] xl:h-[375px]",
     canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
     floodHex: "#A86622",
     waveHex: "#C58B32",
@@ -106,7 +106,7 @@ const SCENES: FlavorScene[] = [
     desc: "Her koyu mor şişe gerçek karadut özü değildir. Temmuz–Ağustos hasadının seçme İspir karadutları sıfır glikoz ve sıfır ilave şekerle cam kavanozda korundu.",
     chips: ["Yabani Morus Nigra", "Cam Kavanoz", "%0 İlave Şeker"],
     cutoutSrc: "/cutouts/karadut-jar.png",
-    cutoutAspectClass: "w-[170px] h-[225px] sm:w-[215px] sm:h-[275px] lg:w-[210px] lg:h-[245px] xl:w-[275px] xl:h-[375px]",
+    cutoutAspectClass: "w-[138px] h-[168px] sm:w-[215px] sm:h-[275px] lg:w-[210px] lg:h-[245px] xl:w-[275px] xl:h-[375px]",
     canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
     floodHex: "#6B1D2F",
     waveHex: "#7A1D35",
@@ -137,7 +137,7 @@ const SCENES: FlavorScene[] = [
     desc: "Sertleşen glikozlu sucukları unutun: pamuk ipe dizilen yerli İspir cevizi, beyaz dut şırası, süt ve tam buğday unu harcına iki kez çekilip yayla rüzgârında kıvam aldı.",
     chips: ["Çift Çekim Şıra", "Yerli İspir Cevizi", "İlave Şekersiz"],
     cutoutSrc: "/cutouts/kome-cift-cekim.png",
-    cutoutAspectClass: "w-[225px] h-[165px] sm:w-[300px] sm:h-[210px] lg:w-[295px] lg:h-[195px] xl:w-[410px] xl:h-[275px]",
+    cutoutAspectClass: "w-[196px] h-[126px] sm:w-[300px] sm:h-[210px] lg:w-[295px] lg:h-[195px] xl:w-[410px] xl:h-[275px]",
     canvasBg: "linear-gradient(155deg, #EDE3D6 0%, #DAC7B2 100%)",
     floodHex: "#5C3A24",
     waveHex: "#734B30",
@@ -168,7 +168,7 @@ const SCENES: FlavorScene[] = [
     desc: "2014'ten beri Çamlıca'daki TKDK & AB uyumlu tesisimizde hazırlanan gün pekmezi ile taş baskı tahin aynı kâsede buluştu — sıfır rafine şeker, tam yayla enerjisi.",
     chips: ["TKDK & AB Standartları", "Doğal Sabah Ritüeli", "Saf İçerik"],
     cutoutSrc: "/cutouts/bowl-topdown.png",
-    cutoutAspectClass: "w-[185px] h-[215px] sm:w-[245px] sm:h-[260px] lg:w-[225px] lg:h-[235px] xl:w-[325px] xl:h-[345px]",
+    cutoutAspectClass: "w-[150px] h-[162px] sm:w-[245px] sm:h-[260px] lg:w-[225px] lg:h-[235px] xl:w-[325px] xl:h-[345px]",
     canvasBg: "linear-gradient(155deg, #23211E 0%, #141311 100%)",
     floodHex: "#C58B32",
     waveHex: "#C58B32",
@@ -369,10 +369,10 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Subtle Editorial Coordinate Bar */}
-      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-5 md:px-12 pt-3 xl:pt-4 flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase">
-        <span className="inline-flex items-center gap-2" style={{ color: current.mutedHex }}>
-          <Compass className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-          2014 · İSPİR / ERZURUM · 2200M YAYLA HASADI
+      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-4 sm:px-5 md:px-12 pt-2.5 sm:pt-3 xl:pt-4 flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-[0.14em] sm:tracking-[0.16em] uppercase">
+        <span className="inline-flex items-center gap-1.5 sm:gap-2 truncate" style={{ color: current.mutedHex }}>
+          <Compass className="w-3.5 h-3.5 opacity-80 shrink-0" aria-hidden="true" />
+          <span className="truncate">2014 · İSPİR / ERZURUM · 2200M YAYLA HASADI</span>
         </span>
         <div className="hidden md:flex items-center gap-5" style={{ color: current.mutedHex }}>
           <a href="#koleksiyon" className="hover:opacity-100 opacity-85 transition-opacity">
@@ -391,7 +391,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Center Stage: Zero-Overlap 3-Column Architecture on XL (Left Specs | Center Showcase | Right Harvest Journal) */}
-      <div className="relative flex-1 min-h-[210px] sm:min-h-[260px] lg:min-h-[225px] xl:min-h-[370px] w-full max-w-[1400px] mx-auto px-4 md:px-10 xl:px-12 grid grid-cols-1 xl:grid-cols-[262px_minmax(0,1fr)_292px] items-center gap-4 xl:gap-5 py-1 xl:py-3 z-20">
+      <div className="relative flex-1 min-h-[168px] sm:min-h-[255px] lg:min-h-[225px] xl:min-h-[370px] w-full max-w-[1400px] mx-auto px-4 md:px-10 xl:px-12 grid grid-cols-1 xl:grid-cols-[262px_minmax(0,1fr)_292px] items-center gap-3 xl:gap-5 py-1 xl:py-3 z-20">
         {/* LEFT RAIL: Dynamic Product Specs Card (0% Wordmark Overlap) */}
         <div
           className="hidden xl:block rounded-2xl p-4 border backdrop-blur-md shadow-[0_12px_32px_rgba(20,16,12,0.06)]"
@@ -435,7 +435,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </div>
 
         {/* CENTER CELL: Wordmark + Orbital Arc + Scene-Specific Animated Transformation + Cutout */}
-        <div className="relative flex items-center justify-center min-h-[210px] sm:min-h-[260px] lg:min-h-[230px] xl:min-h-[365px]">
+        <div className="relative flex items-center justify-center min-h-[168px] sm:min-h-[255px] lg:min-h-[230px] xl:min-h-[365px]">
           {/* Giant Solid Display Wordmark BEHIND product (contained inside center column so it never touches side rails) */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-2">
             <AnimatePresence mode="wait">
@@ -448,7 +448,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
                 style={{
-                  fontSize: "clamp(2.75rem, 10.8vw, 8.6rem)",
+                  fontSize: "clamp(2.45rem, 10.6vw, 8.6rem)",
                   color: current.inkHex,
                 }}
               >
@@ -503,11 +503,56 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </svg>
           </div>
 
-          {/* SCENE-SPECIFIC PROPS (ZERO Honey Dipper; Authentic Fruits / Flying Sliced Köme Coins!) */}
+          {/* SCENE-SPECIFIC PROPS (ZERO Honey Dipper; Visible on Mobile + Desktop) */}
           {(isPekmezDrop || isKaradutDrop) && (
             <>
-              {/* Animated Berries Dropping Into Jar Mouth (Pekmez / Karadut Transformation) */}
-              <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
+              {/* Animated Berries Dropping Into Jar Mouth (Mobile < sm compact arc) */}
+              <div aria-hidden="true" className="sm:hidden absolute inset-0 flex items-center justify-center pointer-events-none z-30">
+                {MULBERRY_DROPS.map((drop) => (
+                  <motion.div
+                    key={`${current.key}-mob-drop-${drop.id}`}
+                    initial={{ x: drop.startX * 0.58, y: -96, scale: 0.9, opacity: 0, rotate: drop.rot }}
+                    animate={{
+                      x: [drop.startX * 0.58, drop.startX * 0.25, drop.endX * 0.65, drop.endX * 0.65],
+                      y: [-96, -74, -52, -40],
+                      scale: [0.85, 0.95, 0.65, 0.28],
+                      opacity: [0, 1, 0.95, 0],
+                      rotate: [drop.rot, drop.rot + 16, drop.rot + 30, drop.rot + 44],
+                    }}
+                    transition={{
+                      duration: 2.7,
+                      times: [0, 0.28, 0.78, 1],
+                      delay: drop.delay,
+                      repeat: Infinity,
+                      repeatDelay: 0.25,
+                      ease: [0.42, 0, 0.58, 1],
+                    }}
+                    className="absolute w-6 h-8"
+                    style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.22))" }}
+                  >
+                    <Image
+                      src={isKaradutDrop ? "/cutouts/prop-karadut-single.png" : "/cutouts/prop-dut-single.png"}
+                      alt=""
+                      fill
+                      sizes="32px"
+                      className="object-contain"
+                    />
+                  </motion.div>
+                ))}
+                <motion.div
+                  animate={{ scale: [0.8, 1.25, 0.85], opacity: [0.25, 0.65, 0.25] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute -translate-y-[44px] w-16 h-5 rounded-full blur-md"
+                  style={{
+                    background: isKaradutDrop
+                      ? "radial-gradient(circle, rgba(160,30,68,0.55), transparent 70%)"
+                      : "radial-gradient(circle, rgba(215,148,46,0.6), transparent 70%)",
+                  }}
+                />
+              </div>
+
+              {/* Animated Berries Dropping Into Jar Mouth (Tablet / Desktop) */}
+              <div aria-hidden="true" className="hidden sm:flex absolute inset-0 items-center justify-center pointer-events-none z-30">
                 {MULBERRY_DROPS.map((drop) => (
                   <motion.div
                     key={`${current.key}-drop-${drop.id}`}
@@ -527,7 +572,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                       repeatDelay: 0.3,
                       ease: [0.42, 0, 0.58, 1],
                     }}
-                    className="hidden sm:block absolute w-8 h-11 md:w-10 md:h-14"
+                    className="absolute w-8 h-11 md:w-10 md:h-14"
                     style={{ filter: "drop-shadow(0 8px 14px rgba(0,0,0,0.22))" }}
                   >
                     <Image
@@ -544,7 +589,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 <motion.div
                   animate={{ scale: [0.8, 1.32, 0.85], opacity: [0.25, 0.65, 0.25] }}
                   transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-                  className="hidden sm:block absolute -translate-y-[82px] xl:-translate-y-[118px] w-24 h-7 rounded-full blur-md"
+                  className="absolute -translate-y-[82px] xl:-translate-y-[118px] w-24 h-7 rounded-full blur-md"
                   style={{
                     background: isKaradutDrop
                       ? "radial-gradient(circle, rgba(160,30,68,0.55), transparent 70%)"
@@ -558,7 +603,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 animate={{ x: tilt.x * -0.65, y: tilt.y * -0.65, rotate: -7 }}
                 transition={{ type: "spring", stiffness: 120, damping: 18 }}
-                className="hidden md:block absolute top-[8%] left-[10%] xl:left-[8%] w-24 md:w-28 aspect-[4/3] pointer-events-none z-20"
+                className="absolute top-[10%] left-[4%] md:top-[8%] md:left-[10%] xl:left-[8%] w-14 sm:w-20 md:w-28 aspect-[4/3] pointer-events-none z-20"
                 style={{ filter: "drop-shadow(0 16px 22px rgba(0,0,0,0.20))" }}
               >
                 <Image
@@ -575,7 +620,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 animate={{ x: tilt.x * 0.75, y: tilt.y * 0.6, rotate: 14 }}
                 transition={{ type: "spring", stiffness: 120, damping: 18 }}
-                className="hidden lg:block absolute bottom-[12%] right-[12%] xl:right-[10%] w-20 md:w-24 aspect-square pointer-events-none z-20"
+                className="absolute bottom-[10%] right-[5%] lg:bottom-[12%] lg:right-[12%] xl:right-[10%] w-12 sm:w-16 md:w-24 aspect-square pointer-events-none z-20"
                 style={{ filter: "drop-shadow(0 16px 22px rgba(0,0,0,0.22))" }}
               >
                 <Image
@@ -596,11 +641,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 animate={{
                   x: [tilt.x * -0.8, tilt.x * -0.8 + 8, tilt.x * -0.8],
-                  y: [0, -14, 0],
+                  y: [0, -10, 0],
                   rotate: [-16, -6, -16],
                 }}
                 transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
-                className="hidden sm:block absolute top-[6%] left-[12%] xl:left-[10%] w-20 md:w-24 aspect-square pointer-events-none z-30"
+                className="absolute top-[4%] left-[4%] sm:top-[6%] sm:left-[12%] xl:left-[10%] w-14 sm:w-20 md:w-24 aspect-square pointer-events-none z-30"
                 style={{ filter: "drop-shadow(0 18px 24px rgba(0,0,0,0.28))" }}
               >
                 <Image src="/cutouts/prop-kome-coin.png" alt="" fill sizes="110px" className="object-contain" />
@@ -611,11 +656,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 animate={{
                   x: [tilt.x * 0.85, tilt.x * 0.85 - 10, tilt.x * 0.85],
-                  y: [0, 12, 0],
+                  y: [0, 10, 0],
                   rotate: [10, 18, 10],
                 }}
                 transition={{ duration: 5.1, repeat: Infinity, ease: "easeInOut" }}
-                className="hidden sm:block absolute top-[8%] right-[8%] xl:right-[6%] w-28 md:w-36 aspect-[16/10] pointer-events-none z-30"
+                className="absolute top-[6%] right-[3%] sm:top-[8%] sm:right-[8%] xl:right-[6%] w-20 sm:w-28 md:w-36 aspect-[16/10] pointer-events-none z-30"
                 style={{ filter: "drop-shadow(0 20px 26px rgba(0,0,0,0.26))" }}
               >
                 <Image src="/cutouts/prop-kome-slices.png" alt="" fill sizes="150px" className="object-contain" />
@@ -626,11 +671,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 animate={{
                   x: [tilt.x * 0.6, tilt.x * 0.6 + 6, tilt.x * 0.6],
-                  y: [0, -11, 0],
+                  y: [0, -9, 0],
                   rotate: [22, 34, 22],
                 }}
                 transition={{ duration: 4.8, delay: 0.6, repeat: Infinity, ease: "easeInOut" }}
-                className="hidden md:block absolute bottom-[8%] right-[16%] xl:right-[14%] w-16 md:w-20 aspect-square pointer-events-none z-30"
+                className="absolute bottom-[4%] right-[6%] md:bottom-[8%] md:right-[16%] xl:right-[14%] w-12 sm:w-16 md:w-20 aspect-square pointer-events-none z-30"
                 style={{ filter: "drop-shadow(0 14px 20px rgba(0,0,0,0.28))" }}
               >
                 <Image src="/cutouts/prop-kome-coin.png" alt="" fill sizes="90px" className="object-contain" />
@@ -641,7 +686,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 animate={{ x: tilt.x * -0.55, y: tilt.y * 0.55, rotate: -14 }}
                 transition={{ type: "spring", stiffness: 120, damping: 18 }}
-                className="hidden lg:block absolute bottom-[10%] left-[15%] w-20 md:w-24 aspect-[4/3] pointer-events-none z-20"
+                className="absolute bottom-[6%] left-[5%] lg:bottom-[10%] lg:left-[15%] w-12 sm:w-18 md:w-24 aspect-[4/3] pointer-events-none z-20"
                 style={{ filter: "drop-shadow(0 14px 20px rgba(0,0,0,0.24))" }}
               >
                 <Image src="/cutouts/prop-walnuts.png" alt="" fill sizes="100px" className="object-contain" />
@@ -771,10 +816,10 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </div>
       </div>
 
-      {/* Bottom Asymmetrical Editorial Block with High-Readability Frosted Backdrop */}
-      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-5 md:px-10 xl:px-12 pb-24 sm:pb-5 lg:pb-4 xl:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5 items-end">
+      {/* Bottom Asymmetrical Editorial Block with High-Readability Frosted Backdrop & Mobile Nav Clearance */}
+      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-4 sm:px-5 md:px-10 xl:px-12 pb-28 sm:pb-6 lg:pb-4 xl:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 xl:gap-5 items-end">
         <div
-          className="lg:col-span-6 xl:col-span-5 rounded-3xl p-4 sm:p-5 border backdrop-blur-md space-y-2 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
+          className="order-2 lg:order-1 lg:col-span-6 xl:col-span-5 rounded-3xl p-3.5 sm:p-5 border backdrop-blur-md space-y-1.5 sm:space-y-2 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
           style={{
             backgroundColor: current.glassBg,
             borderColor: current.glassBorder,
@@ -786,16 +831,16 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
           <h1
             className="font-sans font-black uppercase tracking-[-0.03em] leading-[0.94]"
-            style={{ fontSize: "clamp(1.55rem, 2.75vw, 2.4rem)", color: current.inkHex }}
+            style={{ fontSize: "clamp(1.4rem, 2.75vw, 2.4rem)", color: current.inkHex }}
           >
             {current.titleTop} {current.titleBottom}
           </h1>
 
-          <p className="font-display italic text-[15px] sm:text-base font-medium leading-snug" style={{ color: current.inkHex }}>
+          <p className="font-display italic text-sm sm:text-base font-medium leading-snug" style={{ color: current.inkHex }}>
             “{current.italicTagline}”
           </p>
 
-          <p className="text-xs sm:text-[13px] leading-relaxed" style={{ color: current.mutedHex }}>
+          <p className="text-[12px] sm:text-[13px] leading-snug sm:leading-relaxed" style={{ color: current.mutedHex }}>
             {current.desc}
           </p>
 
@@ -814,12 +859,12 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
             {current.product ? (
               <button
                 type="button"
                 onClick={() => onQuickAdd(current.product)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold transition-transform active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[40px] px-5 py-2.5 rounded-full text-xs font-semibold transition-transform active:scale-95 cursor-pointer"
                 style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
               >
                 <span>Keşfet · {formatPriceLabel(current.product.price)}</span>
@@ -828,7 +873,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             ) : (
               <Link
                 href={current.href}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold transition-transform active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[40px] px-5 py-2.5 rounded-full text-xs font-semibold transition-transform active:scale-95 cursor-pointer"
                 style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
               >
                 <span>Koleksiyonu Gör</span>
@@ -838,7 +883,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
             <Link
               href={current.href}
-              className="px-4 py-2.5 rounded-full text-xs font-medium border transition-opacity hover:opacity-80 cursor-pointer"
+              className="inline-flex items-center min-h-[40px] px-4 py-2.5 rounded-full text-xs font-medium border transition-opacity hover:opacity-80 cursor-pointer"
               style={{
                 borderColor: current.isDark ? "rgba(244,239,226,0.36)" : "rgba(33,25,18,0.30)",
                 color: current.inkHex,
@@ -852,7 +897,25 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             15:00&apos;e kadar aynı gün kargo · 5.000 ₺ üzeri ücretsiz gönderim
           </p>
 
-          {/* Compact Harvest Switcher for Laptops < xl & Mobile */}
+          {/* Compact Mobile / Laptop Specs & Story Preview Strip (Visible on < xl so mobile never misses KÜNYE or Photo!) */}
+          <div
+            className="xl:hidden mt-1.5 pt-2 border-t flex items-center gap-3"
+            style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.10)" }}
+          >
+            <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 border" style={{ borderColor: current.glassBorder }}>
+              <Image src={current.storyImgSrc} alt={current.storyImgCaption} fill sizes="44px" className="object-cover" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="text-[10px] font-mono font-bold truncate" style={{ color: current.inkHex }}>
+                {current.specs.slice(0, 2).map((s) => s.value).join(" · ")}
+              </p>
+              <p className="text-[10px] truncate" style={{ color: current.mutedHex }}>
+                {current.storyImgCaption} · {activeStage.title}
+              </p>
+            </div>
+          </div>
+
+          {/* Compact Harvest Switcher for Laptops < xl & Mobile (36px touch target) */}
           <div className="xl:hidden pt-1 flex flex-wrap items-center gap-1.5">
             {HARVEST_STAGES.map((st, idx) => {
               const act = idx === harvestStageIdx;
@@ -861,7 +924,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                   key={st.id}
                   type="button"
                   onClick={() => setHarvestStageIdx(idx)}
-                  className="px-2.5 py-1 rounded-full text-[10px] font-mono border transition-colors cursor-pointer"
+                  className="min-h-[36px] px-3 py-1.5 rounded-full text-[10px] font-mono border transition-colors cursor-pointer"
                   style={
                     act
                       ? { backgroundColor: current.ctaBgHex, color: current.ctaTextHex, borderColor: current.ctaBgHex }
@@ -880,14 +943,14 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </div>
 
         {/* Bottom-Right Controls + Auto-Play Switcher with Right Clearance for SupportWidget */}
-        <div className="lg:col-span-6 xl:col-span-7 flex flex-col items-start lg:items-end justify-end gap-3 xl:gap-3.5 md:pr-20 lg:pr-24">
-          <div className="flex items-center gap-3.5">
+        <div className="order-1 lg:order-2 lg:col-span-6 xl:col-span-7 flex flex-col items-start lg:items-end justify-end gap-2 sm:gap-3 xl:gap-3.5 lg:pr-24">
+          <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => cycle(-1)}
                 aria-label="Önceki ürün sahnesi"
-                className="w-9 h-9 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                className="w-10 h-10 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
                 style={{
                   borderColor: current.isDark ? "rgba(244,239,226,0.38)" : "rgba(33,25,18,0.30)",
                   color: current.inkHex,
@@ -899,7 +962,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 type="button"
                 onClick={() => cycle(1)}
                 aria-label="Sonraki ürün sahnesi"
-                className="w-9 h-9 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                className="w-10 h-10 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
                 style={{
                   borderColor: current.isDark ? "rgba(244,239,226,0.38)" : "rgba(33,25,18,0.30)",
                   color: current.inkHex,
@@ -912,7 +975,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 onClick={() => setIsPaused((p) => !p)}
                 aria-label={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
                 title={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
-                className="w-9 h-9 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                className="w-10 h-10 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
                 style={{
                   borderColor: current.isDark ? "rgba(244,239,226,0.38)" : "rgba(33,25,18,0.30)",
                   color: current.inkHex,
@@ -923,7 +986,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </div>
 
             <div className="font-sans font-semibold tabular-nums leading-none tracking-tight flex items-baseline gap-1.5">
-              <span className="text-4xl sm:text-5xl xl:text-6xl" style={{ color: current.inkHex }}>
+              <span className="text-3xl sm:text-5xl xl:text-6xl" style={{ color: current.inkHex }}>
                 {current.num}
               </span>
               <span className="text-xs font-mono" style={{ color: current.mutedHex }}>
@@ -932,7 +995,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {enrichedScenes.map((s, idx) => {
               const isAct = idx === activeIdx;
               return (
@@ -940,7 +1003,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                   key={s.key}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  className="relative overflow-hidden px-3.5 py-1.5 rounded-full text-[11px] font-mono tracking-[0.1em] uppercase transition-all cursor-pointer border"
+                  className="relative overflow-hidden min-h-[36px] px-3 sm:px-3.5 py-2 rounded-full text-[11px] font-mono tracking-[0.08em] sm:tracking-[0.1em] uppercase transition-all cursor-pointer border"
                   style={
                     isAct
                       ? {

@@ -397,7 +397,7 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
           </div>
 
           {categories.length > 1 && (
-            <div className="flex md:flex-wrap items-center justify-start md:justify-center gap-2 overflow-x-auto md:overflow-visible no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
+            <div className="flex flex-wrap items-center justify-start md:justify-center gap-2 pb-1">
               {categories.map((cat) => {
                 const isAct = activeCategory === cat.name;
                 return (
@@ -408,7 +408,7 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
                       setActiveCategory(cat.name);
                       setShowAllProducts(false);
                     }}
-                    className={`group shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all duration-300 cursor-pointer ${
+                    className={`group min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all duration-300 cursor-pointer ${
                       isAct
                         ? "bg-[#1D1A16] text-[#FAF7F0] border-[#1D1A16] shadow-sm"
                         : "bg-[#FAF7F0] text-[#1D1A16]/85 border-[#1D1A16]/15 hover:border-[#9F3524]/50 hover:text-[#9F3524]"

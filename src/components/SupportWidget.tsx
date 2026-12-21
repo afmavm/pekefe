@@ -139,9 +139,9 @@ export default function SupportWidget() {
         </div>
 
         {/* Floating Toggle Button (FAB) */}
-        <div className="relative group flex items-center justify-end">
+        <div className="relative group flex items-center justify-end overflow-visible">
           {!isOpen && (
-            <span className="absolute inset-0 rounded-full bg-secondary/30 animate-ping opacity-75 pointer-events-none -z-10" />
+            <span className="hidden lg:block absolute inset-0 rounded-full bg-secondary/30 animate-ping opacity-75 pointer-events-none -z-10" />
           )}
 
           {/* Tooltip Label */}

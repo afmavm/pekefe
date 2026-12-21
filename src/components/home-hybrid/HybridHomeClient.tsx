@@ -1,20 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { MotionConfig } from "framer-motion";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { useCMS } from "@/context/CMSContext";
 import { Toast } from "@/components/ui/Toast";
 import { getProducts, fetchProductsFromApi, parseNumericPrice } from "@/utils/productsStorage";
 import { addToCart } from "@/utils/cartStorage";
-import { slugifyTr } from "@/lib/category-utils";
 import { IspirBundlesSection } from "@/components/home/IspirBundlesSection";
 import { CategoryMedallionStrip } from "@/components/home/CategoryMedallionStrip";
-import { CategoryMiniIcon } from "@/components/ui/PekefeArtisanIcons";
+import {
+  CategoryMiniIcon,
+  ExpressCargoIcon,
+  IspirOriginSunIcon,
+  ProtectedShippingIcon,
+} from "@/components/ui/PekefeArtisanIcons";
 import { HybridShowcaseHero } from "./HybridShowcaseHero";
-import { FormaCraftShowcase } from "./FormaCraftShowcase";
+import { EditorialProductCard } from "./EditorialProductCard";
 import { TastingBoxBuilder } from "./TastingBoxBuilder";
+import { FormaCraftShowcase } from "./FormaCraftShowcase";
+import { HeritageFunnelShowcase } from "./HeritageFunnelShowcase";
 import { LiquidWordmarkOutro } from "./LiquidWordmarkOutro";
 
 const CATEGORY_ORDER = [
@@ -30,6 +35,7 @@ const CATEGORY_ORDER = [
 const INITIAL_VISIBLE_COUNT = 9;
 
 export default function HybridHomeClient({ initialProducts = [] }: { initialProducts?: any[] }) {
+  const { cmsData } = useCMS();
   const [activeCategory, setActiveCategory] = useState("Tümü");
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
@@ -114,6 +120,27 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
         };
       });
   }, [productsState]);
+
+  const dealProducts = useMemo(() => {
+    const rawFlag = cmsData?.dealSectionActive as boolean | string | undefined;
+    const isActive = rawFlag === true || rawFlag === "true";
+    if (!isActive || products.length === 0) return [];
+    let targetIds: string[] = [];
+    if (cmsData?.dealProductIds) {
+      try {
+        const parsed =
+          typeof cmsData.dealProductIds === "string"
+            ? JSON.parse(cmsData.dealProductIds)
+            : cmsData.dealProductIds;
+        if (Array.isArray(parsed)) targetIds = parsed.map(String);
+      } catch {}
+    }
+    if (targetIds.length > 0) {
+      const matched = products.filter((p) => targetIds.includes(String(p.id)));
+      return matched.length > 0 ? matched : products.slice(0, 3);
+    }
+    return products.slice(0, 3);
+  }, [cmsData, products]);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -260,15 +287,50 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-[#F2EDE3] text-[#1D1A16] overflow-x-clip">
-        {/* 1. SHIZUKU + SPRIG + FIRST CRACK Interactive Showcase Hero */}
+        {/* 1. AÇILIŞ VİTRİNİ (SHIZUKU + SPRIG + FIRST CRACK HERO) */}
         <HybridShowcaseHero products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
 
-        {/* 2. FORMA + COLDFRONT + HI-FIRE Editorial Scrollytelling & Harmoni Tray */}
-        <FormaCraftShowcase products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
+        {/* 2. HIZLI HÜNİ ŞERİDİ (LOJİSTİK GÜVEN ROZETLERİ + KATEGORİ MADALYONLARI) */}
+        <section className="bg-[#F2EDE3] border-b border-[#1D1A16]/10 relative z-20">
+          <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-5 md:py-7 space-y-5">
+            {/* Canlı siteden taşınan 3 somut satış güven rozeti + Direkt Koleksiyona İn */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-between gap-3 pb-4 border-b border-[#1D1A16]/10 text-[11px] sm:text-xs font-semibold">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/12">
+                  <span className="w-6 h-6 rounded-full bg-[#EAE3D2] flex items-center justify-center shrink-0">
+                    <ExpressCargoIcon className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-[#1D1A16]">Hafta İçi 15:00&apos;e Kadar Aynı Gün Kargo</span>
+                </span>
 
-        {/* 3. Harmonized Category Medallion Strip */}
-        <section className="bg-[#F2EDE3] border-y border-[#1D1A16]/10 relative z-20">
-          <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-10">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/12">
+                  <span className="w-6 h-6 rounded-full bg-[#EAE3D2] flex items-center justify-center shrink-0">
+                    <ProtectedShippingIcon className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-[#1D1A16]">5.000 TL Üzeri Ücretsiz &amp; Korumalı Kargo</span>
+                </span>
+
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/12">
+                  <span className="w-6 h-6 rounded-full bg-[#EAE3D2] flex items-center justify-center shrink-0">
+                    <IspirOriginSunIcon className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-[#1D1A16]">Doğrudan Erzurum İspir Üreticisinden</span>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleQuickCategoryJump("Tümü")}
+                className="hidden lg:inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1D1A16] text-[#FAF7F0] text-xs font-semibold hover:bg-[#9F3524] transition-colors cursor-pointer"
+              >
+                <span>Tüm Ürünlere İn</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-[#C58B32] text-[#1D1A16] text-[10px] font-mono font-bold">
+                  {products.length}
+                </span>
+                <ArrowDown className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
             <CategoryMedallionStrip
               categories={categories}
               activeCategory={activeCategory}
@@ -278,16 +340,44 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
           </div>
         </section>
 
-        {/* 4. SPRIG-Inspired Interactive Tray Box Configurator */}
-        <TastingBoxBuilder products={products} onAddBoxToCart={handleAddCustomBox} onNotify={notify} />
+        {/* 3. ADMİN ÖNE ÇIKAN SEÇKİ (Yalnızca admin panelinden aktifse görünür — aciliyet/geri sayım yok) */}
+        {dealProducts.length > 0 && (
+          <section className="py-12 md:py-16 px-5 md:px-12 bg-[#EAE3D2]/65 border-b border-[#1D1A16]/10">
+            <div className="max-w-[1320px] mx-auto space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="space-y-1.5">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#9F3524] font-semibold block">
+                    HAFTANIN ÖZEL SEÇKİSİ
+                  </span>
+                  <h2
+                    className="font-display font-bold tracking-[-0.02em] text-[#1D1A16]"
+                    style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.5rem)" }}
+                  >
+                    Öne Çıkan Rekolte Ürünleri
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-[#1D1A16]/75 max-w-md">
+                  İspir yaylalarından mevsimin öne çıkan seçili mahsulleri.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {dealProducts.map((p) => (
+                  <EditorialProductCard
+                    key={`deal-${p.id}`}
+                    product={p}
+                    eyebrow="Öne Çıkan Seçki"
+                    onAddToCart={(prod, v) => handleQuickAddSingle(prod, v)}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
-        {/* 5. Curated İspir Bundles */}
-        <IspirBundlesSection products={products} onAddBundle={handleAddBundleToCart} />
-
-        {/* 6. Editorial Hover-Flood Collection Grid (SHIZUKU Card Mechanics) */}
+        {/* 4. DOĞRUDAN DÖNÜŞÜM: İNTERAKTİF VARYANTLI İSPİR KOLEKSİYONU */}
         <section
           id="koleksiyon"
-          className="py-16 md:py-24 px-5 md:px-12 max-w-[1320px] mx-auto space-y-10 scroll-mt-24"
+          className="py-14 md:py-20 px-5 md:px-12 max-w-[1320px] mx-auto space-y-9 scroll-mt-24"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1D1A16]/12 pb-6">
             <div className="space-y-2">
@@ -339,97 +429,14 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
             </div>
           )}
 
-          {/* Editorial Cards with Hover Warm Color Flood */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleProducts.map((p) => {
-              const href = `/urun/${p.slug || slugifyTr(p.name) || p.id}`;
-              const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
-              const isOutOfStock = Number(p.stock) === 0;
-              return (
-                <article
-                  key={p.id}
-                  className="group relative rounded-3xl bg-[#FAF7F0] border border-[#1D1A16]/12 overflow-hidden flex flex-col justify-between transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_48px_-16px_rgba(29,26,22,0.16)]"
-                >
-                  {/* Subtle SHIZUKU Radial Warm Flood Layer on Hover */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[#EAE3D2] opacity-0 group-hover:opacity-60 transition-opacity duration-500"
-                  />
-
-                  <Link href={href} className="relative z-10 block pt-7 px-6">
-                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-[#493326]/75 mb-4">
-                      <span>{p.category || "İspir Yöresel"}</span>
-                      {p.meta && <span className="truncate max-w-[140px]">{p.meta}</span>}
-                    </div>
-
-                    <div className="relative h-56 w-full flex items-center justify-center">
-                      <Image
-                        src={p.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
-                        alt={p.name}
-                        fill
-                        unoptimized
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-contain transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  </Link>
-
-                  <div className="relative z-10 p-6 pt-4 flex-1 flex flex-col justify-between gap-4">
-                    <div>
-                      <Link href={href}>
-                        <h3 className="font-display font-bold text-lg text-[#1D1A16] leading-snug group-hover:text-[#9F3524] transition-colors line-clamp-2">
-                          {p.name}
-                        </h3>
-                      </Link>
-                      {p.shortDesc && (
-                        <p className="text-xs text-[#1D1A16]/72 mt-1.5 line-clamp-2 leading-relaxed">
-                          {p.shortDesc}
-                        </p>
-                      )}
-                      {hasVariants && (
-                        <div className="flex flex-wrap gap-1.5 mt-2.5">
-                          {p.variants.slice(0, 3).map((v: any, idx: number) => {
-                            const label = v?.size || v?.name || "";
-                            return label ? (
-                              <span
-                                key={idx}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-mono border border-[#1D1A16]/15 text-[#1D1A16]/80"
-                              >
-                                {label}
-                              </span>
-                            ) : null;
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-[#1D1A16]/10 flex items-center justify-between gap-3">
-                      <div>
-                        <span className="text-lg font-mono font-bold text-[#1D1A16]">{p.price}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={href}
-                          className="px-3.5 py-2 rounded-full border border-[#1D1A16]/25 text-[11px] font-semibold text-[#1D1A16] hover:bg-[#1D1A16] hover:text-white transition-colors"
-                        >
-                          İncele
-                        </Link>
-                        <button
-                          type="button"
-                          disabled={isOutOfStock}
-                          onClick={() => handleQuickAddSingle(p, hasVariants ? p.variants[0] : undefined)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9F3524] hover:bg-[#82291b] disabled:bg-[#1D1A16]/20 text-white text-[11px] font-semibold transition-all cursor-pointer disabled:cursor-not-allowed active:scale-95"
-                        >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          <span>{isOutOfStock ? "Tükendi" : "Ekle"}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+            {visibleProducts.map((p) => (
+              <EditorialProductCard
+                key={p.id}
+                product={p}
+                onAddToCart={(prod, v) => handleQuickAddSingle(prod, v)}
+              />
+            ))}
           </div>
 
           {activeCategory === "Tümü" && filteredProducts.length > INITIAL_VISIBLE_COUNT && (
@@ -450,7 +457,19 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
           )}
         </section>
 
-        {/* 7. SHIZUKU-Style Amber Liquid Fill PEKEFE Closing Band + Harvest Newsletter */}
+        {/* 5. VİRAL SEPET BÜYÜTME: SPRIG 4'LÜ / 6'LI KİŞİSEL SEÇKİ TEPSİSİ */}
+        <TastingBoxBuilder products={products} onAddBoxToCart={handleAddCustomBox} onNotify={notify} />
+
+        {/* 6. HAZIR SOFRALAR & PAKETLER (EDİTORYAL UYUMLU TEMA) */}
+        <IspirBundlesSection products={products} onAddBundle={handleAddBundleToCart} theme="editorial" />
+
+        {/* 7. ZANAAT, ŞEFFAF ÜRETİM İLKELERİ & SINIRDA BAYRAK ÜRÜN (FORMA + COLDFRONT + HI-FIRE) */}
+        <FormaCraftShowcase products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
+
+        {/* 8. İLHAN EFE MİRASI, 5 ADIM, 4 MEVSİM, MİKROKLİMA, SUNUM REHBERİ, MÜŞTERİ DENEYİMİ & ATÖLYE */}
+        <HeritageFunnelShowcase />
+
+        {/* 9. HASAT LİSTESİ, TR-25-K-006126, MENŞEİ DOĞRULAMA & SHIZUKU KEHRİBAR KAPANIŞ */}
         <LiquidWordmarkOutro onNotify={notify} />
 
         <Toast isOpen={toastOpen} message={toastMsg} type="success" onClose={() => setToastOpen(false)} />

@@ -51,30 +51,30 @@ const CRAFT_CHAPTERS = [
 const HARMONY_NOTES = [
   {
     id: "hasavan",
-    title: "Hasavan Keten Bez",
-    short: "Toprağa değmeden hasat",
-    detail: "Dutlar hasat sırasında yere temas etmez; 4 kişilik ekibin gergin tuttuğu temiz hasavan bezlerinde toplanır.",
+    title: "Güneşte Yoğunlaşma",
+    short: "Yüksek ateşte yakılmaz",
+    detail: "Dut şırasının yüksek sıcaklıklarda uzun süre kaynatılmaması ve İspir güneşinin doğal sıcaklığıyla yoğunlaştırılması, PEKEFE üretim anlayışının temelidir.",
     posClass: "top-[10%] left-[2%] text-right",
   },
   {
     id: "sugar",
-    title: "0 g İlave Şeker",
-    short: "Saf dut meyvesi özü",
-    detail: "İçerisinde ilave rafine şeker, glikoz şurubu veya yapay kıvam verici bulunmaz; tadı tamamen kendi meyvesindendir.",
+    title: "%0 İlave Şeker",
+    short: "Glikoz & şurup içermez",
+    detail: "Dut gün pekmezi ve dut pestili çeşitlerimize hiçbir aşamada rafine şeker, glikoz veya mısır şurubu eklenmez; tat yalnızca meyvenin kendi özündendir.",
     posClass: "bottom-[14%] left-[2%] text-right",
   },
   {
     id: "sun",
-    title: "Ateşte Yakılmaz",
-    short: "İspir güneşinde yoğunlaşır",
-    detail: "Gün pekmezi yüksek ateşte karamelize edilip yanmaz; doğal gün ışığıyla açık kehribar rengini ve yumuşak içimini korur.",
+    title: "TKDK & AB Standartları",
+    short: "Türk Gıda Kodeksine uygun",
+    detail: "Erzurum İspir'deki modern üretim tesisimizde koruyucu, renklendirici ve kıvam arttırıcı kullanılmadan izlenebilir ve hijyenik koşullarda cam/vakum paketleme yapılır.",
     posClass: "top-[10%] right-[2%] text-left",
   },
   {
     id: "walnut",
-    title: "Yerli İspir Cevizi",
-    short: "Geleneksel sofra eşlikçisi",
-    detail: "İnce kabuklu yerli İspir cevizi, taş baskı tahin ve Horis ile kahvaltı sofralarının tamamlayıcısıdır.",
+    title: "Açık Kehribar Ton",
+    short: "Yanık tat & acılık bırakmaz",
+    detail: "Güneşte kontrollü yoğunlaştırma sayesinde dutun berrak açık kehribar rengi ve taze meyvemsi kokusu korunur; boğazı yakan karamelize tat oluşmaz.",
     posClass: "bottom-[14%] right-[2%] text-left",
   },
 ];
@@ -208,7 +208,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
         <div className="max-w-6xl mx-auto">
           <div className="text-center space-y-2.5 max-w-xl mx-auto mb-10 md:mb-14">
             <span className="block text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-[#F4EFE2]/90">
-              BÖLÜM İKİ · LEZZET ANATOMİSİ
+              NEDEN PEKEFE · ŞEFFAF ÜRETİM İLKELERİ
             </span>
             <h2
               className="font-display font-bold tracking-[-0.025em] leading-[1.02] text-white"
@@ -217,7 +217,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
               İyiliğinden gelir.
             </h2>
             <p className="text-xs sm:text-sm text-[#F4EFE2]/90">
-              Detay noktalarına tıklayarak İspir üretiminin arkasındaki gerçeği inceleyin.
+              T.C. Tarım ve Orman Bakanlığı &amp; Türk Gıda Kodeksine uygun üretimin 4 temel ilkesini inceleyin.
             </p>
           </div>
 

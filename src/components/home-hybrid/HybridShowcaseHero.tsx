@@ -208,7 +208,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       aria-label="PEKEFE Etkileşimli Ana Vitrin"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-      className="relative min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-5.25rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
+      className="relative min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-5.5rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
       style={{ background: current.canvasBg, color: current.inkHex }}
     >
       {/* Liquid Glossy Flood Wipe on Flavor Switch (SHIZUKU) */}
@@ -241,26 +241,29 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Subtle Editorial Coordinate Bar (No duplicate logo/navbar) */}
-      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-5 md:px-12 pt-4 flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase">
+      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-5 md:px-12 pt-3 xl:pt-4 flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase">
         <span className="inline-flex items-center gap-2" style={{ color: current.mutedHex }}>
           <Compass className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
           2014 · İSPİR / ERZURUM · 2200M YAYLA HASADI
         </span>
         <div className="hidden md:flex items-center gap-5" style={{ color: current.mutedHex }}>
-          <a href="#zanaat" className="hover:opacity-100 opacity-85 transition-opacity">
-            Zanaat
+          <a href="#koleksiyon" className="hover:opacity-100 opacity-85 transition-opacity">
+            Koleksiyon
           </a>
           <a href="#kutu-olustur" className="hover:opacity-100 opacity-85 transition-opacity">
             Seçki Kutusu
           </a>
-          <a href="#koleksiyon" className="hover:opacity-100 opacity-85 transition-opacity">
-            Koleksiyon
+          <a href="#zanaat" className="hover:opacity-100 opacity-85 transition-opacity">
+            Zanaat
+          </a>
+          <a href="#hikaye" className="hover:opacity-100 opacity-85 transition-opacity">
+            Hikâyemiz
           </a>
         </div>
       </div>
 
       {/* Center Stage: Solid Giant Wordmark + First Crack Circular Harvest Dial + Cutout */}
-      <div className="relative flex-1 min-h-[275px] sm:min-h-[370px] w-full max-w-[1400px] mx-auto px-4 md:px-12 flex items-center justify-center py-3 sm:py-5">
+      <div className="relative flex-1 min-h-[205px] sm:min-h-[260px] lg:min-h-[225px] xl:min-h-[365px] w-full max-w-[1400px] mx-auto px-4 md:px-12 flex items-center justify-center py-1 xl:py-4">
         {/* Giant Solid Display Wordmark BEHIND jar (SHIZUKU) */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-4">
           <AnimatePresence mode="wait">
@@ -273,7 +276,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               aria-hidden="true"
               className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
               style={{
-                fontSize: "clamp(2.75rem, 15.5vw, 15.2rem)",
+                fontSize: "clamp(2.75rem, 14.2vw, 15.2rem)",
                 color: current.inkHex,
               }}
             >
@@ -287,7 +290,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           aria-hidden="true"
           className="hidden lg:flex absolute inset-0 items-center justify-center pointer-events-none z-10"
         >
-          <svg viewBox="0 0 540 540" className="w-[460px] h-[460px] opacity-80">
+          <svg viewBox="0 0 540 540" className="w-[290px] h-[290px] xl:w-[440px] xl:h-[440px] opacity-80">
             <circle
               cx="270"
               cy="270"
@@ -446,7 +449,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -22, scale: 0.94 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-[178px] h-[245px] sm:w-[250px] sm:h-[360px] md:w-[295px] md:h-[430px]"
+              className="relative w-[175px] h-[230px] sm:w-[225px] sm:h-[290px] lg:w-[205px] lg:h-[250px] xl:w-[290px] xl:h-[410px]"
             >
               <motion.div
                 animate={{ y: [0, -8, 0] }}
@@ -469,8 +472,8 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Bottom Asymmetrical Editorial Block + Safe Floating Offsets */}
-      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-5 md:px-12 pb-24 sm:pb-8 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
-        <div className="lg:col-span-5 space-y-2.5">
+      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-5 md:px-12 pb-24 sm:pb-5 lg:pb-4 xl:pb-9 grid grid-cols-1 lg:grid-cols-12 gap-3.5 xl:gap-5 items-end">
+        <div className="lg:col-span-6 xl:col-span-5 space-y-1.5 xl:space-y-2.5">
           <p className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: current.mutedHex }}>
             {current.eyebrow}
           </p>
@@ -540,10 +543,40 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               Ürün Detayı
             </Link>
           </div>
+
+          <p className="text-[11px] font-mono tracking-wide pt-0.5" style={{ color: current.mutedHex }}>
+            15:00&apos;e kadar aynı gün kargo · 5.000 ₺ üzeri ücretsiz gönderim
+          </p>
+
+          {/* Compact Harvest Switcher for Laptops < xl & Mobile */}
+          <div className="xl:hidden pt-1 flex flex-wrap items-center gap-1.5">
+            {HARVEST_STAGES.map((st, idx) => {
+              const act = idx === harvestStageIdx;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setHarvestStageIdx(idx)}
+                  className="px-2.5 py-1 rounded-full text-[10px] font-mono border transition-colors cursor-pointer"
+                  style={
+                    act
+                      ? { backgroundColor: current.ctaBgHex, color: current.ctaTextHex, borderColor: current.ctaBgHex }
+                      : {
+                          backgroundColor: "transparent",
+                          color: current.mutedHex,
+                          borderColor: current.isDark ? "rgba(244,239,226,0.25)" : "rgba(33,25,18,0.2)",
+                        }
+                  }
+                >
+                  {st.code}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Bottom-Right Controls with Right Clearance for SupportWidget */}
-        <div className="lg:col-span-7 flex flex-col items-start lg:items-end justify-end gap-3.5 md:pr-20 lg:pr-24">
+        <div className="lg:col-span-6 xl:col-span-7 flex flex-col items-start lg:items-end justify-end gap-3 xl:gap-3.5 md:pr-20 lg:pr-24">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
               <button

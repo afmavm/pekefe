@@ -158,10 +158,13 @@ const BUNDLE_DEFINITIONS = [
 export function IspirBundlesSection({
   products = [],
   onAddBundle,
+  theme = "classic",
 }: {
   products?: any[];
   onAddBundle?: (bundle: any) => void;
+  theme?: "classic" | "editorial";
 }) {
+  const isEd = theme === "editorial";
   const [sectionActive, setSectionActive] = useState(true);
   const [adminBundles, setAdminBundles] = useState<any[] | null>(null);
 
@@ -275,29 +278,45 @@ export function IspirBundlesSection({
   return (
     <section
       id="paketler"
-      className="relative z-10 py-12 md:py-16 bg-gradient-to-b from-[#FAF5EC] via-[#FDFBF7] to-[#FAF5EC] border-y border-[#8B5E3C]/15 scroll-mt-24"
+      className={
+        isEd
+          ? "relative z-10 py-14 md:py-20 bg-[#F2EDE3] text-[#1D1A16] border-b border-[#1D1A16]/10 scroll-mt-24"
+          : "relative z-10 py-12 md:py-16 bg-gradient-to-b from-[#FAF5EC] via-[#FDFBF7] to-[#FAF5EC] border-y border-[#8B5E3C]/15 scroll-mt-24"
+      }
     >
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop space-y-8 md:space-y-10">
         {/* Warm Editorial Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2.5">
-            <span className="group pekefe-medallion-seal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#9A5B13]/20 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A5B13] shadow-[0_1px_6px_rgba(154,91,19,0.06)]">
+            <span
+              className={
+                isEd
+                  ? "inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#9F3524]"
+                  : "group pekefe-medallion-seal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#9A5B13]/20 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A5B13] shadow-[0_1px_6px_rgba(154,91,19,0.06)]"
+              }
+            >
               <span className="w-5 h-5 rounded-full bg-[#FBF0DF] flex items-center justify-center">
                 <HarvestSparkleIcon className="w-3.5 h-3.5" />
               </span>
               <span>İspir&apos;den Hazır Sofralar</span>
             </span>
-            <h2 className="font-display-lg text-2xl sm:text-3xl md:text-4xl font-bold text-[#5D1924] leading-tight">
+            <h2
+              className={
+                isEd
+                  ? "font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[#1D1A16] leading-tight"
+                  : "font-display-lg text-2xl sm:text-3xl md:text-4xl font-bold text-[#5D1924] leading-tight"
+              }
+            >
               Özenle Eşleştirilmiş Yöresel Paketler
             </h2>
-            <p className="text-xs sm:text-sm text-[#5a403c] max-w-xl leading-relaxed">
+            <p className={isEd ? "text-xs sm:text-sm text-[#1D1A16]/75 max-w-xl leading-relaxed" : "text-xs sm:text-sm text-[#5a403c] max-w-xl leading-relaxed"}>
               Birbirini tamamlayan hakiki İspir lezzetlerini tek tıkla sepetinize ekleyin; paket avantajıyla sofranızı eksiksiz kurun.
             </p>
           </div>
 
-          <div className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-[#FFFDF9] border border-[#8B5E3C]/25 text-xs font-bold text-[#5D1924] shadow-[0_3px_12px_rgba(97,0,0,0.05)] hover:border-[#9A4E10]/45 transition-all w-fit">
+          <div className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/15 text-xs font-semibold text-[#1D1A16] shadow-xs hover:border-[#9F3524]/45 transition-all w-fit">
             <span className="pekefe-medallion-sheen" />
-            <span className="relative z-10 w-8 h-8 rounded-full bg-[#FBF0DF] border border-[#9A4E10]/15 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+            <span className="relative z-10 w-8 h-8 rounded-full bg-[#EAE3D2] border border-[#1D1A16]/10 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
               <ProtectedShippingIcon className="w-4 h-4" />
             </span>
             <span className="relative z-10">5.000 ₺ üzeri ücretsiz korumalı kargo</span>
@@ -309,23 +328,27 @@ export function IspirBundlesSection({
           {resolvedBundles.map((bundle) => (
             <div
               key={bundle.id}
-              className="group bg-[#FFFDF9] rounded-2xl border border-[#8B5E3C]/20 hover:border-[#610000]/40 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden"
+              className={
+                isEd
+                  ? "group bg-[#FAF7F0] rounded-3xl border border-[#1D1A16]/12 hover:border-[#9F3524]/45 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  : "group bg-[#FFFDF9] rounded-2xl border border-[#8B5E3C]/20 hover:border-[#610000]/40 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden"
+              }
             >
               <div>
                 {/* Top Badge Strip (Fotoğrafların üstüne binmeden temiz görünüm) */}
-                <div className="px-3.5 pt-3 pb-2 bg-[#F6EFE4]/70 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#610000] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs truncate">
+                <div className={isEd ? "px-4 pt-3.5 pb-2 bg-[#EAE3D2]/60 flex items-center justify-between gap-2" : "px-3.5 pt-3 pb-2 bg-[#F6EFE4]/70 flex items-center justify-between gap-2"}>
+                  <span className={isEd ? "inline-flex items-center px-2.5 py-1 rounded-full bg-[#1D1A16] text-[#FAF7F0] text-[10px] font-mono font-semibold uppercase tracking-wider truncate" : "inline-flex items-center px-2.5 py-1 rounded-full bg-[#610000] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs truncate"}>
                     {bundle.badge}
                   </span>
                   {bundle.savings > 0 && (
-                    <span className="shrink-0 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow-xs">
+                    <span className={isEd ? "shrink-0 px-2.5 py-1 rounded-full bg-[#9F3524] text-white text-[10px] font-mono font-bold" : "shrink-0 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow-xs"}>
                       -%{bundle.discountPct}
                     </span>
                   )}
                 </div>
 
                 {/* 2x2 Real Product Photo Collage (object-contain ile kırpma yok) */}
-                <div className="px-3 pb-3 bg-[#F6EFE4]/70 border-b border-[#8B5E3C]/10">
+                <div className={isEd ? "px-3.5 pb-3 bg-[#EAE3D2]/60 border-b border-[#1D1A16]/10" : "px-3 pb-3 bg-[#F6EFE4]/70 border-b border-[#8B5E3C]/10"}>
                   <div className="grid grid-cols-2 gap-1.5 rounded-xl overflow-hidden">
                     {bundle.items.slice(0, 4).map((item: any, idx: number) => (
                       <div key={item.product.id || idx} className="relative aspect-square bg-white rounded-lg overflow-hidden border border-[#8B5E3C]/10">
@@ -344,10 +367,10 @@ export function IspirBundlesSection({
                 {/* Bundle Details */}
                 <div className="p-5 space-y-3">
                   <div>
-                    <p className="font-serif italic text-xs text-[#9A5B13] font-medium">
+                    <p className={isEd ? "font-display italic text-xs text-[#9F3524] font-medium" : "font-serif italic text-xs text-[#9A5B13] font-medium"}>
                       {bundle.eyebrow}
                     </p>
-                    <h3 className="font-display-lg text-lg font-bold text-[#5D1924] mt-0.5 leading-snug">
+                    <h3 className={isEd ? "font-display text-lg font-bold text-[#1D1A16] mt-0.5 leading-snug" : "font-display-lg text-lg font-bold text-[#5D1924] mt-0.5 leading-snug"}>
                       {bundle.title}
                     </h3>
                   </div>
@@ -360,13 +383,13 @@ export function IspirBundlesSection({
                           <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                           <Link
                             href={`/urun/${item.product.id}`}
-                            className="hover:text-[#610000] hover:underline leading-snug font-medium"
+                            className="hover:text-[#9F3524] hover:underline leading-snug font-medium"
                           >
                             {item.label}
                           </Link>
                         </span>
                         {item.measure && (
-                          <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[#FAF0E2] border border-[#8B5E3C]/20 text-[10px] font-bold text-[#7A4410] whitespace-nowrap mt-0.5">
+                          <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[#EAE3D2]/80 border border-[#1D1A16]/12 text-[10px] font-mono font-semibold text-[#493326] whitespace-nowrap mt-0.5">
                             {item.measure}
                           </span>
                         )}
@@ -377,7 +400,7 @@ export function IspirBundlesSection({
               </div>
 
               {/* Price & 1-Click Add Bundle CTA */}
-              <div className="px-5 pb-5 pt-3 border-t border-[#8B5E3C]/10 bg-[#FAF6EE]/50 space-y-3">
+              <div className="px-5 pb-5 pt-3 border-t border-[#1D1A16]/10 bg-[#F2EDE3]/50 space-y-3">
                 <div className="flex items-end justify-between gap-2">
                   <div>
                     {bundle.originalTotal > bundle.discountedTotal && (
@@ -385,7 +408,7 @@ export function IspirBundlesSection({
                         ₺{bundle.originalTotal.toLocaleString("tr-TR")}
                       </span>
                     )}
-                    <span className="text-xl font-black text-[#610000]">
+                    <span className={isEd ? "text-xl font-mono font-bold text-[#1D1A16]" : "text-xl font-black text-[#610000]"}>
                       ₺{bundle.discountedTotal.toLocaleString("tr-TR")}
                     </span>
                   </div>
@@ -399,7 +422,11 @@ export function IspirBundlesSection({
                 <button
                   type="button"
                   onClick={() => onAddBundle?.(bundle)}
-                  className="w-full py-3 px-4 rounded-xl bg-[#610000] hover:bg-[#7d1212] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 whitespace-nowrap shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                  className={
+                    isEd
+                      ? "w-full py-3 px-4 rounded-full bg-[#9F3524] hover:bg-[#82291b] text-white text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                      : "w-full py-3 px-4 rounded-xl bg-[#610000] hover:bg-[#7d1212] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 whitespace-nowrap shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                  }
                 >
                   <ShoppingBag className="w-4 h-4 shrink-0" />
                   <span>Paketi Sepete Ekle</span>

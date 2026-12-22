@@ -170,9 +170,26 @@ export async function createPayTRToken(params: PayTROrderParams): Promise<PayTRT
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: bodyParams.toString(),
+      signal: AbortSignal.timeout(15000),
     });
 
-    const data = await response.json();
+    const rawText = await response.text();
+    if (!response.ok) {
+      return {
+        success: false,
+        error: `PayTR API HTTP ${response.status}: ${rawText.slice(0, 160)}`,
+      };
+    }
+
+    let data: any;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      return {
+        success: false,
+        error: `PayTR API geçersiz yanıt döndürdü (${rawText.slice(0, 120)}).`,
+      };
+    }
 
     if (data.status === 'success') {
       return { success: true, token: data.token };

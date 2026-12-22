@@ -12,6 +12,7 @@ import { authOptions } from "@/lib/authOptions";
 import { z } from 'zod';
 import { PriceCalculator } from '@/modules/catalog/server/price-calculator';
 import { calculateCartDiscounts } from '@/modules/orders/server/discount-calculator';
+import { resolveCheckoutPricing } from '@/lib/checkout-pricing';
 import { withRateLimit } from '@/lib/rate-limit';
 import { generateNextOrderId } from '@/lib/b2b-helpers';
 import { saveLocalOrder } from '@/lib/jsonOrderDb';
@@ -212,67 +213,21 @@ export async function POST(request: NextRequest) {
       customerEmail = bodyEmail.trim();
     }
 
-    let customerAccount: any = null;
-    let isB2BUser = false;
-    let b2bGroupDiscountRate = 0;
-    let b2bTieredRules: any[] = [];
-    let b2bPrices: any[] = [];
-    let globalPricingRules = "[]";
+    // 🛡️ Single Source of Truth: Sunucu tarafında gerçek ürün, varyant, paket/seçki, B2B, kupon ve kargo hesabı
+    const quote = await resolveCheckoutPricing({
+      cart,
+      customerEmail,
+      paymentMethod,
+      selectedCarrierName,
+      couponCode,
+      strictCoupon: true,
+    });
 
-    const discountSettings = {
-      cartDiscountType: "none" as "none" | "percentage" | "fixed",
-      cartDiscountValue: 0,
-      cartDiscountMinAmount: 0,
-      bankTransferDiscountRate: 0,
-    };
-
-    // Safe DB lookups with fallback
-    try {
-      if (customerEmail !== "guest@nexab2b.com") {
-        customerAccount = await prisma.currentAccount.findFirst({
-          where: { email: customerEmail }
-        });
-      }
-
-      const cmsSettings = await prisma.cMSData.findUnique({ where: { id: 'singleton' } });
-      if (cmsSettings) {
-        globalPricingRules = typeof cmsSettings.pricingRules === "string"
-          ? cmsSettings.pricingRules
-          : JSON.stringify(cmsSettings.pricingRules || []);
-        discountSettings.cartDiscountType = (cmsSettings.cartDiscountType || "none") as any;
-        discountSettings.cartDiscountValue = cmsSettings.cartDiscountValue || 0;
-        discountSettings.cartDiscountMinAmount = cmsSettings.cartDiscountMinAmount || 0;
-        discountSettings.bankTransferDiscountRate = cmsSettings.bankTransferDiscountRate || 0;
-      }
-
-      if (customerEmail !== "guest@nexab2b.com") {
-        const dbUser = await prisma.user.findUnique({
-          where: { email: customerEmail },
-          include: {
-            b2bGroup: {
-              include: {
-                tieredPricing: true,
-                b2bPrices: true
-              }
-            }
-          }
-        });
-
-        isB2BUser = isEligibleB2BUser(dbUser, customerAccount);
-        if (isB2BUser) {
-          if (dbUser?.b2bGroup) {
-            b2bGroupDiscountRate = dbUser.b2bGroup.base_discount_rate;
-            b2bTieredRules = dbUser.b2bGroup.tieredPricing;
-            b2bPrices = dbUser.b2bGroup.b2bPrices;
-          }
-          if (customerAccount && b2bGroupDiscountRate === 0) {
-            b2bGroupDiscountRate = customerAccount.discountRate || 0;
-          }
-        }
-      }
-    } catch (prismaInitErr) {
-      console.warn("[CHECKOUT] Remote DB lookup bypassed, operating in resilient local mode");
+    if (!quote.ok) {
+      return NextResponse.json({ error: quote.error, quote }, { status: quote.status || 400 });
     }
+
+    const { customerAccount, isB2BUser, consumedCouponId, consumedCampaignId } = quote;
 
     // B2B Vadeli Açık Hesap yalnızca onaylı B2B kurumsal müşteriler için aktiftir
     if (paymentMethod === "openAccount" && !isB2BUser) {
@@ -282,269 +237,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Ürün fiyatlarını ve canlı stok uygunluğunu sunucu tarafında kesin doğrula
-    const serverCartItems: Array<{
-      id: string | number;
-      name: string;
-      price: number;
-      quantity: number;
-      cartDiscountRate: number;
-    }> = [];
-    const requestedByStockKey = new Map<string, number>();
-
-    for (const item of cart) {
-      // 🛡️ EKSİ / GEÇERSİZ ADET KORUMASI (#5)
-      const rawQty = Number(item?.quantity);
-      if (!Number.isInteger(rawQty) || rawQty <= 0 || rawQty > 1000) {
-        return NextResponse.json({
-          error: `Geçersiz ürün adedi: "${item?.name || item?.id || 'Ürün'}" için adet 1 ile 1000 arasında tam sayı olmalıdır.`
-        }, { status: 400 });
-      }
-
-      const product = await findProductForCartItem(prisma, item);
-
-      if (!product) {
-        return NextResponse.json({ 
-          error: `Ürün bulunamadı veya satıştan kaldırıldı: ${item.name || item.id}` 
-        }, { status: 400 });
-      }
-
-      if ((product as any).isDeleted === true || (product as any).active === false) {
-        return NextResponse.json({
-          error: `Satışta Değil: "${product.name}" ürünü şu an yayında değildir. Lütfen sepetinizden çıkarın.`
-        }, { status: 400 });
-      }
-
-      // Match exact selected variant (500g vs 1kg etc.) so server price & operator summary are 100% accurate
-      const variantsList = Array.isArray(product.variants) ? product.variants : [];
-      const rawItemId = String(item.id || "");
-      const idSuffix = rawItemId.includes("__")
-        ? rawItemId.split("__").slice(1).join("__")
-        : rawItemId.includes("_")
-          ? rawItemId.split("_").slice(1).join("_")
-          : "";
-      const targetVarId = String(item.variantId || idSuffix || "").trim();
-      const targetVarLabel = String(item.variantLabel || "").trim().toLowerCase();
-      const targetSku = String(item.sku || "").trim().toLowerCase();
-
-      const matchedVariant = variantsList.find((v: any) => {
-        if (!v) return false;
-        if (targetVarId && String(v.id || "") === targetVarId) return true;
-        if (targetSku && v.sku && String(v.sku).trim().toLowerCase() === targetSku) return true;
-        let vAttrs: any = v.attributes || {};
-        if (typeof vAttrs === "string") {
-          try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
-        }
-        const vLabel = String(vAttrs?.size || v.size || vAttrs?.name || v.name || "").trim().toLowerCase();
-        if (targetVarLabel && vLabel && (vLabel === targetVarLabel || targetVarLabel.includes(vLabel))) return true;
-        return false;
-      }) || null;
-
-      // 🛡️ HARD SERVER-SIDE STOCK CHECK (Product + Variant)
-      const mainStock = Number((product as any).stock ?? (product as any).stock_quantity ?? 0);
-      const variantStock =
-        matchedVariant && matchedVariant.stock !== undefined && matchedVariant.stock !== null
-          ? Number(matchedVariant.stock)
-          : null;
-      const availableStock = variantStock !== null ? Math.min(mainStock, variantStock) : mainStock;
-      const requestedQty = rawQty;
-
-      const stockKey = matchedVariant ? `${product.id}__${matchedVariant.id}` : String(product.id);
-      const cumulativeQty = (requestedByStockKey.get(stockKey) || 0) + requestedQty;
-      requestedByStockKey.set(stockKey, cumulativeQty);
-
-      const displayLabel = item.variantLabel ? `${product.name} (${item.variantLabel})` : product.name;
-      if (availableStock <= 0) {
-        return NextResponse.json({
-          error: `Stokta Tükendi: "${displayLabel}" ürünü şu an stokta bulunmamaktadır. Lütfen sepetinizden çıkarın.`
-        }, { status: 400 });
-      }
-      if (cumulativeQty > availableStock) {
-        return NextResponse.json({
-          error: `Stok Yetersiz: "${displayLabel}" ürünü için stokta sadece ${availableStock} adet bulunmaktadır. Lütfen sepetinizdeki adedi güncelleyin.`
-        }, { status: 400 });
-      }
-
-      let variantWebPrice = 0;
-      let variantB2bPrice = 0;
-      if (matchedVariant) {
-        let vAttrs: any = matchedVariant.attributes || {};
-        if (typeof vAttrs === "string") {
-          try { vAttrs = JSON.parse(vAttrs); } catch { vAttrs = {}; }
-        }
-        variantWebPrice = Number(matchedVariant.price || 0);
-        variantB2bPrice = Number(matchedVariant.b2bPrice ?? vAttrs?.b2bPrice ?? 0);
-      }
-
-      // 🛡️ FİYAT DEĞİŞTİRME KORUMASI (#4): Asla istemciden gelen item.price değerine düşme
-      const webRetailVal = variantWebPrice > 0 ? variantWebPrice : Number(resolveWebRetailPrice(product) || 0);
-      if (!Number.isFinite(webRetailVal) || webRetailVal <= 0) {
-        return NextResponse.json({
-          error: `"${product.name}" ürünü için geçerli fiyat bulunamadı.`
-        }, { status: 400 });
-      }
-      const groupOverride = isB2BUser ? b2bPrices.find((bp: any) => bp.productId === product.id) : null;
-      const basePriceVal = isB2BUser
-        ? (variantB2bPrice > 0
-            ? variantB2bPrice
-            : groupOverride && Number(groupOverride.price) > 0
-              ? Number(groupOverride.price)
-              : (resolveB2BBasePrice(product) || webRetailVal))
-        : webRetailVal;
-
-      const costVal = (typeof product.cost?.toNumber === 'function')
-        ? product.cost.toNumber()
-        : Number(product.cost || basePriceVal * 0.7);
-
-      const effectivePrice = isB2BUser
-        ? PriceCalculator.calculateEffectivePrice({
-            basePrice: basePriceVal,
-            cost: costVal,
-            dealerGroup: customerAccount?.dealerGroup || "Standart",
-            priceGroup: customerAccount?.priceGroup || "Liste",
-            priceFormula: customerAccount?.priceFormula,
-            quantity: requestedQty,
-            pricingRules: globalPricingRules as any,
-            customDiscountRate: customerAccount?.discountRate,
-            b2bGroupDiscountRate: b2bGroupDiscountRate,
-            b2bTieredPricingRules: b2bTieredRules
-          })
-        : basePriceVal;
-
-      if (!Number.isFinite(effectivePrice) || effectivePrice <= 0) {
-        return NextResponse.json({
-          error: `"${product.name}" ürünü için geçerli fiyat hesaplanamadı.`
-        }, { status: 400 });
-      }
-
-      serverCartItems.push({
-        id: product.id,
-        name: product.name,
-        price: Math.round(effectivePrice * 100) / 100,
-        quantity: requestedQty,
-        cartDiscountRate: product.cartDiscountRate || 0,
-      });
-    }
-
-    // 🛡️ NEGATİF KARGO ÜCRETİ KORUMASI
-    const rawShipping = Number(shippingFee || 0);
-    if (!Number.isFinite(rawShipping) || rawShipping < 0 || rawShipping > 2000) {
-      return NextResponse.json({ error: "Geçersiz kargo ücreti." }, { status: 400 });
-    }
-    const serverItemsSubtotal = serverCartItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
-    const verifiedShippingFee = serverItemsSubtotal >= 5000 ? 0 : Math.round(rawShipping * 100) / 100;
-
-    // 🛡️ KUPON ×100 & SAHTE İNDİRİM KORUMASI (#7):
-    // İstemciden gelen couponDiscount değerine ASLA güvenme; kupon kodunu sunucuda doğrula ve kullanım hakkını tüket.
-    let verifiedCouponDiscount = 0;
-    let consumedCouponId: string | null = null;
-    let consumedCampaignId: string | null = null;
+    const verifiedShippingFee = quote.shippingFee;
+    const verifiedCouponDiscount = quote.couponDiscount;
     const cleanCouponCode = String(couponCode || "").trim().toUpperCase();
-
-    if (cleanCouponCode) {
-      let matchedCoupon: any = null;
-      let matchedCampaign: any = null;
-      try {
-        matchedCoupon = await prisma.coupon.findUnique({ where: { code: cleanCouponCode } });
-      } catch {}
-
-      if (matchedCoupon) {
-        if (!matchedCoupon.isActive) {
-          return NextResponse.json({ error: "Kupon artık aktif değil." }, { status: 400 });
-        }
-        if (matchedCoupon.expiresAt && new Date() > new Date(matchedCoupon.expiresAt)) {
-          return NextResponse.json({ error: "Kuponun süresi dolmuş." }, { status: 400 });
-        }
-        if (matchedCoupon.maxUses && matchedCoupon.uses >= matchedCoupon.maxUses) {
-          return NextResponse.json({ error: "Kupon kullanım sınırına ulaştı." }, { status: 400 });
-        }
-        if (serverItemsSubtotal < (matchedCoupon.minCartAmount || 0)) {
-          return NextResponse.json({ error: "Sepet tutarı kupon minimum limitini karşılamıyor." }, { status: 400 });
-        }
-        verifiedCouponDiscount =
-          matchedCoupon.discountType === "PERCENTAGE"
-            ? (serverItemsSubtotal * Number(matchedCoupon.discountValue || 0)) / 100
-            : Number(matchedCoupon.discountValue || 0);
-        verifiedCouponDiscount = Math.min(Math.max(0, verifiedCouponDiscount), serverItemsSubtotal);
-        consumedCouponId = matchedCoupon.id;
-      } else {
-        try {
-          matchedCampaign = await prisma.campaign.findUnique({ where: { code: cleanCouponCode } });
-        } catch {}
-
-        if (matchedCampaign) {
-          const nowStr = new Date().toISOString().split("T")[0];
-          if (!matchedCampaign.isActive) {
-            return NextResponse.json({ error: "Kampanya kodu aktif değil." }, { status: 400 });
-          }
-          if (matchedCampaign.startDate && nowStr < String(matchedCampaign.startDate)) {
-            return NextResponse.json({ error: "Kampanya henüz başlamadı." }, { status: 400 });
-          }
-          if (matchedCampaign.endDate && nowStr > String(matchedCampaign.endDate)) {
-            return NextResponse.json({ error: "Kampanya süresi dolmuş." }, { status: 400 });
-          }
-          if (matchedCampaign.maxUses && matchedCampaign.usedCount >= matchedCampaign.maxUses) {
-            return NextResponse.json({ error: "Kampanya kodu kullanım sınırına ulaştı." }, { status: 400 });
-          }
-          if (serverItemsSubtotal < Number(matchedCampaign.minOrder || 0)) {
-            return NextResponse.json({ error: "Sepet tutarı kampanya minimum limitini karşılamıyor." }, { status: 400 });
-          }
-          const cVal = Number(matchedCampaign.value || 0);
-          if (matchedCampaign.type === "percentage") {
-            verifiedCouponDiscount = (serverItemsSubtotal * cVal) / 100;
-          } else if (matchedCampaign.type === "fixed") {
-            verifiedCouponDiscount = cVal;
-          } else if (matchedCampaign.type === "free_shipping") {
-            verifiedCouponDiscount = verifiedShippingFee;
-          }
-          verifiedCouponDiscount = Math.min(Math.max(0, verifiedCouponDiscount), serverItemsSubtotal + verifiedShippingFee);
-          consumedCampaignId = matchedCampaign.id;
-        } else {
-          // Yerel campaigns.json fallback doğrulaması
-          const campaignsFile = path.join(process.cwd(), "data", "campaigns.json");
-          if (fs.existsSync(campaignsFile)) {
-            try {
-              const list = JSON.parse(fs.readFileSync(campaignsFile, "utf-8"));
-              const localCamp = Array.isArray(list)
-                ? list.find((c: any) => c.code && String(c.code).toUpperCase() === cleanCouponCode && c.isActive)
-                : null;
-              if (localCamp) {
-                if (localCamp.maxUses && (localCamp.usedCount || 0) >= localCamp.maxUses) {
-                  return NextResponse.json({ error: "Kampanya kodu kullanım sınırına ulaştı." }, { status: 400 });
-                }
-                if (serverItemsSubtotal >= Number(localCamp.minOrder || 0)) {
-                  const cVal = Number(localCamp.value || 0);
-                  if (localCamp.type === "percentage") {
-                    verifiedCouponDiscount = (serverItemsSubtotal * cVal) / 100;
-                  } else if (localCamp.type === "fixed") {
-                    verifiedCouponDiscount = cVal;
-                  } else if (localCamp.type === "free_shipping") {
-                    verifiedCouponDiscount = verifiedShippingFee;
-                  }
-                  verifiedCouponDiscount = Math.min(Math.max(0, verifiedCouponDiscount), serverItemsSubtotal + verifiedShippingFee);
-                  localCamp.usedCount = Number(localCamp.usedCount || 0) + 1;
-                  fs.writeFileSync(campaignsFile, JSON.stringify(list, null, 2), "utf-8");
-                }
-              }
-            } catch {}
-          }
-        }
-      }
-      verifiedCouponDiscount = Math.round(verifiedCouponDiscount * 100) / 100;
-    }
-
-    const serverBreakdown = calculateCartDiscounts(
-      serverCartItems,
-      discountSettings,
-      (paymentMethod === "openAccount" || paymentMethod === "cashOnDelivery") ? "creditCard" : paymentMethod,
-      verifiedShippingFee,
-      verifiedCouponDiscount
-    );
-
-    const verifiedTotal = Math.round(Math.max(0, serverBreakdown.grandTotal) * 100) / 100;
-    if (!Number.isFinite(verifiedTotal) || verifiedTotal <= 0) {
-      return NextResponse.json({ error: "Sipariş tutarı geçersiz." }, { status: 400 });
-    }
+    const serverCartItems = quote.items.map((it) => ({
+      id: it.productId,
+      name: it.variantLabel ? `${it.name} (${it.variantLabel})` : it.name,
+      price: it.unitPrice,
+      quantity: it.quantity,
+      cartDiscountRate: it.cartDiscountRate,
+    }));
+    const serverBreakdown = {
+      subtotal: quote.itemsSubtotal,
+      itemDiscountTotal: quote.itemDiscountTotal,
+      cartDiscount: quote.cartDiscount,
+      bankTransferDiscount: quote.bankTransferDiscount,
+      bankTransferDiscountRate: quote.bankTransferDiscountRate,
+      grandTotal: quote.grandTotal,
+    };
+    const verifiedTotal = quote.grandTotal;
 
     // Kupon / Kampanya kullanım sayacını atomik olarak artır (Kupon ×100 engeli)
     if (consumedCouponId) {

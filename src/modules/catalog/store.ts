@@ -9,6 +9,9 @@ export interface CartItem {
   price: number;
   originalPrice?: number;
   cartDiscountRate?: number;
+  bundleId?: string;
+  bundleTitle?: string;
+  tastingBoxSize?: 4 | 6;
   quantity: number; // Normalized field
   qty: number;      // Landing page fallback
   stock?: number;

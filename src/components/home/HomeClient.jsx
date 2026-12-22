@@ -242,6 +242,8 @@ export default function HomeClient({ initialProducts = [] }) {
         sku: variant?.sku || product.sku || uniqueId,
         image: product.image,
         quantity: 1,
+        ...(bundle?.id ? { bundleId: String(bundle.id) } : {}),
+        ...(bundle?.title ? { bundleTitle: String(bundle.title) } : {}),
       });
     });
     setToastMsg(`${bundle.title} (${bundle.items.length} ürün) paket avantajıyla sepete eklendi!`);

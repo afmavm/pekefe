@@ -155,6 +155,7 @@
   "/api/campaigns/route": "/api/campaigns",
   "/api/categories/route": "/api/categories",
   "/api/checkout/confirm-paytr/route": "/api/checkout/confirm-paytr",
+  "/api/checkout/quote/route": "/api/checkout/quote",
   "/api/cms/media/route": "/api/cms/media",
   "/api/cms/pages/route": "/api/cms/pages",
   "/api/dealers/route": "/api/dealers",

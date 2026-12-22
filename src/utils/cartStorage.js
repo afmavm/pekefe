@@ -210,7 +210,12 @@ export function addToCart(product, quantity = 1) {
       img: image,
       variantLabel,
       desc: shortText || "Premium Mahsul",
-      badge: product.tag || product.badge || "Doğal"
+      badge: product.tag || product.badge || "Doğal",
+      ...(product.bundleId ? { bundleId: String(product.bundleId) } : {}),
+      ...(product.bundleTitle ? { bundleTitle: String(product.bundleTitle) } : {}),
+      ...(product.tastingBoxSize === 4 || product.tastingBoxSize === 6
+        ? { tastingBoxSize: product.tastingBoxSize }
+        : {}),
     });
 
     saveCart(getCart());

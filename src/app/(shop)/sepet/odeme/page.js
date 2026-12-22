@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Toast } from "@/components/ui/Toast";
-import { getCart, clearCart, addToCart, clearAppliedCoupon } from "@/utils/cartStorage";
+import { getCart, saveCart, clearCart, addToCart, clearAppliedCoupon } from "@/utils/cartStorage";
 import { trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from "@/lib/gtm-ecommerce";
 import { calculateShippingSummary } from "@/lib/shipping-calculator";
 import { getProducts, fetchLiveProducts } from "@/utils/productsStorage";
@@ -45,7 +45,19 @@ export default function Odeme() {
   const [cartItems, setCartItems] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [serverQuote, setServerQuote] = useState(null);
+  const [priceSyncNotice, setPriceSyncNotice] = useState("");
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "info" });
+  const errorBoxRef = useRef(null);
+
+  const showInlineError = (msg) => {
+    setErrorMsg(msg);
+    if (typeof window !== "undefined") {
+      setTimeout(() => {
+        errorBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+  };
   const [bankAccounts, setBankAccounts] = useState([]);
   const [banksLoading, setBanksLoading] = useState(true);
   const [siteSettings, setSiteSettings] = useState(null);
@@ -273,17 +285,168 @@ export default function Odeme() {
     }
   }, [session]);
 
-  // Load Cart
+  // Load Cart & Handle PayTR return error query param
   useEffect(() => {
     const items = getCart();
     setCartItems(items);
-    const sum = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const sum = items.reduce((acc, item) => acc + Number(item.price || 0) * Number(item.quantity || 1), 0);
     setSubtotal(sum);
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("error") === "paytr") {
+        setErrorMsg("Ödeme işlemi tamamlanamadı veya bankanız tarafından onaylanmadı. Kart bilgilerinizi kontrol ederek tekrar deneyebilirsiniz.");
+        params.delete("error");
+        const nextUrl = params.toString()
+          ? `${window.location.pathname}?${params.toString()}`
+          : window.location.pathname;
+        window.history.replaceState({}, "", nextUrl);
+      }
+    }
 
     if (items.length === 0) {
       setErrorMsg("Sepetiniz boş. Lütfen alışverişe devam edin.");
     }
   }, []);
+
+  const applyServerQuote = (quote) => {
+    if (!quote || typeof quote !== "object") return;
+    setServerQuote(quote);
+
+    if (Array.isArray(quote.items) && quote.items.length > 0) {
+      setCartItems((prevItems) => {
+        if (!Array.isArray(prevItems) || prevItems.length === 0) return prevItems;
+        let hasPriceChange = false;
+        const nextItems = prevItems.map((prevIt) => {
+          const matched =
+            quote.items.find((qi) => String(qi.id) === String(prevIt.id)) ||
+            quote.items.find(
+              (qi) =>
+                String(qi.productId) === String(prevIt.productId || prevIt.id) &&
+                String(qi.variantId || "") === String(prevIt.variantId || "")
+            );
+          if (!matched) return prevIt;
+          const nextPrice = Number(matched.unitPrice);
+          const nextReason = matched.discountReason || "";
+          const prevReason = prevIt.discountReason || "";
+          const priceDiff =
+            Number.isFinite(nextPrice) &&
+            nextPrice > 0 &&
+            Math.abs(nextPrice - Number(prevIt.price || 0)) > 0.01;
+          if (priceDiff || nextReason !== prevReason) {
+            hasPriceChange = true;
+          }
+          return {
+            ...prevIt,
+            price: Number.isFinite(nextPrice) && nextPrice > 0 ? nextPrice : prevIt.price,
+            discountReason: nextReason || prevIt.discountReason,
+            weight: matched.weight ?? prevIt.weight,
+            kg: matched.kg ?? prevIt.kg,
+            gram: matched.gram ?? prevIt.gram,
+          };
+        });
+        if (hasPriceChange) {
+          saveCart(nextItems);
+          const nextSum = nextItems.reduce(
+            (acc, it) => acc + Number(it.price || 0) * Number(it.quantity || 1),
+            0
+          );
+          setSubtotal(nextSum);
+          return nextItems;
+        }
+        return prevItems;
+      });
+    }
+
+    if (Number.isFinite(Number(quote.itemsSubtotal))) {
+      setSubtotal(Number(quote.itemsSubtotal));
+    }
+
+    if (Array.isArray(quote.priceAdjustments) && quote.priceAdjustments.length > 0) {
+      setPriceSyncNotice("Güncel katalog ve paket fiyatları sepetinize yansıtıldı.");
+    } else if (quote.couponWarning) {
+      setPriceSyncNotice(String(quote.couponWarning));
+    } else {
+      setPriceSyncNotice("");
+    }
+  };
+
+  const cartPayloadForQuote = useMemo(
+    () =>
+      cartItems.map((item) => ({
+        id: String(item.id),
+        productId: String(item.productId || item.id),
+        variantId: item.variantId ? String(item.variantId) : undefined,
+        variantLabel: item.variantLabel || "",
+        sku: item.sku || item.id,
+        name: item.name,
+        price: Number(item.price),
+        quantity: Number(item.quantity),
+        bundleId: item.bundleId || undefined,
+        tastingBoxSize: item.tastingBoxSize || undefined,
+        weight: item.weight || "",
+      })),
+    [cartItems]
+  );
+
+  const cartSyncSignature = useMemo(
+    () =>
+      cartPayloadForQuote
+        .map((i) => `${i.id}:${i.quantity}:${i.bundleId || ""}:${i.tastingBoxSize || ""}`)
+        .join("|"),
+    [cartPayloadForQuote]
+  );
+
+  const cartPayloadRef = useRef([]);
+  useEffect(() => {
+    cartPayloadRef.current = cartPayloadForQuote;
+  }, [cartPayloadForQuote]);
+
+  useEffect(() => {
+    if (!cartSyncSignature) {
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/checkout/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            cart: cartPayloadRef.current,
+            email: formData.email || session?.user?.email || "",
+            paymentMethod,
+            selectedCarrierName: selectedCarrier,
+            couponCode: appliedCoupon?.code || "",
+          }),
+        });
+        const text = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch {}
+        if (!cancelled && res.ok && data?.success) {
+          applyServerQuote(data);
+        }
+      } catch (e) {
+        if (e?.name !== "AbortError") {
+          console.warn("[QUOTE_SYNC_WARN]:", e);
+        }
+      }
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [cartSyncSignature, selectedCarrier, paymentMethod, appliedCoupon?.code, formData.email, session?.user?.email]);
+
+  const activeServerQuote = cartItems.length > 0 ? serverQuote : null;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -481,14 +644,24 @@ export default function Odeme() {
   );
 
   const isCurrentCarrierAlwaysFree = currentShippingSummary.isCarrierAlwaysFree;
-  const isCurrentCarrierReceiverPay = currentShippingSummary.isReceiverPay;
-  const carrierFreeThreshold = currentShippingSummary.freeThreshold;
-  const carrierFee = currentShippingSummary.carrierBaseFee;
-  const isShippingFree = currentShippingSummary.isShippingFree;
-  const shippingCost = currentShippingSummary.shippingCost;
+  const isCurrentCarrierReceiverPay = activeServerQuote
+    ? Boolean(activeServerQuote.isReceiverPay)
+    : currentShippingSummary.isReceiverPay;
+  const carrierFreeThreshold = activeServerQuote
+    ? Number(activeServerQuote.freeThreshold ?? currentShippingSummary.freeThreshold)
+    : currentShippingSummary.freeThreshold;
+  const carrierFee = activeServerQuote
+    ? Number(activeServerQuote.carrierBaseFee ?? currentShippingSummary.carrierBaseFee)
+    : currentShippingSummary.carrierBaseFee;
+  const isShippingFree = activeServerQuote
+    ? Boolean(activeServerQuote.isFreeShipping)
+    : currentShippingSummary.isShippingFree;
+  const shippingCost = activeServerQuote
+    ? Number(activeServerQuote.shippingFee ?? 0)
+    : currentShippingSummary.shippingCost;
 
-  // Coupon Discount (Dynamically recalculated from current subtotal — never stale)
-  const couponDiscount = useMemo(() => {
+  // Coupon Discount (Prefer authoritative serverQuote, fallback to dynamic calc)
+  const localCouponDiscount = useMemo(() => {
     if (!appliedCoupon || subtotal <= 0 || cartItems.length === 0) return 0;
     if (appliedCoupon.type === "percentage" && Number(appliedCoupon.value) > 0) {
       return Math.min(subtotal, Math.round(((subtotal * Number(appliedCoupon.value)) / 100) * 100) / 100);
@@ -499,13 +672,24 @@ export default function Odeme() {
     return Math.min(subtotal, Number(appliedCoupon.discountAmount || 0));
   }, [appliedCoupon, subtotal, cartItems.length]);
 
-  // Bank Transfer Extra Discount (Dynamic from Management Settings)
-  const bankDiscountRate = siteSettings?.bankTransferDiscountRate ?? 2;
-  const bankDiscount = paymentMethod === "bankTransfer" ? Math.max(0, subtotal - couponDiscount) * (bankDiscountRate / 100) : 0;
-  
+  const couponDiscount = activeServerQuote ? Number(activeServerQuote.couponDiscount || 0) : localCouponDiscount;
+  const cartCampaignDiscount = activeServerQuote ? Number(activeServerQuote.cartDiscount || 0) : 0;
+
+  // Bank Transfer Extra Discount (Dynamic from Management Settings — never hardcode phantom 2%)
+  const bankDiscountRate = activeServerQuote
+    ? Number(activeServerQuote.bankTransferDiscountRate ?? 0)
+    : Number(siteSettings?.bankTransferDiscountRate ?? 0);
+  const bankDiscount = activeServerQuote
+    ? Number(activeServerQuote.bankTransferDiscount || 0)
+    : (paymentMethod === "bankTransfer" ? Math.max(0, subtotal - couponDiscount) * (bankDiscountRate / 100) : 0);
+
   // Cash on Delivery Fee (Dynamic from Management Settings)
-  const codFee = paymentMethod === "cashOnDelivery" ? Number(siteSettings?.cashOnDeliveryFee ?? 25) : 0;
-  const grandTotal = Math.max(0, subtotal - couponDiscount - bankDiscount + shippingCost + codFee);
+  const codFee = activeServerQuote
+    ? Number(activeServerQuote.codFee || 0)
+    : (paymentMethod === "cashOnDelivery" ? Number(siteSettings?.cashOnDeliveryFee ?? 25) : 0);
+  const grandTotal = activeServerQuote
+    ? Number(activeServerQuote.grandTotal ?? 0)
+    : Math.max(0, subtotal - couponDiscount - bankDiscount + shippingCost + codFee);
 
   // Parse dynamic payment methods from Admin / Settings
   const activePaymentMethods = useMemo(() => {
@@ -585,30 +769,22 @@ export default function Odeme() {
 
     // Validate Required Fields
     if (!formData.firstName || !formData.lastName || !formData.address || !formData.phone || !formData.city) {
-      const msg = "Lütfen teslimat adresi ve iletişim bilgilerini eksiksiz doldurunuz.";
-      setErrorMsg(msg);
-      setToast({ isOpen: true, message: msg, type: "error" });
+      showInlineError("Lütfen teslimat adresi ve iletişim bilgilerini eksiksiz doldurunuz.");
       return;
     }
 
     if (formData.phone.replace(/\D/g, "").length < 10) {
-      const msg = "Lütfen geçerli bir telefon numarası giriniz.";
-      setErrorMsg(msg);
-      setToast({ isOpen: true, message: msg, type: "error" });
+      showInlineError("Lütfen geçerli bir telefon numarası giriniz.");
       return;
     }
 
     if (!formData.email || !formData.email.includes("@")) {
-      const msg = "Sipariş onayı ve kargo takibi için lütfen geçerli bir e-posta adresi giriniz.";
-      setErrorMsg(msg);
-      setToast({ isOpen: true, message: msg, type: "error" });
+      showInlineError("Sipariş onayı ve kargo takibi için lütfen geçerli bir e-posta adresi giriniz.");
       return;
     }
 
     if (cartItems.length === 0) {
-      const msg = "Sepetinizde ürün bulunmuyor. Lütfen mağazamızdan ürün ekleyin.";
-      setErrorMsg(msg);
-      setToast({ isOpen: true, message: msg, type: "error" });
+      showInlineError("Sepetinizde ürün bulunmuyor. Lütfen mağazamızdan ürün ekleyin.");
       return;
     }
 
@@ -680,6 +856,8 @@ export default function Odeme() {
             name: item.name,
             price: Number(item.price),
             quantity: Number(item.quantity),
+            bundleId: item.bundleId || undefined,
+            tastingBoxSize: item.tastingBoxSize || undefined,
           })),
           cartTotal: grandTotal,
           couponCode: appliedCoupon?.code || undefined,
@@ -711,12 +889,29 @@ export default function Odeme() {
           body: JSON.stringify(paytrPayload),
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          showInlineError("PayTR ödeme servisi geçici olarak yanıt veremedi. Lütfen birkaç saniye sonra tekrar deneyiniz.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (res.status === 409 && data?.code === "PRICE_MISMATCH" && data?.quote) {
+          applyServerQuote(data.quote);
+          showInlineError(
+            data.error ||
+              "Sepet tutarınız güncel fiyat/kargo hesaplamasına göre yenilendi. Güncel tutarı kontrol edip tekrar deneyin."
+          );
+          setIsSubmitting(false);
+          return;
+        }
 
         if (!res.ok || !data.token) {
           const errMsg = data.error || "PayTR ödeme jetonu üretilemedi. Lütfen bilgilerinizi kontrol ediniz.";
-          setErrorMsg(errMsg);
-          setToast({ isOpen: true, message: errMsg, type: "error" });
+          showInlineError(errMsg);
           setIsSubmitting(false);
           return;
         }
@@ -761,9 +956,7 @@ export default function Odeme() {
       } catch (paytrErr) {
         console.error("PayTR Token Error:", paytrErr);
         setIsSubmitting(false);
-        const errMsg = "PayTR ödeme servisine bağlanırken bir sorun oluştu.";
-        setErrorMsg(errMsg);
-        setToast({ isOpen: true, message: errMsg, type: "error" });
+        showInlineError("PayTR ödeme servisine bağlanırken bir sorun oluştu. İnternet bağlantınızı kontrol edip tekrar deneyiniz.");
         return;
       }
     }
@@ -780,6 +973,8 @@ export default function Odeme() {
           name: item.name,
           price: Number(item.price),
           quantity: Number(item.quantity),
+          bundleId: item.bundleId || undefined,
+          tastingBoxSize: item.tastingBoxSize || undefined,
         })),
         cartTotal: grandTotal,
         paymentMethod: paymentMethod, // bankTransfer, openAccount
@@ -1567,6 +1762,11 @@ export default function Odeme() {
                         {item.variantLabel}
                       </div>
                     )}
+                    {item.discountReason && (
+                      <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">
+                        {item.discountReason}
+                      </div>
+                    )}
                     <div className="text-[10px] text-on-surface-variant">{item.quantity} Adet</div>
                   </div>
                   <div className="text-xs font-bold text-primary">₺{(item.price * item.quantity).toLocaleString("tr-TR")}</div>
@@ -1580,6 +1780,20 @@ export default function Odeme() {
                 <span>Ürünler Ara Toplamı</span>
                 <span className="font-bold text-on-surface">₺{subtotal.toLocaleString("tr-TR")}</span>
               </div>
+
+              {cartCampaignDiscount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-semibold bg-emerald-50/60 p-2 rounded-lg border border-emerald-200/60">
+                  <span>Sepet Kampanya İndirimi</span>
+                  <span>-₺{(cartCampaignDiscount % 1 === 0 ? cartCampaignDiscount.toLocaleString("tr-TR") : cartCampaignDiscount.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</span>
+                </div>
+              )}
+
+              {priceSyncNotice && (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium flex items-start gap-2">
+                  <span className="material-symbols-outlined text-sm text-amber-700 shrink-0 mt-0.5">sync_alt</span>
+                  <span>{priceSyncNotice}</span>
+                </div>
+              )}
 
               {couponDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-semibold bg-emerald-50/60 p-2 rounded-lg border border-emerald-200/60">
@@ -1711,7 +1925,11 @@ export default function Odeme() {
 
             {/* Error Message Box */}
             {errorMsg && (
-              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-start gap-2 animate-in fade-in duration-200">
+              <div
+                ref={errorBoxRef}
+                role="alert"
+                className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-start gap-2 animate-in fade-in duration-200"
+              >
                 <span className="material-symbols-outlined text-sm flex-shrink-0 mt-0.5">error</span>
                 <span>{errorMsg}</span>
               </div>

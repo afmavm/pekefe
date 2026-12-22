@@ -192,7 +192,12 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
     setToastOpen(true);
   };
 
-  const handleQuickAddSingle = (p: any, selectedVar?: any, overridePrice?: number) => {
+  const handleQuickAddSingle = (
+    p: any,
+    selectedVar?: any,
+    overridePrice?: number,
+    extraMeta?: { tastingBoxSize?: 4 | 6 }
+  ) => {
     const effectivePrice =
       overridePrice ||
       parseNumericPrice(selectedVar?.price) ||
@@ -230,6 +235,7 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
       sku: selectedVar?.sku || p.sku || uniqueId,
       image: p.image,
       quantity: 1,
+      ...(extraMeta?.tastingBoxSize ? { tastingBoxSize: extraMeta.tastingBoxSize } : {}),
     });
     if (!overridePrice) {
       notify(`${p.name}${varLabel ? ` (${varLabel})` : ""} sepete eklendi.`);
@@ -242,7 +248,7 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
     discountPct: number
   ) => {
     items.forEach(({ product, unitPrice }) => {
-      handleQuickAddSingle(product, undefined, unitPrice);
+      handleQuickAddSingle(product, undefined, unitPrice, { tastingBoxSize: boxSize });
     });
     notify(`${boxSize}'lü İspir Seçki Kutunuz (%${discountPct} avantajla) sepete eklendi.`);
   };
@@ -270,6 +276,8 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
         sku: variant?.sku || product.sku || uniqueId,
         image: product.image,
         quantity: 1,
+        ...(bundle?.id ? { bundleId: String(bundle.id) } : {}),
+        ...(bundle?.title ? { bundleTitle: String(bundle.title) } : {}),
       });
     });
     notify(`${bundle.title} (${bundle.items.length} ürün) paket avantajıyla sepete eklendi.`);

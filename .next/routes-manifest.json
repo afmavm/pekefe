@@ -1566,6 +1566,12 @@
       "namedRegex": "^/api/checkout/paytr\\-token(?:/)?$"
     },
     {
+      "page": "/api/checkout/quote",
+      "regex": "^/api/checkout/quote(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/checkout/quote(?:/)?$"
+    },
+    {
       "page": "/api/cms/media",
       "regex": "^/api/cms/media(?:/)?$",
       "routeKeys": {},

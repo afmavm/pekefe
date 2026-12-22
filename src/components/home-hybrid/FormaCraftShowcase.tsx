@@ -3,8 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Pause, Play, Sparkles } from "lucide-react";
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { ArrowLeft, ArrowRight, ChevronDown, ShieldCheck, Sparkles } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
 
 interface FormaCraftShowcaseProps {
@@ -63,45 +63,98 @@ const CRAFT_CHAPTERS = [
   },
 ];
 
-const HARMONY_NOTES = [
+interface TransparencyPrinciple {
+  id: string;
+  num: string;
+  title: string;
+  short: string;
+  badge: string;
+  detail: string;
+  impact: string;
+  mediaSrc: string;
+  isPhoto: boolean;
+  mediaAlt: string;
+}
+
+const TRANSPARENCY_PRINCIPLES: TransparencyPrinciple[] = [
   {
     id: "hasavan",
-    title: "Güneşte Yoğunlaşma",
-    short: "Yüksek ateşte yakılmaz",
-    detail: "Dut şırasının yüksek sıcaklıklarda uzun süre kaynatılmaması ve İspir güneşinin doğal sıcaklığıyla yoğunlaştırılması, PEKEFE üretim anlayışının temelidir.",
-    posClass: "top-[10%] left-[2%] text-right",
-  },
-  {
-    id: "sugar",
-    title: "%0 İlave Şeker",
-    short: "Glikoz & şurup içermez",
-    detail: "Dut gün pekmezi ve dut pestili çeşitlerimize hiçbir aşamada rafine şeker, glikoz veya mısır şurubu eklenmez; tat yalnızca meyvenin kendi özündendir.",
-    posClass: "bottom-[14%] left-[2%] text-right",
+    num: "01",
+    title: "Hasavan Bezine Hasat",
+    short: "Toprağa değmeyen beyaz dut",
+    badge: "2000m–2200m İspir Yaylası",
+    detail:
+      "Çoruh Vadisi'ndeki asırlık dut ağaçlarından meyveler yerle temas etmeden, dört kişinin gergin tuttuğu dokuma hasavan bezine silkelenir.",
+    impact: "İlk adımdan itibaren tozdan arındırılmış, dolgun ve özlü meyve seçimi.",
+    mediaSrc: "/uploads/ispir-saf-beyaz-dut-toplama.webp",
+    isPhoto: true,
+    mediaAlt: "İspir yaylalarında hasavan bezine beyaz dut hasadı",
   },
   {
     id: "sun",
-    title: "TKDK & AB Standartları",
-    short: "Türk Gıda Kodeksine uygun",
-    detail: "Erzurum İspir'deki modern üretim tesisimizde koruyucu, renklendirici ve kıvam arttırıcı kullanılmadan izlenebilir ve hijyenik koşullarda cam/vakum paketleme yapılır.",
-    posClass: "top-[10%] right-[2%] text-left",
+    num: "02",
+    title: "Güneşte Doğal Yoğunlaşma",
+    short: "Yüksek ateşte yakılmayan şıra",
+    badge: "Açık Kehribar · Doğal Kıvam",
+    detail:
+      "Dut gün pekmezimiz yüksek alevde uzun süre kaynatılmaz; geniş kaplarda İspir güneşinin doğal sıcaklığıyla sabırla yoğunlaştırılır.",
+    impact: "Boğazı yakan acımsı karamel tadı yerine meyvemsi, akışkan bir içim sunar.",
+    mediaSrc: "/cutouts/pekmez-jar.webp",
+    isPhoto: false,
+    mediaAlt: "PEKEFE İspir Dut Gün Pekmezi cam kavanozu",
   },
   {
-    id: "walnut",
-    title: "Açık Kehribar Ton",
-    short: "Yanık tat & acılık bırakmaz",
-    detail: "Güneşte kontrollü yoğunlaştırma sayesinde dutun berrak açık kehribar rengi ve taze meyvemsi kokusu korunur; boğazı yakan karamelize tat oluşmaz.",
-    posClass: "bottom-[14%] right-[2%] text-left",
+    id: "clean",
+    num: "03",
+    title: "Sıfır Glikoz & İlave Şeker",
+    short: "Yalnızca meyve ve yerli ceviz",
+    badge: "%100 Katkısız Reçete",
+    detail:
+      "Pekmez, pestil ve köme serilerimizde rafine şeker, glikoz şurubu, kıvam artırıcı veya koruyucu madde hiçbir aşamada kullanılmaz.",
+    impact: "Tatlılığını yapay şuruplardan değil, yalnızca İspir dutunun kendi özünden alır.",
+    mediaSrc: "/cutouts/kome-cift-cekim.webp",
+    isPhoto: false,
+    mediaAlt: "PEKEFE Çift Çekim Cevizli Dut Kömesi",
+  },
+  {
+    id: "tkdk",
+    num: "04",
+    title: "TKDK Standartları & Sıfır Atık",
+    short: "İzlenebilir modern tesis",
+    badge: "İşletme Kaydı · TR-25-K-006126",
+    detail:
+      "2014'ten beri Çamlıca'daki TKDK & AB uyumlu tesisimizde hijyenik cam/vakum paketleme yapılır; sıkmadan kalan dut posaları yöre çiftçilerine yem olarak kazandırılır.",
+    impact: "Tarladan sofraya kayıtlı gıda güvenliği ve doğaya sıfır atık duyarlılığı.",
+    mediaSrc: "/ispir-pestil-kurutma-gercek.png",
+    isPhoto: true,
+    mediaAlt: "İspir güneşinde keten bezler üzerinde kurutulan dut pestili",
   },
 ];
 
 export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseProps) {
   const [chapterIdx, setChapterIdx] = useState(0);
-  const [activeNoteId, setActiveNoteId] = useState<string>("hasavan");
-  const [spinBowl, setSpinBowl] = useState(true);
-  const [showHorisNote, setShowHorisNote] = useState(false);
+  const [activePrincipleId, setActivePrincipleId] = useState<string>("hasavan");
+  const [showHorisInfo, setShowHorisInfo] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 60, damping: 18 });
+  const smoothY = useSpring(mouseY, { stiffness: 60, damping: 18 });
+  const berryX = useTransform(smoothX, (v) => v * 16);
+  const berryY = useTransform(smoothY, (v) => v * 14);
+  const walnutX = useTransform(smoothX, (v) => v * -18);
+  const walnutY = useTransform(smoothY, (v) => v * -12);
 
   const chapter = CRAFT_CHAPTERS[chapterIdx] || CRAFT_CHAPTERS[0];
-  const activeNote = HARMONY_NOTES.find((n) => n.id === activeNoteId) || HARMONY_NOTES[0];
+  const activePrinciple =
+    TRANSPARENCY_PRINCIPLES.find((p) => p.id === activePrincipleId) || TRANSPARENCY_PRINCIPLES[0];
+
+  const handleAtelierMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set(((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2);
+    mouseY.set(((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2);
+  };
 
   const flagship = useMemo(() => {
     return (
@@ -266,159 +319,203 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
         </div>
       </section>
 
-      {/* ─── SECTION 2: HERITAGE BURGUNDY INTERACTIVE SPINNING TRAY ─── */}
-      <section className="relative bg-[#6B1D2F] text-[#F4EFE2] py-20 md:py-28 px-5 md:px-14">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center space-y-2.5 max-w-xl mx-auto mb-10 md:mb-14">
-            <span className="block text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-[#F4EFE2]/90">
-              NEDEN PEKEFE · ŞEFFAF ÜRETİM İLKELERİ
-            </span>
-            <h2
-              className="font-display font-bold tracking-[-0.025em] leading-[1.02] text-white"
-              style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.6rem)" }}
-            >
-              İyiliğinden gelir.
-            </h2>
-            <p className="text-xs sm:text-sm text-[#F4EFE2]/90">
-              T.C. Tarım ve Orman Bakanlığı &amp; Türk Gıda Kodeksine uygun üretimin 4 temel ilkesini inceleyin.
+      {/* ─── SECTION 2: HERITAGE BURGUNDY PRODUCTION TRANSPARENCY ATELIER ─── */}
+      <section
+        onPointerMove={handleAtelierMove}
+        onMouseLeave={() => {
+          mouseX.set(0);
+          mouseY.set(0);
+        }}
+        className="relative text-[#F6F0E6] py-16 md:py-24 px-5 md:px-14 overflow-hidden"
+        style={{ background: "linear-gradient(155deg, #5A1424 0%, #3A0A15 100%)" }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full opacity-25 blur-3xl"
+          style={{ background: "radial-gradient(circle, #C58B32 0%, transparent 70%)" }}
+        />
+
+        <div className="relative z-10 max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/15 pb-7 mb-10">
+            <div className="space-y-2.5 max-w-2xl">
+              <span className="inline-flex items-center gap-2 text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#E5BA6D]">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                ÜRETİM ANAYASAMIZ · TR-25-K-006126 · 2014&apos;TEN BERİ
+              </span>
+              <h2
+                className="font-display font-bold tracking-[-0.02em] leading-[1.06] text-[#FFFDF8]"
+                style={{ fontSize: "clamp(1.95rem, 3.8vw, 3.1rem)" }}
+              >
+                Kavanozdaki saflık, tarladaki ilk adımda başlar.
+              </h2>
+            </div>
+            <p className="font-sans text-xs sm:text-sm text-[#F6F0E6]/82 max-w-md leading-relaxed">
+              Yüksek ateşte yakmadan, glikoz şurubu katmadan ve kayıtlı TKDK standartlarında; üretim ilkelerimizi kanıtlarıyla inceleyin.
             </p>
           </div>
 
-          {/* Center Overhead Rotating Bowl Cutout + Percentage-Locked Leader Lines (aspect lock lg+ only) */}
-          <div className="relative max-w-5xl mx-auto w-full py-3 lg:py-0 lg:aspect-[1000/460] lg:min-h-[290px] flex items-center justify-center">
-            <motion.div
-              aria-hidden="true"
-              animate={{ y: [0, -8, 0], rotate: [-12, -8, -12] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden md:block absolute top-[34%] left-[4%] lg:left-[8%] w-20 lg:w-24 h-20 pointer-events-none"
-              style={{ filter: "drop-shadow(0 16px 20px rgba(0,0,0,0.3))" }}
-            >
-              <Image src="/cutouts/prop-mulberries.webp" alt="" fill sizes="96px" className="object-contain" />
-            </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* LEFT STAGE: Authentic Photo / HD Cutout Preview + Mouse-Reactive Botanical Props */}
+            <div className="lg:col-span-5 relative flex flex-col">
+              <motion.div
+                aria-hidden="true"
+                style={{ x: berryX, y: berryY, filter: "drop-shadow(0 16px 22px rgba(0,0,0,0.4))" }}
+                className="hidden sm:block absolute -top-5 -left-5 w-16 h-16 z-20 pointer-events-none"
+              >
+                <Image src="/cutouts/prop-mulberries.webp" alt="" fill sizes="64px" className="object-contain" />
+              </motion.div>
+              <motion.div
+                aria-hidden="true"
+                style={{ x: walnutX, y: walnutY, filter: "drop-shadow(0 16px 22px rgba(0,0,0,0.4))" }}
+                className="hidden sm:block absolute -bottom-5 -right-4 w-16 h-16 z-20 pointer-events-none"
+              >
+                <Image src="/cutouts/prop-walnuts.webp" alt="" fill sizes="64px" className="object-contain" />
+              </motion.div>
 
-            <motion.div
-              aria-hidden="true"
-              animate={{ y: [0, 9, 0], rotate: [16, 20, 16] }}
-              transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden md:block absolute top-[34%] right-[4%] lg:right-[8%] w-20 lg:w-24 h-20 pointer-events-none"
-              style={{ filter: "drop-shadow(0 16px 20px rgba(0,0,0,0.3))" }}
-            >
-              <Image src="/cutouts/prop-walnuts.webp" alt="" fill sizes="96px" className="object-contain" />
-            </motion.div>
+              <div className="relative flex-1 rounded-2xl border border-[#E5BA6D]/25 bg-[#2A0710]/70 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between shadow-[0_24px_48px_rgba(12,2,5,0.4)]">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5BA6D]/16 border border-[#E5BA6D]/30 text-[10.5px] font-sans font-bold tracking-wide text-[#E5BA6D]">
+                    {activePrinciple.badge}
+                  </span>
+                  <span className="text-[11px] font-sans font-bold tabular-nums text-[#F6F0E6]/65">
+                    {activePrinciple.num} / 04
+                  </span>
+                </div>
 
-            {/* Hairline SVG Leader Lines (Desktop lg+) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1000 460"
-              className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-20"
-              fill="none"
-            >
-              <circle cx="385" cy="145" r="4" fill="#F4EFE2" />
-              <polyline points="385,145 310,92 200,92" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.8" />
-              <circle cx="365" cy="285" r="4" fill="#F4EFE2" />
-              <polyline points="365,285 295,355 200,355" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.8" />
-              <circle cx="615" cy="145" r="4" fill="#F4EFE2" />
-              <polyline points="615,145 695,92 800,92" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.8" />
-              <circle cx="645" cy="310" r="4" fill="#F4EFE2" />
-              <polyline points="645,310 720,365 800,365" stroke="#F4EFE2" strokeWidth="1" strokeOpacity="0.8" />
-            </svg>
-
-            {/* Clickable Percentage-Locked Callout Buttons */}
-            {HARMONY_NOTES.map((note) => {
-              const isAct = activeNoteId === note.id && !showHorisNote;
-              return (
-                <button
-                  key={note.id}
-                  type="button"
-                  onClick={() => {
-                    setShowHorisNote(false);
-                    setActiveNoteId(note.id);
-                  }}
-                  className={`hidden lg:block absolute w-48 z-30 transition-all cursor-pointer rounded-xl px-3 py-2 ${note.posClass} ${
-                    isAct ? "bg-black/25 ring-1 ring-[#F4EFE2]/55" : "hover:bg-black/15"
-                  }`}
-                >
-                  <p className="text-xs font-semibold text-white">{note.title}</p>
-                  <p className="text-[11px] text-[#F4EFE2]/90">{note.short}</p>
-                </button>
-              );
-            })}
-
-            {/* Slowly Rotating Overhead Plate (HI-FIRE Inspiration) */}
-            <motion.div
-              animate={spinBowl ? { rotate: 360 } : { rotate: 0 }}
-              transition={spinBowl ? { duration: 48, repeat: Infinity, ease: "linear" } : { duration: 0.4 }}
-              onClick={() => setSpinBowl((v) => !v)}
-              title="Tepsi dönüşünü durdur / başlat"
-              className="relative w-60 h-60 sm:w-76 sm:h-76 md:w-[370px] md:h-[370px] z-10 cursor-pointer"
-              style={{ filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.4))" }}
-            >
-              <Image
-                src="/cutouts/bowl-topdown.webp"
-                alt="Üstten görünüm İspir dut gün pekmezi ve tahin kasesi"
-                fill
-                sizes="370px"
-                className="object-contain"
-              />
-            </motion.div>
-          </div>
-
-          {/* Interactive Detail Panel + Horis Constitution Note Toggle */}
-          <div className="max-w-3xl mx-auto mt-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {HARMONY_NOTES.map((note) => {
-                const act = activeNoteId === note.id && !showHorisNote;
-                return (
-                  <button
-                    key={note.id}
-                    type="button"
-                    onClick={() => {
-                      setShowHorisNote(false);
-                      setActiveNoteId(note.id);
-                    }}
-                    className={`min-h-[38px] px-3.5 py-2 rounded-xl font-sans text-xs font-semibold border transition-all cursor-pointer ${
-                      act
-                        ? "bg-[#FAF7F0] text-[#261E18] border-[#FAF7F0] shadow-xs"
-                        : "border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10"
-                    }`}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePrinciple.id}
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.28 }}
+                    className="space-y-4 flex-1 flex flex-col justify-between"
                   >
-                    {note.title}
-                  </button>
-                );
-              })}
+                    <div
+                      className={`relative w-full h-56 sm:h-64 rounded-xl overflow-hidden border border-white/10 ${
+                        activePrinciple.isPhoto
+                          ? "bg-[#1C040A]"
+                          : "bg-[radial-gradient(circle_at_center,rgba(229,186,109,0.22)_0%,rgba(28,4,10,0.85)_75%)] p-5"
+                      }`}
+                    >
+                      <Image
+                        src={activePrinciple.mediaSrc}
+                        alt={activePrinciple.mediaAlt}
+                        fill
+                        sizes="460px"
+                        className={
+                          activePrinciple.isPhoto
+                            ? "object-cover object-center"
+                            : "object-contain p-3 drop-shadow-[0_18px_28px_rgba(0,0,0,0.5)]"
+                        }
+                      />
+                    </div>
 
-              <button
-                type="button"
-                onClick={() => setShowHorisNote(true)}
-                className={`px-3.5 py-2 rounded-xl font-sans text-xs font-semibold border transition-all cursor-pointer ${
-                  showHorisNote
-                    ? "bg-[#FAF7F0] text-[#261E18] border-[#FAF7F0] shadow-xs"
-                    : "border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10"
-                }`}
-              >
-                Horis Nedir?
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSpinBowl((v) => !v)}
-                aria-label={spinBowl ? "Tepsi dönüşünü duraklat" : "Tepsi dönüşünü başlat"}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-sans text-xs font-semibold border border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10 cursor-pointer"
-              >
-                {spinBowl ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                <span>{spinBowl ? "Duraklat" : "Döndür"}</span>
-              </button>
+                    <div className="rounded-xl bg-black/28 border border-white/10 p-3.5 space-y-1">
+                      <p className="text-[10px] font-sans font-bold uppercase tracking-[0.15em] text-[#E5BA6D]">
+                        SOFRANIZA YANSIMASI
+                      </p>
+                      <p className="font-sans text-[13px] font-medium text-[#FFFDF8] leading-relaxed">
+                        {activePrinciple.impact}
+                      </p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
-            <div className="bg-black/22 border border-[#F4EFE2]/20 rounded-2xl px-5 py-4 text-center">
-              <p className="font-sans font-semibold text-sm text-white">
-                {showHorisNote ? "Horis (İspir Peynir Helvası) · Kahvaltılık Lezzet" : activeNote.title}
-              </p>
-              <p className="text-xs sm:text-sm text-[#F4EFE2]/90 mt-1 leading-relaxed max-w-xl mx-auto">
-                {showHorisNote
-                  ? "Her helva tatlı değildir: Horis tatlı ya da şerbetli bir ürün değil, civil peyniri ve süt kaymağıyla hazırlanan hafif tuzlu, ılıkken lif lif uzayan geleneksel bir İspir kahvaltılığıdır."
-                  : activeNote.detail}
-              </p>
+            {/* RIGHT STAGE: 4 Clean Interactive Principle Cards + Contextual Horis Note */}
+            <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {TRANSPARENCY_PRINCIPLES.map((item) => {
+                  const act = item.id === activePrincipleId;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActivePrincipleId(item.id)}
+                      onMouseEnter={() => setActivePrincipleId(item.id)}
+                      aria-pressed={act}
+                      className={`text-left rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2.5 ${
+                        act
+                          ? "bg-[#FAF6EE] text-[#261E18] border-[#E5BA6D] border-t-2 border-t-[#C58B32] shadow-[0_16px_36px_rgba(12,2,5,0.32)]"
+                          : "bg-white/[0.06] text-[#F6F0E6] border-white/15 hover:bg-white/[0.11] hover:border-white/28"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span
+                          className={`text-xs font-sans font-bold tabular-nums px-2 py-0.5 rounded-md ${
+                            act ? "bg-[#6B1D2F] text-[#FFFDF8]" : "bg-white/10 text-[#E5BA6D]"
+                          }`}
+                        >
+                          {item.num}
+                        </span>
+                        <span
+                          className={`text-[10.5px] font-sans font-semibold ${
+                            act ? "text-[#8B5E3C]" : "text-[#F6F0E6]/70"
+                          }`}
+                        >
+                          {item.short}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3
+                          className={`font-display font-bold text-lg leading-snug ${
+                            act ? "text-[#261E18]" : "text-[#FFFDF8]"
+                          }`}
+                        >
+                          {item.title}
+                        </h3>
+                        <p
+                          className={`font-sans text-[12.5px] leading-relaxed mt-1.5 ${
+                            act ? "text-[#4A3D36]" : "text-[#F6F0E6]/80"
+                          }`}
+                        >
+                          {item.detail}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Dedicated Editorial Horis Discovery Callout */}
+              <div className="rounded-2xl bg-black/26 border border-[#E5BA6D]/25 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowHorisInfo((prev) => !prev)}
+                  aria-expanded={showHorisInfo}
+                  className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Sparkles className="w-4 h-4 text-[#E5BA6D] shrink-0" aria-hidden="true" />
+                    <span className="font-sans text-xs sm:text-[13px] font-semibold text-[#FFFDF8] truncate">
+                      İspir Kültüründen Özel Not: Her Helva Tatlı Değildir — Horis Nedir?
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#E5BA6D] shrink-0 transition-transform duration-200 ${
+                      showHorisInfo ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {showHorisInfo && (
+                  <div className="px-5 pb-4 pt-1 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="font-sans text-xs sm:text-[13px] text-[#F6F0E6]/88 leading-relaxed max-w-xl">
+                      <strong className="text-[#E5BA6D]">Horis (İspir Peynir Helvası)</strong> tatlı ya da şerbetli bir ürün değildir; civil peyniri ve süt kaymağıyla hazırlanan hafif tuzlu, ılıkken lif lif uzayan geleneksel bir İspir kahvaltılığıdır.
+                    </p>
+                    <Link
+                      href="/yoresel-urunler/diger-ispir-lezzetleri"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF6EE] text-[#6B1D2F] font-sans text-xs font-bold shrink-0 hover:bg-white transition-colors"
+                    >
+                      <span>Horis&apos;i İncele</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

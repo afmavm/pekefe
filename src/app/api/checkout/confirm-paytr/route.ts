@@ -3,6 +3,8 @@ import { prisma, withTimeout } from '@/lib/prisma';
 import { readLocalOrders, saveLocalOrder } from '@/lib/jsonOrderDb';
 import { deductOrderStockOnce } from '@/lib/stock-deduction';
 import { emailNotificationService } from '@/lib/email-notification-service';
+import { pickBestAddress, pickBestName, pickBestPhone } from '@/lib/order-address';
+import { resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
 import fs from 'fs';
 import path from 'path';
 
@@ -54,11 +56,20 @@ export async function POST(request: NextRequest) {
 
     const normTarget = normalizeId(finalOrderId);
     const localOrders = readLocalOrders();
-    const alreadyExistsLocal = localOrders.some(
+    const existingLocalRecord = localOrders.find(
       (o) => normalizeId(o.id) === normTarget || normalizeId(o.orderNumber) === normTarget
     );
 
-    if (alreadyExistsLocal) {
+    if (existingLocalRecord) {
+      if (pending?.address || pending?.phone) {
+        await resolveAndSyncCurrentAccount({
+          email: pending?.email || existingLocalRecord.email,
+          name: pickBestName(pending?.name, existingLocalRecord.client),
+          phone: pickBestPhone(pending?.phone, existingLocalRecord.phone),
+          address: pickBestAddress(pending?.address, existingLocalRecord.address),
+          allowCreate: false,
+        }).catch(() => {});
+      }
       return NextResponse.json({ success: true, orderId: finalOrderId, status: 'already_recorded' });
     }
 
@@ -68,13 +79,23 @@ export async function POST(request: NextRequest) {
     const existingDbOrder = await withTimeout(
       prisma.order.findFirst({
         where: { OR: [{ id: finalOrderId }, ...(oid ? [{ id: oid }] : [])] },
-        select: { id: true, status: true },
+        select: { id: true, status: true, currentAccountId: true },
       }),
       2000,
       null
     );
 
     if (existingDbOrder) {
+      if (pending?.address || pending?.phone) {
+        await resolveAndSyncCurrentAccount({
+          accountId: existingDbOrder.currentAccountId,
+          email: pending?.email,
+          name: pending?.name,
+          phone: pending?.phone,
+          address: pending?.address,
+          allowCreate: false,
+        }).catch(() => {});
+      }
       return NextResponse.json({ success: true, orderId: existingDbOrder.id, status: 'confirmed' });
     }
 
@@ -95,10 +116,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Webhook doğrulanmış ama yerel kayıt senkronize edilmemişse yalnızca sunucu tarafı pending kaydından tamamla
-    const customerName = pending.name || 'PayTR Müşterisi';
+    const customerName = pickBestName(pending.name) || 'PayTR Müşterisi';
     const customerEmail = pending.email || 'info@pekefe.com';
-    const customerPhone = pending.phone || '';
-    const customerAddress = pending.address || 'Türkiye';
+    const customerPhone = pickBestPhone(pending.phone);
+    const customerAddress = pickBestAddress(pending.address) || 'Türkiye';
     const items = Array.isArray(pending.items) ? pending.items : [];
     const orderTotal = Number(pending.total || 0);
     const shippingFee = Number(pending.shippingFee || 0);
@@ -152,27 +173,13 @@ export async function POST(request: NextRequest) {
       );
 
       if (!existingDb) {
-        let account: any = await withTimeout(
-          prisma.currentAccount.findFirst({ where: { email: customerEmail } }),
-          1500,
-          null
-        );
-        if (!account) {
-          account = await withTimeout(
-            prisma.currentAccount.create({
-              data: {
-                name: customerName,
-                email: customerEmail,
-                phone: customerPhone,
-                address: customerAddress,
-                type: 'B2C',
-                cariTipi: 'INDIVIDUAL',
-              },
-            }),
-            1500,
-            null
-          );
-        }
+        const account = await resolveAndSyncCurrentAccount({
+          email: customerEmail,
+          name: customerName,
+          phone: customerPhone,
+          address: customerAddress,
+          allowCreate: true,
+        });
         if (account?.id) {
           const resolvedOrderType =
             account.type === 'BAYI' || account.cariTipi === 'CORPORATE' ? 'B2B' : 'B2C';

@@ -5,6 +5,8 @@ import { emailNotificationService } from '@/lib/email-notification-service';
 import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { readLocalOrders, saveLocalOrder, updateLocalOrderStatus } from '@/lib/jsonOrderDb';
 import { deductOrderStockOnce } from '@/lib/stock-deduction';
+import { pickBestAddress, pickBestName, pickBestPhone } from '@/lib/order-address';
+import { resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
 import fs from 'fs';
 import path from 'path';
 
@@ -150,10 +152,12 @@ export async function POST(request: NextRequest) {
       }
       markPendingPayTRVerified(merchantOid, baseOrderId);
       const finalOrderId = order?.id || pendingOrder?.orderId || baseOrderId || merchantOid;
-      const customerName = order?.currentAccount?.name || pendingOrder?.name || 'PayTR Müşterisi';
-      const customerEmail = order?.currentAccount?.email || pendingOrder?.email || 'info@pekefe.com';
-      const customerPhone = order?.currentAccount?.phone || pendingOrder?.phone || '';
-      const customerAddress = order?.currentAccount?.address || pendingOrder?.address || 'Türkiye';
+      const customerName =
+        pickBestName(pendingOrder?.name, order?.currentAccount?.name) || 'PayTR Müşterisi';
+      const customerEmail = pendingOrder?.email || order?.currentAccount?.email || 'info@pekefe.com';
+      const customerPhone = pickBestPhone(pendingOrder?.phone, order?.currentAccount?.phone);
+      const customerAddress =
+        pickBestAddress(pendingOrder?.address, order?.currentAccount?.address) || 'Türkiye';
       const orderTotal = Number(order?.total || pendingOrder?.total || paidTotalTl || 1);
       const orderSummary =
         order?.summary ||
@@ -176,6 +180,8 @@ export async function POST(request: NextRequest) {
           updateLocalOrderStatus(existingLocal.id, {
             status: 'Yeni',
             method: paymentLabel,
+            ...(customerAddress && customerAddress !== 'Türkiye' ? { address: customerAddress } : {}),
+            ...(customerPhone ? { phone: customerPhone } : {}),
           });
         } else {
           saveLocalOrder({
@@ -216,7 +222,7 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Prisma MySQL veritabanına kaydet / güncelle (zaman aşımlı, bloklamayan)
+      // Prisma MySQL veritabanına kaydet / güncelle (mevcut cari karttaki adres/telefon daima senkronize edilir)
       try {
         if (order) {
           await withTimeout(
@@ -230,31 +236,24 @@ export async function POST(request: NextRequest) {
             2500,
             null
           );
-        } else {
-          let account: any = await withTimeout(
-            prisma.currentAccount.findFirst({
-              where: { email: customerEmail },
-            }),
-            2000,
-            null
-          );
-
-          if (!account) {
-            account = await withTimeout(
-              prisma.currentAccount.create({
-                data: {
-                  name: customerName,
-                  email: customerEmail,
-                  phone: customerPhone,
-                  address: customerAddress,
-                  type: 'B2C',
-                  cariTipi: 'INDIVIDUAL',
-                },
-              }),
-              2000,
-              null
-            );
+          if (order.currentAccountId) {
+            await resolveAndSyncCurrentAccount({
+              accountId: order.currentAccountId,
+              email: customerEmail,
+              name: customerName,
+              phone: customerPhone,
+              address: customerAddress,
+              allowCreate: false,
+            });
           }
+        } else {
+          const account = await resolveAndSyncCurrentAccount({
+            email: customerEmail,
+            name: customerName,
+            phone: customerPhone,
+            address: customerAddress,
+            allowCreate: true,
+          });
 
           if (account?.id) {
             const resolvedOrderType =

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
 
@@ -112,6 +113,17 @@ export async function POST(request: NextRequest) {
       }
     });
 
+    const formattedFullAddr = `${fullAddress}${district ? `, ${district}` : ''} / ${city}`.trim();
+    if (isDefault || formattedFullAddr) {
+      await resolveAndSyncCurrentAccount({
+        email,
+        name: `${firstName} ${lastName}`.trim(),
+        phone,
+        address: formattedFullAddr,
+        allowCreate: false,
+      }).catch(() => {});
+    }
+
     return NextResponse.json({ success: true, address: newAddress });
   } catch (error: any) {
     console.error('Error creating address:', error);
@@ -158,6 +170,20 @@ export async function PATCH(request: NextRequest) {
         ...(isDefault !== undefined && { isDefault })
       }
     });
+
+    if (updatedAddress.isDefault) {
+      const owner = await prisma.user.findUnique({ where: { id: updatedAddress.userId }, select: { email: true } }).catch(() => null);
+      if (owner?.email) {
+        const formattedFullAddr = `${updatedAddress.fullAddress}${updatedAddress.district ? `, ${updatedAddress.district}` : ''} / ${updatedAddress.city}`.trim();
+        await resolveAndSyncCurrentAccount({
+          email: owner.email,
+          name: `${updatedAddress.firstName} ${updatedAddress.lastName}`.trim(),
+          phone: updatedAddress.phone,
+          address: formattedFullAddr,
+          allowCreate: false,
+        }).catch(() => {});
+      }
+    }
 
     return NextResponse.json({ success: true, address: updatedAddress });
   } catch (error: any) {

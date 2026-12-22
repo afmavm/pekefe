@@ -8,29 +8,8 @@ import { WhatsAppNotificationService } from '@/lib/whatsapp-service';
 import { readLocalOrders } from '@/lib/jsonOrderDb';
 import { loadCatalogProductsForHydration, hydrateItemsWithCatalog } from '@/lib/variant-hydrator';
 import { jsonNoCache } from '@/lib/noCacheResponse';
-import fs from 'fs';
-import path from 'path';
-
-function readPendingPaytrOrdersMap(): Map<string, any> {
-  const m = new Map<string, any>();
-  try {
-    const p = path.join(process.cwd(), 'data', 'paytr_pending_orders.json');
-    if (fs.existsSync(p)) {
-      const list = JSON.parse(fs.readFileSync(p, 'utf-8'));
-      if (Array.isArray(list)) {
-        for (const item of list) {
-          for (const rawKey of [item?.orderId, item?.merchantOid]) {
-            if (rawKey) {
-              const norm = String(rawKey).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-              if (norm) m.set(norm, item);
-            }
-          }
-        }
-      }
-    }
-  } catch {}
-  return m;
-}
+import { isMeaningfulAddress, isMeaningfulPhone, pickBestAddress, pickBestName, pickBestPhone } from '@/lib/order-address';
+import { readPendingPaytrOrdersMap, findPendingPaytrMatch, normalizeOrderLookupKey } from '@/lib/order-contact-sync';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -150,6 +129,10 @@ export const GET = withAuth<any>(
               }
               return existing?.date || loRaw || new Date().toISOString();
             })(),
+            localClient: lo.client || lo.customerName || '',
+            localAddress: lo.address || '',
+            localPhone: lo.phone || '',
+            localEmail: lo.email || '',
             currentAccount: existing?.currentAccount || {
               name: lo.client || lo.customerName || 'Müşteri',
               address: lo.address || '',
@@ -165,16 +148,45 @@ export const GET = withAuth<any>(
         (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
       );
 
+      const healAccountMap = new Map<string, { address?: string; phone?: string }>();
+
       const formattedOrders = mergedOrders.map(order => {
         let orderNumber = order.id;
         if (/^(PKF|B2B|B2C|ORD)-/i.test(order.id)) {
           orderNumber = order.id.toUpperCase();
         } else {
           const year = order.date ? new Date(order.date).getFullYear() : new Date().getFullYear();
-          const cleanId = order.id.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+          const cleanId = normalizeOrderLookupKey(order.id);
           const suffix = cleanId.length > 6 ? cleanId.slice(-6) : cleanId.padStart(6, '0');
           const prefix = order.type === "B2B" ? "B2B" : "PKF";
           orderNumber = `${prefix}-${year}-${suffix}`;
+        }
+
+        const pendingMatch = findPendingPaytrMatch(pendingPaytrMap, order.id, orderNumber);
+        const resolvedClient =
+          pickBestName(order.localClient, pendingMatch?.name, order.currentAccount?.name) || "Bilinmeyen";
+        const resolvedAddress =
+          pickBestAddress(order.localAddress, pendingMatch?.address, order.currentAccount?.address) ||
+          "Açık adres bulunmamaktadır";
+        const resolvedPhone =
+          pickBestPhone(order.localPhone, pendingMatch?.phone, order.currentAccount?.phone) || "Belirtilmedi";
+        const resolvedEmail =
+          order.currentAccount?.email || order.localEmail || pendingMatch?.email || "Belirtilmedi";
+
+        // Eski/boş cari kartları MySQL tarafında arka planda otomatik onar (max 10/istek)
+        const accId = order.currentAccountId || order.currentAccount?.id;
+        if (
+          accId &&
+          healAccountMap.size < 10 &&
+          isMeaningfulAddress(resolvedAddress) &&
+          !isMeaningfulAddress(order.currentAccount?.address)
+        ) {
+          healAccountMap.set(accId, {
+            address: resolvedAddress,
+            ...(isMeaningfulPhone(resolvedPhone) && !isMeaningfulPhone(order.currentAccount?.phone)
+              ? { phone: resolvedPhone }
+              : {}),
+          });
         }
 
         let cargoCompany = undefined;
@@ -193,12 +205,12 @@ export const GET = withAuth<any>(
           id: order.id,
           orderNo: orderNumber,
           orderNumber,
-          currentAccountId: order.currentAccountId || order.currentAccount?.id || '',
+          currentAccountId: accId || '',
           cariKod: order.currentAccount?.cariKod || '',
-          client: order.currentAccount?.name || "Bilinmeyen",
-          address: order.currentAccount?.address || "Açık adres bulunmamaktadır",
-          phone: order.currentAccount?.phone || "Belirtilmedi",
-          email: order.currentAccount?.email || "Belirtilmedi",
+          client: resolvedClient,
+          address: resolvedAddress,
+          phone: resolvedPhone,
+          email: resolvedEmail,
           taxId: order.currentAccount?.taxId || "Bireysel / 11111111111",
           taxOffice: order.currentAccount?.taxOffice || "Belirtilmedi",
           type: (order.currentAccount?.type === "BAYI" || order.currentAccount?.cariTipi === "CORPORATE"
@@ -232,6 +244,18 @@ export const GET = withAuth<any>(
           trackingNumber: trackingNo
         };
       });
+
+      if (healAccountMap.size > 0) {
+        void Promise.allSettled(
+          Array.from(healAccountMap.entries()).map(([id, data]) =>
+            withTimeout(
+              prisma.currentAccount.update({ where: { id }, data }),
+              1500,
+              null
+            )
+          )
+        );
+      }
 
       return NextResponse.json(formattedOrders, {
         headers: {

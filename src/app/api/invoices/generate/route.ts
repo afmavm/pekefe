@@ -5,6 +5,8 @@ import { parseOrderSummaryBackend } from '@/modules/orders/server/orderActions';
 import { v4 as uuidv4 } from 'uuid';
 import { requireAdmin } from '@/lib/auth-helpers';
 import { readLocalOrders } from '@/lib/jsonOrderDb';
+import { pickBestAddress, extractCityFromAddress } from '@/lib/order-address';
+import { readPendingPaytrOrdersMap, findPendingPaytrMatch, resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
 
 export async function POST(request: Request) {
   const auth = await requireAdmin();
@@ -116,6 +118,19 @@ export async function POST(request: Request) {
     const localMatch = readLocalOrders().find(
       (o) => o.id === order.id || o.orderNumber === order.id
     );
+    const pendingMatch = findPendingPaytrMatch(readPendingPaytrOrdersMap(), order.id, orderNumber);
+    const resolvedCustomerAddress = pickBestAddress(
+      localMatch?.address,
+      pendingMatch?.address,
+      order.currentAccount?.address
+    );
+    if (resolvedCustomerAddress && order.currentAccountId && !pickBestAddress(order.currentAccount?.address)) {
+      await resolveAndSyncCurrentAccount({
+        accountId: order.currentAccountId,
+        address: resolvedCustomerAddress,
+        allowCreate: false,
+      }).catch(() => {});
+    }
     const orderTotalNum = typeof order.total?.toNumber === 'function' ? order.total.toNumber() : Number(order.total || 0);
     const orderShippingNum = Math.max(
       0,
@@ -183,8 +198,8 @@ export async function POST(request: Request) {
         name: order.currentAccount.name,
         taxId: order.currentAccount.taxId || "2222222222",
         taxOffice: order.currentAccount.taxOffice || "Vergi Dairesi",
-        address: order.currentAccount.address || "Müşteri Adres Bilgisi Kayıtlı Değil",
-        city: "İstanbul",
+        address: resolvedCustomerAddress || "Müşteri Adres Bilgisi Kayıtlı Değil",
+        city: extractCityFromAddress(resolvedCustomerAddress, "İstanbul"),
         country: "Türkiye"
       },
       items: ublItems

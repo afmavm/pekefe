@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useFinance, CurrentAccount } from "@/context/FinanceContext";
 import { useOrders, Order } from "@/context/OrderContext";
+import { pickBestAddress, pickBestPhone } from "@/lib/order-address";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -433,11 +434,18 @@ export default function OrderCommandCenter() {
     };
   };
 
-  // Find corresponding finance account
-  const findClientAccount = (clientName: string): CurrentAccount | undefined => {
+  // Find corresponding finance account (prefer exact email match, fallback to normalized name)
+  const findClientAccount = (clientName: string, clientEmail?: string): CurrentAccount | undefined => {
+    const normEmail = String(clientEmail || "").trim().toLowerCase();
+    const normName = String(clientName || "").trim().toLowerCase();
+    if (normEmail && normEmail !== "belirtilmedi" && normEmail !== "info@pekefe.com") {
+      const byEmail = accounts.find((a) => a.email?.trim().toLowerCase() === normEmail);
+      if (byEmail) return byEmail;
+    }
     return accounts.find(
-      a => a.name.toLowerCase() === clientName.toLowerCase() ||
-           a.email?.toLowerCase() === clientName.toLowerCase()
+      (a) =>
+        (normName && a.name.trim().toLowerCase() === normName) ||
+        (normName && a.email?.trim().toLowerCase() === normName)
     );
   };
 
@@ -740,7 +748,7 @@ export default function OrderCommandCenter() {
     const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
     const fmtTry = (v: number) => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const clientAcc = findClientAccount(order.client);
+    const clientAcc = findClientAccount(order.client, order.email);
     const orderShipping = Math.max(0, Number((order as any).shippingFee || 0));
     let receiptItems = parseOrderSummary(
       order.summary,
@@ -767,9 +775,9 @@ export default function OrderCommandCenter() {
       </tr>
     `).join("");
 
-    const clientAddress = order.address || clientAcc?.address || "Adres bilgisi girilmemiştir.";
-    const clientPhone = order.phone || clientAcc?.phone || "Belirtilmedi";
-    const clientEmail = order.email || clientAcc?.email || "Belirtilmedi";
+    const clientAddress = pickBestAddress(order.address, clientAcc?.address) || "Açık adres bulunmamaktadır.";
+    const clientPhone = pickBestPhone(order.phone, clientAcc?.phone) || "Belirtilmedi";
+    const clientEmail = (order.email && order.email !== "Belirtilmedi" ? order.email : "") || clientAcc?.email || "Belirtilmedi";
     const addressHtml = addressLines
       .map((line) => `<p style="margin: 2px 0 0 0; font-size: 11px; color: #475569; font-weight: 500; line-height: 1.45;">${line}</p>`)
       .join("");
@@ -947,9 +955,9 @@ export default function OrderCommandCenter() {
     const fullLogoUrl = typeof window !== "undefined" ? window.location.origin + logoUrl : logoUrl;
 
     const labelsHtml = selectedOrders.map(o => {
-      const clientAcc = findClientAccount(o.client);
-      const clientAddress = o.address || clientAcc?.address || "Açık adres belirtilmemiştir.";
-      const clientPhone = o.phone || clientAcc?.phone || "Belirtilmedi";
+      const clientAcc = findClientAccount(o.client, o.email);
+      const clientAddress = pickBestAddress(o.address, clientAcc?.address) || "Açık adres belirtilmemiştir.";
+      const clientPhone = pickBestPhone(o.phone, clientAcc?.phone) || "Belirtilmedi";
       
       const orderItems = parseOrderSummary(o.summary, o.amount, o.items, o.shippingFee, o.cargoCompany)
         .filter(it => !it.isShipping);
@@ -2214,7 +2222,7 @@ export default function OrderCommandCenter() {
               {paginatedOrders.length > 0 ? (
                 paginatedOrders.map((order) => {
                   const isSelected = selectedRows.has(order.id);
-                  const clientAcc = findClientAccount(order.client);
+                  const clientAcc = findClientAccount(order.client, order.email);
                   const cariCode = (order as any).cariKod || (clientAcc as any)?.cariKod;
                   const formattedDate = (() => {
                     if (!order.date) return "—";
@@ -2362,7 +2370,7 @@ export default function OrderCommandCenter() {
                   {paginatedOrders.length > 0 ? (
                     paginatedOrders.map(order => {
                       const isSelected = selectedRows.has(order.id);
-                      const clientAcc = findClientAccount(order.client);
+                      const clientAcc = findClientAccount(order.client, order.email);
 
                       let tierBadge = "B2C Perakende";
                       let tierColor = "bg-slate-100 text-slate-600 border-slate-200";
@@ -2925,7 +2933,13 @@ export default function OrderCommandCenter() {
                       </div>
                       <div className="p-4 flex items-center gap-3">
                         <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                        <span className="font-semibold text-slate-700">{selectedOrder.phone || "+90 (555) 123 4567"}</span>
+                        <span className="font-semibold text-slate-700">{pickBestPhone(selectedOrder.phone, findClientAccount(selectedOrder.client, selectedOrder.email)?.phone) || "Belirtilmedi"}</span>
+                      </div>
+                      <div className="p-4 flex items-start gap-3">
+                        <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                        <span className="font-semibold text-slate-700 leading-relaxed">
+                          {pickBestAddress(selectedOrder.address, findClientAccount(selectedOrder.client, selectedOrder.email)?.address) || "Açık adres bulunmamaktadır"}
+                        </span>
                       </div>
                     </div>
                   </div>

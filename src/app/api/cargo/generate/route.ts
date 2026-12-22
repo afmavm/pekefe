@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { CargoService } from '@/modules/orders/server/cargo-service';
 import { requireAdmin } from '@/lib/auth-helpers';
+import { readLocalOrders } from '@/lib/jsonOrderDb';
+import { pickBestAddress, pickBestPhone } from '@/lib/order-address';
+import { readPendingPaytrOrdersMap, findPendingPaytrMatch, resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function POST(request: Request) {
@@ -59,11 +62,36 @@ export async function POST(request: Request) {
     const apiPassword = selectedCarrier?.apiPassword || "";
     const isTestMode = !!selectedCarrier?.isTestMode;
 
+    const localMatch = readLocalOrders().find((o) => o.id === order.id || o.orderNumber === order.id);
+    const pendingMatch = findPendingPaytrMatch(readPendingPaytrOrdersMap(), order.id);
+    const resolvedCustomerAddress = pickBestAddress(
+      localMatch?.address,
+      pendingMatch?.address,
+      order.currentAccount?.address
+    );
+    const resolvedCustomerPhone = pickBestPhone(
+      localMatch?.phone,
+      pendingMatch?.phone,
+      order.currentAccount?.phone
+    );
+    if (
+      order.currentAccountId &&
+      ((resolvedCustomerAddress && !pickBestAddress(order.currentAccount?.address)) ||
+        (resolvedCustomerPhone && !pickBestPhone(order.currentAccount?.phone)))
+    ) {
+      await resolveAndSyncCurrentAccount({
+        accountId: order.currentAccountId,
+        address: resolvedCustomerAddress,
+        phone: resolvedCustomerPhone,
+        allowCreate: false,
+      }).catch(() => {});
+    }
+
     const requestPayload = {
       orderId: order.id,
       customerName: order.currentAccount.name,
-      customerAddress: order.currentAccount.address || "Adres kayıtlı değil",
-      customerPhone: order.currentAccount.phone || "",
+      customerAddress: resolvedCustomerAddress || "Adres kayıtlı değil",
+      customerPhone: resolvedCustomerPhone || "",
       weight: 5.5,
       packageCount: 1,
       integrationType,

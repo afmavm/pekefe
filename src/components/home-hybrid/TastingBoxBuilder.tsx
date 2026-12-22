@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Minus, Plus, RotateCcw, Search, Share2, ShoppingBag, Sparkles, X } from "lucide-react";
@@ -267,7 +268,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
 
     window.setTimeout(() => {
       setFlights((prev) => prev.filter((f) => f.id !== fid));
-    }, 560);
+    }, 820);
   };
 
   const addSlot = (product: any) => {
@@ -282,12 +283,15 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
     setRecentlyAddedId(productId);
     window.setTimeout(() => {
       setRecentlyAddedId((cur) => (cur === productId ? null : cur));
-    }, 680);
+    }, 780);
 
-    setJustLandedSlot(targetIdx);
+    // Trigger tray landing ripple right as the gliding product arrives in the slot
     window.setTimeout(() => {
-      setJustLandedSlot((cur) => (cur === targetIdx ? null : cur));
-    }, 760);
+      setJustLandedSlot(targetIdx);
+      window.setTimeout(() => {
+        setJustLandedSlot((cur) => (cur === targetIdx ? null : cur));
+      }, 650);
+    }, 560);
 
     uidCounterRef.current += 1;
     const slotUid = `${productId}-${chosenKey}-${uidCounterRef.current}`;
@@ -378,49 +382,63 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
       id="kutu-olustur"
       className="relative py-16 md:py-24 px-5 md:px-12 bg-[#EAE3D2] text-[#261E18] border-y border-[#8B5E3C]/16 scroll-mt-24"
     >
-      {/* Fixed GPU Parabolic Flying Thumbnail Layer */}
-      <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
-        <AnimatePresence>
-          {flights.map((f) => {
-            const arcPeakY = Math.min(f.fromY, f.toY) - 64;
-            return (
-              <motion.div
-                key={f.id}
-                initial={{
-                  x: f.fromX - 28,
-                  y: f.fromY - 28,
-                  scale: 1,
-                  rotate: 0,
-                  opacity: 0.95,
-                }}
-                animate={{
-                  x: [f.fromX - 28, (f.fromX + f.toX) * 0.5 - 28, f.toX - 28],
-                  y: [f.fromY - 28, arcPeakY - 28, f.toY - 28],
-                  scale: [1, 1.22, 0.72],
-                  rotate: [0, -10, 4],
-                  opacity: [0.95, 1, 0.15],
-                }}
-                transition={{
-                  duration: 0.48,
-                  times: [0, 0.45, 1],
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="fixed top-0 left-0 w-14 h-14 rounded-2xl bg-[#FAF7F1] border-2 border-[#C58B32] shadow-[0_14px_30px_rgba(107,29,47,0.28)] flex items-center justify-center p-1.5"
-              >
-                <div className="relative w-full h-full">
-                  <Image
-                    src={f.image}
-                    alt=""
-                    fill
-                    sizes="56px"
-                    className="object-contain mix-blend-multiply"
-                  />
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-      </div>
+      {/* Document-Body Portal Flying Layer: Spring Launch -> High Arc -> Gentle Glide Landing */}
+      {typeof document !== "undefined" &&
+        flights.length > 0 &&
+        createPortal(
+          <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden">
+            <AnimatePresence>
+              {flights.map((f) => {
+                const half = 42;
+                const jumpX = f.fromX - half;
+                const jumpY = f.fromY - half - 44;
+                const midX = f.fromX + (f.toX - f.fromX) * 0.42 - half;
+                const arcPeakY = Math.min(f.fromY, f.toY) - half - 115;
+                const glideX = f.fromX + (f.toX - f.fromX) * 0.85 - half;
+                const glideY = f.toY - half - 26;
+                const endX = f.toX - half;
+                const endY = f.toY - half;
+
+                return (
+                  <motion.div
+                    key={f.id}
+                    initial={{
+                      x: f.fromX - half,
+                      y: f.fromY - half,
+                      scale: 0.92,
+                      rotate: 0,
+                      opacity: 1,
+                    }}
+                    animate={{
+                      x: [f.fromX - half, jumpX, midX, glideX, endX],
+                      y: [f.fromY - half, jumpY, arcPeakY, glideY, endY],
+                      scale: [0.92, 1.28, 1.18, 0.96, 0.82],
+                      rotate: [0, -11, -5, 4, 0],
+                      opacity: [1, 1, 1, 0.94, 0],
+                    }}
+                    transition={{
+                      duration: 0.76,
+                      times: [0, 0.18, 0.52, 0.84, 1],
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="fixed top-0 left-0 w-[84px] h-[84px] rounded-2xl bg-[#FFFDF9] border-2 border-[#C58B32] shadow-[0_22px_40px_rgba(107,29,47,0.34)] flex items-center justify-center p-1.5"
+                  >
+                    <div className="relative w-full h-full">
+                      <Image
+                        src={f.image}
+                        alt=""
+                        fill
+                        sizes="84px"
+                        className="object-contain mix-blend-multiply"
+                      />
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>,
+          document.body
+        )}
 
       <div className="max-w-[1320px] mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
@@ -561,16 +579,16 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                       {slot ? (
                         <motion.div
                           key={slot.slotUid}
-                          initial={{ scale: 0.55, y: -18, opacity: 0 }}
+                          initial={{ scale: 0.76, y: -20, opacity: 0 }}
                           animate={{ scale: 1, y: 0, opacity: 1 }}
                           exit={{ scale: 0.68, opacity: 0 }}
                           transition={{
-                            delay: 0.24,
+                            delay: flights.length > 0 ? 0.52 : 0.05,
                             type: "spring",
-                            stiffness: 340,
-                            damping: 22,
+                            stiffness: 290,
+                            damping: 19,
                           }}
-                          className="w-full h-full flex flex-col items-center justify-between"
+                          className="w-full h-full flex flex-col items-center justify-between gap-1.5"
                         >
                           <button
                             type="button"
@@ -580,21 +598,25 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                           >
                             <X className="w-3 h-3" />
                           </button>
-                          <div className="relative w-12 h-12 sm:w-14 sm:h-14 mt-1">
+                          <div
+                            className={`relative flex-1 w-full rounded-lg bg-[#FFFDF9] border border-[#8B5E3C]/10 flex items-center justify-center p-1 ${
+                              boxSize === 6 ? "max-h-[78px]" : "max-h-[108px] sm:max-h-[122px]"
+                            }`}
+                          >
                             <Image
                               src={slot.product.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                               alt={slot.product.name}
                               fill
-                              sizes="56px"
-                              className="object-contain mix-blend-multiply"
+                              sizes={boxSize === 6 ? "96px" : "130px"}
+                              className="object-contain p-1 mix-blend-multiply drop-shadow-[0_4px_10px_rgba(38,30,24,0.08)]"
                             />
                           </div>
-                          <div className="w-full px-0.5 text-center">
-                            <p className="text-[10px] font-sans font-semibold text-[#261E18] line-clamp-2 leading-tight">
+                          <div className="w-full px-0.5 text-center shrink-0">
+                            <p className="text-[10.5px] font-sans font-semibold text-[#261E18] line-clamp-2 leading-tight">
                               {slot.product.name}
                             </p>
                             {slot.option.label && (
-                              <span className="inline-block mt-0.5 text-[9px] font-sans font-bold text-[#6B1D2F]">
+                              <span className="inline-block mt-0.5 text-[9.5px] font-sans font-bold text-[#6B1D2F]">
                                 {slot.option.label}
                               </span>
                             )}
@@ -750,14 +772,14 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                             ref={(el) => {
                               tileImgRefs.current[pid] = el;
                             }}
-                            className="relative w-16 h-16 rounded-xl bg-[#EFE7DA] border border-[#8B5E3C]/12 shrink-0 p-1.5 flex items-center justify-center"
+                            className="relative w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-xl bg-[#FFFDF9] border border-[#8B5E3C]/16 shadow-[0_4px_12px_rgba(38,30,24,0.04)] shrink-0 p-1 flex items-center justify-center"
                           >
                             <Image
                               src={p.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                               alt={p.name}
                               fill
-                              sizes="64px"
-                              className="object-contain p-1 mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                              sizes="88px"
+                              className="object-contain p-1 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.08]"
                             />
                           </div>
 

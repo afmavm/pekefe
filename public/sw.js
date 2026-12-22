@@ -1,5 +1,5 @@
-// PEKEFE Service Worker v1.0
-const CACHE_NAME = 'pekefe-cache-v1';
+// PEKEFE Service Worker v2.0
+const CACHE_NAME = 'pekefe-cache-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -39,10 +39,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Do not intercept API, Admin, or cross-origin requests
+  // Do not intercept API, Admin, Checkout/Cart, or cross-origin requests
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/sepet') ||
     url.hostname !== self.location.hostname
   ) {
     return;

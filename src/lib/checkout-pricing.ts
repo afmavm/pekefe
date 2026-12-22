@@ -331,10 +331,11 @@ function buildVerifiedBundleDiscounts(params: {
   cartProductIds: Set<string>;
   cmsBundlesRaw: any;
   allCatalog: any[];
-}): Map<string, number> {
+}): { verified: Map<string, number>; allAvailableBundles: Array<{ id: string; discountPct: number; requiredIds: string[] }> } {
   const verified = new Map<string, number>();
+  const allAvailableBundles: Array<{ id: string; discountPct: number; requiredIds: string[] }> = [];
   const { claimedBundleIds, cartProductIds, cmsBundlesRaw, allCatalog } = params;
-  if (claimedBundleIds.size === 0 || allCatalog.length === 0) return verified;
+  if (allCatalog.length === 0) return { verified, allAvailableBundles };
 
   let cmsBundles: any[] = [];
   if (typeof cmsBundlesRaw === "string" && cmsBundlesRaw.trim()) {
@@ -349,38 +350,39 @@ function buildVerifiedBundleDiscounts(params: {
     cmsBundles = readLocalBundlesFallback();
   }
 
-  for (const bundleId of claimedBundleIds) {
-    const adminDef = cmsBundles.find(
-      (b) => b && b.active !== false && String(b.id) === bundleId && Array.isArray(b.productIds)
-    );
-    if (adminDef) {
-      const catalogSet = new Set(allCatalog.map((p) => String(p.id)));
-      const requiredIds = adminDef.productIds
-        .map((id: any) => String(id))
-        .filter((id: string) => catalogSet.has(id));
-      if (requiredIds.length >= 2 && requiredIds.every((id: string) => cartProductIds.has(id))) {
-        const pct = Math.min(60, Math.max(0, Number(adminDef.discountPct) || 0));
-        if (pct > 0) verified.set(bundleId, pct);
-      }
-      continue;
-    }
-
-    const defaultDef = DEFAULT_BUNDLE_DEFINITIONS.find((d) => d.id === bundleId);
-    if (defaultDef) {
-      const requiredIds: string[] = [];
-      for (const m of defaultDef.matchers) {
-        const found = allCatalog.find((p) =>
-          m.test(String(p.name || "").toLocaleLowerCase("tr-TR"))
-        );
-        if (found) requiredIds.push(String(found.id));
-      }
-      if (requiredIds.length >= 2 && requiredIds.every((id) => cartProductIds.has(id))) {
-        verified.set(bundleId, defaultDef.discountPct);
-      }
+  const catalogSet = new Set(allCatalog.map((p) => String(p.id)));
+  for (const adminDef of cmsBundles) {
+    if (!adminDef || adminDef.active === false || !Array.isArray(adminDef.productIds)) continue;
+    const requiredIds = adminDef.productIds
+      .map((id: any) => String(id))
+      .filter((id: string) => catalogSet.has(id));
+    const pct = Math.min(60, Math.max(0, Number(adminDef.discountPct) || 0));
+    if (requiredIds.length >= 2 && pct > 0) {
+      allAvailableBundles.push({ id: String(adminDef.id), discountPct: pct, requiredIds });
     }
   }
 
-  return verified;
+  for (const defaultDef of DEFAULT_BUNDLE_DEFINITIONS) {
+    if (allAvailableBundles.some((b) => b.id === defaultDef.id)) continue;
+    const requiredIds: string[] = [];
+    for (const m of defaultDef.matchers) {
+      const found = allCatalog.find((p) =>
+        m.test(String(p.name || "").toLocaleLowerCase("tr-TR"))
+      );
+      if (found) requiredIds.push(String(found.id));
+    }
+    if (requiredIds.length >= 2 && defaultDef.discountPct > 0) {
+      allAvailableBundles.push({ id: defaultDef.id, discountPct: defaultDef.discountPct, requiredIds });
+    }
+  }
+
+  for (const b of allAvailableBundles) {
+    if (claimedBundleIds.has(b.id) && b.requiredIds.every((id) => cartProductIds.has(id))) {
+      verified.set(b.id, b.discountPct);
+    }
+  }
+
+  return { verified, allAvailableBundles };
 }
 
 export async function resolveCheckoutPricing(params: {
@@ -720,7 +722,7 @@ export async function resolveCheckoutPricing(params: {
     });
   }
 
-  // 4. Verify Bundle & Tasting Box discounts across cart
+  // 4. Verify Bundle & Tasting Box discounts across cart (explicit metadata + legacy pre-tag bundle parity)
   const cartProductIds = new Set(matchedEntries.map((e) => String(e.product.id)));
   const claimedBundleIds = new Set<string>();
   let box4Qty = 0;
@@ -732,16 +734,21 @@ export async function resolveCheckoutPricing(params: {
     else if (e.cartItem.tastingBoxSize === 4) box4Qty += e.quantity;
   }
 
-  const verifiedBundles = buildVerifiedBundleDiscounts({
+  const { verified: verifiedBundles, allAvailableBundles } = buildVerifiedBundleDiscounts({
     claimedBundleIds,
     cartProductIds,
     cmsBundlesRaw: cmsSettings?.ispirBundlesConfig,
     allCatalog: catalogProducts,
   });
 
-  // 5. Compute verified unit price for each item & capture drift notices
-  const pricedItems: PricedCheckoutItem[] = [];
-  const priceAdjustments: PriceAdjustmentNotice[] = [];
+  // Precompute regular unit prices so we can also safely auto-verify pre-deploy legacy bundle/box carts
+  const enrichedEntries: Array<{
+    cartItem: CheckoutCartInputItem;
+    product: any;
+    variant: any | null;
+    quantity: number;
+    regularUnitPrice: number;
+  }> = [];
 
   for (const { cartItem, product, variant, quantity } of matchedEntries) {
     const regularUnitPrice = resolveCatalogUnitPrice({
@@ -790,19 +797,86 @@ export async function resolveCheckoutPricing(params: {
       };
     }
 
+    enrichedEntries.push({
+      cartItem,
+      product,
+      variant,
+      quantity,
+      regularUnitPrice,
+    });
+  }
+
+  // Legacy Bundle Auto-Match: all required items in cart AND client prices match the exact bundle % discount
+  const legacyBundleMatchByProduct = new Map<string, { id: string; discountPct: number }>();
+  for (const b of allAvailableBundles) {
+    if (!b.requiredIds.every((id) => cartProductIds.has(id))) continue;
+    const everyRequiredMatchesDiscount = b.requiredIds.every((reqId) =>
+      enrichedEntries.some((en) => {
+        if (String(en.product.id) !== reqId) return false;
+        const sent = Number(en.cartItem.price || 0);
+        const discounted = Math.max(1, Math.round(en.regularUnitPrice * (1 - b.discountPct / 100)));
+        return sent > 0 && discounted < en.regularUnitPrice && Math.abs(sent - discounted) <= 1;
+      })
+    );
+    if (everyRequiredMatchesDiscount) {
+      for (const reqId of b.requiredIds) {
+        if (!legacyBundleMatchByProduct.has(reqId)) {
+          legacyBundleMatchByProduct.set(reqId, { id: b.id, discountPct: b.discountPct });
+        }
+      }
+    }
+  }
+
+  // Legacy Tasting Box Auto-Match: >= 6 (10%) or >= 4 (5%) untagged items all matching box discount rate
+  const legacyBox6Candidates = enrichedEntries.filter((en) => {
+    if (en.cartItem.bundleId || en.cartItem.tastingBoxSize) return false;
+    const sent = Number(en.cartItem.price || 0);
+    const discounted = Math.max(1, Math.round(en.regularUnitPrice * 0.9));
+    return sent > 0 && discounted < en.regularUnitPrice && Math.abs(sent - discounted) <= 1;
+  });
+  const legacyBox6TotalQty = legacyBox6Candidates.reduce((s, en) => s + en.quantity, 0);
+  const legacyBox6Set = new Set(
+    legacyBox6TotalQty >= 6 ? legacyBox6Candidates.map((en) => String(en.cartItem.id)) : []
+  );
+
+  const legacyBox4Candidates = enrichedEntries.filter((en) => {
+    if (en.cartItem.bundleId || en.cartItem.tastingBoxSize || legacyBox6Set.has(String(en.cartItem.id))) return false;
+    const sent = Number(en.cartItem.price || 0);
+    const discounted = Math.max(1, Math.round(en.regularUnitPrice * 0.95));
+    return sent > 0 && discounted < en.regularUnitPrice && Math.abs(sent - discounted) <= 1;
+  });
+  const legacyBox4TotalQty = legacyBox4Candidates.reduce((s, en) => s + en.quantity, 0);
+  const legacyBox4Set = new Set(
+    legacyBox4TotalQty >= 4 ? legacyBox4Candidates.map((en) => String(en.cartItem.id)) : []
+  );
+
+  // 5. Compute verified unit price for each item & capture drift notices
+  const pricedItems: PricedCheckoutItem[] = [];
+  const priceAdjustments: PriceAdjustmentNotice[] = [];
+
+  for (const { cartItem, product, variant, quantity, regularUnitPrice } of enrichedEntries) {
     let unitPrice = regularUnitPrice;
     let discountReason: string | undefined;
 
-    const bundleId = cartItem.bundleId ? String(cartItem.bundleId) : undefined;
-    const bundleDiscountPct = bundleId ? verifiedBundles.get(bundleId) || 0 : 0;
+    const explicitBundleId = cartItem.bundleId ? String(cartItem.bundleId) : undefined;
+    const explicitBundlePct = explicitBundleId ? verifiedBundles.get(explicitBundleId) || 0 : 0;
+    const legacyBundle = !explicitBundlePct ? legacyBundleMatchByProduct.get(String(product.id)) : undefined;
+
+    const effectiveBundleId = explicitBundlePct > 0 ? explicitBundleId : legacyBundle?.id;
+    const bundleDiscountPct = explicitBundlePct > 0 ? explicitBundlePct : (legacyBundle?.discountPct || 0);
+
+    let effectiveTastingBoxSize: 4 | 6 | undefined =
+      cartItem.tastingBoxSize === 4 || cartItem.tastingBoxSize === 6 ? cartItem.tastingBoxSize : undefined;
 
     if (bundleDiscountPct > 0) {
       unitPrice = Math.max(1, Math.round(regularUnitPrice * (1 - bundleDiscountPct / 100)));
       discountReason = `Paket Avantajı (-%${bundleDiscountPct})`;
-    } else if (cartItem.tastingBoxSize === 6 && box6Qty >= 6) {
+    } else if ((cartItem.tastingBoxSize === 6 && box6Qty >= 6) || legacyBox6Set.has(String(cartItem.id))) {
+      effectiveTastingBoxSize = 6;
       unitPrice = Math.max(1, Math.round(regularUnitPrice * 0.9));
       discountReason = "6'lı Seçki Kutusu (-%10)";
-    } else if (cartItem.tastingBoxSize === 4 && box4Qty + box6Qty >= 4) {
+    } else if ((cartItem.tastingBoxSize === 4 && box4Qty + box6Qty >= 4) || legacyBox4Set.has(String(cartItem.id))) {
+      effectiveTastingBoxSize = 4;
       unitPrice = Math.max(1, Math.round(regularUnitPrice * 0.95));
       discountReason = "4'lü Seçki Kutusu (-%5)";
     }
@@ -830,10 +904,8 @@ export async function resolveCheckoutPricing(params: {
       quantity,
       unitPrice,
       regularUnitPrice,
-      ...(bundleId && bundleDiscountPct > 0 ? { bundleId } : {}),
-      ...(cartItem.tastingBoxSize === 4 || cartItem.tastingBoxSize === 6
-        ? { tastingBoxSize: cartItem.tastingBoxSize }
-        : {}),
+      ...(effectiveBundleId && bundleDiscountPct > 0 ? { bundleId: effectiveBundleId } : {}),
+      ...(effectiveTastingBoxSize ? { tastingBoxSize: effectiveTastingBoxSize } : {}),
       ...(discountReason ? { discountReason } : {}),
       cartDiscountRate: Number(product.cartDiscountRate || 0),
       weight: cartItem.weight ?? vAttrs?.weight ?? pAttrs?.weight,

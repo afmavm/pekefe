@@ -78,6 +78,9 @@ export const useCartStore = create<CartStore>()(
               stock: itemCap ?? currentItem.stock,
               quantity: newQty,
               qty: newQty,
+              ...(newItem.bundleId ? { bundleId: newItem.bundleId } : {}),
+              ...(newItem.bundleTitle ? { bundleTitle: newItem.bundleTitle } : {}),
+              ...(newItem.tastingBoxSize ? { tastingBoxSize: newItem.tastingBoxSize } : {}),
             };
           } else {
             const desiredQty = newItem.quantity || 1;

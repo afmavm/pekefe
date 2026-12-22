@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Toast } from "@/components/ui/Toast";
 import { getCart, saveCart, clearCart, addToCart, clearAppliedCoupon } from "@/utils/cartStorage";
-import { trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from "@/lib/gtm-ecommerce";
+import { trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo, setEnhancedUserData } from "@/lib/gtm-ecommerce";
 import { calculateShippingSummary } from "@/lib/shipping-calculator";
 import { getProducts, fetchLiveProducts } from "@/utils/productsStorage";
 import { turkeyLocations } from "@/data/turkey-locations";
@@ -792,6 +792,22 @@ export default function Odeme() {
     // Not: PayTR iFrame entegrasyonunda kart bilgileri PayTR'in BDDK/PCI-DSS onayli guvenli iframe formunda girilir.
     setIsSubmitting(true);
 
+    const resolvedCheckoutEmail = String(formData.email || session?.user?.email || "").trim();
+    const resolvedFullName = `${formData.firstName} ${formData.lastName}`.trim();
+
+    // Google Ads Gelişmiş Dönüşümler: PayTR yönlendirmesinden önce erken user_data kaydı
+    setEnhancedUserData({
+      email: resolvedCheckoutEmail,
+      phone: formData.phone,
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      customerName: resolvedFullName,
+      city: formData.city,
+      district: formData.district || "",
+      address: formData.address,
+      fullAddress: formData.address,
+    });
+
     const instantOrderObj = {
       orderId: `PKF-${Math.floor(100000 + Math.random() * 900000)}`,
       date: new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }),
@@ -811,9 +827,16 @@ export default function Odeme() {
       shippingCost: shippingCost,
       total: grandTotal,
       paymentMethod: paymentMethod,
+      email: resolvedCheckoutEmail,
+      couponCode: appliedCoupon?.code || null,
       shippingAddress: {
-        name: `${formData.firstName} ${formData.lastName}`,
+        name: resolvedFullName,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: resolvedCheckoutEmail,
         address: formData.address,
+        fullAddress: formData.address,
+        district: formData.district || "",
         city: `${formData.district ? `${formData.district} / ` : ""}${formData.city}`,
         phone: formData.phone,
       }
@@ -934,17 +957,26 @@ export default function Odeme() {
           subtotal: subtotal,
           shippingCost: shippingCost,
           total: grandTotal,
+          paymentMethod: "creditCard",
+          email: resolvedCheckoutEmail,
+          couponCode: appliedCoupon?.code || null,
           shippingAddress: {
+            name: resolvedFullName,
             firstName: formData.firstName,
             lastName: formData.lastName,
+            email: resolvedCheckoutEmail,
             phone: formData.phone,
-            city: formData.city,
+            city: `${formData.district ? `${formData.district} / ` : ""}${formData.city}`,
             district: formData.district || "",
+            address: formData.address,
             fullAddress: formData.address
           }
         };
         try {
-          localStorage.setItem("pekefe_completed_order", JSON.stringify(completedOrderObject));
+          const paytrJsonStr = JSON.stringify(completedOrderObject);
+          localStorage.setItem("pekefe_completed_order", paytrJsonStr);
+          sessionStorage.setItem("pekefe_completed_order", paytrJsonStr);
+          document.cookie = `pekefe_completed_order=${encodeURIComponent(paytrJsonStr)}; path=/; max-age=3600`;
         } catch (e) {}
 
         // 🛡️ PEKEFE UX BIBLE v1.0 Chapter 09: Doğrudan 3D Secure Güvenli PayTR Ödeme Sayfasına Yönlendir
@@ -1028,18 +1060,27 @@ export default function Odeme() {
         bankDiscount,
         total: grandTotal,
         paymentMethod,
-        email: formData.email || session?.user?.email || "",
+        email: resolvedCheckoutEmail,
         couponCode: appliedCoupon?.code || null,
         shippingAddress: {
-          name: `${formData.firstName} ${formData.lastName}`,
-          email: formData.email || session?.user?.email || "",
+          name: resolvedFullName,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: resolvedCheckoutEmail,
           address: formData.address,
+          fullAddress: formData.address,
+          district: formData.district || "",
           city: `${formData.district ? `${formData.district} / ` : ""}${formData.city}`,
           phone: formData.phone,
         },
       };
 
-      localStorage.setItem("pekefe_completed_order", JSON.stringify(completedOrder));
+      try {
+        const directJsonStr = JSON.stringify(completedOrder);
+        localStorage.setItem("pekefe_completed_order", directJsonStr);
+        sessionStorage.setItem("pekefe_completed_order", directJsonStr);
+        document.cookie = `pekefe_completed_order=${encodeURIComponent(directJsonStr)}; path=/; max-age=3600`;
+      } catch (e) {}
       clearCart();
       clearAppliedCoupon();
 

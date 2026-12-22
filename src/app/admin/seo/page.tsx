@@ -58,6 +58,7 @@ interface SeoState {
 
   gtmId: string;
   gaMeasurementId: string;
+  googleAdsConversionId: string;
   gtmEnabled: boolean;
   gtmRequireConsent: boolean;
 }
@@ -84,6 +85,7 @@ const defaults: SeoState = {
   mapCoordinates: "",
   gtmId: "GTM-MVFDVLJL, GTM-5G6JF6TV",
   gaMeasurementId: "",
+  googleAdsConversionId: "",
   gtmEnabled: true,
   gtmRequireConsent: false,
 };
@@ -122,6 +124,7 @@ export default function SeoAdminPage() {
             mapCoordinates: data.mapCoordinates || "",
             gtmId: data.gtmId !== undefined && data.gtmId !== null ? String(data.gtmId) : defaults.gtmId,
             gaMeasurementId: data.gaMeasurementId || "",
+            googleAdsConversionId: data.googleAdsConversionId || "",
             gtmEnabled: data.gtmEnabled !== undefined ? Boolean(data.gtmEnabled === true || data.gtmEnabled === 1 || data.gtmEnabled === "true") : true,
             gtmRequireConsent: data.gtmRequireConsent !== undefined ? Boolean(data.gtmRequireConsent === true || data.gtmRequireConsent === 1 || data.gtmRequireConsent === "true") : false,
           });
@@ -156,6 +159,7 @@ export default function SeoAdminPage() {
         mapCoordinates: seo.mapCoordinates,
         gtmId: seo.gtmId.trim().toUpperCase(),
         gaMeasurementId: seo.gaMeasurementId.trim().toUpperCase(),
+        googleAdsConversionId: seo.googleAdsConversionId.trim(),
         gtmEnabled: seo.gtmEnabled,
         gtmRequireConsent: seo.gtmRequireConsent,
       };
@@ -680,18 +684,34 @@ export default function SeoAdminPage() {
             </div>
 
             <div>
-              <label className={labelClass}>Google Analytics 4 (GA4) Ölçüm Kimliği (Opsiyonel)</label>
+              <label className={labelClass}>Google Analytics 4 (GA4) / Ads Etiket Kimliği (Opsiyonel)</label>
               <input
                 type="text"
                 value={seo.gaMeasurementId}
                 onChange={(e) => update("gaMeasurementId", e.target.value.toUpperCase())}
                 className={inputClass + " font-mono"}
-                placeholder="G-XXXXXXXXXX"
+                placeholder="G-XXXXXXXXXX veya AW-XXXXXXXXX"
               />
               <p className="text-[11px] text-gray-400 mt-1">
                 GA4&apos;ü GTM üzerinden yönetiyorsanız bu alanı boş bırakabilirsiniz.
               </p>
             </div>
+          </div>
+
+          <div className="p-4 rounded-xl border border-amber-200/80 bg-amber-50/40 space-y-2">
+            <label className={labelClass + " text-amber-950"}>
+              Google Ads Doğrudan Satın Alma Dönüşümü &amp; Gelişmiş Dönüşümler (Opsiyonel)
+            </label>
+            <input
+              type="text"
+              value={seo.googleAdsConversionId}
+              onChange={(e) => update("googleAdsConversionId", e.target.value.trim())}
+              className={inputClass + " font-mono"}
+              placeholder="Örn: AW-123456789/AbCdEfGhIjKlMnOp"
+            />
+            <p className="text-[11px] text-amber-900/80 leading-relaxed">
+              Google Ads → Hedefler → Dönüşümler → <strong>PEKEFE Satın Alma</strong> etiketindeki <code className="font-mono">AW-XXXX/LABEL</code> değerini buraya girerseniz site ödeme onayıyla birlikte Gelişmiş Dönüşüm (<code className="font-mono">user_data</code>: e-posta, telefon, adres) verisini doğrudan Google Ads&apos;e iletir. <em>Not: GTM içinde aynı dönüşüm etiketi zaten aktifse çift sayım olmaması için ikisinden yalnızca birini kullanın.</em>
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

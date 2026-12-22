@@ -8,9 +8,11 @@ import { captureUtmAttribution } from "@/lib/gtm-ecommerce";
 const STORAGE_KEY = "pekefe_cookie_consent_v1";
 const DEFAULT_GTM_IDS = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MVFDVLJL, GTM-5G6JF6TV";
 const DEFAULT_GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
+const DEFAULT_ADS_CONVERSION_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID || "";
 
 const SAFE_GTM_REGEX = /^GTM-[A-Z0-9]+$/i;
 const SAFE_GA_REGEX = /^(G-[A-Z0-9]+|AW-[0-9]+)$/i;
+const SAFE_ADS_CONVERSION_REGEX = /^(AW-[0-9]+)(?:\/([A-Za-z0-9_-]+))?$/i;
 
 function parseGtmIds(val: unknown): string[] {
   if (!val || typeof val !== "string") return [];
@@ -27,10 +29,23 @@ function sanitizeGaId(val: unknown): string {
   return SAFE_GA_REGEX.test(cleaned) ? cleaned : "";
 }
 
+function sanitizeAdsConversion(val: unknown): { baseId: string; sendTo: string } {
+  if (!val || typeof val !== "string") return { baseId: "", sendTo: "" };
+  const trimmed = val.trim();
+  const match = trimmed.match(SAFE_ADS_CONVERSION_REGEX);
+  if (!match) return { baseId: "", sendTo: "" };
+  const baseId = match[1].toUpperCase();
+  const label = match[2] || "";
+  return { baseId, sendTo: label ? `${baseId}/${label}` : baseId };
+}
+
 export default function AnalyticsScripts() {
   const pathname = usePathname();
   const [gtmIds, setGtmIds] = useState<string[]>(parseGtmIds(DEFAULT_GTM_IDS));
   const [gaId, setGaId] = useState<string>(sanitizeGaId(DEFAULT_GA_ID));
+  const [adsConv, setAdsConv] = useState<{ baseId: string; sendTo: string }>(() =>
+    sanitizeAdsConversion(DEFAULT_ADS_CONVERSION_ID)
+  );
   const [gtmEnabled, setGtmEnabled] = useState<boolean>(true);
   const [requireConsent, setRequireConsent] = useState<boolean>(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState<boolean>(false);
@@ -53,6 +68,13 @@ export default function AnalyticsScripts() {
         }
         if (data.gaMeasurementId !== undefined) {
           setGaId(sanitizeGaId(data.gaMeasurementId));
+        }
+        if (data.googleAdsConversionId !== undefined) {
+          const parsedAds = sanitizeAdsConversion(data.googleAdsConversionId);
+          setAdsConv(parsedAds);
+          if (typeof window !== "undefined") {
+            (window as any).__PEKEFE_ADS_SEND_TO__ = parsedAds.sendTo || "";
+          }
         }
         if (data.gtmEnabled !== undefined) {
           setGtmEnabled(
@@ -112,7 +134,9 @@ export default function AnalyticsScripts() {
 
   if (!gtmEnabled) return null;
   if (requireConsent && !analyticsAllowed) return null;
-  if (gtmIds.length === 0 && !gaId) return null;
+  if (gtmIds.length === 0 && !gaId && !adsConv.baseId) return null;
+
+  const adsBaseToLoad = adsConv.baseId && adsConv.baseId !== gaId ? adsConv.baseId : "";
 
   return (
     <>
@@ -166,6 +190,29 @@ export default function AnalyticsScripts() {
               gtag('config', '${gaId}', {
                 page_path: window.location.pathname,
                 anonymize_ip: true,
+                allow_enhanced_conversions: true
+              });
+            `}
+          </Script>
+        </>
+      )}
+
+      {adsBaseToLoad && (
+        <>
+          <Script
+            id="pekefe-gads-loader"
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${adsBaseToLoad}`}
+            strategy="afterInteractive"
+          />
+          <Script id="pekefe-gads-config" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              window.gtag = window.gtag || gtag;
+              window.__PEKEFE_ADS_SEND_TO__ = '${adsConv.sendTo}';
+              gtag('js', new Date());
+              gtag('config', '${adsBaseToLoad}', {
                 allow_enhanced_conversions: true
               });
             `}

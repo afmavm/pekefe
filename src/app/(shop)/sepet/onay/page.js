@@ -145,10 +145,15 @@ function SepetOnayContent() {
   // GTM / Google Ads Purchase Conversion Event (idempotent per orderId) + Retention Cart Recovery
   useEffect(() => {
     if (!completedOrder?.orderId) return;
-    const emailVal =
-      completedOrder?.shippingAddress?.email || completedOrder?.email || "";
-    const phoneVal =
-      completedOrder?.shippingAddress?.phone || completedOrder?.phone || "";
+    const ship = completedOrder?.shippingAddress || {};
+    const emailVal = ship.email || completedOrder?.email || "";
+    const phoneVal = ship.phone || completedOrder?.phone || "";
+    const fullName =
+      ship.name ||
+      [ship.firstName, ship.lastName].filter(Boolean).join(" ").trim() ||
+      completedOrder?.customerName ||
+      "";
+    const streetAddress = ship.address || ship.fullAddress || completedOrder?.address || "";
 
     trackPurchase({
       orderId: completedOrder.orderId,
@@ -159,24 +164,38 @@ function SepetOnayContent() {
       items: completedOrder.items || [],
       email: emailVal,
       phone: phoneVal,
-      customerName:
-        completedOrder?.shippingAddress?.name || completedOrder?.customerName || "",
-      city: completedOrder?.shippingAddress?.city || completedOrder?.city || "",
-      address: completedOrder?.shippingAddress?.address || completedOrder?.address || "",
+      firstName: ship.firstName || undefined,
+      lastName: ship.lastName || undefined,
+      customerName: fullName,
+      city: ship.city || completedOrder?.city || "",
+      district: ship.district || "",
+      address: streetAddress,
+      fullAddress: streetAddress,
+      googleAdsSendTo: siteSettings?.googleAdsConversionId || undefined,
     });
+
     if (emailVal || phoneVal) {
-      fetch("/api/retention/abandoned-cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "recover",
-          email: emailVal,
-          phone: phoneVal,
-          orderId: completedOrder.orderId,
-        }),
-      }).catch(() => {});
+      const recoveryKey = `pekefe_cart_recovered_${completedOrder.orderId}`;
+      let alreadyRecovered = false;
+      try {
+        alreadyRecovered = sessionStorage.getItem(recoveryKey) === "1";
+        if (!alreadyRecovered) sessionStorage.setItem(recoveryKey, "1");
+      } catch {}
+
+      if (!alreadyRecovered) {
+        fetch("/api/retention/abandoned-cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "recover",
+            email: emailVal,
+            phone: phoneVal,
+            orderId: completedOrder.orderId,
+          }),
+        }).catch(() => {});
+      }
     }
-  }, [completedOrder]);
+  }, [completedOrder, siteSettings]);
 
   const handleCopy = (text, key) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {

@@ -178,6 +178,7 @@ const CMS_STRING_FIELDS = new Set([
   'mapCoordinates',
   'gtmId',
   'gaMeasurementId',
+  'googleAdsConversionId',
 ]);
 
 function toBool(val: any, fallback = false): boolean {
@@ -216,6 +217,7 @@ async function ensureCMSDataColumnsExist() {
     "ALTER TABLE CMSData MODIFY COLUMN gtmId VARCHAR(255) NOT NULL DEFAULT 'GTM-MVFDVLJL, GTM-5G6JF6TV'",
     "UPDATE CMSData SET gtmId = 'GTM-MVFDVLJL, GTM-5G6JF6TV' WHERE id = 'singleton' AND gtmId = 'GTM-5G6JF6TV'",
     "ALTER TABLE CMSData ADD COLUMN gaMeasurementId VARCHAR(64) NOT NULL DEFAULT ''",
+    "ALTER TABLE CMSData ADD COLUMN googleAdsConversionId VARCHAR(128) NOT NULL DEFAULT ''",
     "ALTER TABLE CMSData ADD COLUMN gtmEnabled TINYINT(1) NOT NULL DEFAULT 1",
     "ALTER TABLE CMSData ADD COLUMN gtmRequireConsent TINYINT(1) NOT NULL DEFAULT 0"
   ];

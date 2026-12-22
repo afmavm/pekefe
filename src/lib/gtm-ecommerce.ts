@@ -110,14 +110,126 @@ export function trackBeginCheckout(
   });
 }
 
+export interface EnhancedUserInput {
+  email?: string | null;
+  phone?: string | null;
+  customerName?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  city?: string | null;
+  district?: string | null;
+  address?: string | null;
+  fullAddress?: string | null;
+}
+
+const LAST_USER_DATA_KEY = "pekefe_last_user_data_v1";
+
 function formatPhoneE164Tr(raw?: string | null): string | undefined {
   if (!raw) return undefined;
   let digits = String(raw).replace(/\D/g, "");
   if (digits.startsWith("00")) digits = digits.slice(2);
   if (digits.startsWith("0") && digits.length === 11) digits = "90" + digits.slice(1);
   else if (digits.length === 10 && digits.startsWith("5")) digits = "90" + digits;
+  else if (digits.length === 10 && !digits.startsWith("90")) digits = "90" + digits;
   if (digits.length < 11) return undefined;
   return `+${digits}`;
+}
+
+export function buildEnhancedUserData(input?: EnhancedUserInput | null): Record<string, any> | null {
+  if (!input) return null;
+  const cleanEmail = String(input.email || "").trim().toLowerCase();
+  const cleanPhone = formatPhoneE164Tr(input.phone);
+
+  let firstName = String(input.firstName || "").trim() || undefined;
+  let lastName = String(input.lastName || "").trim() || undefined;
+  if (!firstName && !lastName && input.customerName) {
+    const parts = String(input.customerName).trim().split(/\s+/);
+    if (parts.length > 0 && parts[0]) firstName = parts[0];
+    if (parts.length > 1) lastName = parts.slice(1).join(" ");
+  }
+
+  const cleanCity = String(input.city || "").trim() || undefined;
+  const cleanRegion = String(input.district || input.city || "").trim() || undefined;
+  const cleanStreet = String(input.address || input.fullAddress || "").trim() || undefined;
+
+  const userData: Record<string, any> = {};
+  if (
+    cleanEmail &&
+    cleanEmail.includes("@") &&
+    cleanEmail.includes(".") &&
+    cleanEmail !== "guest@nexab2b.com"
+  ) {
+    userData.email = cleanEmail;
+  }
+  if (cleanPhone) {
+    userData.phone_number = cleanPhone;
+  }
+  if (firstName || lastName || cleanCity || cleanStreet || cleanRegion) {
+    userData.address = {
+      ...(firstName ? { first_name: firstName } : {}),
+      ...(lastName ? { last_name: lastName } : {}),
+      ...(cleanStreet ? { street: cleanStreet } : {}),
+      ...(cleanCity ? { city: cleanCity } : {}),
+      ...(cleanRegion ? { region: cleanRegion } : {}),
+      country: "TR",
+    };
+  }
+
+  return Object.keys(userData).length > 0 ? userData : null;
+}
+
+function readCachedUserData(): Record<string, any> | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(LAST_USER_DATA_KEY) || localStorage.getItem(LAST_USER_DATA_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistUserDataCache(userData: Record<string, any>) {
+  if (typeof window === "undefined") return;
+  try {
+    const serialized = JSON.stringify(userData);
+    sessionStorage.setItem(LAST_USER_DATA_KEY, serialized);
+    localStorage.setItem(LAST_USER_DATA_KEY, serialized);
+  } catch {}
+}
+
+function applyGtagUserData(userData: Record<string, any>) {
+  if (typeof window === "undefined") return;
+  const w = window as any;
+  w.dataLayer = w.dataLayer || [];
+  if (typeof w.gtag !== "function") {
+    w.gtag = function gtag() {
+      w.dataLayer.push(arguments);
+    };
+  }
+  w.gtag("set", "allow_enhanced_conversions", true);
+  w.gtag("set", "user_data", userData);
+}
+
+/**
+ * Sets first-party Enhanced Conversions user_data early (e.g. before external PayTR redirect)
+ * and persists a temporary tab cache in case redirect returns without query params.
+ */
+export function setEnhancedUserData(input: EnhancedUserInput) {
+  if (typeof window === "undefined") return;
+  const userData = buildEnhancedUserData(input);
+  if (!userData) return;
+
+  persistUserDataCache(userData);
+  try {
+    applyGtagUserData(userData);
+    const w = window as any;
+    w.dataLayer.push({
+      event: "user_data_ready",
+      user_data: userData,
+      ...(userData.email ? { customer_email: userData.email } : {}),
+      ...(userData.phone_number ? { customer_phone: userData.phone_number } : {}),
+    });
+  } catch {}
 }
 
 export function trackPurchase(order: {
@@ -130,8 +242,13 @@ export function trackPurchase(order: {
   email?: string | null;
   phone?: string | null;
   customerName?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
   city?: string | null;
+  district?: string | null;
   address?: string | null;
+  fullAddress?: string | null;
+  googleAdsSendTo?: string | null;
 }) {
   if (typeof window === "undefined" || !order) return;
   const transactionId = String(order.orderId || "").trim();
@@ -148,77 +265,106 @@ export function trackPurchase(order: {
   // Dönüşüm değeri 0 veya henüz yüklenmediyse ateşleme & kilitleme (PayTR dönüşünde geç gelen tutarı bekle)
   if (!Number.isFinite(value) || value <= 0) return;
 
-  // Idempotency guard so page refresh on /sepet/onay never double-counts conversion
+  const freshUserData = buildEnhancedUserData(order);
+  const cachedUserData = readCachedUserData();
+  const mergedUserData: Record<string, any> = {
+    ...(cachedUserData || {}),
+    ...(freshUserData || {}),
+    ...(cachedUserData?.address || freshUserData?.address
+      ? {
+          address: {
+            ...(cachedUserData?.address || {}),
+            ...(freshUserData?.address || {}),
+            country: "TR",
+          },
+        }
+      : {}),
+  };
+
+  if (Object.keys(mergedUserData).length > 0) {
+    persistUserDataCache(mergedUserData);
+    try {
+      applyGtagUserData(mergedUserData);
+    } catch {}
+  }
+
+  const hasEmail = Boolean(mergedUserData.email);
   const guardKey = `pekefe_gtm_purchase_${transactionId}`;
+  let prevState = "";
   try {
-    if (sessionStorage.getItem(guardKey) === "1") return;
-    sessionStorage.setItem(guardKey, "1");
+    prevState = sessionStorage.getItem(guardKey) || "";
   } catch {}
-
-  // Google Ads Gelişmiş Dönüşümler (Enhanced Conversions) — standart user_data nesnesi
-  const cleanEmail = String(order.email || "").trim().toLowerCase();
-  const cleanPhone = formatPhoneE164Tr(order.phone);
-  const fullName = String(order.customerName || "").trim();
-  const nameParts = fullName ? fullName.split(/\s+/) : [];
-  const firstName = nameParts.length > 0 ? nameParts[0] : undefined;
-  const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : undefined;
-  const cleanCity = String(order.city || "").trim() || undefined;
-  const cleanStreet = String(order.address || "").trim() || undefined;
-
-  const userData: Record<string, any> = {};
-  if (cleanEmail && cleanEmail.includes("@") && cleanEmail !== "guest@nexab2b.com") {
-    userData.email = cleanEmail;
-  }
-  if (cleanPhone) {
-    userData.phone_number = cleanPhone;
-  }
-  if (firstName || lastName || cleanCity || cleanStreet) {
-    userData.address = {
-      ...(firstName ? { first_name: firstName } : {}),
-      ...(lastName ? { last_name: lastName } : {}),
-      ...(cleanStreet ? { street: cleanStreet } : {}),
-      ...(cleanCity ? { city: cleanCity } : {}),
-      country: "TR",
-    };
-  }
 
   const w = window as any;
   w.dataLayer = w.dataLayer || [];
 
-  try {
-    if (Object.keys(userData).length > 0) {
-      if (typeof w.gtag !== "function") {
-        w.gtag = function gtag() {
-          // eslint-disable-next-line prefer-rest-params
-          w.dataLayer.push(arguments);
-        };
-      }
-      w.gtag("set", "user_data", userData);
+  // Two-phase idempotency: never double-count purchase, but allow one follow-up user_data enrichment if email arrived later
+  if (prevState === "complete") {
+    // Still check direct Google Ads conversion if send_to just loaded asynchronously
+  } else if (prevState === "partial") {
+    if (hasEmail) {
+      try {
+        sessionStorage.setItem(guardKey, "complete");
+        w.dataLayer.push({
+          event: "enhanced_conversion_update",
+          transaction_id: transactionId,
+          user_data: mergedUserData,
+          customer_email: mergedUserData.email,
+          ...(mergedUserData.phone_number ? { customer_phone: mergedUserData.phone_number } : {}),
+        });
+      } catch {}
     }
-  } catch {}
+  } else {
+    try {
+      sessionStorage.setItem(guardKey, hasEmail ? "complete" : "partial");
+    } catch {}
 
-  try {
-    w.dataLayer.push({ ecommerce: null });
-    w.dataLayer.push({
-      event: "purchase",
-      ecommerce: {
+    try {
+      w.dataLayer.push({ ecommerce: null });
+      w.dataLayer.push({
+        event: "purchase",
+        ecommerce: {
+          transaction_id: transactionId,
+          currency: "TRY",
+          value,
+          shipping,
+          ...(order.coupon ? { coupon: order.coupon } : {}),
+          items,
+        },
+        ...(Object.keys(mergedUserData).length > 0 ? { user_data: mergedUserData } : {}),
+        // GTM Değişkenleri için düz alanlar (Enhanced Conversions kolay eşleme)
+        ...(mergedUserData.email ? { customer_email: mergedUserData.email } : {}),
+        ...(mergedUserData.phone_number ? { customer_phone: mergedUserData.phone_number } : {}),
+        ...(mergedUserData.address?.first_name ? { customer_first_name: mergedUserData.address.first_name } : {}),
+        ...(mergedUserData.address?.last_name ? { customer_last_name: mergedUserData.address.last_name } : {}),
+        ...(mergedUserData.address?.city ? { customer_city: mergedUserData.address.city } : {}),
+        ...(mergedUserData.address?.street ? { customer_street: mergedUserData.address.street } : {}),
         transaction_id: transactionId,
-        currency: "TRY",
-        value,
-        shipping,
-        ...(order.coupon ? { coupon: order.coupon } : {}),
-        items,
-      },
-      ...(Object.keys(userData).length > 0 ? { user_data: userData } : {}),
-      // GTM Değişkenleri için düz alanlar (Enhanced Conversions kolay eşleme)
-      ...(userData.email ? { customer_email: userData.email } : {}),
-      ...(userData.phone_number ? { customer_phone: userData.phone_number } : {}),
-      transaction_id: transactionId,
-      conversion_value: value,
-      conversion_currency: "TRY",
-    });
-  } catch (err) {
-    console.warn("[GTM] purchase push error:", err);
+        conversion_value: value,
+        conversion_currency: "TRY",
+      });
+    } catch (err) {
+      console.warn("[GTM] purchase push error:", err);
+    }
+  }
+
+  // Optional direct Google Ads gtag conversion trigger (if configured in Admin > SEO)
+  const rawSendTo = String(order.googleAdsSendTo || w.__PEKEFE_ADS_SEND_TO__ || "").trim();
+  if (/^AW-[0-9]+\/[A-Za-z0-9_-]+$/i.test(rawSendTo)) {
+    const adsGuardKey = `pekefe_ads_conv_${transactionId}`;
+    try {
+      if (sessionStorage.getItem(adsGuardKey) !== "1") {
+        sessionStorage.setItem(adsGuardKey, "1");
+        if (typeof w.gtag === "function") {
+          w.gtag("event", "conversion", {
+            send_to: rawSendTo,
+            value,
+            currency: "TRY",
+            transaction_id: transactionId,
+          });
+        }
+      }
+    } catch {}
   }
 }
 

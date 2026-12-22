@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 
 interface LiquidWordmarkOutroProps {
   onNotify?: (msg: string) => void;
@@ -20,8 +20,12 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
     offset: ["start end", "end end"],
   });
 
-  // Shizuku-style smooth liquid fill rising inside the massive PEKEFE wordmark
-  const clipInsetTop = useTransform(scrollYProgress, [0.15, 0.85], ["88%", "8%"]);
+  // Smooth gilded amber reveal rising inside the monumental editorial PEKEFE serif wordmark
+  const liquidClipPath = useTransform(
+    scrollYProgress,
+    [0.12, 0.78],
+    ["inset(72% 0 0 0)", "inset(0% 0 0 0)"]
+  );
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,93 +55,162 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
     <section
       ref={containerRef}
       aria-label="PEKEFE Hasat Kaydı ve Kapanış"
-      className="bg-[#1C1B19] text-[#F4EFE2] pt-20 pb-10 px-6 md:px-12 overflow-hidden"
+      className="relative bg-gradient-to-b from-[#4B0E1D] via-[#340813] to-[#21040B] text-[#FAF6EE] pt-16 md:pt-24 pb-10 px-5 md:px-12 border-t border-[#E5BA6D]/25 overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto">
-        {/* Top 3-Column Architectural Info Row (SHIZUKU Footer Anatomy) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-[#F4EFE2]/12">
-          <div className="md:col-span-4 space-y-2">
-            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#C58B32] flex items-center gap-1.5">
-              <MapPin className="w-3 h-3" aria-hidden="true" />
-              Üretim Yeri · 2014&apos;ten Beri
-            </span>
-            <p className="font-display text-xl text-white">Çamlıca Mah., İspir</p>
-            <p className="text-sm text-[#F4EFE2]/75">Erzurum · 2000m – 2200m Yayla Hasadı</p>
-          </div>
+      {/* Subtle ambient gilded sheen at top edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(65% 42% at 50% 0%, rgba(229,186,109,0.12), transparent 72%)",
+        }}
+      />
 
-          <div className="md:col-span-4 space-y-2.5 text-sm">
-            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F4EFE2]/65 block">
-              Doğrulama &amp; Kayıt
-            </span>
-            <div className="flex items-center justify-between py-1.5 border-b border-[#F4EFE2]/10">
-              <span className="text-[#F4EFE2]/75">İşletme Kayıt No</span>
-              <span className="font-mono text-[#F4EFE2]">TR-25-K-006126</span>
+      <div className="relative z-10 max-w-6xl mx-auto">
+        {/* Top 3-Column Editorial Atelier Architecture */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-14 border-b border-[#E5BA6D]/18 items-stretch">
+          {/* Col 1: Heritage Origin */}
+          <div className="lg:col-span-4 rounded-2xl bg-black/20 border border-white/10 p-6 flex flex-col justify-between space-y-5">
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans font-bold uppercase tracking-[0.2em] text-[#E5BA6D]">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                Üretim Yeri · 2014&apos;ten Beri
+              </span>
+              <h2 className="font-display font-bold text-2xl text-white tracking-[-0.015em]">
+                Çamlıca Mah., İspir
+              </h2>
+              <p className="font-sans text-xs sm:text-[13px] text-[#FAF6EE]/78 leading-relaxed">
+                Erzurum · Çoruh Vadisi &middot; 2000m–2200m yayla eteklerinden doğrudan cam kavanoza.
+              </p>
             </div>
-            <div className="flex items-center justify-between py-1.5 border-b border-[#F4EFE2]/10">
-              <span className="text-[#F4EFE2]/75">Menşei Doğrulama</span>
-              <Link href="/mensei-dogrulama" className="text-[#C58B32] hover:underline font-medium inline-flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Kavanoz Sorgula
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+              <Link
+                href="/hikayemiz"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-white/12 text-[11.5px] font-sans font-semibold text-[#FAF6EE] transition-colors"
+              >
+                <span>Hikâyemiz</span>
+                <ArrowRight className="w-3 h-3 text-[#E5BA6D]" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/tesisimiz"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-white/12 text-[11.5px] font-sans font-semibold text-[#FAF6EE] transition-colors"
+              >
+                <span>Üretim Tesisimiz</span>
               </Link>
             </div>
           </div>
 
-          <div className="md:col-span-4 space-y-3">
-            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F4EFE2]/65 block">
-              Yeni Hasat Listesi
-            </span>
-            <p className="text-sm text-[#F4EFE2]/80">
-              Yeni sezon hasat ve özel seçkiler hazır olduğunda tek e-posta ile haberdar olun.
-            </p>
+          {/* Col 2: Official Registry & Jar Verification */}
+          <div className="lg:col-span-4 rounded-2xl bg-black/26 border border-[#E5BA6D]/22 p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans font-bold uppercase tracking-[0.2em] text-[#E5BA6D]">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                Doğrulama &amp; Kayıt
+              </span>
+
+              <div className="space-y-2.5 text-xs sm:text-[13px] font-sans">
+                <div className="flex items-center justify-between py-2 border-b border-white/10">
+                  <span className="text-[#FAF6EE]/72">İşletme Kayıt No</span>
+                  <span className="font-mono font-semibold text-[#FFFDF8] tracking-wide">
+                    TR-25-K-006126
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 border-b border-white/10">
+                  <span className="text-[#FAF6EE]/72">Standart &amp; Kodeks</span>
+                  <span className="font-medium text-[#FAF6EE]">TKDK &middot; Tarım Bakanlığı</span>
+                </div>
+              </div>
+            </div>
+
+            <Link
+              href="/mensei-dogrulama"
+              className="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#FAF6EE] hover:bg-white text-[#6B1D2F] font-sans text-xs font-bold transition-all shadow-sm group"
+            >
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Menşei Doğrulama · Kavanoz Sorgula</span>
+              </span>
+              <ArrowRight
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+
+          {/* Col 3: Harvest Club Newsletter */}
+          <div className="lg:col-span-4 rounded-2xl bg-[#FAF6EE]/[0.06] border border-white/14 p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans font-bold uppercase tracking-[0.2em] text-[#E5BA6D]">
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                Yeni Hasat Listesi
+              </span>
+              <p className="font-sans text-xs sm:text-[13px] text-[#FAF6EE]/82 leading-relaxed">
+                Temmuz–Eylül yayla hasadı ve sınırlı seçkiler şişelendiğinde yalnızca tek e-posta ile ilk siz haberdar olun.
+              </p>
+            </div>
+
             {isSubscribed ? (
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#C58B32] py-2">
-                <CheckCircle2 className="w-4 h-4" />
-                Kaydınız alındı. Teşekkür ederiz.
+              <div className="rounded-xl bg-[#E5BA6D]/15 border border-[#E5BA6D]/35 px-4 py-3 inline-flex items-center gap-2 text-xs font-sans font-semibold text-[#F4D99B]">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Hasat listesine kaydınız tamamlandı. Teşekkür ederiz.</span>
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex items-center border-b border-[#F4EFE2]/30 pb-1.5 focus-within:border-[#C58B32] transition-colors">
+              <form
+                onSubmit={handleSubscribe}
+                className="flex items-center gap-2 p-1.5 rounded-xl bg-[#180308]/75 border border-white/16 focus-within:border-[#E5BA6D] transition-colors"
+              >
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ornek@eposta.com"
+                  placeholder="E-posta adresiniz"
                   aria-label="Hasat bülteni için e-posta adresiniz"
-                  className="flex-1 bg-transparent text-sm text-white placeholder:text-[#F4EFE2]/45 focus:outline-none py-1.5"
+                  className="flex-1 min-w-0 bg-transparent px-3 py-2 text-xs sm:text-sm font-sans text-white placeholder:text-[#FAF6EE]/45 focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={submitting}
-                  aria-label="Bültene katıl"
-                  className="w-8 h-8 rounded-full bg-[#C58B32] hover:bg-[#d89c3f] text-[#1C1B19] flex items-center justify-center transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
+                  aria-label="Hasat listesine katıl"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E5BA6D] hover:bg-[#F0CF8E] text-[#2B0710] font-sans text-xs font-bold transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                 >
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{submitting ? "..." : "Katıl"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </form>
             )}
           </div>
         </div>
 
-        {/* Giant SHIZUKU-Style Amber Liquid Fill PEKEFE Wordmark */}
-        <div className="relative pt-10 pb-4 flex flex-col items-center select-none">
+        {/* Monumental Editorial Wordmark Finale (Playfair Serif + Metallic Amber Fill) */}
+        <div className="relative pt-10 md:pt-12 pb-2 flex flex-col items-center select-none">
+          <div className="flex items-center gap-4 w-full max-w-xl mb-5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#E5BA6D]/35 to-[#E5BA6D]/50" />
+            <span className="text-[10px] font-sans font-bold uppercase tracking-[0.28em] text-[#E5BA6D]/85 whitespace-nowrap">
+              İLHAN EFE ZANAATI &middot; EST. 2014 &middot; İSPİR
+            </span>
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E5BA6D]/35 to-[#E5BA6D]/50" />
+          </div>
+
           <div className="relative w-full text-center">
-            {/* Base Outline / Unfilled Dim Wordmark */}
+            {/* Subtle Engraved Ghost Serif Outline */}
             <div
               aria-hidden="true"
-              className="font-sans font-black uppercase tracking-[-0.05em] leading-[0.84] text-[#F4EFE2]/15"
-              style={{ fontSize: "clamp(4.4rem, 19vw, 17rem)" }}
+              className="font-display font-bold uppercase tracking-[0.06em] leading-[0.9] text-[#FAF6EE]/[0.09]"
+              style={{ fontSize: "clamp(3.6rem, 16.5vw, 13.5rem)" }}
             >
               PEKEFE
             </div>
 
-            {/* Amber Liquid Fill Masked Layer Rising on Scroll */}
+            {/* Brushed Amber Gold Liquid Reveal Layer */}
             <motion.div
               aria-hidden="true"
-              className="absolute inset-0 font-sans font-black uppercase tracking-[-0.05em] leading-[0.84] pointer-events-none"
+              className="absolute inset-0 font-display font-bold uppercase tracking-[0.06em] leading-[0.9] bg-gradient-to-b from-[#F5DA9D] via-[#DFAC53] to-[#A67121] bg-clip-text text-transparent pointer-events-none"
               style={{
-                fontSize: "clamp(4.4rem, 19vw, 17rem)",
-                color: "#C58B32",
-                clipPath: useTransform(clipInsetTop, (topVal) => `inset(${topVal} 0 0 0)`),
+                fontSize: "clamp(3.6rem, 16.5vw, 13.5rem)",
+                clipPath: liquidClipPath,
               }}
             >
               PEKEFE

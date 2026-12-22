@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, Sparkles } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
 
 interface FormaCraftShowcaseProps {
@@ -16,34 +16,49 @@ const CRAFT_CHAPTERS = [
   {
     id: "pekmez",
     tab: "01 · Gün Pekmezi",
+    eyebrow: "ZANAAT BÖLÜMÜ · 01 / 03",
     headlineTop: "Gelenek burada",
     headlineBottom: "başlar.",
-    copy: "2000m–2200m İspir yaylalarında hasavan bezine toplanan beyaz dutlar yüksek ateşte yakılmadan güneşte yoğunlaşır.",
-    ctaText: "Hikâyemizi keşfet",
-    ctaHref: "/hikayemiz",
+    copy: "İspir yaylalarında hasavan bezine toplanan beyaz dutlar yüksek ateşte yakılmadan, güneşin doğal sıcaklığında sabırla yoğunlaşır.",
+    proofTags: ["Hasavan Hasadı", "%100 Beyaz Dut Şırası", "Güneşte Yoğunlaşma"],
+    ctaText: "Gün Pekmezini İncele",
+    ctaHref: "/pekmez-cesitleri/dut-gun-pekmezi",
+    secondaryText: "Hikâyemiz",
+    secondaryHref: "/hikayemiz",
     cutout: "/cutouts/pekmez-jar.webp",
+    aspectClass: "w-56 h-[340px] sm:w-64 sm:h-[385px] md:w-72 md:h-[420px]",
     alt: "PEKEFE İspir Dut Gün Pekmezi",
   },
   {
     id: "pestil",
     tab: "02 · Yaprak Pestil",
+    eyebrow: "ZANAAT BÖLÜMÜ · 02 / 03",
     headlineTop: "Sabırla serilen",
     headlineBottom: "ince yaprak.",
-    copy: "Taze dut şırasından hazırlanan pelte keten bezlere yayılır, temiz dağ rüzgârı ve güneş altında yaklaşık iki günde kurutulur.",
-    ctaText: "Pestil çeşitlerini gör",
-    ctaHref: "/kategoriler",
-    cutout: "/cutouts/bowl-topdown.webp",
-    alt: "İspir dut pekmezi ve tahin dokusu",
+    copy: "Taze dut şırası, süt ve unla hazırlanan harç keten sergiler üzerine yayılır; İspir'in temiz dağ rüzgârı ve güneşi altında kurutulur.",
+    proofTags: ["Keten Sergide Kurutma", "Katkısız Dut Herlesi", "İlave Şekersiz"],
+    ctaText: "Pestil Çeşitlerini Gör",
+    ctaHref: "/pestil-cesitleri",
+    secondaryText: "Sade Dut Pestili",
+    secondaryHref: "/pestil-cesitleri/sade-dut-pestili",
+    cutout: "/cutouts/pestil-yaprak.webp",
+    aspectClass: "w-64 h-[265px] sm:w-72 sm:h-[305px] md:w-[330px] md:h-[345px]",
+    alt: "PEKEFE Doğal İspir Sade Yaprak Dut Pestili",
   },
   {
     id: "kome",
     tab: "03 · Çift Çekim Köme",
+    eyebrow: "ZANAAT BÖLÜMÜ · 03 / 03",
     headlineTop: "Pamuk ipe",
     headlineBottom: "dizilen ceviz.",
-    copy: "Yerli İspir cevizleri beyaz dut şırası, süt ve un harcına iki kez çekilip serin yayla rüzgârında kıvam alır.",
-    ctaText: "Köme çeşitlerini gör",
-    ctaHref: "/kategoriler",
+    copy: "Yerli İspir cevizleri pamuk ipe dizilir; beyaz dut şırası, süt ve un harcına iki kez çekilip yayla rüzgârında kıvam alır.",
+    proofTags: ["Yerli İspir Cevizi", "Çift Kat Dut Herlesi", "Glikozsuz"],
+    ctaText: "Köme Çeşitlerini Gör",
+    ctaHref: "/kome-cesitleri",
+    secondaryText: "Cevizli Köme",
+    secondaryHref: "/kome-cesitleri/cevizli-kome",
     cutout: "/cutouts/kome-cift-cekim.webp",
+    aspectClass: "w-[285px] h-[140px] sm:w-[385px] sm:h-[188px] md:w-[465px] md:h-[225px]",
     alt: "PEKEFE İspir Çift Çekim Cevizli Dut Kömesi",
   },
 ];
@@ -105,11 +120,11 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
 
   return (
     <div id="zanaat" className="w-full overflow-hidden">
-      {/* ─── SECTION 1: CREAM EDITORIAL SPLIT + COLDFRONT 3-CHAPTER STORY ─── */}
-      <section className="bg-[#F2EDE3] text-[#1D1A16] py-20 md:py-28 px-6 md:px-14">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      {/* ─── SECTION 1: CREAM EDITORIAL SPLIT + 3-CHAPTER CRAFT SHOWCASE ─── */}
+      <section className="bg-[#F2EDE3] text-[#261E18] py-16 md:py-24 px-6 md:px-14 border-t border-[#8B5E3C]/12">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <div className="flex flex-wrap gap-2 pb-1">
+            <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#FAF6EE] border border-[#8B5E3C]/18 shadow-xs">
               {CRAFT_CHAPTERS.map((ch, idx) => {
                 const act = idx === chapterIdx;
                 return (
@@ -117,10 +132,11 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                     key={ch.id}
                     type="button"
                     onClick={() => setChapterIdx(idx)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-mono font-semibold border transition-all cursor-pointer ${
+                    aria-pressed={act}
+                    className={`px-3.5 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all cursor-pointer ${
                       act
-                        ? "bg-[#1D1A16] text-[#F2EDE3] border-[#1D1A16]"
-                        : "border-[#1D1A16]/20 text-[#1D1A16]/75 hover:border-[#1D1A16]/50"
+                        ? "bg-[#6B1D2F] text-[#FFFDF8] shadow-xs"
+                        : "text-[#4A3D36] hover:text-[#6B1D2F] hover:bg-white/80"
                     }`}
                   >
                     {ch.tab}
@@ -138,73 +154,120 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                 transition={{ duration: 0.35 }}
                 className="space-y-4"
               >
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-bold uppercase tracking-[0.16em] text-[#6B1D2F]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" />
+                  {chapter.eyebrow}
+                </span>
+
                 <h2
-                  className="font-display font-bold tracking-[-0.03em] leading-[0.98] text-[#1D1A16]"
-                  style={{ fontSize: "clamp(2.35rem, 4.8vw, 4.1rem)" }}
+                  className="font-display font-bold tracking-[-0.025em] leading-[1.02] text-[#261E18]"
+                  style={{ fontSize: "clamp(2.35rem, 4.6vw, 4rem)" }}
                 >
                   {chapter.headlineTop}
                   <br />
                   {chapter.headlineBottom}
                 </h2>
 
-                <p className="text-sm sm:text-base text-[#1D1A16]/80 max-w-md leading-relaxed">
+                <p className="font-sans text-[14.5px] sm:text-base text-[#4A3D36] max-w-[52ch] leading-[1.65] border-l-2 border-[#C58B32] pl-3.5">
                   {chapter.copy}
                 </p>
 
-                <div className="pt-1">
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {chapter.proofTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1 rounded-full bg-[#FAF6EE] border border-[#8B5E3C]/18 text-[11px] font-sans font-semibold text-[#4A3D36]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
                   <Link
                     href={chapter.ctaHref}
-                    className="inline-flex items-center px-5 py-2.5 rounded-full border border-[#1D1A16]/65 text-xs font-semibold text-[#1D1A16] hover:bg-[#1D1A16] hover:text-[#F2EDE3] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] font-sans text-xs font-semibold text-[#FFFDF8] transition-all shadow-[0_6px_18px_rgba(107,29,47,0.16)] cursor-pointer active:scale-[0.98]"
                   >
-                    {chapter.ctaText}
+                    <span>{chapter.ctaText}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href={chapter.secondaryHref}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#8B5E3C]/28 font-sans text-xs font-semibold text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] hover:bg-[#FAF6EE] transition-colors cursor-pointer"
+                  >
+                    <span>{chapter.secondaryText}</span>
                   </Link>
                 </div>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <div className="lg:col-span-6 flex flex-col items-center justify-center relative">
+          <div className="lg:col-span-6 flex flex-col items-center justify-center relative min-h-[340px] sm:min-h-[410px]">
+            {/* Warm Architectural Linen Halo Backdrop behind Product */}
+            <div
+              aria-hidden="true"
+              className="absolute w-72 h-72 sm:w-88 sm:h-88 md:w-[370px] md:h-[370px] rounded-full bg-gradient-to-br from-[#FAF6EE] via-[#EBE2D1] to-[#E2D6C0] border border-[#8B5E3C]/14 shadow-[inset_0_2px_20px_rgba(255,255,255,0.65)]"
+            />
             <AnimatePresence mode="wait">
               <motion.div
                 key={`cut-${chapter.id}`}
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.45 }}
-                className="flex flex-col items-center"
+                initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: -12 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 flex flex-col items-center"
               >
                 <motion.div
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                  className="relative w-56 h-72 sm:w-68 sm:h-88 md:w-72 md:h-96"
-                  style={{ filter: "drop-shadow(0 18px 24px rgba(29,26,22,0.16))" }}
+                  animate={{ y: [0, -9, 0] }}
+                  transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+                  className={`relative ${chapter.aspectClass}`}
+                  style={{ filter: "drop-shadow(0 20px 28px rgba(38,30,24,0.22))" }}
                 >
-                  <Image src={chapter.cutout} alt={chapter.alt} fill sizes="300px" className="object-contain" />
+                  <Image src={chapter.cutout} alt={chapter.alt} fill sizes="480px" className="object-contain" />
                 </motion.div>
-                <div aria-hidden="true" className="mt-2 w-44 sm:w-52 h-5 rounded-full bg-[#1D1A16]/20 blur-md" />
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
 
-        {/* Clickable Interactive 3-Dot Switcher */}
-        <div className="mt-14 flex items-center justify-center gap-2.5">
-          {CRAFT_CHAPTERS.map((ch, idx) => (
-            <button
-              key={ch.id}
-              type="button"
-              onClick={() => setChapterIdx(idx)}
-              aria-label={`${ch.tab} hikayesini göster`}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === chapterIdx ? "w-6 bg-[#1D1A16]" : "w-2 bg-[#1D1A16]/25 hover:bg-[#1D1A16]/55"
-              }`}
-            />
-          ))}
+        {/* Interactive Chapter Stepper & Progress Dots */}
+        <div className="mt-10 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setChapterIdx((prev) => (prev - 1 + CRAFT_CHAPTERS.length) % CRAFT_CHAPTERS.length)}
+            aria-label="Önceki zanaat bölümü"
+            className="w-8 h-8 rounded-full border border-[#8B5E3C]/28 flex items-center justify-center text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            {CRAFT_CHAPTERS.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => setChapterIdx(idx)}
+                aria-label={`${ch.tab} hikayesini göster`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === chapterIdx ? "w-7 bg-[#6B1D2F]" : "w-2 bg-[#8B5E3C]/30 hover:bg-[#6B1D2F]/60"
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setChapterIdx((prev) => (prev + 1) % CRAFT_CHAPTERS.length)}
+            aria-label="Sonraki zanaat bölümü"
+            className="w-8 h-8 rounded-full border border-[#8B5E3C]/28 flex items-center justify-center text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] transition-colors cursor-pointer"
+          >
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </section>
 
-      {/* ─── SECTION 2: TERRACOTTA + HI-FIRE INTERACTIVE SPINNING TRAY ─── */}
-      <section className="relative bg-[#9F3524] text-[#F4EFE2] py-20 md:py-28 px-5 md:px-14">
+      {/* ─── SECTION 2: HERITAGE BURGUNDY INTERACTIVE SPINNING TRAY ─── */}
+      <section className="relative bg-[#6B1D2F] text-[#F4EFE2] py-20 md:py-28 px-5 md:px-14">
         <div className="max-w-6xl mx-auto">
           <div className="text-center space-y-2.5 max-w-xl mx-auto mb-10 md:mb-14">
             <span className="block text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-[#F4EFE2]/90">
@@ -313,9 +376,9 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                       setShowHorisNote(false);
                       setActiveNoteId(note.id);
                     }}
-                    className={`min-h-[38px] px-3.5 py-2 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                    className={`min-h-[38px] px-3.5 py-2 rounded-xl font-sans text-xs font-semibold border transition-all cursor-pointer ${
                       act
-                        ? "bg-[#FAF7F0] text-[#1D1A16] border-[#FAF7F0]"
+                        ? "bg-[#FAF7F0] text-[#261E18] border-[#FAF7F0] shadow-xs"
                         : "border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10"
                     }`}
                   >
@@ -327,9 +390,9 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
               <button
                 type="button"
                 onClick={() => setShowHorisNote(true)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl font-sans text-xs font-semibold border transition-all cursor-pointer ${
                   showHorisNote
-                    ? "bg-[#FAF7F0] text-[#1D1A16] border-[#FAF7F0]"
+                    ? "bg-[#FAF7F0] text-[#261E18] border-[#FAF7F0] shadow-xs"
                     : "border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10"
                 }`}
               >
@@ -340,7 +403,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                 type="button"
                 onClick={() => setSpinBowl((v) => !v)}
                 aria-label={spinBowl ? "Tepsi dönüşünü duraklat" : "Tepsi dönüşünü başlat"}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono border border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-sans text-xs font-semibold border border-[#F4EFE2]/35 text-[#F4EFE2] hover:bg-white/10 cursor-pointer"
               >
                 {spinBowl ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 <span>{spinBowl ? "Duraklat" : "Döndür"}</span>
@@ -423,7 +486,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                 <div className="flex items-center justify-center sm:justify-start gap-2.5">
                   <Link
                     href={flagshipHref}
-                    className="px-4 py-1.5 rounded-full border border-[#1D1A16]/60 text-[11px] font-medium text-[#1D1A16] hover:bg-[#1D1A16] hover:text-white transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#8B5E3C]/30 font-sans text-xs font-semibold text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] hover:bg-[#FAF2E5] transition-colors cursor-pointer"
                   >
                     İncele
                   </Link>
@@ -431,7 +494,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                     <button
                       type="button"
                       onClick={() => onQuickAdd(flagship)}
-                      className="px-5 py-1.5 rounded-full bg-[#9F3524] hover:bg-[#82291b] text-white text-[11px] font-semibold transition-colors cursor-pointer active:scale-95"
+                      className="px-5 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] text-[#FFFDF8] font-sans text-xs font-semibold transition-colors cursor-pointer active:scale-95 shadow-sm"
                     >
                       Sipariş Ver · Sepete Ekle
                     </button>

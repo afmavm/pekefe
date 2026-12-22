@@ -374,17 +374,17 @@ interface JarDropSpec {
 }
 
 const PEKMEZ_DROPS: JarDropSpec[] = [
-  { id: 0, startLeft: "-26%", midLeft: "18%", endLeft: "36%", startTop: "-14%", midTop: "5%", impactTop: "23.8%", submergeTop: "32%", delay: 0, rot: -22 },
-  { id: 1, startLeft: "106%", midLeft: "68%", endLeft: "49%", startTop: "-16%", midTop: "4%", impactTop: "24.2%", submergeTop: "32%", delay: 0.95, rot: 20 },
-  { id: 2, startLeft: "6%", midLeft: "26%", endLeft: "41%", startTop: "-20%", midTop: "3%", impactTop: "24.0%", submergeTop: "32%", delay: 1.9, rot: -10 },
-  { id: 3, startLeft: "82%", midLeft: "56%", endLeft: "45%", startTop: "-12%", midTop: "6%", impactTop: "24.4%", submergeTop: "32%", delay: 2.85, rot: 14 },
+  { id: 0, startLeft: "18%", midLeft: "34%", endLeft: "41%", startTop: "-8%", midTop: "10%", impactTop: "27.2%", submergeTop: "33%", delay: 0, rot: -16 },
+  { id: 1, startLeft: "76%", midLeft: "62%", endLeft: "54%", startTop: "-10%", midTop: "9%", impactTop: "27.5%", submergeTop: "33.2%", delay: 0.9, rot: 18 },
+  { id: 2, startLeft: "36%", midLeft: "42%", endLeft: "46%", startTop: "-12%", midTop: "8%", impactTop: "27.4%", submergeTop: "33%", delay: 1.8, rot: -8 },
+  { id: 3, startLeft: "60%", midLeft: "54%", endLeft: "50%", startTop: "-7%", midTop: "11%", impactTop: "27.6%", submergeTop: "33.4%", delay: 2.7, rot: 12 },
 ];
 
 const KARADUT_DROPS: JarDropSpec[] = [
-  { id: 0, startLeft: "-24%", midLeft: "22%", endLeft: "44%", startTop: "-24%", midTop: "-6%", impactTop: "5.8%", submergeTop: "14%", delay: 0, rot: -20 },
-  { id: 1, startLeft: "112%", midLeft: "82%", endLeft: "64%", startTop: "-26%", midTop: "-7%", impactTop: "6.6%", submergeTop: "14.5%", delay: 0.95, rot: 24 },
-  { id: 2, startLeft: "12%", midLeft: "38%", endLeft: "52%", startTop: "-28%", midTop: "-8%", impactTop: "6.2%", submergeTop: "14%", delay: 1.9, rot: -8 },
-  { id: 3, startLeft: "94%", midLeft: "68%", endLeft: "58%", startTop: "-20%", midTop: "-5%", impactTop: "6.5%", submergeTop: "14.2%", delay: 2.85, rot: 16 },
+  { id: 0, startLeft: "26%", midLeft: "40%", endLeft: "47%", startTop: "-14%", midTop: "1%", impactTop: "13.8%", submergeTop: "19%", delay: 0, rot: -14 },
+  { id: 1, startLeft: "82%", midLeft: "70%", endLeft: "63%", startTop: "-16%", midTop: "2%", impactTop: "14.4%", submergeTop: "19.5%", delay: 0.9, rot: 18 },
+  { id: 2, startLeft: "44%", midLeft: "50%", endLeft: "54%", startTop: "-18%", midTop: "0%", impactTop: "14.0%", submergeTop: "19.2%", delay: 1.8, rot: -6 },
+  { id: 3, startLeft: "68%", midLeft: "62%", endLeft: "59%", startTop: "-12%", midTop: "3%", impactTop: "14.2%", submergeTop: "19.4%", delay: 2.7, rot: 12 },
 ];
 
 interface CloudDriftConfig {
@@ -464,40 +464,40 @@ function JarBerryDrops({ variant }: { variant: "gun-pekmezi" | "karadut" }) {
   const drops = isKaradut ? KARADUT_DROPS : PEKMEZ_DROPS;
   const berrySrc = isKaradut ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-dut-single.webp";
 
-  // Clip below the front curved glass rim so fruits plunge naturally inside the jar mouth
-  const rimClipPath = isKaradut
-    ? "polygon(-140% -160%, 240% -160%, 240% 8.1%, 86% 8.2%, 55% 7.8%, 22% 5.9%, -140% 5.9%)"
-    : "polygon(-140% -160%, 240% -160%, 240% 24.9%, 81% 25.0%, 46% 25.3%, 11% 24.4%, -140% 24.4%)";
+  // Clip right along the liquid surface inside the glass neck so whole mulberries enter through the rim and submerge cleanly
+  const liquidClipPath = isKaradut
+    ? "polygon(-140% -160%, 240% -160%, 240% 15.6%, 92% 15.6%, 55% 14.8%, 19% 13.8%, -140% 13.8%)"
+    : "polygon(-140% -160%, 240% -160%, 240% 28.6%, 84% 28.6%, 47% 28.4%, 10% 27.6%, -140% 27.6%)";
 
   return (
     <div
       aria-hidden="true"
       className="absolute inset-0 pointer-events-none z-20"
-      style={{ clipPath: rimClipPath }}
+      style={{ clipPath: liquidClipPath }}
     >
       {drops.map((drop) => (
         <motion.div
           key={`${variant}-drop-${drop.id}`}
-          initial={{ left: drop.startLeft, top: drop.startTop, opacity: 0, scale: 0.9, rotate: drop.rot }}
+          initial={{ left: drop.startLeft, top: drop.startTop, opacity: 0, scale: 0.96, rotate: drop.rot }}
           animate={{
             left: [drop.startLeft, drop.midLeft, drop.endLeft, drop.endLeft],
             top: [drop.startTop, drop.midTop, drop.impactTop, drop.submergeTop],
-            scale: [0.9, 1.0, 0.8, 0.62],
+            scale: [0.96, 1.0, 0.88, 0.72],
             opacity: [0, 1, 1, 0],
-            rotate: [drop.rot, drop.rot + 14, drop.rot + 26, drop.rot + 38],
+            rotate: [drop.rot, drop.rot + 10, drop.rot + 20, drop.rot + 28],
           }}
           transition={{
-            duration: 3.4,
-            times: [0, 0.25, 0.68, 1],
+            duration: 3.2,
+            times: [0, 0.22, 0.72, 1],
             delay: drop.delay,
             repeat: Infinity,
             repeatDelay: 0.25,
-            ease: [0.45, 0, 0.65, 1],
+            ease: [0.42, 0, 0.65, 1],
           }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 w-[11%] aspect-[2/3]"
+          className="absolute -translate-x-1/2 -translate-y-1/2 w-[15%] aspect-[2/3]"
           style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.24))" }}
         >
-          <Image src={berrySrc} alt="" fill quality={92} sizes="64px" className="object-contain" />
+          <Image src={berrySrc} alt="" fill quality={92} sizes="72px" className="object-contain" />
         </motion.div>
       ))}
     </div>

@@ -91,7 +91,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/pekmez-jar.webp",
-    cutoutAspectClass: "w-[172px] h-[344px] sm:w-[235px] sm:h-[470px] lg:w-[225px] lg:h-[450px] xl:w-[265px] xl:h-[530px]",
+    cutoutAspectClass: "w-[162px] h-[324px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
     canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
     floodHex: "#A86622",
     waveHex: "#C58B32",
@@ -146,7 +146,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/karadut-jar.webp",
-    cutoutAspectClass: "w-[192px] h-[294px] sm:w-[262px] sm:h-[402px] lg:w-[252px] lg:h-[386px] xl:w-[310px] xl:h-[475px]",
+    cutoutAspectClass: "w-[178px] h-[272px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
     canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
     floodHex: "#6B1D2F",
     waveHex: "#7A1D35",
@@ -200,7 +200,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/kome-cift-cekim.webp",
-    cutoutAspectClass: "w-[268px] h-[124px] sm:w-[400px] sm:h-[185px] lg:w-[415px] lg:h-[192px] xl:w-[540px] xl:h-[250px]",
+    cutoutAspectClass: "w-[256px] h-[118px] sm:w-[350px] sm:h-[162px] xl:w-[385px] xl:h-[178px] 2xl:w-[440px] 2xl:h-[204px]",
     canvasBg: "linear-gradient(155deg, #EDE3D6 0%, #DAC7B2 100%)",
     floodHex: "#5C3A24",
     waveHex: "#734B30",
@@ -254,7 +254,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/bowl-topdown.webp",
-    cutoutAspectClass: "w-[198px] h-[187px] sm:w-[296px] sm:h-[280px] lg:w-[292px] lg:h-[276px] xl:w-[395px] xl:h-[373px]",
+    cutoutAspectClass: "w-[190px] h-[180px] sm:w-[255px] sm:h-[241px] xl:w-[285px] xl:h-[270px] 2xl:w-[325px] 2xl:h-[307px]",
     canvasBg: "linear-gradient(155deg, #23211E 0%, #141311 100%)",
     floodHex: "#C58B32",
     waveHex: "#C58B32",
@@ -371,21 +371,20 @@ interface JarDropSpec {
   submergeTop: string;
   delay: number;
   rot: number;
-  splashDx: number;
 }
 
 const PEKMEZ_DROPS: JarDropSpec[] = [
-  { id: 0, startLeft: "-26%", midLeft: "18%", endLeft: "36%", startTop: "-14%", midTop: "5%", impactTop: "23.8%", submergeTop: "32%", delay: 0, rot: -22, splashDx: -10 },
-  { id: 1, startLeft: "106%", midLeft: "68%", endLeft: "49%", startTop: "-16%", midTop: "4%", impactTop: "24.2%", submergeTop: "32%", delay: 0.85, rot: 20, splashDx: 10 },
-  { id: 2, startLeft: "6%", midLeft: "26%", endLeft: "41%", startTop: "-20%", midTop: "3%", impactTop: "24.0%", submergeTop: "32%", delay: 1.7, rot: -10, splashDx: -4 },
-  { id: 3, startLeft: "82%", midLeft: "56%", endLeft: "45%", startTop: "-12%", midTop: "6%", impactTop: "24.4%", submergeTop: "32%", delay: 2.55, rot: 14, splashDx: 4 },
+  { id: 0, startLeft: "-26%", midLeft: "18%", endLeft: "36%", startTop: "-14%", midTop: "5%", impactTop: "23.8%", submergeTop: "32%", delay: 0, rot: -22 },
+  { id: 1, startLeft: "106%", midLeft: "68%", endLeft: "49%", startTop: "-16%", midTop: "4%", impactTop: "24.2%", submergeTop: "32%", delay: 0.95, rot: 20 },
+  { id: 2, startLeft: "6%", midLeft: "26%", endLeft: "41%", startTop: "-20%", midTop: "3%", impactTop: "24.0%", submergeTop: "32%", delay: 1.9, rot: -10 },
+  { id: 3, startLeft: "82%", midLeft: "56%", endLeft: "45%", startTop: "-12%", midTop: "6%", impactTop: "24.4%", submergeTop: "32%", delay: 2.85, rot: 14 },
 ];
 
 const KARADUT_DROPS: JarDropSpec[] = [
-  { id: 0, startLeft: "-24%", midLeft: "22%", endLeft: "44%", startTop: "-26%", midTop: "-7%", impactTop: "5.8%", submergeTop: "14%", delay: 0, rot: -20, splashDx: -16 },
-  { id: 1, startLeft: "112%", midLeft: "82%", endLeft: "64%", startTop: "-28%", midTop: "-8%", impactTop: "6.6%", submergeTop: "14.5%", delay: 0.85, rot: 24, splashDx: 14 },
-  { id: 2, startLeft: "12%", midLeft: "38%", endLeft: "52%", startTop: "-30%", midTop: "-9%", impactTop: "6.2%", submergeTop: "14%", delay: 1.7, rot: -8, splashDx: -5 },
-  { id: 3, startLeft: "94%", midLeft: "68%", endLeft: "58%", startTop: "-22%", midTop: "-6%", impactTop: "6.5%", submergeTop: "14.2%", delay: 2.55, rot: 16, splashDx: 7 },
+  { id: 0, startLeft: "-24%", midLeft: "22%", endLeft: "44%", startTop: "-24%", midTop: "-6%", impactTop: "5.8%", submergeTop: "14%", delay: 0, rot: -20 },
+  { id: 1, startLeft: "112%", midLeft: "82%", endLeft: "64%", startTop: "-26%", midTop: "-7%", impactTop: "6.6%", submergeTop: "14.5%", delay: 0.95, rot: 24 },
+  { id: 2, startLeft: "12%", midLeft: "38%", endLeft: "52%", startTop: "-28%", midTop: "-8%", impactTop: "6.2%", submergeTop: "14%", delay: 1.9, rot: -8 },
+  { id: 3, startLeft: "94%", midLeft: "68%", endLeft: "58%", startTop: "-20%", midTop: "-5%", impactTop: "6.5%", submergeTop: "14.2%", delay: 2.85, rot: 16 },
 ];
 
 interface CloudDriftConfig {
@@ -456,184 +455,52 @@ function CloudDriftProp({
   );
 }
 
-interface JarDropAndSplashProps {
-  variant: "gun-pekmezi" | "karadut";
-}
-
-const SPLASH_DROPLETS = [
-  { id: 0, peakX: -28, peakY: -34, endX: -38, endY: 6, size: 7 },
-  { id: 1, peakX: -14, peakY: -46, endX: -18, endY: 4, size: 6 },
-  { id: 2, peakX: 2, peakY: -50, endX: 4, endY: 5, size: 8 },
-  { id: 3, peakX: 18, peakY: -42, endX: 24, endY: 5, size: 6 },
-  { id: 4, peakX: 32, peakY: -30, endX: 40, endY: 7, size: 7 },
-];
-
 /**
- * Renders berry drops clipped accurately behind the tilted glass lip so fruits
- * plunge inside the jar mouth, triggering synchronized liquid crown splashes & droplets.
+ * Renders whole fresh mulberries gently descending inside behind the glass rim
+ * without synthetic vector splash overlays.
  */
-function JarDropAndSplash({ variant }: JarDropAndSplashProps) {
+function JarBerryDrops({ variant }: { variant: "gun-pekmezi" | "karadut" }) {
   const isKaradut = variant === "karadut";
   const drops = isKaradut ? KARADUT_DROPS : PEKMEZ_DROPS;
   const berrySrc = isKaradut ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-dut-single.webp";
 
-  // Clip below the front curved glass rim so drops submerge cleanly inside the jar opening
+  // Clip below the front curved glass rim so fruits plunge naturally inside the jar mouth
   const rimClipPath = isKaradut
     ? "polygon(-140% -160%, 240% -160%, 240% 8.1%, 86% 8.2%, 55% 7.8%, 22% 5.9%, -140% 5.9%)"
     : "polygon(-140% -160%, 240% -160%, 240% 24.9%, 81% 25.0%, 46% 25.3%, 11% 24.4%, -140% 24.4%)";
 
-  const mouthTop = isKaradut ? "6.2%" : "24.2%";
-  const mouthLeft = isKaradut ? "55%" : "44%";
-  const primaryColor = isKaradut ? "#A81B45" : "#D6821E";
-  const brightColor = isKaradut ? "#E64978" : "#F5B84B";
-  const deepColor = isKaradut ? "#52091E" : "#7D420A";
-
   return (
-    <>
-      {/* Inside-Jar Berry Drop Layer (clipped right along front jar rim ellipse) */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-20"
-        style={{ clipPath: rimClipPath }}
-      >
-        {drops.map((drop) => (
-          <motion.div
-            key={`${variant}-drop-${drop.id}`}
-            initial={{ left: drop.startLeft, top: drop.startTop, opacity: 0, scale: 0.9, rotate: drop.rot }}
-            animate={{
-              left: [drop.startLeft, drop.midLeft, drop.endLeft, drop.endLeft],
-              top: [drop.startTop, drop.midTop, drop.impactTop, drop.submergeTop],
-              scale: [0.88, 1.0, 0.78, 0.56],
-              opacity: [0, 1, 1, 0],
-              rotate: [drop.rot, drop.rot + 14, drop.rot + 28, drop.rot + 42],
-            }}
-            transition={{
-              duration: 3.2,
-              times: [0, 0.25, 0.67, 1],
-              delay: drop.delay,
-              repeat: Infinity,
-              repeatDelay: 0.2,
-              ease: [0.45, 0, 0.65, 1],
-            }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 w-[11%] aspect-[3/5]"
-            style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.26))" }}
-          >
-            <Image src={berrySrc} alt="" fill quality={92} sizes="64px" className="object-contain" />
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Synchronized Liquid Splash Crown, Ripple & Flying Droplets At Jar Mouth */}
-      <div
-        aria-hidden="true"
-        className="absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2"
-        style={{ top: mouthTop, left: mouthLeft, width: "62%", height: "20%" }}
-      >
-        {/* Ambient Mouth Shimmer */}
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 pointer-events-none z-20"
+      style={{ clipPath: rimClipPath }}
+    >
+      {drops.map((drop) => (
         <motion.div
-          animate={{ scale: [0.88, 1.18, 0.88], opacity: [0.22, 0.52, 0.22] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute inset-x-[14%] bottom-[12%] h-[32%] rounded-full blur-md"
-          style={{
-            background: `radial-gradient(ellipse at center, ${brightColor}88 0%, ${primaryColor}44 55%, transparent 78%)`,
+          key={`${variant}-drop-${drop.id}`}
+          initial={{ left: drop.startLeft, top: drop.startTop, opacity: 0, scale: 0.9, rotate: drop.rot }}
+          animate={{
+            left: [drop.startLeft, drop.midLeft, drop.endLeft, drop.endLeft],
+            top: [drop.startTop, drop.midTop, drop.impactTop, drop.submergeTop],
+            scale: [0.9, 1.0, 0.8, 0.62],
+            opacity: [0, 1, 1, 0],
+            rotate: [drop.rot, drop.rot + 14, drop.rot + 26, drop.rot + 38],
           }}
-        />
-
-        {drops.map((drop) => (
-          <div
-            key={`${variant}-splash-${drop.id}`}
-            className="absolute inset-0 flex items-end justify-center"
-            style={{ transform: `translateX(${drop.splashDx}%)` }}
-          >
-            {/* Expanding Oval Surface Ripple Inside Mouth */}
-            <motion.div
-              animate={{
-                scaleX: [0.25, 0.25, 0.95, 1.38, 1.55, 1.55],
-                scaleY: [0.4, 0.4, 1.0, 1.18, 1.25, 1.25],
-                opacity: [0, 0, 0.92, 0.58, 0, 0],
-              }}
-              transition={{
-                duration: 3.2,
-                times: [0, 0.62, 0.68, 0.80, 0.94, 1],
-                delay: drop.delay,
-                repeat: Infinity,
-                repeatDelay: 0.2,
-                ease: "easeOut",
-              }}
-              className="absolute bottom-[10%] w-[64%] h-[28%] rounded-full border-2"
-              style={{
-                borderColor: brightColor,
-                background: `radial-gradient(ellipse at center, ${brightColor}55 0%, ${primaryColor}33 55%, transparent 80%)`,
-              }}
-            />
-
-            {/* Liquid Splash Crown Arc SVG */}
-            <motion.svg
-              viewBox="0 0 120 64"
-              className="w-[74%] h-auto origin-bottom overflow-visible mb-[10%]"
-              animate={{
-                scaleY: [0, 0, 1.16, 0.88, 0.2, 0],
-                scaleX: [0.6, 0.6, 1.04, 1.14, 1.18, 1.18],
-                opacity: [0, 0, 0.96, 0.78, 0, 0],
-              }}
-              transition={{
-                duration: 3.2,
-                times: [0, 0.62, 0.69, 0.81, 0.93, 1],
-                delay: drop.delay,
-                repeat: Infinity,
-                repeatDelay: 0.2,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <defs>
-                <linearGradient id={`splashGrad-${variant}-${drop.id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={brightColor} />
-                  <stop offset="55%" stopColor={primaryColor} />
-                  <stop offset="100%" stopColor={deepColor} />
-                </linearGradient>
-              </defs>
-              <path
-                d="M16 58 C24 44, 18 22, 10 14 C22 20, 32 36, 38 48 C42 32, 40 12, 46 4 C50 18, 52 34, 58 46 C64 32, 68 10, 74 2 C76 18, 76 34, 82 47 C88 34, 98 20, 110 14 C102 24, 96 44, 104 58 Z"
-                fill={`url(#splashGrad-${variant}-${drop.id})`}
-                opacity="0.92"
-              />
-              <circle cx="10" cy="11" r="3.4" fill={brightColor} />
-              <circle cx="46" cy="3" r="3.2" fill={brightColor} />
-              <circle cx="75" cy="2" r="3.6" fill={brightColor} />
-              <circle cx="110" cy="12" r="3.2" fill={brightColor} />
-            </motion.svg>
-
-            {/* Bursting Flying Liquid Pearls */}
-            {SPLASH_DROPLETS.map((d) => (
-              <motion.span
-                key={`bead-${d.id}`}
-                animate={{
-                  x: [0, 0, d.peakX, d.endX, d.endX],
-                  y: [0, 0, d.peakY, d.endY, d.endY],
-                  scale: [0.3, 0.3, 1.08, 0.6, 0],
-                  opacity: [0, 0, 1, 0.72, 0],
-                }}
-                transition={{
-                  duration: 3.2,
-                  times: [0, 0.63, 0.73, 0.89, 1],
-                  delay: drop.delay,
-                  repeat: Infinity,
-                  repeatDelay: 0.2,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="absolute bottom-[18%] rounded-full"
-                style={{
-                  width: d.size,
-                  height: d.size * 1.25,
-                  background: `radial-gradient(circle at 35% 30%, #FFFFFF 0%, ${brightColor} 42%, ${primaryColor} 100%)`,
-                  boxShadow: `0 2px 6px ${deepColor}66`,
-                }}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    </>
+          transition={{
+            duration: 3.4,
+            times: [0, 0.25, 0.68, 1],
+            delay: drop.delay,
+            repeat: Infinity,
+            repeatDelay: 0.25,
+            ease: [0.45, 0, 0.65, 1],
+          }}
+          className="absolute -translate-x-1/2 -translate-y-1/2 w-[11%] aspect-[2/3]"
+          style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.24))" }}
+        >
+          <Image src={berrySrc} alt="" fill quality={92} sizes="64px" className="object-contain" />
+        </motion.div>
+      ))}
+    </div>
   );
 }
 
@@ -721,7 +588,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         cursorX.set(0);
         cursorY.set(0);
       }}
-      className="relative min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-5.5rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
+      className="relative xl:min-h-[calc(100svh-5rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
       style={{ background: current.canvasBg, color: current.inkHex }}
     >
       {/* Liquid Glossy Flood Wipe on Flavor Switch (SHIZUKU) */}
@@ -738,7 +605,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </AnimatePresence>
 
       {/* SPRIG-Inspired Layered Liquid Wave Pool Along Lower Stage */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[28%] pointer-events-none z-10 overflow-hidden">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[24%] pointer-events-none z-10 overflow-hidden">
         <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="w-full h-full">
           <path
             d="M0,128 C240,64 480,192 720,128 C960,64 1200,176 1440,112 L1440,320 L0,320 Z"
@@ -754,11 +621,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Elevated Editorial Coordinate Bar & Quick Navigation Dock */}
-      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-4 sm:px-5 md:px-12 pt-3 sm:pt-3.5 xl:pt-4 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+      <div className="relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 pt-2.5 sm:pt-3 pb-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div
           className="inline-flex items-center gap-2 self-start rounded-full border backdrop-blur-md px-3.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase shadow-[0_6px_20px_rgba(18,14,10,0.06)] max-w-full"
           style={{
-            backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.74)",
+            backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.22)" : "rgba(33,25,18,0.16)",
             color: current.inkHex,
           }}
@@ -775,7 +642,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           aria-label="Ana bölüm başlıkları"
           className="flex items-center gap-1 sm:gap-1.5 self-start md:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
           style={{
-            backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.74)",
+            backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.16)",
           }}
         >
@@ -799,65 +666,196 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </nav>
       </div>
 
-      {/* Center Stage: Zero-Overlap 3-Column Architecture on XL (Left Specs | Center Showcase | Right Harvest Journal) */}
-      <div className="relative flex-1 min-h-[235px] sm:min-h-[310px] lg:min-h-[330px] xl:min-h-[430px] w-full max-w-[1400px] mx-auto px-4 md:px-10 xl:px-12 grid grid-cols-1 xl:grid-cols-[282px_minmax(0,1fr)_316px] items-center gap-3 xl:gap-5 py-1 xl:py-3 z-20">
-        {/* LEFT RAIL: Menşei & Kanıt Künyesi (Brand Book Chapter 17 Proof Layer) */}
-        <div
-          className="hidden xl:block rounded-2xl p-5 border border-t-2 backdrop-blur-md shadow-[0_12px_32px_rgba(20,16,12,0.06)]"
-          style={{
-            backgroundColor: current.glassBg,
-            borderColor: current.glassBorder,
-            borderTopColor: current.floodHex,
-          }}
-        >
-          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b" style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.09)" }}>
-            <p className="text-[11px] font-sans font-bold uppercase tracking-[0.14em]" style={{ color: current.inkHex }}>
-              MENŞEİ & KANIT
-            </p>
-            {current.product?.stock > 0 && (
-              <span
-                className="text-[10px] font-sans font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0"
-                style={{
-                  backgroundColor: current.isDark ? "rgba(197,139,50,0.20)" : "rgba(122,29,53,0.09)",
-                  color: current.isDark ? "#E5BA6D" : current.floodHex,
-                }}
-              >
-                Yeni Hasat
-              </span>
-            )}
-          </div>
-          <div className="space-y-2.5">
-            {current.specs.map((sp, idx) => (
-              <div
-                key={`${current.key}-${sp.label}-${idx}`}
-                className="flex items-baseline justify-between gap-3 pb-2 border-b last:border-b-0 last:pb-0"
-                style={{ borderColor: current.isDark ? "rgba(244,239,226,0.10)" : "rgba(33,25,18,0.08)" }}
-              >
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.09em] shrink-0" style={{ color: current.mutedHex }}>
-                  {sp.label}
-                </span>
-                <span className="font-sans text-[13px] font-bold text-right leading-snug" style={{ color: current.inkHex }} title={sp.value}>
-                  {sp.value}
-                </span>
-              </div>
-            ))}
-          </div>
+      {/* Unified Above-The-Fold 12-Col Viewport Stage (Left Funnel + Proof | Center Showcase | Right Journal + Controls) */}
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-3 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-4 xl:gap-6">
+        {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
+        <div className="order-2 xl:order-1 xl:col-span-4 flex flex-col gap-2.5 sm:gap-3">
           <div
-            className="mt-3.5 pt-2.5 border-t flex items-center gap-1.5 text-[11px] font-sans font-medium"
+            className="rounded-2xl p-4 sm:p-5 border border-t-2 backdrop-blur-md space-y-2.5 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
             style={{
-              borderColor: current.isDark ? "rgba(244,239,226,0.10)" : "rgba(33,25,18,0.08)",
-              color: current.mutedHex,
+              backgroundColor: current.glassBg,
+              borderColor: current.glassBorder,
+              borderTopColor: current.floodHex,
             }}
           >
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
-            <span className="truncate">TKDK & AB Standartları · TR-25-K-006126</span>
+            <div className="flex items-center justify-between gap-2">
+              <p
+                className="font-sans text-[10.5px] font-bold tracking-[0.16em] uppercase"
+                style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
+              >
+                {current.eyebrow}
+              </p>
+              {current.product?.stock > 0 && (
+                <span
+                  className="text-[10px] font-sans font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: current.isDark ? "rgba(197,139,50,0.20)" : "rgba(122,29,53,0.09)",
+                    color: current.isDark ? "#E5BA6D" : current.floodHex,
+                  }}
+                >
+                  Yeni Hasat
+                </span>
+              )}
+            </div>
+
+            <h1
+              className="font-display font-bold tracking-[-0.015em] leading-[1.06]"
+              style={{ fontSize: "clamp(1.5rem, 2.3vw, 2.15rem)", color: current.inkHex }}
+            >
+              {current.titleTop} {current.titleBottom}
+            </h1>
+
+            <p
+              className="font-display italic text-[13.5px] sm:text-[14.5px] font-medium leading-snug border-l-2 pl-2.5"
+              style={{ color: current.inkHex, borderColor: current.isDark ? "#C58B32" : current.floodHex }}
+            >
+              “{current.italicTagline}”
+            </p>
+
+            <p
+              className="font-sans text-[12.5px] sm:text-[13px] leading-[1.52]"
+              style={{ color: current.mutedHex }}
+            >
+              {current.desc}
+            </p>
+
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {current.chips.map((chip) => (
+                <span
+                  key={chip}
+                  className="px-2.5 py-0.5 rounded-full text-[10.5px] font-sans font-semibold border"
+                  style={{
+                    backgroundColor: current.isDark ? "rgba(255,255,255,0.05)" : "rgba(33,25,18,0.03)",
+                    borderColor: current.isDark ? "rgba(244,239,226,0.28)" : "rgba(33,25,18,0.18)",
+                    color: current.inkHex,
+                  }}
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {current.product ? (
+                <button
+                  type="button"
+                  onClick={() => onQuickAdd(current.product)}
+                  className="inline-flex items-center gap-2 min-h-[40px] px-4 sm:px-5 py-2 rounded-xl font-sans text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
+                  style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
+                >
+                  <span>Sepete Ekle</span>
+                  <span className="opacity-45" aria-hidden="true">·</span>
+                  <span className="tabular-nums font-bold">{formatPriceLabel(current.product.price)}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <Link
+                  href={current.href}
+                  className="inline-flex items-center gap-2 min-h-[40px] px-4 sm:px-5 py-2 rounded-xl font-sans text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
+                  style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
+                >
+                  <span>Koleksiyonu Gör</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              )}
+
+              <Link
+                href={current.href}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl font-sans text-[12.5px] font-semibold border transition-colors hover:opacity-80 cursor-pointer"
+                style={{
+                  borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.24)",
+                  color: current.inkHex,
+                }}
+              >
+                Ürünü İncele
+              </Link>
+            </div>
+
+            <p className="font-sans text-[11px] font-medium pt-0.5 flex items-center gap-1.5" style={{ color: current.mutedHex }}>
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
+              <span>15:00&apos;e kadar aynı gün kargo · 5.000 ₺ üzeri ücretsiz</span>
+            </p>
+
+            {/* Compact Specs & Story Strip on < xl */}
+            <div
+              className="xl:hidden mt-2 pt-2.5 border-t flex items-center gap-3"
+              style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.10)" }}
+            >
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border" style={{ borderColor: current.glassBorder }}>
+                <Image src={current.storyImgSrc} alt={current.storyImgCaption} fill sizes="48px" className="object-cover" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-[11px] font-sans font-bold truncate" style={{ color: current.inkHex }}>
+                  {current.specs.slice(0, 2).map((s) => s.value).join(" · ")}
+                </p>
+                <p className="text-[11px] font-sans truncate" style={{ color: current.mutedHex }}>
+                  {current.storyImgCaption} · {activeStage.title}
+                </p>
+              </div>
+            </div>
+
+            <div className="xl:hidden pt-1 flex flex-wrap items-center gap-1.5">
+              {sceneStages.map((st, idx) => {
+                const act = idx === harvestStageIdx;
+                return (
+                  <button
+                    key={`${current.key}-mob-${st.id}`}
+                    type="button"
+                    onClick={() => setHarvestStageIdx(idx)}
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold border transition-colors cursor-pointer"
+                    style={
+                      act
+                        ? { backgroundColor: current.ctaBgHex, color: current.ctaTextHex, borderColor: current.ctaBgHex }
+                        : {
+                            backgroundColor: "transparent",
+                            color: current.inkHex,
+                            borderColor: current.isDark ? "rgba(244,239,226,0.28)" : "rgba(33,25,18,0.22)",
+                          }
+                    }
+                  >
+                    {st.code}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Compact Integrated Menşei & Kanıt Künyesi (Above the fold on XL Desktop) */}
+          <div
+            className="hidden xl:block rounded-2xl px-4 py-3.5 border backdrop-blur-md shadow-[0_10px_28px_rgba(20,16,12,0.05)]"
+            style={{
+              backgroundColor: current.glassBg,
+              borderColor: current.glassBorder,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b" style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.08)" }}>
+              <span className="text-[10.5px] font-sans font-bold uppercase tracking-[0.14em]" style={{ color: current.inkHex }}>
+                MENŞEİ & KANIT
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-sans font-medium" style={{ color: current.mutedHex }}>
+                <ShieldCheck className="w-3 h-3 shrink-0" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
+                <span>TR-25-K-006126</span>
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+              {current.specs.map((sp, idx) => (
+                <div key={`${current.key}-${sp.label}-${idx}`} className="min-w-0">
+                  <span className="block font-sans text-[9.5px] font-semibold uppercase tracking-[0.09em]" style={{ color: current.mutedHex }}>
+                    {sp.label}
+                  </span>
+                  <span className="block font-sans text-[12px] font-bold leading-snug truncate" style={{ color: current.inkHex }} title={sp.value}>
+                    {sp.value}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* CENTER CELL: Wordmark + Orbital Arc + Cloud Floating Props + Enlarged HD Cutout */}
-        <div className="relative flex items-center justify-center min-h-[235px] sm:min-h-[310px] lg:min-h-[330px] xl:min-h-[430px]">
-          {/* Giant Display Wordmark ENTERS FIRST cleanly before product rises */}
-          <div className="absolute inset-0 flex items-center justify-center -translate-y-7 sm:-translate-y-12 lg:-translate-y-11 xl:-translate-y-16 pointer-events-none z-10 overflow-hidden px-2">
+        {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
+        <div className="order-1 xl:order-2 xl:col-span-5 relative flex items-center justify-center min-h-[265px] sm:min-h-[340px] xl:min-h-[450px]">
+          {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
+          <div className="absolute inset-0 flex items-center justify-center -translate-y-6 sm:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`wordmark-${current.key}`}
@@ -868,7 +866,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
                 style={{
-                  fontSize: "clamp(2.85rem, 11vw, 9.2rem)",
+                  fontSize: "clamp(2.75rem, 7.2vw, 6.4rem)",
                   color: current.inkHex,
                 }}
               >
@@ -882,7 +880,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             aria-hidden="true"
             className="hidden lg:flex absolute inset-0 items-center justify-center pointer-events-none z-10"
           >
-            <svg viewBox="0 0 540 540" className="w-[375px] h-[375px] xl:w-[495px] xl:h-[495px] opacity-80">
+            <svg viewBox="0 0 540 540" className="w-[340px] h-[340px] xl:w-[410px] xl:h-[410px] opacity-80">
               <circle
                 cx="270"
                 cy="270"
@@ -923,22 +921,60 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </svg>
           </div>
 
-          {/* SURROUNDING CLOUD PROPS (Unrestricted Wide Drift + Smooth Cursor Coordination) */}
+          {/* SURROUNDING REAL MULBERRY PROPS (Zero Walnuts + Natural Berry Ratios) */}
           {(isPekmezDrop || isKaradutDrop) && (
             <>
               <CloudDriftProp
                 src={isKaradutDrop ? "/cutouts/prop-karadut-pair.webp" : "/cutouts/prop-mulberries.webp"}
-                className="absolute top-[4%] left-[2%] sm:top-[2%] sm:left-[6%] xl:left-[4%] w-16 sm:w-24 md:w-32 aspect-[4/3] z-20"
-                sizes="160px"
-                shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.20))"
+                className="absolute top-[4%] left-[4%] sm:top-[3%] sm:left-[6%] w-16 sm:w-24 xl:w-28 aspect-square z-20"
+                sizes="140px"
+                shadow="drop-shadow(0 16px 22px rgba(0,0,0,0.22))"
                 drift={{
-                  x: [0, 34, 18, -28, -14, 0],
-                  y: [0, -24, 16, 22, -18, 0],
-                  rotate: [-12, -2, 8, -6, -16, -12],
+                  x: [0, 28, 14, -22, -10, 0],
+                  y: [0, -20, 14, 18, -14, 0],
+                  rotate: [-10, -2, 8, -4, -14, -10],
                   duration: 10.5,
                 }}
-                cursorFactorX={0.62}
-                cursorFactorY={0.55}
+                cursorFactorX={0.58}
+                cursorFactorY={0.52}
+                cursorRotateFactor={0.08}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+
+              <CloudDriftProp
+                src={isKaradutDrop ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-dut-single.webp"}
+                className="hidden sm:block absolute top-[8%] right-[6%] xl:right-[6%] w-12 xl:w-14 aspect-[2/3] z-20"
+                sizes="72px"
+                shadow="drop-shadow(0 14px 20px rgba(0,0,0,0.22))"
+                drift={{
+                  x: [0, -22, -34, 10, 20, 0],
+                  y: [0, 18, -12, -22, 10, 0],
+                  rotate: [10, 20, 6, -8, 14, 10],
+                  duration: 9.4,
+                  delay: 0.4,
+                }}
+                cursorFactorX={-0.72}
+                cursorFactorY={0.60}
+                cursorRotateFactor={-0.1}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+
+              <CloudDriftProp
+                src={isKaradutDrop ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-dut-single.webp"}
+                className="absolute bottom-[8%] right-[6%] xl:right-[7%] w-11 sm:w-14 xl:w-16 aspect-[2/3] z-20"
+                sizes="80px"
+                shadow="drop-shadow(0 16px 22px rgba(0,0,0,0.22))"
+                drift={{
+                  x: [0, -26, 12, 28, -10, 0],
+                  y: [0, -18, -26, 12, 20, 0],
+                  rotate: [16, 26, 10, -4, 18, 16],
+                  duration: 11.2,
+                  delay: 0.8,
+                }}
+                cursorFactorX={0.68}
+                cursorFactorY={0.64}
                 cursorRotateFactor={0.09}
                 smoothX={smoothX}
                 smoothY={smoothY}
@@ -946,56 +982,18 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
               <CloudDriftProp
                 src={isKaradutDrop ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-dut-single.webp"}
-                className="hidden sm:block absolute top-[8%] right-[4%] md:right-[8%] xl:right-[5%] w-11 md:w-16 aspect-[3/5] z-20"
-                sizes="88px"
-                shadow="drop-shadow(0 16px 22px rgba(0,0,0,0.20))"
-                drift={{
-                  x: [0, -26, -42, 12, 24, 0],
-                  y: [0, 22, -14, -28, 12, 0],
-                  rotate: [10, 22, 6, -8, 16, 10],
-                  duration: 9.4,
-                  delay: 0.4,
-                }}
-                cursorFactorX={-0.78}
-                cursorFactorY={0.65}
-                cursorRotateFactor={-0.11}
-                smoothX={smoothX}
-                smoothY={smoothY}
-              />
-
-              <CloudDriftProp
-                src={isKaradutDrop ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-walnuts.webp"}
-                className="absolute bottom-[6%] right-[4%] lg:bottom-[8%] lg:right-[8%] xl:right-[6%] w-14 sm:w-20 md:w-28 aspect-square z-20"
-                sizes="140px"
-                shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.22))"
-                drift={{
-                  x: [0, -32, 16, 36, -12, 0],
-                  y: [0, -22, -32, 14, 24, 0],
-                  rotate: [14, 26, 8, -4, 18, 14],
-                  duration: 11.2,
-                  delay: 0.8,
-                }}
-                cursorFactorX={0.74}
-                cursorFactorY={0.70}
-                cursorRotateFactor={0.1}
-                smoothX={smoothX}
-                smoothY={smoothY}
-              />
-
-              <CloudDriftProp
-                src={isKaradutDrop ? "/cutouts/prop-karadut-single.webp" : "/cutouts/prop-dut-single.webp"}
-                className="hidden md:block absolute bottom-[12%] left-[6%] lg:left-[10%] w-12 md:w-14 aspect-[3/5] z-20"
-                sizes="72px"
+                className="hidden md:block absolute bottom-[12%] left-[8%] w-11 xl:w-13 aspect-[2/3] z-20"
+                sizes="64px"
                 shadow="drop-shadow(0 14px 20px rgba(0,0,0,0.20))"
                 drift={{
-                  x: [0, 28, 42, -16, -26, 0],
-                  y: [0, -18, 22, 26, -10, 0],
-                  rotate: [-16, -4, -22, 8, -12, -16],
+                  x: [0, 24, 34, -14, -22, 0],
+                  y: [0, -16, 18, 22, -10, 0],
+                  rotate: [-16, -6, -22, 6, -12, -16],
                   duration: 10.2,
                   delay: 1.1,
                 }}
-                cursorFactorX={-0.66}
-                cursorFactorY={-0.58}
+                cursorFactorX={-0.62}
+                cursorFactorY={-0.54}
                 cursorRotateFactor={-0.08}
                 smoothX={smoothX}
                 smoothY={smoothY}
@@ -1007,75 +1005,75 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             <>
               <CloudDriftProp
                 src="/cutouts/prop-kome-coin.webp"
-                className="absolute top-[2%] left-[2%] sm:top-[2%] sm:left-[7%] xl:left-[5%] w-16 sm:w-24 md:w-28 aspect-square z-30"
-                sizes="140px"
+                className="absolute top-[4%] left-[4%] sm:left-[7%] w-16 sm:w-22 xl:w-24 aspect-square z-30"
+                sizes="120px"
                 shadow="drop-shadow(0 20px 26px rgba(0,0,0,0.26))"
                 drift={{
-                  x: [0, 38, 18, -32, -12, 0],
-                  y: [0, -24, 18, 24, -14, 0],
+                  x: [0, 32, 16, -26, -10, 0],
+                  y: [0, -20, 16, 20, -12, 0],
                   rotate: [-16, 4, -8, 14, -22, -16],
                   duration: 9.8,
                 }}
-                cursorFactorX={0.78}
-                cursorFactorY={0.62}
-                cursorRotateFactor={0.12}
-                smoothX={smoothX}
-                smoothY={smoothY}
-              />
-
-              <CloudDriftProp
-                src="/cutouts/prop-kome-slices.webp"
-                className="absolute top-[2%] right-[2%] sm:top-[4%] sm:right-[5%] xl:right-[3%] w-24 sm:w-32 md:w-44 aspect-[16/10] z-30"
-                sizes="200px"
-                shadow="drop-shadow(0 22px 28px rgba(0,0,0,0.24))"
-                drift={{
-                  x: [0, -34, -16, 30, 12, 0],
-                  y: [0, 22, -20, -14, 24, 0],
-                  rotate: [8, 20, 4, -10, 14, 8],
-                  duration: 11.4,
-                  delay: 0.4,
-                }}
-                cursorFactorX={-0.72}
-                cursorFactorY={0.68}
-                cursorRotateFactor={-0.1}
-                smoothX={smoothX}
-                smoothY={smoothY}
-              />
-
-              <CloudDriftProp
-                src="/cutouts/prop-kome-coin.webp"
-                className="absolute bottom-[2%] right-[4%] md:bottom-[6%] md:right-[10%] xl:right-[8%] w-14 sm:w-20 md:w-24 aspect-square z-30"
-                sizes="120px"
-                shadow="drop-shadow(0 16px 22px rgba(0,0,0,0.26))"
-                drift={{
-                  x: [0, -28, 22, 34, -14, 0],
-                  y: [0, -26, -12, 18, 24, 0],
-                  rotate: [22, 38, 12, -4, 28, 22],
-                  duration: 10.6,
-                  delay: 0.7,
-                }}
-                cursorFactorX={0.68}
-                cursorFactorY={-0.64}
+                cursorFactorX={0.72}
+                cursorFactorY={0.58}
                 cursorRotateFactor={0.11}
                 smoothX={smoothX}
                 smoothY={smoothY}
               />
 
               <CloudDriftProp
-                src="/cutouts/prop-walnuts.webp"
-                className="absolute bottom-[4%] left-[4%] lg:bottom-[8%] lg:left-[10%] w-14 sm:w-20 md:w-28 aspect-[4/3] z-20"
-                sizes="140px"
+                src="/cutouts/prop-kome-slices.webp"
+                className="absolute top-[4%] right-[4%] sm:right-[6%] w-24 sm:w-32 xl:w-36 aspect-[16/10] z-30"
+                sizes="160px"
+                shadow="drop-shadow(0 22px 28px rgba(0,0,0,0.24))"
+                drift={{
+                  x: [0, -28, -14, 24, 10, 0],
+                  y: [0, 18, -16, -12, 20, 0],
+                  rotate: [8, 20, 4, -10, 14, 8],
+                  duration: 11.4,
+                  delay: 0.4,
+                }}
+                cursorFactorX={-0.66}
+                cursorFactorY={0.62}
+                cursorRotateFactor={-0.09}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+
+              <CloudDriftProp
+                src="/cutouts/prop-kome-coin.webp"
+                className="absolute bottom-[4%] right-[6%] xl:right-[8%] w-14 sm:w-20 aspect-square z-30"
+                sizes="100px"
+                shadow="drop-shadow(0 16px 22px rgba(0,0,0,0.26))"
+                drift={{
+                  x: [0, -24, 18, 28, -12, 0],
+                  y: [0, -22, -10, 16, 20, 0],
+                  rotate: [22, 38, 12, -4, 28, 22],
+                  duration: 10.6,
+                  delay: 0.7,
+                }}
+                cursorFactorX={0.64}
+                cursorFactorY={-0.58}
+                cursorRotateFactor={0.1}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+
+              <CloudDriftProp
+                src="/cutouts/prop-dut-single.webp"
+                className="hidden md:block absolute bottom-[8%] left-[8%] w-11 xl:w-14 aspect-[2/3] z-20"
+                sizes="64px"
                 shadow="drop-shadow(0 16px 22px rgba(0,0,0,0.22))"
                 drift={{
-                  x: [0, 32, -16, -28, 18, 0],
-                  y: [0, 20, 30, -16, -22, 0],
+                  x: [0, 26, -14, -24, 14, 0],
+                  y: [0, 16, 24, -14, -18, 0],
                   rotate: [-14, -2, 12, -8, -20, -14],
                   duration: 12.0,
                   delay: 1.0,
                 }}
-                cursorFactorX={-0.62}
-                cursorFactorY={-0.58}
-                cursorRotateFactor={-0.09}
+                cursorFactorX={-0.58}
+                cursorFactorY={-0.54}
+                cursorRotateFactor={-0.08}
                 smoothX={smoothX}
                 smoothY={smoothY}
               />
@@ -1086,35 +1084,35 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             <>
               <CloudDriftProp
                 src="/cutouts/prop-mulberries.webp"
-                className="hidden sm:block absolute top-[6%] left-[8%] w-20 sm:w-28 md:w-32 aspect-[4/3] z-20"
-                sizes="150px"
+                className="hidden sm:block absolute top-[6%] left-[8%] w-20 sm:w-26 xl:w-28 aspect-square z-20"
+                sizes="140px"
                 shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.35))"
                 drift={{
-                  x: [0, 36, 14, -30, -16, 0],
-                  y: [0, -24, 18, 22, -18, 0],
+                  x: [0, 30, 12, -24, -14, 0],
+                  y: [0, -20, 16, 18, -14, 0],
                   rotate: [-10, 4, 12, -6, -16, -10],
                   duration: 10.8,
                 }}
-                cursorFactorX={0.72}
-                cursorFactorY={0.62}
+                cursorFactorX={0.68}
+                cursorFactorY={0.58}
                 cursorRotateFactor={0.09}
                 smoothX={smoothX}
                 smoothY={smoothY}
               />
               <CloudDriftProp
-                src="/cutouts/prop-walnuts.webp"
-                className="hidden sm:block absolute bottom-[8%] right-[8%] w-20 sm:w-26 md:w-30 aspect-[4/3] z-20"
-                sizes="140px"
+                src="/cutouts/prop-dut-single.webp"
+                className="hidden sm:block absolute bottom-[8%] right-[8%] w-14 xl:w-16 aspect-[2/3] z-20"
+                sizes="80px"
                 shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.38))"
                 drift={{
-                  x: [0, -34, -12, 28, 16, 0],
-                  y: [0, 22, -20, -16, 24, 0],
+                  x: [0, -28, -10, 24, 14, 0],
+                  y: [0, 18, -16, -14, 20, 0],
                   rotate: [14, 24, 6, -8, 18, 14],
                   duration: 11.5,
                   delay: 0.6,
                 }}
-                cursorFactorX={-0.68}
-                cursorFactorY={-0.6}
+                cursorFactorX={-0.64}
+                cursorFactorY={-0.56}
                 cursorRotateFactor={-0.09}
                 smoothX={smoothX}
                 smoothY={smoothY}
@@ -1122,22 +1120,22 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </>
           )}
 
-          {/* Enlarged HD Floating Hero Cutout (Enters after Wordmark beat so background title reads cleanly) */}
-          <div className="relative z-20 translate-y-3 sm:translate-y-5 xl:translate-y-7 flex items-center justify-center pointer-events-none">
+          {/* HD Floating Hero Cutout */}
+          <div className="relative z-20 translate-y-2 xl:translate-y-4 flex items-center justify-center pointer-events-none">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`cutout-${current.key}`}
-                initial={{ opacity: 0, y: 40, scale: 0.88 }}
+                initial={{ opacity: 0, y: 34, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -22, scale: 0.93 }}
-                transition={{ duration: 0.72, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -20, scale: 0.94 }}
+                transition={{ duration: 0.65, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={`relative ${current.cutoutAspectClass}`}
               >
                 <motion.div
-                  animate={{ y: [0, -9, 0] }}
+                  animate={{ y: [0, -8, 0] }}
                   transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
                   className="relative w-full h-full"
-                  style={{ filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.32))" }}
+                  style={{ filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.30))" }}
                 >
                   <Image
                     src={current.cutoutSrc}
@@ -1145,11 +1143,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                     fill
                     priority
                     quality={95}
-                    sizes="(max-width: 768px) 340px, 760px"
+                    sizes="(max-width: 768px) 340px, 640px"
                     className="object-contain"
                   />
                   {(isPekmezDrop || isKaradutDrop) && (
-                    <JarDropAndSplash variant={isKaradutDrop ? "karadut" : "gun-pekmezi"} />
+                    <JarBerryDrops variant={isKaradutDrop ? "karadut" : "gun-pekmezi"} />
                   )}
                 </motion.div>
               </motion.div>
@@ -1157,323 +1155,190 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           </div>
         </div>
 
-        {/* RIGHT RAIL: Zanaat & Hasat Günlüğü (Per-Scene Truth Funnel) */}
-        <div
-          className="hidden xl:block rounded-2xl p-5 border border-t-2 backdrop-blur-md shadow-[0_12px_32px_rgba(20,16,12,0.06)]"
-          style={{
-            backgroundColor: current.glassBg,
-            borderColor: current.glassBorder,
-            borderTopColor: current.floodHex,
-          }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-sans font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1.5" style={{ color: current.inkHex }}>
-              <Sun className="w-3.5 h-3.5" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
-              ZANAAT GÜNLÜĞÜ
-            </span>
-            <span className="text-[11px] font-sans font-bold tabular-nums" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}>
-              0{harvestStageIdx + 1} / 03
-            </span>
-          </div>
-
-          {/* Authentic Scene Ingredient / Production Photo (Talled crop for natural framing + crisp legibility) */}
-          <div className="relative h-28 w-full rounded-xl overflow-hidden mb-3.5 border group" style={{ borderColor: current.glassBorder }}>
-            <Image
-              src={current.storyImgSrc}
-              alt={current.storyImgCaption}
-              fill
-              quality={90}
-              sizes="296px"
-              className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-            <span className="absolute left-3 bottom-2.5 right-3 text-[11px] font-sans font-semibold tracking-wide text-white flex items-center gap-1.5 truncate">
-              <Sparkles className="w-3 h-3 shrink-0 text-amber-300" aria-hidden="true" />
-              <span className="truncate">{current.storyImgCaption}</span>
-            </span>
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${current.key}-stage-${activeStage.id}`}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
-              className="min-h-[82px]"
-            >
-              <p className="font-display font-semibold text-base leading-snug" style={{ color: current.inkHex }}>
-                {activeStage.title}
-              </p>
-              <p className="font-sans text-[13px] leading-relaxed mt-1.5" style={{ color: current.mutedHex }}>
-                {activeStage.detail}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="grid grid-cols-3 gap-1.5 mt-3.5">
-            {sceneStages.map((st, idx) => {
-              const act = idx === harvestStageIdx;
-              return (
-                <button
-                  key={`${current.key}-${st.id}`}
-                  type="button"
-                  onClick={() => setHarvestStageIdx(idx)}
-                  className="px-2 py-1.5 rounded-lg text-[11px] font-sans font-semibold border transition-all cursor-pointer truncate"
-                  style={
-                    act
-                      ? { backgroundColor: current.ctaBgHex, color: current.ctaTextHex, borderColor: current.ctaBgHex }
-                      : {
-                          backgroundColor: "transparent",
-                          color: current.inkHex,
-                          borderColor: current.isDark ? "rgba(244,239,226,0.22)" : "rgba(33,25,18,0.18)",
-                        }
-                  }
-                >
-                  {st.shortTab}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Asymmetrical Editorial Funnel Card (Brand Book Chapter 17 & 21 Compliant) */}
-      <div className="relative z-30 w-full max-w-[1400px] mx-auto px-4 sm:px-5 md:px-10 xl:px-12 pb-28 sm:pb-6 lg:pb-4 xl:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 xl:gap-5 items-end">
-        <div
-          className="order-2 lg:order-1 lg:col-span-6 xl:col-span-6 rounded-2xl p-4 sm:p-6 border border-t-2 backdrop-blur-md space-y-2.5 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
-          style={{
-            backgroundColor: current.glassBg,
-            borderColor: current.glassBorder,
-            borderTopColor: current.floodHex,
-          }}
-        >
-          <p
-            className="font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
-            style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
-          >
-            {current.eyebrow}
-          </p>
-
-          <h1
-            className="font-display font-bold tracking-[-0.015em] leading-[1.06]"
-            style={{ fontSize: "clamp(1.65rem, 3vw, 2.55rem)", color: current.inkHex }}
-          >
-            {current.titleTop} {current.titleBottom}
-          </h1>
-
-          <p
-            className="font-display italic text-[15px] sm:text-[17px] font-medium leading-snug border-l-2 pl-3"
-            style={{ color: current.inkHex, borderColor: current.isDark ? "#C58B32" : current.floodHex }}
-          >
-            “{current.italicTagline}”
-          </p>
-
-          <p
-            className="font-sans text-[13px] sm:text-[14px] leading-[1.6] max-w-[62ch]"
-            style={{ color: current.mutedHex }}
-          >
-            {current.desc}
-          </p>
-
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {current.chips.map((chip) => (
-              <span
-                key={chip}
-                className="px-3 py-1 rounded-full text-[11px] font-sans font-semibold border"
-                style={{
-                  backgroundColor: current.isDark ? "rgba(255,255,255,0.05)" : "rgba(33,25,18,0.03)",
-                  borderColor: current.isDark ? "rgba(244,239,226,0.28)" : "rgba(33,25,18,0.18)",
-                  color: current.inkHex,
-                }}
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {current.product ? (
-              <button
-                type="button"
-                onClick={() => onQuickAdd(current.product)}
-                className="inline-flex items-center gap-2.5 min-h-[42px] px-5 py-2.5 rounded-xl font-sans text-[13px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
-                style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
-              >
-                <span>Sepete Ekle</span>
-                <span className="opacity-45" aria-hidden="true">·</span>
-                <span className="tabular-nums font-bold">{formatPriceLabel(current.product.price)}</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            ) : (
-              <Link
-                href={current.href}
-                className="inline-flex items-center gap-2.5 min-h-[42px] px-5 py-2.5 rounded-xl font-sans text-[13px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
-                style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
-              >
-                <span>Koleksiyonu Gör</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
-            )}
-
-            <Link
-              href={current.href}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2.5 rounded-xl font-sans text-[13px] font-semibold border transition-colors hover:opacity-80 cursor-pointer"
-              style={{
-                borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.24)",
-                color: current.inkHex,
-              }}
-            >
-              Ürünü İncele
-            </Link>
-          </div>
-
-          <p className="font-sans text-[12px] font-medium pt-0.5 flex items-center gap-1.5" style={{ color: current.mutedHex }}>
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
-            <span>15:00&apos;e kadar aynı gün özenli kargo · 5.000 ₺ üzeri ücretsiz gönderim</span>
-          </p>
-
-          {/* Compact Mobile / Laptop Specs & Story Preview Strip (Visible on < xl) */}
+        {/* RIGHT COLUMN (xl:col-span-3): Zanaat Günlüğü + Scene Navigator */}
+        <div className="order-3 xl:col-span-3 flex flex-col gap-3">
+          {/* Zanaat & Hasat Günlüğü Card */}
           <div
-            className="xl:hidden mt-2 pt-2.5 border-t flex items-center gap-3"
-            style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.10)" }}
+            className="hidden xl:block rounded-2xl p-4 border border-t-2 backdrop-blur-md shadow-[0_12px_32px_rgba(20,16,12,0.06)]"
+            style={{
+              backgroundColor: current.glassBg,
+              borderColor: current.glassBorder,
+              borderTopColor: current.floodHex,
+            }}
           >
-            <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border" style={{ borderColor: current.glassBorder }}>
-              <Image src={current.storyImgSrc} alt={current.storyImgCaption} fill sizes="48px" className="object-cover" />
-            </div>
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <p className="text-[11px] font-sans font-bold truncate" style={{ color: current.inkHex }}>
-                {current.specs.slice(0, 2).map((s) => s.value).join(" · ")}
-              </p>
-              <p className="text-[11px] font-sans truncate" style={{ color: current.mutedHex }}>
-                {current.storyImgCaption} · {activeStage.title}
-              </p>
-            </div>
-          </div>
-
-          {/* Compact Harvest Switcher for Laptops < xl & Mobile (36px touch target) */}
-          <div className="xl:hidden pt-1 flex flex-wrap items-center gap-1.5">
-            {sceneStages.map((st, idx) => {
-              const act = idx === harvestStageIdx;
-              return (
-                <button
-                  key={`${current.key}-mob-${st.id}`}
-                  type="button"
-                  onClick={() => setHarvestStageIdx(idx)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-sans font-semibold border transition-colors cursor-pointer"
-                  style={
-                    act
-                      ? { backgroundColor: current.ctaBgHex, color: current.ctaTextHex, borderColor: current.ctaBgHex }
-                      : {
-                          backgroundColor: "transparent",
-                          color: current.inkHex,
-                          borderColor: current.isDark ? "rgba(244,239,226,0.28)" : "rgba(33,25,18,0.22)",
-                        }
-                  }
-                >
-                  {st.code}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Bottom-Right Controls + Auto-Play Switcher with Right Clearance for SupportWidget */}
-        <div className="order-1 lg:order-2 lg:col-span-6 xl:col-span-6 flex flex-col items-start lg:items-end justify-end gap-2 sm:gap-3 xl:gap-3.5 lg:pr-24">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => cycle(-1)}
-                aria-label="Önceki ürün sahnesi"
-                className="w-10 h-10 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
-                style={{
-                  borderColor: current.isDark ? "rgba(244,239,226,0.38)" : "rgba(33,25,18,0.30)",
-                  color: current.inkHex,
-                }}
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => cycle(1)}
-                aria-label="Sonraki ürün sahnesi"
-                className="w-10 h-10 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
-                style={{
-                  borderColor: current.isDark ? "rgba(244,239,226,0.38)" : "rgba(33,25,18,0.30)",
-                  color: current.inkHex,
-                }}
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPaused((p) => !p)}
-                aria-label={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
-                title={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
-                className="w-10 h-10 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
-                style={{
-                  borderColor: current.isDark ? "rgba(244,239,226,0.38)" : "rgba(33,25,18,0.30)",
-                  color: current.inkHex,
-                }}
-              >
-                {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-
-            <div className="font-sans font-semibold tabular-nums leading-none tracking-tight flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-5xl xl:text-6xl" style={{ color: current.inkHex }}>
-                {current.num}
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1.5" style={{ color: current.inkHex }}>
+                <Sun className="w-3.5 h-3.5" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
+                ZANAAT GÜNLÜĞÜ
               </span>
-              <span className="text-xs font-mono" style={{ color: current.mutedHex }}>
-                / 0{sceneCount}
+              <span className="text-[10.5px] font-sans font-bold tabular-nums" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}>
+                0{harvestStageIdx + 1} / 03
               </span>
             </div>
+
+            <div className="relative h-24 w-full rounded-xl overflow-hidden mb-3 border group" style={{ borderColor: current.glassBorder }}>
+              <Image
+                src={current.storyImgSrc}
+                alt={current.storyImgCaption}
+                fill
+                quality={90}
+                sizes="296px"
+                className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+              <span className="absolute left-3 bottom-2 right-3 text-[10.5px] font-sans font-semibold tracking-wide text-white flex items-center gap-1.5 truncate">
+                <Sparkles className="w-3 h-3 shrink-0 text-amber-300" aria-hidden="true" />
+                <span className="truncate">{current.storyImgCaption}</span>
+              </span>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${current.key}-stage-${activeStage.id}`}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="min-h-[72px]"
+              >
+                <p className="font-display font-semibold text-[15px] leading-snug" style={{ color: current.inkHex }}>
+                  {activeStage.title}
+                </p>
+                <p className="font-sans text-[12px] leading-relaxed mt-1" style={{ color: current.mutedHex }}>
+                  {activeStage.detail}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="grid grid-cols-3 gap-1.5 mt-3">
+              {sceneStages.map((st, idx) => {
+                const act = idx === harvestStageIdx;
+                return (
+                  <button
+                    key={`${current.key}-${st.id}`}
+                    type="button"
+                    onClick={() => setHarvestStageIdx(idx)}
+                    className="px-2 py-1.5 rounded-lg text-[10.5px] font-sans font-semibold border transition-all cursor-pointer truncate"
+                    style={
+                      act
+                        ? { backgroundColor: current.ctaBgHex, color: current.ctaTextHex, borderColor: current.ctaBgHex }
+                        : {
+                            backgroundColor: "transparent",
+                            color: current.inkHex,
+                            borderColor: current.isDark ? "rgba(244,239,226,0.22)" : "rgba(33,25,18,0.18)",
+                          }
+                    }
+                  >
+                    {st.shortTab}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {enrichedScenes.map((s, idx) => {
-              const isAct = idx === activeIdx;
-              return (
+          {/* Slide Navigator + Auto-Play Switcher */}
+          <div
+            className="rounded-2xl p-3.5 sm:p-4 border backdrop-blur-md shadow-[0_10px_28px_rgba(20,16,12,0.06)] flex flex-col gap-3"
+            style={{
+              backgroundColor: current.glassBg,
+              borderColor: current.glassBorder,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
-                  key={s.key}
                   type="button"
-                  onClick={() => {
-                    setActiveIdx(idx);
-                    setHarvestStageIdx(0);
+                  onClick={() => cycle(-1)}
+                  aria-label="Önceki ürün sahnesi"
+                  className="w-9 h-9 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                  style={{
+                    borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.26)",
+                    color: current.inkHex,
                   }}
-                  className="relative overflow-hidden min-h-[36px] px-3 sm:px-3.5 py-2 rounded-full text-[11px] font-mono tracking-[0.08em] sm:tracking-[0.1em] uppercase transition-all cursor-pointer border"
-                  style={
-                    isAct
-                      ? {
-                          backgroundColor: current.ctaBgHex,
-                          color: current.ctaTextHex,
-                          borderColor: current.ctaBgHex,
-                        }
-                      : {
-                          backgroundColor: current.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.45)",
-                          color: current.inkHex,
-                          borderColor: current.isDark ? "rgba(244,239,226,0.28)" : "rgba(33,25,18,0.24)",
-                        }
-                  }
                 >
-                  <span className="relative z-10">
-                    {s.num} · {s.wordmark}
-                  </span>
-                  {isAct && !isPaused && (
-                    <motion.span
-                      key={`progress-${current.key}-${activeIdx}`}
-                      aria-hidden="true"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: AUTOPLAY_INTERVAL_MS / 1000, ease: "linear" }}
-                      className="absolute bottom-0 left-0 right-0 h-[2px] origin-left opacity-70"
-                      style={{ backgroundColor: current.isDark ? "#C58B32" : "#FAF5EB" }}
-                    />
-                  )}
+                  <ArrowLeft className="w-3.5 h-3.5" />
                 </button>
-              );
-            })}
+                <button
+                  type="button"
+                  onClick={() => cycle(1)}
+                  aria-label="Sonraki ürün sahnesi"
+                  className="w-9 h-9 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                  style={{
+                    borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.26)",
+                    color: current.inkHex,
+                  }}
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((p) => !p)}
+                  aria-label={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
+                  title={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
+                  className="w-9 h-9 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                  style={{
+                    borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.26)",
+                    color: current.inkHex,
+                  }}
+                >
+                  {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+
+              <div className="font-sans font-semibold tabular-nums leading-none tracking-tight flex items-baseline gap-1">
+                <span className="text-2xl sm:text-3xl" style={{ color: current.inkHex }}>
+                  {current.num}
+                </span>
+                <span className="text-[11px] font-mono" style={{ color: current.mutedHex }}>
+                  / 0{sceneCount}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              {enrichedScenes.map((s, idx) => {
+                const isAct = idx === activeIdx;
+                return (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => {
+                      setActiveIdx(idx);
+                      setHarvestStageIdx(0);
+                    }}
+                    className="relative overflow-hidden min-h-[34px] px-2.5 py-1.5 rounded-xl text-[10.5px] font-mono tracking-[0.06em] uppercase transition-all cursor-pointer border text-center truncate"
+                    style={
+                      isAct
+                        ? {
+                            backgroundColor: current.ctaBgHex,
+                            color: current.ctaTextHex,
+                            borderColor: current.ctaBgHex,
+                          }
+                        : {
+                            backgroundColor: current.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.55)",
+                            color: current.inkHex,
+                            borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.18)",
+                          }
+                    }
+                  >
+                    <span className="relative z-10">
+                      {s.num} · {s.wordmark}
+                    </span>
+                    {isAct && !isPaused && (
+                      <motion.span
+                        key={`progress-${current.key}-${activeIdx}`}
+                        aria-hidden="true"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: AUTOPLAY_INTERVAL_MS / 1000, ease: "linear" }}
+                        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left opacity-70"
+                        style={{ backgroundColor: current.isDark ? "#C58B32" : "#FAF5EB" }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

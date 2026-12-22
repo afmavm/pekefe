@@ -1,23 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/authOptions";
-import { isAdminRole } from "@/lib/auth-helpers";
+import { requireAdmin } from "@/lib/auth-helpers";
 import { prisma, withTimeout } from "@/lib/prisma";
 import { readLocalOrders, updateLocalOrderStatus } from "@/lib/jsonOrderDb";
 import { emailNotificationService } from "@/lib/email-notification-service";
+import { recordOrderAuditLog } from "@/modules/orders/server/orderAudit";
+import { getNesSettings, isNesConfigured } from "@/lib/nes/nesConfig";
+import { issueLegalInvoiceForOrder } from "@/lib/nes/nesService";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const isDev = process.env.NODE_ENV === "development";
-    const role = (session?.user as any)?.role || "";
-    const authorized = isDev || (session?.user && isAdminRole(role));
-
-    if (!authorized) {
-      return NextResponse.json({ success: false, error: "Yetkisiz erişim." }, { status: 401 });
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) {
+      return auth.response;
     }
+    const session = auth.session;
 
     const body = await request.json();
     const {
@@ -172,11 +170,35 @@ export async function POST(request: NextRequest) {
         .catch(() => {});
     }
 
+    await recordOrderAuditLog({
+      orderId: updatedOrder?.id || rawId,
+      action: "PAYMENT_CONFIRMED",
+      newData: {
+        status: nextStatus,
+        bankId: bankId || null,
+        collectionRecorded,
+      },
+      userId: session?.user?.id || null,
+      actorName: operatorName,
+      actorEmail: session?.user?.email || null,
+      note: note || `Havale / ödeme tahsilatı onaylandı (${nextStatus}).`,
+    });
+
+    // Yasal Otomatik Fatura: NES aktif ve otomatik kesim açıksa havale onayıyla e-Fatura/e-Arşiv düzenle
+    let autoInvoice: any = null;
+    if (isNesConfigured() && getNesSettings().autoIssueOnPaid) {
+      autoInvoice = await issueLegalInvoiceForOrder({
+        orderId: updatedOrder?.id || rawId,
+        source: "HAVALE_PAYMENT_CONFIRMED",
+      }).catch((e) => ({ success: false, error: e?.message }));
+    }
+
     return NextResponse.json({
       success: true,
       status: nextStatus,
       collectionRecorded,
       order: updatedOrder || localUpdated,
+      autoInvoice,
     });
   } catch (error: any) {
     console.error("[API CONFIRM PAYMENT ERROR]:", error);

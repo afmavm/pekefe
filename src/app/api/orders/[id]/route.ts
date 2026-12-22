@@ -238,13 +238,41 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
         if (!existingInvoice && order.currentAccountId) {
           const orderTotal   = Number(order.total);
-          const kdvOrani     = 0.20; // Varsayılan %20 KDV
-          const netTutar     = orderTotal / (1 + kdvOrani);
-          const kdvTutar     = orderTotal - netTutar;
+          const shippingGross = Math.max(0, Number(order.shippingFee || 0));
+          const foodGross    = Math.max(0, orderTotal - shippingGross);
+          const foodNet      = foodGross / 1.01;
+          const foodTax      = foodGross - foodNet;
+          const shipNet      = shippingGross / 1.20;
+          const shipTax      = shippingGross - shipNet;
+          const totalTax     = Number((foodTax + shipTax).toFixed(2));
 
-          // Vade tarihi: sipariş tarihinden 30 gün
           const dueDate = new Date(order.date);
           dueDate.setDate(dueDate.getDate() + 30);
+
+          const invoiceLines: Array<{
+            name: string;
+            quantity: number;
+            unitPrice: number;
+            vatRate: number;
+            totalAmount: number;
+          }> = [
+            {
+              name: cleanSummary || "Gıda Sipariş Kalemi",
+              quantity: 1,
+              unitPrice: Number(foodNet.toFixed(2)),
+              vatRate: 1,
+              totalAmount: Number(foodGross.toFixed(2)),
+            },
+          ];
+          if (shippingGross > 0) {
+            invoiceLines.push({
+              name: "Kargo / Sevkiyat Bedeli",
+              quantity: 1,
+              unitPrice: Number(shipNet.toFixed(2)),
+              vatRate: 20,
+              totalAmount: Number(shippingGross.toFixed(2)),
+            });
+          }
 
           const newInv = await tx.invoice.create({
             data: {
@@ -253,25 +281,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
               date:             new Date(),
               dueDate:          dueDate,
               totalAmount:      orderTotal,
-              taxAmount:        Number(kdvTutar.toFixed(2)),
+              taxAmount:        totalTax,
               status:           "KESILDI",
-              type:             order.type === "B2B" ? "SATIS" : "SATIS",
+              type:             order.type === "B2B" ? "e-Fatura" : "e-Arşiv",
               notes:            `Sipariş #${dbOrderId} için otomatik oluşturuldu.`,
-              items:            [{
-                name:        cleanSummary || "Sipariş Kalemi",
-                quantity:    1,
-                unitPrice:   Number(netTutar.toFixed(2)),
-                vatRate:     20,
-                totalAmount: orderTotal,
-              }],
+              items:            invoiceLines,
               invoiceItems: {
-                create: [{
-                  name:        cleanSummary || "Sipariş Kalemi",
-                  quantity:    1,
-                  unitPrice:   Number(netTutar.toFixed(2)),
-                  vatRate:     20,
-                  totalAmount: orderTotal,
-                }]
+                create: invoiceLines
               }
             }
           });

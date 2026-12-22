@@ -6,35 +6,87 @@ import { authOptions } from "@/lib/authOptions";
 import { isAdminRole } from "@/lib/auth-helpers";
 import { emailNotificationService } from "@/lib/email-notification-service";
 import { buildCarrierTrackingUrl } from "@/lib/cargo-tracking-url";
-import { readLocalOrders, saveLocalOrder, updateLocalOrderStatus } from "@/lib/jsonOrderDb";
+import { readLocalOrders, updateLocalOrderStatus } from "@/lib/jsonOrderDb";
+import { cancelOrderWithSideEffects } from "@/lib/orderCancellation";
+import { recordOrderAuditLog } from "./orderAudit";
+import { calculateMixedTaxBreakdown } from "../utils/orderHelpers";
+import { getNesSettings, isNesConfigured } from "@/lib/nes/nesConfig";
+import { issueLegalInvoiceForOrder } from "@/lib/nes/nesService";
 
-/**
- * Asserts that the current session belongs to a verified ADMIN or DEALER profile.
- * Limiting action entry points strictly for role-based security.
- */
-async function assertAuth() {
+async function assertAdminAuth() {
   const session = await getServerSession(authOptions);
   if (!session || !session.user) {
     throw new Error("Oturum açılmamış. Lütfen giriş yapınız.");
   }
-  
-  const role = (session.user as any).role || "USER";
-  if (!isAdminRole(role) && role !== "DEALER") {
-    throw new Error("Yetkisiz işlem. Bu alan sadece yetkili bayilere veya yöneticilere açıktır.");
+
+  const role = String((session.user as any).role || "USER");
+  if (!isAdminRole(role)) {
+    throw new Error("Yetkisiz işlem. Bu alan sadece yönetici (ADMIN) kullanıcılarına açıktır.");
   }
-  
+
   return session;
+}
+
+function getActorMeta(session: any) {
+  return {
+    userId: (session?.user as any)?.id || null,
+    actorName: session?.user?.name || session?.user?.email || "Yönetici",
+    actorEmail: session?.user?.email || null,
+  };
+}
+
+function stripVariantBracket(name: string): string {
+  return String(name || "").replace(/\s*\[[^\]]+\]\s*$/, "").trim();
+}
+
+function normalizeProductNameKey(name: string): string {
+  return stripVariantBracket(name)
+    .toLocaleLowerCase("tr-TR")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isProductNameMatch(a?: string | null, b?: string | null): boolean {
+  const na = normalizeProductNameKey(String(a || ""));
+  const nb = normalizeProductNameKey(String(b || ""));
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  // Kısa ortak alt-dize çakışmalarını önlemek için kelime bazlı tam kapsama veya sku/parantezli ad eşleşmesi
+  const ta = new Set(na.split(/[\s\-(),/]+/).filter((w) => w.length >= 2));
+  const tb = new Set(nb.split(/[\s\-(),/]+/).filter((w) => w.length >= 2));
+  if (ta.size === 0 || tb.size === 0) return false;
+  const shorter = ta.size <= tb.size ? ta : tb;
+  const longer = ta.size <= tb.size ? tb : ta;
+  let hits = 0;
+  shorter.forEach((w) => {
+    if (longer.has(w)) hits++;
+  });
+  return hits === shorter.size && shorter.size >= Math.max(2, Math.ceil(longer.size * 0.75));
 }
 
 /**
  * Updates a single order's status securely on the database.
  */
-export async function updateOrderStatusAction(orderId: string, status: string) {
+export async function updateOrderStatusAction(orderId: string, status: string, note?: string) {
   try {
-    await assertAuth();
+    const session = await assertAdminAuth();
+    const actor = getActorMeta(session);
+
+    if (/^(iptal|iade)/i.test(String(status || "").trim()) && !/kısmi\s*iade/i.test(String(status || ""))) {
+      return cancelOrderAction(orderId, note || `Durum değişikliği: ${status}`);
+    }
+
+    let previousStatus = "";
     let updated: any = null;
 
     try {
+      const prev = await withTimeout(
+        prisma.order.findUnique({ where: { id: orderId }, select: { status: true } }),
+        2000,
+        null
+      );
+      previousStatus = prev?.status || "";
+
       updated = await prisma.order.update({
         where: { id: orderId },
         data: { status },
@@ -43,6 +95,9 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
     } catch (dbErr) {
       console.warn("Prisma order update fallback to local disk DB:", dbErr);
     }
+
+    const localBefore = readLocalOrders().find((o) => o.id === orderId || o.orderNumber === orderId);
+    if (!previousStatus && localBefore?.status) previousStatus = localBefore.status;
 
     // Also update local JSON DB
     const localUpdated = updateLocalOrderStatus(orderId, { status });
@@ -58,6 +113,15 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
         }
       };
     }
+
+    await recordOrderAuditLog({
+      orderId,
+      action: "STATUS_CHANGED",
+      oldData: { status: previousStatus || "Bilinmiyor" },
+      newData: { status },
+      ...actor,
+      note: note || `Durum "${previousStatus || "-"}" → "${status}" olarak güncellendi.`,
+    });
 
     // Send Status Update Email to Customer
     const recipientEmail = updated?.currentAccount?.email || localUpdated?.email;
@@ -117,107 +181,59 @@ export async function updateOrderStatusAction(orderId: string, status: string) {
       }
     }
 
-    return { success: true, order: updated };
+    // Sipariş "Ödeme Onaylandı" / "Faturalandı" durumuna geçtiyse ve NES otomatik kesim aktifse yasal belge düzenle
+    if (
+      /ödeme\s*onayland|faturaland/i.test(String(status || "")) &&
+      isNesConfigured() &&
+      getNesSettings().autoIssueOnPaid
+    ) {
+      void issueLegalInvoiceForOrder({
+        orderId,
+        source: "STATUS_UPDATED_AUTO",
+      }).catch((e) => console.warn("[AUTO NES INVOICE ON STATUS WARN]:", e?.message || e));
+    }
+
+    return { success: true as const, order: updated, error: undefined };
   } catch (error: any) {
     console.error("Error in updateOrderStatusAction:", error);
-    return { success: false, error: error.message || "Sipariş durumu güncellenemedi." };
+    return { success: false as const, error: error.message || "Sipariş durumu güncellenemedi." };
   }
 }
 
 /**
- * Cancels a single order, releasing balance / logging transactions if applicable.
+ * Cancels a single order via unified side-effects engine (Stock + Ledger + Loyalty + Invoices + Audit + Notifications).
  */
 export async function cancelOrderAction(orderId: string, reason?: string) {
   try {
-    await assertAuth();
-    let updatedOrder: any = null;
+    const session = await assertAdminAuth();
+    const actor = getActorMeta(session);
 
-    try {
-      let existingOrder = await withTimeout(
-        prisma.order.findUnique({
-          where: { id: orderId },
-          include: { currentAccount: true }
-        }),
-        2000,
-        null
-      );
+    const cancelRes = await cancelOrderWithSideEffects({
+      rawId: orderId,
+      targetStatus: "İptal Edildi",
+      reason: reason || "",
+      userId: actor.userId,
+      userEmail: actor.actorEmail,
+    });
 
-      if (!existingOrder) {
-        const dashless = orderId.replace(/[^a-zA-Z0-9]/g, "");
-        if (dashless && dashless !== orderId) {
-          existingOrder = await withTimeout(
-            prisma.order.findUnique({
-              where: { id: dashless },
-              include: { currentAccount: true }
-            }),
-            2000,
-            null
-          );
-        }
-      }
+    await recordOrderAuditLog({
+      orderId: cancelRes.dbId || orderId,
+      action: "ORDER_CANCELLED",
+      newData: {
+        status: "İptal Edildi",
+        stockRestoredCount: cancelRes.stockRestoredCount,
+        ledgerReversed: cancelRes.ledgerReversed,
+        invoicesCancelled: cancelRes.invoicesCancelled,
+      },
+      ...actor,
+      note: reason || "Sipariş yönetici tarafından iptal edildi.",
+    });
 
-      if (existingOrder) {
-        const dbOrderId = existingOrder.id;
-        updatedOrder = await prisma.$transaction(async (tx) => {
-          const order = await tx.order.update({
-            where: { id: dbOrderId },
-            data: { status: "İptal Edildi" }
-          });
-
-          // If it wasn't already cancelled, reverse the balance and record transaction
-          if (existingOrder.status !== "İptal Edildi" && existingOrder.status !== "İptal") {
-            const reverseAmount = Number(existingOrder.total);
-
-            if (existingOrder.currentAccountId) {
-              await tx.transaction.create({
-                data: {
-                  currentAccountId: existingOrder.currentAccountId,
-                  type: "IPTAL",
-                  amount: -reverseAmount,
-                  description: `Sipariş İptali: #${dbOrderId}${reason ? ` (${reason})` : ""}`,
-                  paymentMethod: existingOrder.method || "Belirtilmedi",
-                  date: new Date(),
-                }
-              });
-
-              await tx.currentAccount.update({
-                where: { id: existingOrder.currentAccountId },
-                data: { balance: { decrement: reverseAmount } }
-              });
-            }
-          }
-
-          return order;
-        });
-      }
-    } catch (dbErr) {
-      console.warn("Prisma cancel order fallback to local disk DB:", dbErr);
-    }
-
-    // Always update local disk DB
-    const localUpdated = updateLocalOrderStatus(orderId, { status: "İptal Edildi" });
-
-    // Send cancellation email if customer email exists
-    const customerEmail = updatedOrder?.currentAccount?.email || localUpdated?.email;
-    if (customerEmail && customerEmail !== "guest@nexab2b.com") {
-      try {
-        const hostUrl = emailNotificationService.getSiteUrl();
-        await emailNotificationService.queueEmail(customerEmail, "order_cancelled", {
-          kullanici_adi: updatedOrder?.currentAccount?.name || localUpdated?.client || "Değerli Müşterimiz",
-          siparis_no: orderId,
-          iptal_nedeni: reason || "Sipariş iptal talebi doğrultusunda iptal edilmiştir.",
-          siparis_ozeti: String(updatedOrder?.summary || localUpdated?.summary || "PEKEFE Siparişi"),
-          siparis_tutari: Number(updatedOrder?.total || localUpdated?.amount || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }),
-          odeme_yontemi: updatedOrder?.method || localUpdated?.method || "Online Ödeme / Havale",
-          tarih: new Date().toLocaleDateString("tr-TR"),
-          detay_linki: `${hostUrl}/hesap`
-        });
-      } catch (mailErr) {
-        console.error("Order cancellation email failed:", mailErr);
-      }
-    }
-
-    return { success: true, order: updatedOrder || localUpdated };
+    return {
+      success: cancelRes.success,
+      cancellation: cancelRes,
+      error: cancelRes.error,
+    };
   } catch (error: any) {
     console.error("Error in cancelOrderAction:", error);
     return { success: false, error: error.message || "Sipariş iptal edilirken bir hata oluştu." };
@@ -229,8 +245,13 @@ export async function cancelOrderAction(orderId: string, reason?: string) {
  */
 export async function bulkUpdateOrderStatusAction(orderIds: string[], status: string) {
   try {
-    await assertAuth();
-    
+    const session = await assertAdminAuth();
+    const actor = getActorMeta(session);
+
+    if (/^(iptal|iade)/i.test(String(status || "").trim()) && !/kısmi\s*iade/i.test(String(status || ""))) {
+      return bulkCancelOrdersAction(orderIds, `Toplu işlem: ${status}`);
+    }
+
     try {
       await prisma.order.updateMany({
         where: {
@@ -242,10 +263,16 @@ export async function bulkUpdateOrderStatusAction(orderIds: string[], status: st
       console.warn("Prisma bulk update fallback to local disk DB:", dbErr);
     }
 
-    // Update all in local DB
-    orderIds.forEach(id => {
+    for (const id of orderIds) {
       updateLocalOrderStatus(id, { status });
-    });
+      await recordOrderAuditLog({
+        orderId: id,
+        action: "BULK_STATUS_CHANGED",
+        newData: { status },
+        ...actor,
+        note: `Toplu güncelleme ile durum "${status}" yapıldı.`,
+      });
+    }
 
     return { success: true };
   } catch (error: any) {
@@ -259,7 +286,7 @@ export async function bulkUpdateOrderStatusAction(orderIds: string[], status: st
  */
 export async function bulkCancelOrdersAction(orderIds: string[], reason?: string) {
   try {
-    await assertAuth();
+    await assertAdminAuth();
     for (const id of orderIds) {
       await cancelOrderAction(id, reason);
     }
@@ -276,7 +303,8 @@ export async function bulkCancelOrdersAction(orderIds: string[], reason?: string
  */
 export async function bulkGenerateInvoicesAction(orderIds: string[]) {
   try {
-    await assertAuth();
+    const session = await assertAdminAuth();
+    const actor = getActorMeta(session);
     
     let orders: any[] = [];
     try {
@@ -356,8 +384,9 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
         }));
 
         // Try creating in DB if available
+        let createdInvoiceId: string | undefined;
         try {
-          await prisma.invoice.create({
+          const createdInv = await prisma.invoice.create({
             data: {
               orderId: order.id,
               currentAccountId: order.currentAccountId,
@@ -373,17 +402,33 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
               }
             }
           });
+          createdInvoiceId = createdInv.id;
           
           await prisma.order.update({
             where: { id: order.id },
-            data: { status: "Hazırlanıyor" }
+            data: { status: "Faturalandı" }
           });
         } catch (dbCreateErr) {
           console.warn("[BULK INVOICE] DB invoice create skipped (offline/unreachable):", dbCreateErr);
         }
 
+        if (isNesConfigured()) {
+          void issueLegalInvoiceForOrder({
+            orderId: order.id,
+            invoiceId: createdInvoiceId,
+            source: "BULK_GENERATE_INVOICES",
+          }).catch((e) => console.warn("[BULK NES INVOICE WARN]:", e?.message || e));
+        }
+
         // Always update local disk DB
-        updateLocalOrderStatus(order.id, { status: "Hazırlanıyor" });
+        updateLocalOrderStatus(order.id, { status: "Faturalandı" });
+        await recordOrderAuditLog({
+          orderId: order.id,
+          action: "INVOICE_GENERATED",
+          newData: { docType, totalAmount, taxAmount },
+          ...actor,
+          note: `Toplu faturalandırma ile ${docType} kesildi (KDV: ₺${taxAmount.toFixed(2)}).`,
+        });
         
         successCount++;
       } catch (err: any) {
@@ -508,7 +553,7 @@ export async function parseOrderSummaryBackend(summaryText: string, orderTotal?:
  */
 export async function getFulfillmentDetailsAction(orderId: string) {
   try {
-    await assertAuth();
+    await assertAdminAuth();
 
     let order: any = null;
     try {
@@ -520,6 +565,7 @@ export async function getFulfillmentDetailsAction(orderId: string) {
               include: { lines: { include: { product: true } } }
             },
             invoices: {
+              where: { isDeleted: false },
               include: { invoiceItems: true }
             }
           }
@@ -531,21 +577,22 @@ export async function getFulfillmentDetailsAction(orderId: string) {
       console.warn("[FULFILLMENT WARNING] Prisma query timed out or failed:", e);
     }
 
-    if (!order) {
-      const localOrders = readLocalOrders();
-      const localMatch = localOrders.find((o: any) => o.id === orderId || o.orderNumber === orderId);
-      if (localMatch) {
-        order = {
-          id: localMatch.id,
-          status: localMatch.status || "Yeni",
-          date: new Date(localMatch.date || Date.now()),
-          total: { toNumber: () => Number(localMatch.amount || localMatch.total || 0) },
-          summary: localMatch.summary || "",
-          type: localMatch.type || "B2C",
-          despatchAdvices: [],
-          invoices: []
-        };
-      }
+    const localOrders = readLocalOrders();
+    const localMatch = localOrders.find((o: any) => o.id === orderId || o.orderNumber === orderId);
+
+    if (!order && localMatch) {
+      order = {
+        id: localMatch.id,
+        status: localMatch.status || "Yeni",
+        date: new Date(localMatch.date || Date.now()),
+        total: { toNumber: () => Number(localMatch.amount || localMatch.total || 0) },
+        shippingFee: { toNumber: () => Number(localMatch.shippingFee || 0) },
+        items: localMatch.items || [],
+        summary: localMatch.summary || "",
+        type: localMatch.type || "B2C",
+        despatchAdvices: [],
+        invoices: []
+      };
     }
 
     if (!order) {
@@ -553,14 +600,24 @@ export async function getFulfillmentDetailsAction(orderId: string) {
     }
 
     const totalNum = typeof order.total?.toNumber === "function" ? order.total.toNumber() : Number(order.total || 0);
-    const parsed = await parseOrderSummaryBackend(order.summary || "", totalNum);
+    const shippingNum = Math.max(
+      0,
+      typeof order.shippingFee?.toNumber === "function"
+        ? order.shippingFee.toNumber()
+        : Number(order.shippingFee ?? localMatch?.shippingFee ?? 0)
+    );
+    const rawItems = (Array.isArray((order as any).items) && (order as any).items.length > 0)
+      ? (order as any).items
+      : (localMatch?.items || []);
 
-    const items = parsed.map(item => {
+    const parsed = await parseOrderSummaryBackend(order.summary || localMatch?.summary || "", totalNum, rawItems, shippingNum);
+
+    const items = parsed.map((item, idx) => {
       let shippedQty = 0;
       (order.despatchAdvices || []).forEach((da: any) => {
         if (da.status !== "Cancelled") {
           (da.lines || []).forEach((l: any) => {
-            if (l.product?.name?.toLowerCase().includes(item.name.toLowerCase()) || item.name.toLowerCase().includes(l.product?.name?.toLowerCase())) {
+            if (isProductNameMatch(l.product?.name, item.name)) {
               shippedQty += l.quantity;
             }
           });
@@ -569,18 +626,21 @@ export async function getFulfillmentDetailsAction(orderId: string) {
 
       let invoicedQty = 0;
       (order.invoices || []).forEach((inv: any) => {
-        if (inv.status !== "Cancelled") {
+        if (inv.status !== "Cancelled" && inv.type !== "IADE") {
           (inv.invoiceItems || []).forEach((ii: any) => {
-            if (ii.name?.toLowerCase().includes(item.name.toLowerCase()) || item.name.toLowerCase().includes(ii.name?.toLowerCase())) {
+            if (isProductNameMatch(ii.name, item.name)) {
               invoicedQty += ii.quantity;
             }
           });
         }
       });
 
+      const lineKey = `${item.name}::${idx}`;
       return {
+        lineKey,
         productName: item.name,
         price: item.price,
+        vatRate: item.taxRate ?? 1,
         orderedQty: item.quantity,
         shippedQty: Math.min(item.quantity, shippedQty),
         invoicedQty: Math.min(item.quantity, invoicedQty)
@@ -611,14 +671,25 @@ export async function getFulfillmentDetailsAction(orderId: string) {
 
 /**
  * Server Action: Creates invoices and/or waybills for selected quantities
+ * with accurate %1 food / %20 cargo VAT and Lot/SKT food traceability.
  */
 export async function createInvoiceAndWaybillAction(
   orderId: string,
   together: boolean,
-  items: Array<{ productName: string; price: number; orderedQty: number; shipQty: number; invoiceQty: number }>
+  items: Array<{
+    productName: string;
+    price: number;
+    vatRate?: number;
+    orderedQty: number;
+    shipQty: number;
+    invoiceQty: number;
+    lotCode?: string;
+    expiryDate?: string;
+  }>
 ) {
   try {
-    await assertAuth();
+    const session = await assertAdminAuth();
+    const actor = getActorMeta(session);
 
     let order: any = null;
     try {
@@ -633,9 +704,10 @@ export async function createInvoiceAndWaybillAction(
       console.warn("[INVOICE/WAYBILL WARNING] Prisma error:", e);
     }
 
-    if (!order) {
-      const localOrders = readLocalOrders();
-      order = localOrders.find((o: any) => o.id === orderId || o.orderNumber === orderId);
+    const localOrders = readLocalOrders();
+    const localMatch = localOrders.find((o: any) => o.id === orderId || o.orderNumber === orderId);
+    if (!order && localMatch) {
+      order = localMatch;
     }
 
     if (!order) {
@@ -645,42 +717,67 @@ export async function createInvoiceAndWaybillAction(
     const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
     const randStr = Math.floor(1000 + Math.random() * 9000);
     const despatchNo = `IRS-${dateStr}-${randStr}`;
-    const invoiceNo = `FAT-${dateStr}-${randStr}`;
+
+    // Tüm ürünleri önceden yükle (güvenli ad eşleştirmesi, asla rastgele ilk ürün seçilmez)
+    const allProducts = await withTimeout(
+      prisma.product.findMany({
+        where: { isDeleted: false },
+        select: { id: true, name: true, sku: true },
+      }),
+      2500,
+      [] as Array<{ id: string; name: string; sku: string }>
+    );
+
+    const matchDbProduct = (prodName: string) => {
+      const cleanKey = normalizeProductNameKey(prodName);
+      return (
+        allProducts.find((p) => normalizeProductNameKey(p.name) === cleanKey) ||
+        allProducts.find((p) => isProductNameMatch(p.name, prodName)) ||
+        null
+      );
+    };
 
     const result = await prisma.$transaction(async (tx) => {
       let createWaybill = false;
       let createInvoice = false;
 
-      const daLinesData: any[] = [];
-      const invItemsData: any[] = [];
-      let totalInvoiceAmount = 0;
+      const daLinesData: Array<{ productId: string; quantity: number }> = [];
+      const lotRecords: Array<{ productId?: string; productName: string; quantity: number; lotCode?: string; expiryDate?: string }> = [];
+      const invItemsData: Array<{ name: string; quantity: number; unitPrice: number; vatRate: number; totalAmount: number }> = [];
+      const vatCalcInputs: Array<{ unitPrice: number; quantity: number; vatRate: number; isShipping?: boolean; name?: string }> = [];
+      let totalInvoiceGross = 0;
+
+      const existingDespatches = together
+        ? await tx.despatchAdvice.findMany({
+            where: { orderId: order.id, status: { not: "Cancelled" } },
+            include: { lines: { include: { product: true } } }
+          })
+        : [];
+      const existingInvoices = together
+        ? await tx.invoice.findMany({
+            where: { orderId: order.id, isDeleted: false, status: { not: "Cancelled" }, type: { not: "IADE" } },
+            include: { invoiceItems: true }
+          })
+        : [];
 
       for (const item of items) {
         let shipQty = 0;
         let invoiceQty = 0;
 
         if (together) {
-          const existingDespatches = await tx.despatchAdvice.findMany({
-            where: { orderId: order.id, status: { not: "Cancelled" } },
-            include: { lines: { include: { product: true } } }
-          });
           let shippedQtySoFar = 0;
-          existingDespatches.forEach(da => {
-            da.lines.forEach(l => {
-              if (l.product.name.toLowerCase().includes(item.productName.toLowerCase()) || item.productName.toLowerCase().includes(l.product.name.toLowerCase())) {
+          existingDespatches.forEach((da: any) => {
+            da.lines.forEach((l: any) => {
+              if (isProductNameMatch(l.product?.name, item.productName)) {
                 shippedQtySoFar += l.quantity;
               }
             });
           });
 
-          const existingInvoices = await tx.invoice.findMany({
-            where: { orderId: order.id, status: { not: "Cancelled" } },
-            include: { invoiceItems: true }
-          });
           let invoicedQtySoFar = 0;
-          existingInvoices.forEach(inv => {
-            inv.invoiceItems.forEach(ii => {
-              if (ii.name.toLowerCase().includes(item.productName.toLowerCase()) || item.productName.toLowerCase().includes(ii.name.toLowerCase())) {
+          existingInvoices.forEach((inv: any) => {
+            inv.invoiceItems.forEach((ii: any) => {
+              if (isProductNameMatch(ii.name, item.productName)) {
                 invoicedQtySoFar += ii.quantity;
               }
             });
@@ -689,42 +786,59 @@ export async function createInvoiceAndWaybillAction(
           shipQty = Math.max(0, item.orderedQty - shippedQtySoFar);
           invoiceQty = Math.max(0, item.orderedQty - invoicedQtySoFar);
         } else {
-          shipQty = item.shipQty;
-          invoiceQty = item.invoiceQty;
+          shipQty = Math.max(0, Number(item.shipQty || 0));
+          invoiceQty = Math.max(0, Number(item.invoiceQty || 0));
         }
 
-        if (shipQty > 0) {
+        const isShippingLine = /kargo|sevkiyat|hizmet/i.test(item.productName);
+        const itemVatRate = typeof item.vatRate === "number" ? item.vatRate : (isShippingLine ? 20 : 1);
+
+        if (shipQty > 0 && !isShippingLine) {
           createWaybill = true;
-          let dbProduct = await tx.product.findFirst({
-            where: { name: { contains: item.productName } }
-          });
-          if (!dbProduct) {
-            dbProduct = await tx.product.findFirst();
-          }
+          const dbProduct = matchDbProduct(item.productName);
           if (dbProduct) {
             daLinesData.push({
               productId: dbProduct.id,
               quantity: shipQty
             });
           }
+          if (item.lotCode || item.expiryDate) {
+            lotRecords.push({
+              productId: dbProduct?.id,
+              productName: item.productName,
+              quantity: shipQty,
+              lotCode: item.lotCode,
+              expiryDate: item.expiryDate,
+            });
+          }
         }
 
         if (invoiceQty > 0) {
           createInvoice = true;
+          const netUnit = Number(item.price || 0);
+          const grossLine = Math.round(netUnit * (1 + itemVatRate / 100) * invoiceQty * 100) / 100;
           invItemsData.push({
             name: item.productName,
             quantity: invoiceQty,
-            unitPrice: item.price,
-            totalAmount: item.price * invoiceQty
+            unitPrice: netUnit,
+            vatRate: itemVatRate,
+            totalAmount: grossLine
           });
-          totalInvoiceAmount += item.price * invoiceQty;
+          vatCalcInputs.push({
+            unitPrice: netUnit * (1 + itemVatRate / 100),
+            quantity: invoiceQty,
+            vatRate: itemVatRate,
+            isShipping: isShippingLine,
+            name: item.productName,
+          });
+          totalInvoiceGross += grossLine;
         }
       }
 
       let newDaId: string | null = null;
       let newInvId: string | null = null;
 
-      if (createWaybill && daLinesData.length > 0) {
+      if (createWaybill && daLinesData.length > 0 && order.currentAccountId) {
         const da = await tx.despatchAdvice.create({
           data: {
             despatchNo,
@@ -741,19 +855,48 @@ export async function createInvoiceAndWaybillAction(
         newDaId = da.id;
       }
 
-      if (createInvoice && invItemsData.length > 0) {
+      // Parti/Lot & SKT izlenebilirliğini StockTransaction loguna kaydet
+      for (const lr of lotRecords) {
+        if (lr.productId) {
+          await tx.stockTransaction.create({
+            data: {
+              productId: lr.productId,
+              type: "OUT",
+              quantity: lr.quantity,
+              description: `Sevkiyat Lot/SKT Çıkışı (${despatchNo} / #${order.id})${lr.lotCode ? ` Lot:${lr.lotCode}` : ""}${lr.expiryDate ? ` SKT:${lr.expiryDate}` : ""}`,
+              userId: actor.userId,
+              userEmail: actor.actorEmail,
+              moduleSource: "FULFILLMENT",
+              referenceId: newDaId || order.id,
+              metadata: {
+                orderId: order.id,
+                despatchNo,
+                lotCode: lr.lotCode || null,
+                expiryDate: lr.expiryDate || null,
+              },
+            },
+          });
+        }
+      }
+
+      if (createInvoice && invItemsData.length > 0 && order.currentAccountId) {
+        const vatBreakdown = calculateMixedTaxBreakdown(vatCalcInputs, totalInvoiceGross);
         const docType = order.type === "B2B" ? "e-Fatura" : "e-Arşiv";
+        const lotSummaryNote = lotRecords.length > 0
+          ? ` | Lotlar: ${lotRecords.map((l) => `${stripVariantBracket(l.productName)}(${l.lotCode || "-"}${l.expiryDate ? `, SKT:${l.expiryDate}` : ""})`).join("; ")}`
+          : "";
+
         const inv = await tx.invoice.create({
           data: {
             orderId: order.id,
             currentAccountId: order.currentAccountId,
-            totalAmount: totalInvoiceAmount,
-            taxAmount: totalInvoiceAmount - (totalInvoiceAmount / 1.20),
+            totalAmount: vatBreakdown.gross,
+            taxAmount: vatBreakdown.taxAmount,
             status: "BEKLEMEDE",
             type: docType,
             dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
             items: order.summary || "Sipariş Detayı",
-            notes: "Sipariş üzerinden akıllı fatura oluşturuldu.",
+            notes: `Sipariş #${order.id} üzerinden akıllı fatura oluşturuldu.${lotSummaryNote}`,
             invoiceItems: {
               create: invItemsData
             }
@@ -769,13 +912,37 @@ export async function createInvoiceAndWaybillAction(
         }
       }
 
-      const nextStatus = together ? "Teslim Edildi" : "Hazırlanıyor";
+      // İrsaliye & Fatura kesilince kargo öncesi doğru statüye çek (erken "Teslim Edildi" işaretleme!)
+      const currentStatus = String(order.status || "");
+      const alreadyShippedOrDone = /kargoland|kargoya|teslim\s*edildi|tamamland/i.test(currentStatus);
+      const nextStatus = alreadyShippedOrDone
+        ? currentStatus
+        : together
+          ? "Faturalandı"
+          : "Paketlendi";
+
       await tx.order.update({
         where: { id: order.id },
         data: { status: nextStatus }
-      });
+      }).catch(() => {});
 
-      return { success: true, waybillId: newDaId, invoiceId: newInvId };
+      updateLocalOrderStatus(order.id, { status: nextStatus });
+
+      return { success: true as const, waybillId: newDaId, invoiceId: newInvId, nextStatus, lotCount: lotRecords.length, error: undefined };
+    });
+
+    await recordOrderAuditLog({
+      orderId: order.id,
+      action: "FULFILLMENT_DOCS_CREATED",
+      newData: {
+        waybillId: result.waybillId,
+        invoiceId: result.invoiceId,
+        together,
+        nextStatus: result.nextStatus,
+        lotCount: result.lotCount,
+      },
+      ...actor,
+      note: `Sevkiyat belgesi kesildi (${together ? "Fatura + İrsaliye Birlikte" : "Parçalı"}) → Durum: ${result.nextStatus}`,
     });
 
     return result;

@@ -1758,6 +1758,12 @@
       "namedRegex": "^/api/integrations/mernis\\-sorgu(?:/)?$"
     },
     {
+      "page": "/api/integrations/nes",
+      "regex": "^/api/integrations/nes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/integrations/nes(?:/)?$"
+    },
+    {
       "page": "/api/integrations/sync",
       "regex": "^/api/integrations/sync(?:/)?$",
       "routeKeys": {},

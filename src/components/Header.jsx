@@ -28,44 +28,79 @@ const MEGA_MENU_PRODUCTION_MEDIA = {
   "pestil-cesitleri": {
     src: "/ispir-pestil-kurutma-gercek.png",
     imgClass: "object-cover object-center group-hover:scale-105",
-    badge: "Güneşte Kurutma",
+    badge: "Keten Bezde Güneş Kurutma",
+    originNote: "İspir · Katkısız Dut Şırası",
   },
   "pekmez-cesitleri": {
     src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
     imgClass: "object-cover object-center group-hover:scale-105",
-    badge: "Güneşte Olgunlaşan",
+    badge: "Cam Kavanoz Seçkisi",
+    originNote: "İlave Şekersiz & Glikozsuz",
   },
   "kome-cesitleri": {
     src: "/ispir-kome-sira-dizim.jpg",
     imgClass: "object-cover object-center group-hover:scale-105",
-    badge: "İpe Dizili Yerli Ceviz",
+    badge: "Pamuk İpe Dizili Yerli Ceviz",
+    originNote: "Tek & Çift Çekim Zanaat",
   },
   "yoresel-urunler": {
     src: "/uploads/ispir-saf-beyaz-dut-toplama.webp",
     imgClass: "object-cover object-center group-hover:scale-105",
-    badge: "Doğal İspir Hasadı",
+    badge: "Çoruh Vadisi & Yayla Hasadı",
+    originNote: "Horis · Fasulye · Dağ Reyhanı",
   },
   "hediyelik-lezzetler": {
     src: "/ispir-pestil-kome-kompozisyon.png",
     imgClass: "object-cover object-center group-hover:scale-105",
-    badge: "Özenli Sunum",
+    badge: "Özenli İkram & Hediye Kutusu",
+    originNote: "Kurumsal & Özel Seçkiler",
   },
 };
 
-// Alt kategoriler için tek satıra sığan, kesilmemiş kısa ve vurucu cümleler
+// Alt kategoriler için Marka Anayasası & Product Truth uyumlu kısa açıklamalar ve mikro etiketler
 const MEGA_MENU_SUB_DESCRIPTIONS = {
-  "sade-dut-pestili": "Katkısız, ince tabaka saf İspir dutu.",
-  "cevizli-dut-pestili": "Yerli İspir cevizli, besleyici dut pestili.",
-  "geleneksel-dut-pestili": "El emeği muska ve sarma pestil tatlıları.",
-  "dut-pekmezi": "Şeker ilavesiz, yoğun kıvamlı beyaz dut pekmezi.",
-  "karadut-pekmezi": "Yoğun aromalı, katkısız doğal karadut pekmezi.",
-  "dut-gun-pekmezi": "Güneş ışığında olgunlaşan sınırlı hasat pekmez.",
-  "cevizli-kome": "İpe dizili yerli ceviz ve saf dut şırası.",
-  "geleneksel-kome": "Asırlık İspir tarifiyle hazırlanan doğal köme.",
-  "kuru-dut": "İspir güneşinde doğal kurutulmuş taze dut.",
-  "diger-ispir-lezzetleri": "Mevsiminde hasat edilen seçkin yöresel ürünler.",
-  "pekefe-hediye-setleri": "Özel günler için doğal PEKEFE hediye setleri.",
-  "yoresel-lezzet-kutulari": "Kurumsal ve özel ikramlara yöresel kutular.",
+  "sade-dut-pestili": "İspir beyaz dut şırasından ince tabaka, katkısız lezzet.",
+  "cevizli-dut-pestili": "Yerli İspir ceviz içi ile katmanlanan besleyici dut pestili.",
+  "geleneksel-dut-pestili": "El emeği muska ve sarma formunda dut pestili çeşitleri.",
+  "dut-pekmezi": "İlave şekersiz, saf İspir beyaz dutundan yoğun pekmez.",
+  "karadut-pekmezi": "Yabani karadut özünden katkısız, derin yakut aroma.",
+  "dut-gun-pekmezi": "Yüksek ateşe girmeden İspir güneşinde kıvam alan özel seri.",
+  "cevizli-kome": "Pamuk ipe dizili yerli İspir cevizi ve saf dut herlesi.",
+  "geleneksel-kome": "Asırlık İspir reçetesine sadık kalınarak kurutulan köme.",
+  "kuru-dut": "Kükürt ve şeker eklenmeden güneşte kurutulmuş İspir dutu.",
+  "diger-ispir-lezzetleri": "Horis, şeker fasulyesi, dağ reyhanı ve kuru kaymak seçkisi.",
+  "pekefe-hediye-setleri": "Özel günler için hazırlanmış PEKEFE lezzet armağanları.",
+  "yoresel-lezzet-kutulari": "Kurumsal ve aile sofralarına İspir yöresel seçki kutuları.",
+};
+
+const MEGA_MENU_SUB_TAGS = {
+  "sade-dut-pestili": "%100 Saf Dut",
+  "cevizli-dut-pestili": "Yerli Ceviz",
+  "geleneksel-dut-pestili": "El Yapımı",
+  "dut-pekmezi": "Şeker İlavesiz",
+  "karadut-pekmezi": "Yabani Özüt",
+  "dut-gun-pekmezi": "Güneş Serisi",
+  "cevizli-kome": "İpe Dizili",
+  "geleneksel-kome": "Yayla Kurusu",
+  "kuru-dut": "Kükürtsüz",
+  "diger-ispir-lezzetleri": "Yöresel Seçki",
+  "pekefe-hediye-setleri": "Özel Sunum",
+  "yoresel-lezzet-kutulari": "Kurumsal Seçki",
+};
+
+const MEGA_MENU_SUB_FALLBACK_IMAGES = {
+  "sade-dut-pestili": "/ispir-vakum-sade-pestil.jpg",
+  "cevizli-dut-pestili": "/ispir-vakum-cevizli-pestil.jpg",
+  "geleneksel-dut-pestili": "/sarma-pestil-tatlisi.jpg",
+  "dut-pekmezi": "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
+  "karadut-pekmezi": "/geleneksel-pekmez.jpg",
+  "dut-gun-pekmezi": "/premium-pekefe-kavanoz-tr.png",
+  "cevizli-kome": "/ispir-kome-sira-dizim.jpg",
+  "geleneksel-kome": "/ispir-kome-gercek-hasat.jpg",
+  "kuru-dut": "/ispir-meyve-kurutma.jpg",
+  "diger-ispir-lezzetleri": "/ispir-dut-hasadi.png",
+  "pekefe-hediye-setleri": "/ispir-paketleme-boutique.png",
+  "yoresel-lezzet-kutulari": "/ispir-pestil-kome-kompozisyon.png",
 };
 
 const stripHtml = (str) => {
@@ -89,26 +124,56 @@ const translateImage = (url) => {
 
 export default function Header() {
   const { cmsData } = useCMS();
-  const [logoSrc, setLogoSrc] = useState(cmsData?.logoUrl || "/logo.png");
-
-  useEffect(() => {
-    setLogoSrc(cmsData?.logoUrl || "/logo.png");
-  }, [cmsData?.logoUrl]);
+  const [failedLogoUrl, setFailedLogoUrl] = useState(null);
+  const logoSrc = cmsData?.logoUrl && cmsData.logoUrl !== failedLogoUrl ? cmsData.logoUrl : "/logo.png";
 
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
   const router = useRouter();
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState([]);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileOpenPath, setProfileOpenPath] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpenPath, setMobileMenuOpenPath] = useState(null);
   const [categories, setCategories] = useState(PEKEFE_DEFAULT_CATEGORIES);
-  const [openDropdownSlug, setOpenDropdownSlug] = useState(null);
+  const [dropdownState, setDropdownState] = useState({ path: null, slug: null });
   const [expandedMobileSlug, setExpandedMobileSlug] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const profileRef = useRef(null);
   const navRef = useRef(null);
   const closeTimeoutRef = useRef(null);
   const switchTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+
+  const profileOpen = profileOpenPath === pathname;
+  const mobileMenuOpen = mobileMenuOpenPath === pathname;
+  const openDropdownSlug = dropdownState.path === pathname ? dropdownState.slug : null;
+
+  const setProfileOpen = (next) => {
+    setProfileOpenPath((prev) => {
+      const isOpen = typeof next === "function" ? next(prev === pathnameRef.current) : next;
+      return isOpen ? pathnameRef.current : null;
+    });
+  };
+  const setMobileMenuOpen = (next) => {
+    setMobileMenuOpenPath((prev) => {
+      const isOpen = typeof next === "function" ? next(prev === pathnameRef.current) : next;
+      return isOpen ? pathnameRef.current : null;
+    });
+  };
+  const setOpenDropdownSlug = (slug) => {
+    setDropdownState(slug ? { path: pathnameRef.current, slug } : { path: null, slug: null });
+  };
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const clearMenuTimers = () => {
     if (closeTimeoutRef.current) {
@@ -183,53 +248,57 @@ export default function Header() {
   ].includes(session?.user?.role);
   const userName = session?.user?.name || session?.user?.email?.split("@")[0] || "Hesabım";
   const userInitial = userName.charAt(0).toUpperCase();
-  const [isB2BDealer, setIsB2BDealer] = useState(false);
+  const [b2bApiStatus, setB2bApiStatus] = useState({ email: null, isB2B: false });
+  const isB2BDealer =
+    Boolean(session?.user?.email) &&
+    ((session?.user?.role === "DEALER" && session?.user?.isApproved !== false) ||
+      (b2bApiStatus.email === session?.user?.email && b2bApiStatus.isB2B));
 
   useEffect(() => {
-    if (!session?.user?.email) {
-      setIsB2BDealer(false);
-      return;
-    }
-    const sessionDealer =
-      session.user.role === "DEALER" && session.user.isApproved !== false;
-    if (sessionDealer) setIsB2BDealer(true);
-
+    const email = session?.user?.email;
+    if (!email) return;
+    let active = true;
     fetch(`/api/b2b/limits?t=${Date.now()}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data && typeof data.isB2B === "boolean") {
-          setIsB2BDealer(data.isB2B);
+        if (active && data && typeof data.isB2B === "boolean") {
+          setB2bApiStatus({ email, isB2B: data.isB2B });
         }
       })
       .catch(() => {});
-  }, [session?.user?.email, session?.user?.role, session?.user?.isApproved]);
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.email]);
 
   useEffect(() => {
-    const items = getCart();
-    setCartItems(Array.isArray(items) ? items : []);
     const handleCartChange = () => {
       const updated = getCart();
       setCartItems(Array.isArray(updated) ? updated : []);
     };
+    const syncTimer = window.setTimeout(handleCartChange, 0);
     window.addEventListener("pekefe_cart_changed", handleCartChange);
-    return () => window.removeEventListener("pekefe_cart_changed", handleCartChange);
+    return () => {
+      window.clearTimeout(syncTimer);
+      window.removeEventListener("pekefe_cart_changed", handleCartChange);
+    };
   }, []);
 
   // Close profile and category dropdowns on outside click or Escape
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
-        setProfileOpen(false);
+        setProfileOpenPath(null);
       }
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setOpenDropdownSlug(null);
+        setDropdownState({ path: null, slug: null });
       }
     };
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setOpenDropdownSlug(null);
-        setProfileOpen(false);
-        setMobileMenuOpen(false);
+        setDropdownState({ path: null, slug: null });
+        setProfileOpenPath(null);
+        setMobileMenuOpenPath(null);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -239,13 +308,6 @@ export default function Header() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
-  // Close mobile menu and dropdowns on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setProfileOpen(false);
-    setOpenDropdownSlug(null);
-  }, [pathname]);
 
   const updateQty = (id, delta) => {
     updateCartQty(id, delta);
@@ -268,13 +330,13 @@ export default function Header() {
 
   const getLinkClass = (path, isMenuOpen = false) => {
     const base =
-      "group relative overflow-hidden inline-flex items-center gap-1 xl:gap-1.5 whitespace-nowrap shrink-0 px-2 xl:px-2.5 py-1.5 rounded-full text-[12px] xl:text-[13px] font-semibold transition-all duration-200 border";
+      "group relative inline-flex items-center gap-1.5 xl:gap-2 whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-2 rounded-xl text-[12.5px] xl:text-[13.5px] font-sans font-semibold tracking-[0.01em] transition-all duration-200 border after:content-[''] after:absolute after:bottom-1 after:left-4 after:right-4 after:h-[2px] after:rounded-full after:transition-transform after:duration-250 after:origin-center";
     const active = isLinkActive(path, isMenuOpen);
 
     if (active) {
-      return `${base} bg-[#FAF0E2] text-[#610000] border-[#8B5E3C]/25 font-bold shadow-[0_2px_8px_rgba(97,0,0,0.06)]`;
+      return `${base} bg-[#FAF2E5] text-[#6B1D2F] border-[#C58B32]/35 font-bold shadow-[0_2px_10px_rgba(107,29,47,0.06)] after:bg-[#6B1D2F] after:scale-x-100`;
     }
-    return `${base} bg-transparent text-[#3D261F] border-transparent hover:bg-[#FAF2E6]/85 hover:border-[#8B5E3C]/15 hover:text-[#610000]`;
+    return `${base} bg-transparent text-[#2A1F1B] border-transparent hover:bg-[#FAF4EA] hover:border-[#8B5E3C]/18 hover:text-[#6B1D2F] after:bg-[#C58B32] after:scale-x-0 hover:after:scale-x-100`;
   };
 
   const renderResponsiveLabel = (label) => {
@@ -295,49 +357,66 @@ export default function Header() {
     await signOut({ callbackUrl: "/" });
   };
 
-  // Masaüstü üst çubuğunda ferahlık için "Hediyelik Lezzetler"i "Yöresel Ürünler" mega menüsü altında grupla
+  // Masaüstü üst çubuğunda ferahlık için "Hediyelik Lezzetler"i ve alt setlerini "Yöresel Ürünler" mega menüsü altında grupla
   const desktopNavCategories = mainCategories.filter(
     (c) => c.slug !== "hediyelik-lezzetler"
   );
+  const giftCategory = mainCategories.find((c) => c.slug === "hediyelik-lezzetler");
+  const giftSubCategories = giftCategory ? getSubCategories(giftCategory.id) : [];
 
   return (
     <>
-      <nav className="bg-[#FDFBF7]/95 backdrop-blur-md sticky top-0 z-50 transition-all shadow-[0_4px_20px_rgba(97,0,0,0.04)] border-b border-[#8B5E3C]/15" aria-label="Ana Navigasyon">
-        <div className="max-w-[1400px] mx-auto px-4 lg:px-6 h-16 md:h-20 flex items-center justify-between gap-2 xl:gap-4 w-full">
+      <nav
+        className={`sticky top-0 z-50 transition-all duration-300 border-b ${
+          isScrolled
+            ? "bg-[#FDFBF7]/98 backdrop-blur-lg shadow-[0_8px_28px_rgba(42,31,27,0.08)] border-[#8B5E3C]/22"
+            : "bg-[#FDFBF7]/94 backdrop-blur-md shadow-[0_4px_20px_rgba(97,0,0,0.04)] border-[#8B5E3C]/14"
+        }`}
+        aria-label="Ana Navigasyon"
+      >
+        <div className="max-w-[1400px] mx-auto px-4 lg:px-6 h-16 md:h-[76px] flex items-center justify-between gap-2 xl:gap-4 w-full">
 
-          {/* Brand Logo */}
+          {/* Brand Logo — Beyaz sticker kutusunu karıştırmadan doğrudan krem zemine oturt */}
           <div className="flex items-center shrink-0 z-10 py-1.5">
-            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 font-display-lg text-headline-md tracking-tight text-primary hover:opacity-90 transition-opacity whitespace-nowrap">
+            <Link href="/" className="group flex items-center gap-2 sm:gap-2.5 tracking-tight hover:opacity-92 transition-opacity whitespace-nowrap">
               <Image
                 src={logoSrc}
-                onError={() => setLogoSrc("/logo.png")}
+                onError={() => setFailedLogoUrl(cmsData?.logoUrl || "/logo.png")}
                 alt={cmsData?.siteName || "PEKEFE Logo"}
                 width={52}
                 height={52}
                 priority
-                className="h-8 sm:h-9 md:h-10 w-auto object-contain drop-shadow-sm hover:scale-105 transition-transform"
+                className="h-9 sm:h-10 md:h-11 w-auto object-contain mix-blend-multiply group-hover:scale-[1.04] transition-transform duration-300"
               />
-              <span className="font-bold text-lg sm:text-xl md:text-[22px] tracking-tight text-[#6b1d2f] dark:text-amber-400 leading-none">
-                {cmsData?.siteName ? cmsData.siteName.split(" ")[0] : "Pekefe"}
-              </span>
+              <div className="flex flex-col justify-center">
+                <span className="font-serif font-bold text-lg sm:text-xl md:text-[22px] tracking-[0.04em] text-[#6B1D2F] leading-none">
+                  {cmsData?.siteName ? cmsData.siteName.split(" ")[0] : "PEKEFE"}
+                </span>
+                <span className="hidden sm:block text-[9.5px] font-sans font-semibold uppercase tracking-[0.18em] text-[#8B5E3C] leading-none mt-1">
+                  İSPİR · 2014
+                </span>
+              </div>
             </Link>
           </div>
 
-          {/* Desktop Navigation Links — PEKEFE Özel Çift Tonlu İkonlu Zanaat Menüsü */}
-          <div ref={navRef} className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 2xl:gap-2.5 flex-1 min-w-0 h-full" role="menubar" aria-label="Birincil Menü">
-            <Link href="/" className={getLinkClass("/")}>
-              <span className="pekefe-medallion-sheen" />
-              <span
-                className={`relative z-10 w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
-                  isLinkActive("/")
-                    ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
-                    : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
-                }`}
-              >
-                <HomeEstateIcon isActive={isLinkActive("/")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
-              </span>
-              <span className="relative z-10">Ana Sayfa</span>
-            </Link>
+          {/* Desktop Navigation Links — Editoryal Alt Çizgili Zanaat Menüsü */}
+          <ul ref={navRef} className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 2xl:gap-2 flex-1 min-w-0 h-full list-none m-0 p-0">
+            <li className="flex items-center shrink-0">
+              <Link href="/" className={getLinkClass("/")}>
+                <span
+                  className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                    isLinkActive("/")
+                      ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
+                      : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                  }`}
+                >
+                  <HomeEstateIcon isActive={isLinkActive("/")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                </span>
+                <span>Ana Sayfa</span>
+              </Link>
+            </li>
+
+            <li aria-hidden="true" className="hidden xl:block h-4 w-px bg-[#8B5E3C]/20 mx-0.5 shrink-0" />
 
             {desktopNavCategories.map((cat, idx) => {
               const subs = getSubCategories(cat.id);
@@ -345,6 +424,7 @@ export default function Header() {
               const label = NAV_SHORT_LABELS[cat.slug] || cat.name;
               const isDropdownOpen = openDropdownSlug === cat.slug;
               const isCatActive = isLinkActive(catHref, isDropdownOpen);
+              const menuId = `mega-menu-${cat.slug}`;
               const panelAlignClass =
                 idx === 0
                   ? "left-0"
@@ -355,47 +435,54 @@ export default function Header() {
                 src: cat.image || "/ispir-manzara-hero.png",
                 imgClass: "object-cover object-center group-hover:scale-105",
                 badge: "Erzurum İspir",
+                originNote: "Geleneksel Üretim",
               };
               const isYoresel = cat.slug === "yoresel-urunler";
 
               if (subs.length === 0) {
                 return (
-                  <Link key={cat.id} href={catHref} className={getLinkClass(catHref)}>
-                    <span className="pekefe-medallion-sheen" />
-                    <span
-                      className={`relative z-10 w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
-                        isCatActive
-                          ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
-                          : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
-                      }`}
-                    >
-                      <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
-                    </span>
-                    <span className="relative z-10">{renderResponsiveLabel(label)}</span>
-                  </Link>
+                  <li key={cat.id} className="flex items-center shrink-0">
+                    <Link href={catHref} className={getLinkClass(catHref)}>
+                      <span
+                        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                          isCatActive
+                            ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
+                            : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                        }`}
+                      >
+                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                      </span>
+                      <span>{renderResponsiveLabel(label)}</span>
+                    </Link>
+                  </li>
                 );
               }
 
               return (
-                <div
+                <li
                   key={cat.id}
                   className="relative h-full flex items-center shrink-0"
                   onMouseEnter={() => handleDropdownEnter(cat.slug)}
                   onMouseLeave={handleDropdownLeave}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" && !isDropdownOpen) {
+                      e.preventDefault();
+                      setOpenDropdownSlug(cat.slug);
+                    }
+                  }}
                 >
                   <div className={getLinkClass(catHref, isDropdownOpen)}>
-                    <span className="pekefe-medallion-sheen" />
                     <Link
                       href={catHref}
                       onClick={() => setOpenDropdownSlug(null)}
                       onFocus={() => handleDropdownEnter(cat.slug)}
-                      className="relative z-10 inline-flex items-center gap-1 xl:gap-1.5"
+                      className="relative z-10 inline-flex items-center gap-1.5"
                     >
                       <span
-                        className={`w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
+                        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                           isCatActive
-                            ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
-                            : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
+                            ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
+                            : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
                         }`}
                       >
                         <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
@@ -410,12 +497,13 @@ export default function Header() {
                         setOpenDropdownSlug(isDropdownOpen ? null : cat.slug);
                       }}
                       aria-label={`${label} alt kategorilerini aç`}
+                      aria-controls={menuId}
                       aria-haspopup="true"
                       aria-expanded={isDropdownOpen}
-                      className={`relative z-10 p-0.5 transition-colors cursor-pointer shrink-0 ${
+                      className={`relative z-10 p-0.5 rounded-full transition-colors cursor-pointer shrink-0 ${
                         isDropdownOpen
-                          ? "text-[#610000]"
-                          : "text-[#8B5E3C]/70 hover:text-[#610000]"
+                          ? "text-[#6B1D2F]"
+                          : "text-[#8B5E3C]/80 hover:text-[#6B1D2F]"
                       }`}
                     >
                       <svg
@@ -429,89 +517,126 @@ export default function Header() {
                     </button>
                   </div>
 
-                  {/* Kesintisiz Hover Köprüsü + Premium 2-Kolon (%43 / %57) Animasyonlu Mega Menü */}
+                  {/* Kesintisiz Hover Köprüsü + Editoryal 2-Kolon (%42 / %58) Mega Menü */}
                   <div
-                    role="menu"
+                    id={menuId}
+                    role="region"
+                    aria-label={`${label} alt menüsü`}
                     aria-hidden={!isDropdownOpen}
                     onMouseEnter={() => {
                       clearMenuTimers();
                       setOpenDropdownSlug(cat.slug);
                     }}
-                    className={`absolute top-full pt-2 w-[560px] xl:w-[600px] z-50 transition-all duration-200 ease-out before:content-[''] before:absolute before:-top-3 before:inset-x-0 before:h-4 ${panelAlignClass} ${
+                    className={`absolute top-full pt-2.5 w-[min(640px,calc(100vw-2rem))] z-50 transition-all duration-200 ease-out before:content-[''] before:absolute before:-top-3 before:inset-x-0 before:h-4 ${panelAlignClass} ${
                       isDropdownOpen
                         ? "opacity-100 translate-y-0 pointer-events-auto"
-                        : "opacity-0 -translate-y-1 pointer-events-none"
+                        : "opacity-0 -translate-y-1.5 pointer-events-none"
                     }`}
                   >
-                    <div className="bg-[#FAF8F5] dark:bg-stone-900 rounded-2xl shadow-2xl border border-stone-200/90 dark:border-stone-800 overflow-hidden grid grid-cols-[43%_57%]">
-                      {/* Sol %43 — Gerçek İspir Üretim Fotoğrafı */}
+                    <div className="bg-[#FDFBF7] dark:bg-stone-900 rounded-2xl shadow-[0_24px_60px_rgba(33,22,18,0.16)] border border-[#8B5E3C]/20 border-t-2 border-t-[#6B1D2F] overflow-hidden grid grid-cols-[42%_58%]">
+                      {/* Sol %42 — Kinfolk Editoryal Üretim Kartı */}
                       <Link
                         href={catHref}
                         onClick={() => setOpenDropdownSlug(null)}
                         tabIndex={isDropdownOpen ? 0 : -1}
-                        className="relative group overflow-hidden bg-stone-900 min-h-[255px] flex flex-col justify-end p-5"
+                        className="relative group overflow-hidden bg-[#211912] min-h-[290px] flex flex-col justify-between p-5"
                       >
                         <Image
                           src={mediaConfig.src}
                           alt={`${cat.name} — İspir Geleneksel Üretim`}
                           fill
-                          sizes="260px"
+                          sizes="280px"
                           className={`${mediaConfig.imgClass} transition-transform duration-700 ease-out`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#1B070B]/92 via-[#2A0D12]/48 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#190A0D]/95 via-[#240E12]/45 to-[#190A0D]/30" />
+
+                        <div className="relative z-10 flex items-center justify-between">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-[10px] font-sans font-semibold tracking-wider text-amber-100">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#E5BA6D]" aria-hidden="true" />
+                            {mediaConfig.originNote}
+                          </span>
+                        </div>
+
                         <div className="relative z-10">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300/95 mb-1.5">
+                          <p className="text-[10px] font-sans font-bold uppercase tracking-[0.18em] text-[#E5BA6D] mb-1.5">
                             {mediaConfig.badge}
                           </p>
-                          <p className="font-serif text-lg font-bold text-white leading-snug">
+                          <p className="font-serif text-xl font-bold text-white leading-tight">
                             {cat.name}
                           </p>
-                          <div className="w-8 h-0.5 bg-amber-400/80 my-2.5" />
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-100 group-hover:text-white group-hover:translate-x-1 transition-all">
-                            Tümünü Keşfet
+                          <div className="w-10 h-0.5 bg-[#C58B32] my-3 rounded-full" />
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/14 backdrop-blur-sm border border-white/20 text-xs font-semibold text-white group-hover:bg-white/22 group-hover:translate-x-0.5 transition-all">
+                            Koleksiyonu İncele
                             <span aria-hidden="true">→</span>
                           </span>
                         </div>
                       </Link>
 
-                      {/* Sağ %57 — Alt Kategoriler (Tek Satır Kısa ve Tam Cümleler) */}
-                      <div className="p-5 flex flex-col justify-between bg-white dark:bg-stone-900">
+                      {/* Sağ %58 — Zengin Görsel & Etiketli Alt Kategoriler */}
+                      <div className="p-5 flex flex-col justify-between bg-[#FDFBF7] dark:bg-stone-900">
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B5E3C] px-2.5 mb-2.5">
-                            Alt Kategoriler
-                          </p>
+                          <div className="flex items-center justify-between px-2.5 mb-2.5">
+                            <p className="text-[10.5px] font-sans font-bold uppercase tracking-[0.16em] text-[#8B5E3C]">
+                              Alt Kategoriler & Seçkiler
+                            </p>
+                            <span className="text-[10px] font-sans font-semibold text-[#6B1D2F]/80">
+                              {subs.length} Başlık
+                            </span>
+                          </div>
+
                           <div className="space-y-1.5">
                             {subs.map((sub) => {
                               const subDesc =
                                 MEGA_MENU_SUB_DESCRIPTIONS[sub.slug] ||
                                 sub.shortDesc ||
                                 "";
+                              const subTag = MEGA_MENU_SUB_TAGS[sub.slug];
+                              const subThumb =
+                                MEGA_MENU_SUB_FALLBACK_IMAGES[sub.slug] ||
+                                sub.image ||
+                                mediaConfig.src;
+                              const isSubActive = pathname === `/${cat.slug}/${sub.slug}`;
                               return (
                                 <Link
                                   key={sub.id}
                                   href={`/${cat.slug}/${sub.slug}`}
                                   onClick={() => setOpenDropdownSlug(null)}
                                   tabIndex={isDropdownOpen ? 0 : -1}
-                                  role="menuitem"
-                                  className={`group/sub flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl transition-colors ${
-                                    pathname === `/${cat.slug}/${sub.slug}`
-                                      ? "bg-[#6b1d2f]/10 text-[#6b1d2f]"
-                                      : "text-stone-800 dark:text-stone-200 hover:bg-[#FAF8F5] dark:hover:bg-stone-800 hover:text-[#6b1d2f]"
+                                  className={`group/sub flex items-center gap-3 px-2.5 py-2 rounded-xl border transition-all duration-150 ${
+                                    isSubActive
+                                      ? "bg-[#6B1D2F]/8 border-[#6B1D2F]/25 text-[#6B1D2F]"
+                                      : "bg-transparent border-transparent text-[#2A1F1B] dark:text-stone-200 hover:bg-white hover:border-[#8B5E3C]/18 hover:shadow-[0_4px_14px_rgba(33,22,18,0.05)] hover:text-[#6B1D2F]"
                                   }`}
                                 >
+                                  <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-[#8B5E3C]/20 bg-[#F4ECE0]">
+                                    <Image
+                                      src={subThumb}
+                                      alt={sub.name}
+                                      fill
+                                      sizes="40px"
+                                      className="object-cover object-center group-hover/sub:scale-105 transition-transform duration-300"
+                                    />
+                                  </div>
                                   <div className="min-w-0 flex-1">
-                                    <span className="block text-sm font-bold leading-snug">
-                                      {sub.name}
-                                    </span>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <span className="text-[13.5px] font-bold leading-snug">
+                                        {sub.name}
+                                      </span>
+                                      {subTag && (
+                                        <span className="text-[9.5px] font-sans font-semibold px-2 py-0.5 rounded-full bg-[#F3E8D6] text-[#784A16] leading-none">
+                                          {subTag}
+                                        </span>
+                                      )}
+                                    </div>
                                     {subDesc && (
-                                      <span className="block text-[12px] text-stone-500 dark:text-stone-400 leading-snug mt-0.5 whitespace-normal">
+                                      <span className="block text-[11.5px] text-stone-600 dark:text-stone-400 leading-snug mt-0.5 line-clamp-1">
                                         {subDesc}
                                       </span>
                                     )}
                                   </div>
                                   <span
                                     aria-hidden="true"
-                                    className="text-xs text-stone-400 group-hover/sub:text-[#6b1d2f] group-hover/sub:translate-x-0.5 transition-all shrink-0 mt-0.5"
+                                    className="text-xs font-semibold text-stone-400 group-hover/sub:text-[#6B1D2F] group-hover/sub:translate-x-0.5 transition-all shrink-0"
                                   >
                                     →
                                   </span>
@@ -520,42 +645,73 @@ export default function Header() {
                             })}
 
                             {isYoresel && (
-                              <Link
-                                href="/hediyelik-lezzetler"
-                                onClick={() => setOpenDropdownSlug(null)}
-                                tabIndex={isDropdownOpen ? 0 : -1}
-                                role="menuitem"
-                                className={`group/sub flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl transition-colors ${
-                                  pathname.startsWith("/hediyelik-lezzetler")
-                                    ? "bg-[#6b1d2f]/10 text-[#6b1d2f]"
-                                    : "text-stone-800 dark:text-stone-200 hover:bg-[#FAF8F5] dark:hover:bg-stone-800 hover:text-[#6b1d2f]"
-                                }`}
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <span className="block text-sm font-bold leading-snug">
-                                    Hediyelik Lezzetler
-                                  </span>
-                                  <span className="block text-[12px] text-stone-500 dark:text-stone-400 leading-snug mt-0.5 whitespace-normal">
-                                    Özel günler ve kurumsal ikramlar için hediye setleri.
-                                  </span>
-                                </div>
-                                <span
-                                  aria-hidden="true"
-                                  className="text-xs text-stone-400 group-hover/sub:text-[#6b1d2f] group-hover/sub:translate-x-0.5 transition-all shrink-0 mt-0.5"
+                              <div className="mt-2 pt-2 border-t border-[#8B5E3C]/12">
+                                <Link
+                                  href="/hediyelik-lezzetler"
+                                  onClick={() => setOpenDropdownSlug(null)}
+                                  tabIndex={isDropdownOpen ? 0 : -1}
+                                  className={`group/sub flex items-center gap-3 px-2.5 py-2 rounded-xl border transition-all duration-150 ${
+                                    pathname.startsWith("/hediyelik-lezzetler")
+                                      ? "bg-[#6B1D2F]/8 border-[#6B1D2F]/25 text-[#6B1D2F]"
+                                      : "bg-white/60 border-[#C58B32]/25 text-[#2A1F1B] dark:text-stone-200 hover:bg-white hover:border-[#6B1D2F]/25 hover:text-[#6B1D2F]"
+                                  }`}
                                 >
-                                  →
-                                </span>
-                              </Link>
+                                  <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-[#C58B32]/30 bg-[#F4ECE0]">
+                                    <Image
+                                      src="/ispir-pestil-kome-kompozisyon.png"
+                                      alt="Hediyelik Lezzetler"
+                                      fill
+                                      sizes="40px"
+                                      className="object-cover object-center group-hover/sub:scale-105 transition-transform duration-300"
+                                    />
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-[13.5px] font-bold leading-snug">
+                                        Hediyelik Lezzetler
+                                      </span>
+                                      <span className="text-[9.5px] font-sans font-semibold px-2 py-0.5 rounded-full bg-[#6B1D2F]/10 text-[#6B1D2F] leading-none">
+                                        Hediye Seçkisi
+                                      </span>
+                                    </div>
+                                    <span className="block text-[11.5px] text-stone-600 dark:text-stone-400 leading-snug mt-0.5 line-clamp-1">
+                                      Özel günler ve kurumsal ikramlara şık İspir kutuları.
+                                    </span>
+                                  </div>
+                                  <span
+                                    aria-hidden="true"
+                                    className="text-xs font-semibold text-stone-400 group-hover/sub:text-[#6B1D2F] group-hover/sub:translate-x-0.5 transition-all shrink-0"
+                                  >
+                                    →
+                                  </span>
+                                </Link>
+
+                                {giftSubCategories.length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5 px-2.5 pt-2">
+                                    {giftSubCategories.map((gSub) => (
+                                      <Link
+                                        key={gSub.id}
+                                        href={`/hediyelik-lezzetler/${gSub.slug}`}
+                                        onClick={() => setOpenDropdownSlug(null)}
+                                        tabIndex={isDropdownOpen ? 0 : -1}
+                                        className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F5EBD9]/80 hover:bg-[#6B1D2F] text-[#5C3A24] hover:text-white border border-[#8B5E3C]/18 transition-colors"
+                                      >
+                                        {gSub.name}
+                                      </Link>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
                             )}
                           </div>
                         </div>
 
-                        <div className="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 px-3 flex items-center justify-between gap-2">
+                        <div className="mt-4 pt-3 border-t border-[#8B5E3C]/15 px-2.5 flex items-center justify-between gap-2">
                           <Link
                             href={catHref}
                             onClick={() => setOpenDropdownSlug(null)}
                             tabIndex={isDropdownOpen ? 0 : -1}
-                            className="text-xs font-bold text-[#6b1d2f] hover:underline inline-flex items-center gap-1"
+                            className="text-xs font-bold text-[#6B1D2F] hover:underline inline-flex items-center gap-1"
                           >
                             Tüm {cat.name} →
                           </Link>
@@ -563,32 +719,35 @@ export default function Header() {
                             href="/kategoriler"
                             onClick={() => setOpenDropdownSlug(null)}
                             tabIndex={isDropdownOpen ? 0 : -1}
-                            className="text-[11px] font-semibold text-stone-500 hover:text-[#6b1d2f] transition-colors"
+                            className="text-[11px] font-semibold text-stone-500 hover:text-[#6B1D2F] transition-colors"
                           >
-                            Tüm Ürünler
+                            Tüm Koleksiyon
                           </Link>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </li>
               );
             })}
 
-            <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>
-              <span className="pekefe-medallion-sheen" />
-              <span
-                className={`relative z-10 w-5 h-5 xl:w-[22px] xl:h-[22px] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shrink-0 ${
-                  isLinkActive("/hikayemiz")
-                    ? "bg-gradient-to-br from-[#7A1422] to-[#520610] shadow-xs"
-                    : "bg-[#F6ECDD] group-hover:bg-[#EFE0C9]"
-                }`}
-              >
-                <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
-              </span>
-              <span className="relative z-10">Hikâyemiz</span>
-            </Link>
-          </div>
+            <li aria-hidden="true" className="hidden xl:block h-4 w-px bg-[#8B5E3C]/20 mx-0.5 shrink-0" />
+
+            <li className="flex items-center shrink-0">
+              <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>
+                <span
+                  className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                    isLinkActive("/hikayemiz")
+                      ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
+                      : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                  }`}
+                >
+                  <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                </span>
+                <span>Hikâyemiz</span>
+              </Link>
+            </li>
+          </ul>
 
           {/* Trailing Actions — PEKEFE Özel Çift Tonlu Madalyon Aksiyonları */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -878,34 +1037,55 @@ export default function Header() {
                       </div>
 
                       {subs.length > 0 && isExpanded && (
-                        <div className="px-3 pb-3 pt-1 space-y-1">
+                        <div className="px-3 pb-3 pt-1 space-y-1.5">
                           {subs.map((sub) => {
                             const subDesc =
                               MEGA_MENU_SUB_DESCRIPTIONS[sub.slug] ||
                               sub.shortDesc ||
                               "";
+                            const subTag = MEGA_MENU_SUB_TAGS[sub.slug];
+                            const subThumb =
+                              MEGA_MENU_SUB_FALLBACK_IMAGES[sub.slug] ||
+                              sub.image ||
+                              mediaConfig.src;
                             return (
                               <Link
                                 key={sub.id}
                                 href={`/${cat.slug}/${sub.slug}`}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`flex items-start justify-between gap-2 py-2 px-3 rounded-xl transition-colors ${
+                                className={`flex items-center gap-2.5 py-2 px-2.5 rounded-xl border transition-colors ${
                                   pathname === `/${cat.slug}/${sub.slug}`
-                                    ? "bg-[#6b1d2f]/10 text-[#6b1d2f]"
-                                    : "bg-white dark:bg-stone-950/60 text-stone-800 dark:text-stone-200 hover:text-[#6b1d2f]"
+                                    ? "bg-[#6B1D2F]/10 border-[#6B1D2F]/25 text-[#6B1D2F]"
+                                    : "bg-white dark:bg-stone-950/60 border-[#8B5E3C]/10 text-[#2A1F1B] dark:text-stone-200 hover:text-[#6B1D2F]"
                                 }`}
                               >
+                                <div className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-[#8B5E3C]/15 bg-[#F4ECE0]">
+                                  <Image
+                                    src={subThumb}
+                                    alt={sub.name}
+                                    fill
+                                    sizes="36px"
+                                    className="object-cover object-center"
+                                  />
+                                </div>
                                 <div className="min-w-0 flex-1">
-                                  <span className="block text-sm font-semibold leading-snug">
-                                    {sub.name}
-                                  </span>
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-[13px] font-bold leading-snug">
+                                      {sub.name}
+                                    </span>
+                                    {subTag && (
+                                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#F3E8D6] text-[#784A16] leading-none">
+                                        {subTag}
+                                      </span>
+                                    )}
+                                  </div>
                                   {subDesc && (
-                                    <span className="block text-[11px] text-stone-500 dark:text-stone-400 leading-snug mt-0.5">
+                                    <span className="block text-[11px] text-stone-500 dark:text-stone-400 leading-snug mt-0.5 line-clamp-1">
                                       {subDesc}
                                     </span>
                                   )}
                                 </div>
-                                <span aria-hidden="true" className="text-xs text-stone-400 mt-0.5 shrink-0">
+                                <span aria-hidden="true" className="text-xs text-stone-400 shrink-0">
                                   →
                                 </span>
                               </Link>
@@ -914,9 +1094,9 @@ export default function Header() {
                           <Link
                             href={catHref}
                             onClick={() => setMobileMenuOpen(false)}
-                            className="block pt-1.5 px-3 text-xs font-bold text-[#6b1d2f]"
+                            className="block pt-1.5 px-2 text-xs font-bold text-[#6B1D2F]"
                           >
-                            Tüm {cat.name} Sayfasına Git →
+                            Tüm {cat.name} →
                           </Link>
                         </div>
                       )}
@@ -930,11 +1110,13 @@ export default function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                   pathname.startsWith("/hikayemiz")
-                    ? "bg-primary/10 text-primary font-bold"
-                    : "text-on-surface hover:bg-surface-container-low"
+                    ? "bg-[#FAF2E5] text-[#6B1D2F] font-bold"
+                    : "text-on-surface hover:bg-[#FAF5EC]"
                 }`}
               >
-                <span className="material-symbols-outlined text-lg text-primary">history_edu</span>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center ${pathname.startsWith("/hikayemiz") ? "bg-[#6B1D2F]" : "bg-[#F5EBD9]"}`}>
+                  <HeritageBookIcon isActive={pathname.startsWith("/hikayemiz")} className="w-4 h-4" />
+                </span>
                 <span>Hikâyemiz</span>
               </Link>
 

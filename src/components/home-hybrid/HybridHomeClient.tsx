@@ -243,12 +243,12 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
   };
 
   const handleAddCustomBox = (
-    items: { product: any; unitPrice: number }[],
+    items: { product: any; variant?: any; unitPrice: number }[],
     boxSize: 4 | 6,
     discountPct: number
   ) => {
-    items.forEach(({ product, unitPrice }) => {
-      handleQuickAddSingle(product, undefined, unitPrice, { tastingBoxSize: boxSize });
+    items.forEach(({ product, variant, unitPrice }) => {
+      handleQuickAddSingle(product, variant, unitPrice, { tastingBoxSize: boxSize });
     });
     notify(`${boxSize}'lü İspir Seçki Kutunuz (%${discountPct} avantajla) sepete eklendi.`);
   };
@@ -298,44 +298,44 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
         {/* 1. AÇILIŞ VİTRİNİ (SHIZUKU + SPRIG + FIRST CRACK HERO) */}
         <HybridShowcaseHero products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
 
-        {/* 2. HIZLI HÜNİ ŞERİDİ (LOJİSTİK GÜVEN ROZETLERİ + KATEGORİ MADALYONLARI) */}
-        <section className="bg-[#F2EDE3] border-b border-[#1D1A16]/10 relative z-20">
+        {/* 2. HIZLI HÜNİ ŞERİDİ (LOJİSTİK GÜVEN RAYI + KATEGORİ MADALYONLARI) */}
+        <section className="bg-[#F2EDE3] border-b border-[#8B5E3C]/16 relative z-20">
           <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-5 md:py-7 space-y-5">
-            {/* Canlı siteden taşınan 3 somut satış güven rozeti + Direkt Koleksiyona İn */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-between gap-3 pb-4 border-b border-[#1D1A16]/10 text-[11px] sm:text-xs font-semibold">
-              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/12">
-                  <span className="w-6 h-6 rounded-full bg-[#EAE3D2] flex items-center justify-center shrink-0">
-                    <ExpressCargoIcon className="w-3.5 h-3.5" />
+            {/* Editoryal Lojistik Güvence Rayı + Direkt Koleksiyona İn */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-between gap-3 pb-4 border-b border-[#8B5E3C]/15 text-[11.5px] sm:text-xs font-sans font-semibold">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-0 sm:divide-x sm:divide-[#8B5E3C]/18 rounded-2xl bg-[#FAF6EE]/95 border border-[#8B5E3C]/16 px-2.5 sm:px-3 py-1.5 shadow-[0_4px_16px_rgba(38,30,24,0.04)]">
+                <span className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1">
+                  <span className="w-6 h-6 rounded-full bg-[#EFE6D6] border border-[#8B5E3C]/18 flex items-center justify-center shrink-0">
+                    <ExpressCargoIcon className="w-3.5 h-3.5" stroke="#6B1D2F" />
                   </span>
-                  <span className="text-[#1D1A16]">Hafta İçi 15:00&apos;e Kadar Aynı Gün Kargo</span>
+                  <span className="text-[#2A1F1B]">Hafta İçi 15:00&apos;e Kadar Aynı Gün Kargo</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/12">
-                  <span className="w-6 h-6 rounded-full bg-[#EAE3D2] flex items-center justify-center shrink-0">
-                    <ProtectedShippingIcon className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1">
+                  <span className="w-6 h-6 rounded-full bg-[#EFE6D6] border border-[#8B5E3C]/18 flex items-center justify-center shrink-0">
+                    <ProtectedShippingIcon className="w-3.5 h-3.5" stroke="#6B1D2F" />
                   </span>
-                  <span className="text-[#1D1A16]">5.000 TL Üzeri Ücretsiz &amp; Korumalı Kargo</span>
+                  <span className="text-[#2A1F1B]">5.000 TL Üzeri Ücretsiz &amp; Korumalı Kargo</span>
                 </span>
 
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F0] border border-[#1D1A16]/12">
-                  <span className="w-6 h-6 rounded-full bg-[#EAE3D2] flex items-center justify-center shrink-0">
-                    <IspirOriginSunIcon className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1">
+                  <span className="w-6 h-6 rounded-full bg-[#EFE6D6] border border-[#8B5E3C]/18 flex items-center justify-center shrink-0">
+                    <IspirOriginSunIcon className="w-3.5 h-3.5" stroke="#6B1D2F" />
                   </span>
-                  <span className="text-[#1D1A16]">Doğrudan Erzurum İspir Üreticisinden</span>
+                  <span className="text-[#2A1F1B]">Doğrudan Erzurum İspir Üreticisinden</span>
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={() => handleQuickCategoryJump("Tümü")}
-                className="hidden lg:inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1D1A16] text-[#FAF7F0] text-xs font-semibold hover:bg-[#9F3524] transition-colors cursor-pointer"
+                className="hidden lg:inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#6B1D2F] text-[#FAF7F0] text-xs font-sans font-semibold tracking-wide hover:bg-[#521120] transition-all shadow-[0_6px_18px_rgba(107,29,47,0.16)] cursor-pointer active:scale-[0.98]"
               >
-                <span>Tüm Ürünlere İn</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-[#C58B32] text-[#1D1A16] text-[10px] font-mono font-bold">
+                <span>Koleksiyona İnin</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#E9C176] text-[#360C16] text-[10.5px] font-sans font-bold tabular-nums leading-none">
                   {products.length}
                 </span>
-                <ArrowDown className="w-3.5 h-3.5" />
+                <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
 
@@ -344,6 +344,7 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
               activeCategory={activeCategory}
               onSelect={handleQuickCategoryJump}
               fadeFromClass="from-[#F2EDE3] via-[#F2EDE3]/75"
+              ringBgHex="#F2EDE3"
             />
           </div>
         </section>
@@ -385,55 +386,79 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
         {/* 4. DOĞRUDAN DÖNÜŞÜM: İNTERAKTİF VARYANTLI İSPİR KOLEKSİYONU */}
         <section
           id="koleksiyon"
-          className="py-14 md:py-20 px-5 md:px-12 max-w-[1320px] mx-auto space-y-9 scroll-mt-24"
+          className="py-14 md:py-20 px-5 md:px-12 max-w-[1320px] mx-auto space-y-8 scroll-mt-24"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1D1A16]/12 pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#8B5E3C]/16 pb-6">
             <div className="space-y-2">
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#9F3524] font-semibold block">
+              <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#6B1D2F] font-bold block">
                 ÖZEL YÖRESEL SEÇKİ
               </span>
               <h2
-                className="font-display font-bold tracking-[-0.025em] leading-[1.05] text-[#1D1A16]"
+                className="font-display font-bold tracking-[-0.02em] leading-[1.06] text-[#261E18]"
                 style={{ fontSize: "clamp(2rem, 4vw, 3rem)" }}
               >
                 İspir Koleksiyonu
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#1D1A16]/75 max-w-md">
-              Hasavan bezinde toplanıp İspir güneşinde yoğunlaşan dut özleri, yaprak pestil, cevizli köme ve yayla mahsulleri.
-            </p>
+            <div className="space-y-1.5 md:text-right max-w-md">
+              <p className="font-sans text-xs sm:text-sm text-[#4A3D36] leading-relaxed">
+                Hasavan bezinde toplanan beyaz dut şırası, yabani karadut özütü, yaprak pestil, cevizli köme ve yayla mahsulleri.
+              </p>
+              <p className="font-sans text-[11px] font-semibold text-[#8B5E3C] tabular-nums">
+                {activeCategory === "Tümü"
+                  ? `Gösterilen: ${visibleProducts.length} / ${filteredProducts.length} Seçkin Ürün`
+                  : `${activeCategory}: ${filteredProducts.length} Ürün`}
+              </p>
+            </div>
           </div>
 
           {categories.length > 1 && (
-            <div className="flex flex-wrap items-center justify-start md:justify-center gap-2 pb-1">
-              {categories.map((cat) => {
-                const isAct = activeCategory === cat.name;
-                return (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    onClick={() => {
-                      setActiveCategory(cat.name);
-                      setShowAllProducts(false);
-                    }}
-                    className={`group min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all duration-300 cursor-pointer ${
-                      isAct
-                        ? "bg-[#1D1A16] text-[#FAF7F0] border-[#1D1A16] shadow-sm"
-                        : "bg-[#FAF7F0] text-[#1D1A16]/85 border-[#1D1A16]/15 hover:border-[#9F3524]/50 hover:text-[#9F3524]"
-                    }`}
-                  >
-                    <CategoryMiniIcon name={cat.name} isActive={isAct} className="w-3.5 h-3.5" />
-                    <span>{cat.name}</span>
-                    <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                        isAct ? "bg-[#C58B32] text-[#1D1A16] font-bold" : "bg-[#EAE3D2] text-[#493326]"
+            <div className="flex justify-start lg:justify-center">
+              <div
+                className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#FAF6EE]/95 border border-[#8B5E3C]/16 shadow-[0_4px_18px_rgba(38,30,24,0.04)] overflow-x-auto max-w-full no-scrollbar"
+                role="group"
+                aria-label="Koleksiyon kategori filtresi"
+              >
+                {categories.map((cat) => {
+                  const isAct = activeCategory === cat.name;
+                  const shortLabel =
+                    cat.name === "Tümü"
+                      ? "Tümü"
+                      : cat.name === "Doğal Yöresel Ürünler"
+                        ? "Yöresel Ürünler"
+                        : cat.name === "Diğer İspir Lezzetleri"
+                          ? "İspir Lezzetleri"
+                          : cat.name.replace(/\s+Çeşitleri$/, "");
+                  return (
+                    <button
+                      key={cat.name}
+                      type="button"
+                      aria-pressed={isAct}
+                      onClick={() => {
+                        setActiveCategory(cat.name);
+                        setShowAllProducts(false);
+                      }}
+                      className={`group shrink-0 min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all duration-200 border cursor-pointer whitespace-nowrap ${
+                        isAct
+                          ? "bg-[#6B1D2F] text-[#FFFDF8] border-[#6B1D2F] shadow-xs"
+                          : "bg-transparent text-[#2A1F1B] border-transparent hover:bg-white hover:border-[#8B5E3C]/18 hover:text-[#6B1D2F]"
                       }`}
                     >
-                      {cat.count}
-                    </span>
-                  </button>
-                );
-              })}
+                      <CategoryMiniIcon name={cat.name} isActive={isAct} className="w-3.5 h-3.5 shrink-0" />
+                      <span>{shortLabel}</span>
+                      <span
+                        className={`text-[10.5px] font-sans font-bold tabular-nums px-1.5 py-0.5 rounded-full leading-none ${
+                          isAct
+                            ? "bg-[#E9C176] text-[#360C16]"
+                            : "bg-[#EDE3D2] text-[#4A3B34] group-hover:bg-[#6B1D2F]/10 group-hover:text-[#6B1D2F]"
+                        }`}
+                      >
+                        {cat.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -452,14 +477,14 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
               <button
                 type="button"
                 onClick={() => setShowAllProducts((prev) => !prev)}
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#1D1A16] text-[#FAF7F0] font-semibold text-xs uppercase tracking-wider hover:bg-[#9F3524] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-[#6B1D2F] text-[#FFFDF8] font-sans font-semibold text-xs uppercase tracking-wider hover:bg-[#521120] transition-all shadow-[0_8px_20px_rgba(107,29,47,0.16)] cursor-pointer active:scale-[0.98]"
               >
                 <span>
                   {showAllProducts
                     ? "Daha Az Ürün Göster"
                     : `Tüm Koleksiyonu Gör (${filteredProducts.length} Ürün)`}
                 </span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           )}

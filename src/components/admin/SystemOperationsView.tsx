@@ -162,6 +162,21 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [earsivPrefix, setEarsivPrefix] = useState<string>("EAR");
   const [gibApiKey, setGibApiKey] = useState<string>("");
   const [gibApiUrl, setGibApiUrl] = useState<string>("https://earsiv.gib.gov.tr");
+
+  // NES Bilgi e-Belge Entegrasyon Ayarları
+  const [nesApiKey, setNesApiKey] = useState<string>("");
+  const [nesApiKeyMasked, setNesApiKeyMasked] = useState<string>("");
+  const [nesEnv, setNesEnv] = useState<"test" | "live">("test");
+  const [nesSenderAlias, setNesSenderAlias] = useState<string>("");
+  const [nesDespatchAlias, setNesDespatchAlias] = useState<string>("");
+  const [nesDirectSend, setNesDirectSend] = useState<boolean>(false);
+  const [nesAutoIssueOnPaid, setNesAutoIssueOnPaid] = useState<boolean>(false);
+  const [nesTesting, setNesTesting] = useState<boolean>(false);
+  const [nesSaving, setNesSaving] = useState<boolean>(false);
+  const [nesAliases, setNesAliases] = useState<Array<{ alias: string; isDefault?: boolean }>>([]);
+  const [nesCreditSummary, setNesCreditSummary] = useState<any>(null);
+  const [nesLookupVkn, setNesLookupVkn] = useState<string>("");
+  const [nesLookupResult, setNesLookupResult] = useState<any>(null);
   const [cartDiscountType, setCartDiscountType] = useState<string>("none");
   const [cartDiscountValue, setCartDiscountValue] = useState<number>(0);
   const [cartDiscountMinAmount, setCartDiscountMinAmount] = useState<number>(0);
@@ -312,6 +327,23 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
       } catch (gibErr) {
         console.error("Error fetching GIB settings:", gibErr);
       }
+
+      // Fetch NES settings
+      try {
+        const nesRes = await fetch("/api/integrations/nes");
+        if (nesRes.ok) {
+          const nesData = await nesRes.json();
+          if (nesData.settings) {
+            setNesApiKey(nesData.settings.apiKeyMasked || "");
+            setNesApiKeyMasked(nesData.settings.apiKeyMasked || "");
+            setNesEnv(nesData.settings.environment === "live" ? "live" : "test");
+            setNesSenderAlias(nesData.settings.senderAlias || "");
+            setNesDespatchAlias(nesData.settings.despatchSenderAlias || "");
+            setNesDirectSend(Boolean(nesData.settings.isDirectSend));
+            setNesAutoIssueOnPaid(Boolean(nesData.settings.autoIssueOnPaid));
+          }
+        }
+      } catch {}
 
       const res = await fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
@@ -499,6 +531,26 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
           console.error("GIB save error:", gibSaveErr);
           toast.error(`GİB Ayarları Sunucu Hatası: ${gibSaveErr.message}`);
         }
+
+        try {
+          const nesSaveRes = await fetch("/api/integrations/nes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "save_settings",
+              apiKey: nesApiKey,
+              environment: nesEnv,
+              senderAlias: nesSenderAlias,
+              despatchSenderAlias: nesDespatchAlias,
+              isDirectSend: nesDirectSend,
+              autoIssueOnPaid: nesAutoIssueOnPaid,
+            }),
+          });
+          if (!nesSaveRes.ok) {
+            const nesErr = await nesSaveRes.json().catch(() => ({}));
+            toast.error(`NES Ayarları Uyarısı: ${nesErr.error || "Kaydedilemedi"}`);
+          }
+        } catch {}
 
         toast.success("Ayarlar başarıyla kaydedildi!");
         fetchRules();
@@ -1767,6 +1819,230 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                     placeholder="Örn: https://earsiv.gib.gov.tr"
                   />
                   <p className="text-[10px] text-slate-400 leading-normal mt-1">GİB veya entegratör web servis adresi (varsayılan: https://earsiv.gib.gov.tr).</p>
+                </div>
+              </div>
+            </div>
+
+            {/* 5. NES Bilgi e-Belge Entegrasyon Ayarları (e-Fatura / e-Arşiv / e-İrsaliye / e-SMM / e-MM) */}
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="w-5 h-5 text-blue-600" />
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                      5. NES Bilgi e-Belge Entegratörü (Test / Canlı)
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      e-Fatura, e-Arşiv, e-İrsaliye, e-SMM &amp; e-MM gönderimi ve GİB mükellef sorgulama (Bearer Token).
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={nesTesting}
+                    onClick={async () => {
+                      setNesTesting(true);
+                      try {
+                        const res = await fetch("/api/integrations/nes", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "test_connection",
+                            apiKey: nesApiKey,
+                            environment: nesEnv,
+                          }),
+                        });
+                        const d = await res.json();
+                        if (res.ok && d.success) {
+                          setNesAliases(d.einvoiceGbAliases || []);
+                          setNesCreditSummary(d.creditSummary || null);
+                          if (!nesSenderAlias && d.einvoiceGbAliases?.[0]?.alias) {
+                            setNesSenderAlias(d.einvoiceGbAliases[0].alias);
+                          }
+                          if (!nesDespatchAlias && d.edespatchGbAliases?.[0]?.alias) {
+                            setNesDespatchAlias(d.edespatchGbAliases[0].alias);
+                          }
+                          toast.success(`NES (${d.environment.toUpperCase()}) bağlantısı doğrulandı!`);
+                        } else {
+                          toast.error(d.error || "NES bağlantı testi başarısız.");
+                        }
+                      } catch (err: any) {
+                        toast.error(err?.message || "NES bağlantı hatası.");
+                      } finally {
+                        setNesTesting(false);
+                      }
+                    }}
+                    className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {nesTesting ? "Test Ediliyor..." : "Bağlantıyı Test Et & Kontör/Etiket Çek"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={nesSaving}
+                    onClick={async () => {
+                      setNesSaving(true);
+                      try {
+                        const res = await fetch("/api/integrations/nes", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "save_settings",
+                            apiKey: nesApiKey,
+                            environment: nesEnv,
+                            senderAlias: nesSenderAlias,
+                            despatchSenderAlias: nesDespatchAlias,
+                            isDirectSend: nesDirectSend,
+                            autoIssueOnPaid: nesAutoIssueOnPaid,
+                          }),
+                        });
+                        const d = await res.json();
+                        if (res.ok && d.success) {
+                          setNesApiKeyMasked(d.apiKeyMasked || "");
+                          toast.success("NES entegrasyon ayarları kaydedildi.");
+                        } else {
+                          toast.error(d.error || "Kaydedilemedi.");
+                        }
+                      } finally {
+                        setNesSaving(false);
+                      }
+                    }}
+                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {nesSaving ? "Kaydediliyor..." : "NES Ayarlarını Kaydet"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    NES Ortam Seçimi
+                  </label>
+                  <select
+                    value={nesEnv}
+                    onChange={(e) => setNesEnv(e.target.value === "live" ? "live" : "test")}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-bold bg-white text-slate-700"
+                  >
+                    <option value="test">Test Ortamı (https://apitest.nes.com.tr)</option>
+                    <option value="live">Canlı Ortam (https://api.nes.com.tr)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    NES API Anahtarı (Persisted Bearer Token)
+                  </label>
+                  <input
+                    type="password"
+                    value={nesApiKey}
+                    onChange={(e) => setNesApiKey(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder={nesApiKeyMasked || "NES Portal > API Tanımları > Yeni API Anahtarı"}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    e-Fatura Gönderici Etiketi (SenderAlias / GB)
+                  </label>
+                  <input
+                    type="text"
+                    value={nesSenderAlias}
+                    onChange={(e) => setNesSenderAlias(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="Örn: urn:mail:defaultgb@nes.com.tr"
+                  />
+                  {nesAliases.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {nesAliases.map((a) => (
+                        <button
+                          key={a.alias}
+                          type="button"
+                          onClick={() => setNesSenderAlias(a.alias)}
+                          className="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full font-mono cursor-pointer"
+                        >
+                          {a.alias}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    e-İrsaliye Gönderici Etiketi (GB)
+                  </label>
+                  <input
+                    type="text"
+                    value={nesDespatchAlias}
+                    onChange={(e) => setNesDespatchAlias(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="Varsayılan olarak SenderAlias kullanılır"
+                  />
+                </div>
+
+                <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={nesDirectSend}
+                    onChange={(e) => setNesDirectSend(e.target.checked)}
+                    className="rounded text-blue-600"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Doğrudan GİB&apos;e Gönder (IsDirectSend)</p>
+                    <p className="text-[10px] text-slate-400">Kapalıysa önce NES paneline taslak olarak düşer.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={nesAutoIssueOnPaid}
+                    onChange={(e) => setNesAutoIssueOnPaid(e.target.checked)}
+                    className="rounded text-emerald-600"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Ödeme Alınınca Otomatik Yasal Fatura Kes</p>
+                    <p className="text-[10px] text-slate-400">PayTR 3D onayı veya Havale tahsilatında otomatik e-Fatura/e-Arşiv düzenler.</p>
+                  </div>
+                </label>
+
+                {nesCreditSummary && (
+                  <div className="md:col-span-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs flex flex-wrap items-center gap-4 text-emerald-900">
+                    <span><b>Tanımlı Kontör:</b> {nesCreditSummary.totalDefinedCount ?? 0}</span>
+                    <span><b>Kullanılan:</b> {nesCreditSummary.totalUsedCount ?? 0}</span>
+                    <span><b>Kalan Tahmini:</b> {(nesCreditSummary.totalDefinedCount || 0) - (nesCreditSummary.totalUsedCount || 0)}</span>
+                  </div>
+                )}
+
+                <div className="md:col-span-2 flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+                  <input
+                    type="text"
+                    value={nesLookupVkn}
+                    onChange={(e) => setNesLookupVkn(e.target.value)}
+                    placeholder="Canlı Mükellef Sorgula (10/11 hane VKN/TCKN)..."
+                    className="flex-1 min-w-[220px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!nesLookupVkn.trim()) return;
+                      const r = await fetch(`/api/integrations/gib-sorgu?vkn=${encodeURIComponent(nesLookupVkn.trim())}`);
+                      const d = await r.json();
+                      setNesLookupResult(d);
+                    }}
+                    className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    VKN / Mükellef Sorgula
+                  </button>
+                  {nesLookupResult && (
+                    <span className="text-[11px] font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                      {nesLookupResult.success
+                        ? `${nesLookupResult.firmaAdi || nesLookupResult.vkn} • ${nesLookupResult.efatura ? "e-Fatura Mükellefi" : "e-Arşiv"} (${nesLookupResult.source})`
+                        : nesLookupResult.error}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

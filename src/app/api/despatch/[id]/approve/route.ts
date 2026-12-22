@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth-helpers";
+import { issueLegalDespatchToNes } from "@/lib/nes/nesService";
 
 export async function POST(
   request: NextRequest,
@@ -33,10 +34,20 @@ export async function POST(
       data: { status: "Approved" }
     });
 
+    const nesResult = await issueLegalDespatchToNes({ despatchId }).catch((e: any) => ({
+      success: false,
+      provider: "LOCAL_ONLY" as const,
+      documentNumber: undefined as string | undefined,
+      error: e?.message,
+    }));
+
     return NextResponse.json({
       success: true,
-      message: "e-İrsaliye başarıyla onaylandı.",
-      despatch: updated
+      message: nesResult.success
+        ? `e-İrsaliye onaylandı ve NES üzerinden gönderildi (${nesResult.documentNumber}).`
+        : "e-İrsaliye onaylandı.",
+      despatch: updated,
+      nes: nesResult,
     });
   } catch (error: any) {
     console.error("[API_DESPATCH_APPROVE_ERROR]:", error);

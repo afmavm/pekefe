@@ -6,6 +6,9 @@ import { formatCurrency } from "@/lib/utils";
 import { parseOrderSummaryBackend } from "@/modules/orders/server/orderActions";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
 import { loadCatalogProductsForHydration, resolveVariantLabelForItem } from "@/lib/variant-hydrator";
+import { createNesClient } from "@/lib/nes/nesClient";
+import { isNesConfigured } from "@/lib/nes/nesConfig";
+import { extractNesMetadataFromNotes } from "@/lib/nes/nesService";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
@@ -70,6 +73,38 @@ export async function GET(request: NextRequest) {
     const ownerEmail = String(invoice.currentAccount?.email || "").trim().toLowerCase();
     if (!isAdmin && (!sessionEmail || ownerEmail !== sessionEmail)) {
       return new NextResponse("Bu faturayı görüntüleme yetkiniz bulunmamaktadır.", { status: 403 });
+    }
+
+    // NES Bilgi üzerinden resmî PDF / XML / HTML indirme (source=nes parametresiyle)
+    const reqSource = searchParams.get("source");
+    const reqFormat = (searchParams.get("format") || "pdf").toLowerCase() as "pdf" | "html" | "xml";
+    const nesMeta = extractNesMetadataFromNotes(invoice.notes);
+    if (
+      reqSource === "nes" &&
+      nesMeta.nesUuid &&
+      isNesConfigured() &&
+      (reqFormat === "pdf" || reqFormat === "xml" || reqFormat === "html")
+    ) {
+      try {
+        const nesClient = createNesClient();
+        const mod = nesMeta.nesModule || (invoice.type === "e-Fatura" ? "einvoice" : "earchive");
+        const bin = await nesClient.downloadDocumentBinary(mod, nesMeta.nesUuid, reqFormat, "outgoing");
+        const mime =
+          reqFormat === "pdf"
+            ? "application/pdf"
+            : reqFormat === "xml"
+              ? "application/xml; charset=utf-8"
+              : "text/html; charset=utf-8";
+        return new NextResponse(bin.buffer, {
+          status: 200,
+          headers: {
+            "Content-Type": mime,
+            "Content-Disposition": `${reqFormat === "pdf" ? "inline" : "attachment"}; filename="${nesMeta.nesDocNo || nesMeta.nesUuid}.${reqFormat}"`,
+          },
+        });
+      } catch (nesDownErr: any) {
+        console.warn("[NES PDF/XML DOWNLOAD WARN]:", nesDownErr?.message || nesDownErr);
+      }
     }
 
     const dbCmsData = await prisma.cMSData.findUnique({

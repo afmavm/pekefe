@@ -1,8 +1,9 @@
-/**
- * NexaB2B E-Fatura UBL-TR XML Jeneratörü
- * GİB (Gelir İdaresi Başkanlığı) standartlarına uygun basitleştirilmiş UBL 2.1 yapısı.
- */
+import { buildUblTrInvoiceXml } from "@/lib/nes/ublTrBuilder";
 
+/**
+ * PEKEFE E-Fatura / E-Arşiv UBL-TR 1.2 XML Jeneratörü
+ * (GİB & NES Schematron uyumlu xmlbuilder2 tabanlı yapı)
+ */
 export interface InvoiceData {
   id: string;
   uuid: string;
@@ -12,6 +13,7 @@ export interface InvoiceData {
   currencyCode: string;
   orderNumber?: string;
   orderDate?: string;
+  documentKind?: "EFATURA" | "EARSIV";
   customer: {
     name: string;
     taxId: string;
@@ -19,6 +21,8 @@ export interface InvoiceData {
     address: string;
     city: string;
     country: string;
+    phone?: string;
+    email?: string;
   };
   supplier: {
     name: string;
@@ -27,6 +31,8 @@ export interface InvoiceData {
     address: string;
     city: string;
     country: string;
+    phone?: string;
+    email?: string;
   };
   items: {
     name: string;
@@ -38,110 +44,34 @@ export interface InvoiceData {
 }
 
 export function generateUBLXML(data: InvoiceData): string {
-  const totalTaxAmount = data.items.reduce((acc, item) => acc + (item.price * item.quantity * item.taxRate / 100), 0);
-  const totalLineExtensionAmount = data.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-  const totalInclusiveAmount = totalLineExtensionAmount + totalTaxAmount;
+  const isEArsiv =
+    data.documentKind === "EARSIV" ||
+    String(data.customer.taxId || "").replace(/\D/g, "").length !== 10;
 
-  const orderRefXml = data.orderNumber ? `
-    <cac:OrderReference>
-        <cbc:ID>${data.orderNumber}</cbc:ID>
-        <cbc:IssueDate>${data.orderDate || data.issueDate}</cbc:IssueDate>
-    </cac:OrderReference>` : '';
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
-         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
-         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2 http://www.oasis-open.org/committees/ubl/schema/xsd/UBL-Invoice-2.1.xsd">
-    <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
-    <cbc:CustomizationID>TR1.2</cbc:CustomizationID>
-    <cbc:ProfileID>TEMELFATURA</cbc:ProfileID>
-    <cbc:ID>${data.id}</cbc:ID>
-    <cbc:UUID>${data.uuid}</cbc:UUID>
-    <cbc:IssueDate>${data.issueDate}</cbc:IssueDate>
-    <cbc:IssueTime>${data.issueTime}</cbc:IssueTime>
-    <cbc:InvoiceTypeCode>${data.invoiceTypeCode}</cbc:InvoiceTypeCode>
-    <cbc:DocumentCurrencyCode>${data.currencyCode}</cbc:DocumentCurrencyCode>${orderRefXml}
-    
-    <cac:AccountingSupplierParty>
-        <cac:Party>
-            <cbc:WebsiteURI>https://www.pekefe.com</cbc:WebsiteURI>
-            <cac:PartyIdentification>
-                <cbc:ID schemeID="VKN">${data.supplier.taxId}</cbc:ID>
-            </cac:PartyIdentification>
-            <cac:PartyName>
-                <cbc:Name>${data.supplier.name}</cbc:Name>
-            </cac:PartyName>
-            <cac:PostalAddress>
-                <cbc:StreetName>${data.supplier.address}</cbc:StreetName>
-                <cbc:CityName>${data.supplier.city}</cbc:CityName>
-                <cbc:Country>
-                    <cbc:Name>${data.supplier.country}</cbc:Name>
-                </cbc:Country>
-            </cac:PostalAddress>
-            <cac:PartyTaxScheme>
-                <cac:TaxScheme>
-                    <cbc:Name>${data.supplier.taxOffice}</cbc:Name>
-                </cac:TaxScheme>
-            </cac:PartyTaxScheme>
-        </cac:Party>
-    </cac:AccountingSupplierParty>
-
-    <cac:AccountingCustomerParty>
-        <cac:Party>
-            <cac:PartyIdentification>
-                <cbc:ID schemeID="VKN">${data.customer.taxId}</cbc:ID>
-            </cac:PartyIdentification>
-            <cac:PartyName>
-                <cbc:Name>${data.customer.name}</cbc:Name>
-            </cac:PartyName>
-            <cac:PostalAddress>
-                <cbc:StreetName>${data.customer.address}</cbc:StreetName>
-                <cbc:CityName>${data.customer.city}</cbc:CityName>
-                <cbc:Country>
-                    <cbc:Name>${data.customer.country}</cbc:Name>
-                </cbc:Country>
-            </cac:PostalAddress>
-        </cac:Party>
-    </cac:AccountingCustomerParty>
-
-    <cac:TaxTotal>
-        <cbc:TaxAmount currencyID="${data.currencyCode}">${totalTaxAmount.toFixed(2)}</cbc:TaxAmount>
-        <cac:TaxSubtotal>
-            <cbc:TaxableAmount currencyID="${data.currencyCode}">${totalLineExtensionAmount.toFixed(2)}</cbc:TaxableAmount>
-            <cbc:TaxAmount currencyID="${data.currencyCode}">${totalTaxAmount.toFixed(2)}</cbc:TaxAmount>
-            <cac:TaxCategory>
-                <cac:TaxScheme>
-                    <cbc:Name>KDV</cbc:Name>
-                    <cbc:TaxTypeCode>0015</cbc:TaxTypeCode>
-                </cac:TaxScheme>
-            </cac:TaxCategory>
-        </cac:TaxSubtotal>
-    </cac:TaxTotal>
-
-    <cac:LegalMonetaryTotal>
-        <cbc:LineExtensionAmount currencyID="${data.currencyCode}">${totalLineExtensionAmount.toFixed(2)}</cbc:LineExtensionAmount>
-        <cbc:TaxExclusiveAmount currencyID="${data.currencyCode}">${totalLineExtensionAmount.toFixed(2)}</cbc:TaxExclusiveAmount>
-        <cbc:TaxInclusiveAmount currencyID="${data.currencyCode}">${totalInclusiveAmount.toFixed(2)}</cbc:TaxInclusiveAmount>
-        <cbc:PayableAmount currencyID="${data.currencyCode}">${totalInclusiveAmount.toFixed(2)}</cbc:PayableAmount>
-    </cac:LegalMonetaryTotal>
-
-    ${data.items.map((item, index) => `
-    <cac:InvoiceLine>
-        <cbc:ID>${index + 1}</cbc:ID>
-        <cbc:InvoicedQuantity unitCode="${item.unitCode}">${item.quantity}</cbc:InvoicedQuantity>
-        <cbc:LineExtensionAmount currencyID="${data.currencyCode}">${(item.price * item.quantity).toFixed(2)}</cbc:LineExtensionAmount>
-        <cac:TaxTotal>
-            <cbc:TaxAmount currencyID="${data.currencyCode}">${(item.price * item.quantity * item.taxRate / 100).toFixed(2)}</cbc:TaxAmount>
-        </cac:TaxTotal>
-        <cac:Item>
-            <cbc:Name>${item.name}</cbc:Name>
-        </cac:Item>
-        <cac:Price>
-            <cbc:PriceAmount currencyID="${data.currencyCode}">${item.price.toFixed(2)}</cbc:PriceAmount>
-        </cac:Price>
-    </cac:InvoiceLine>
-    `).join('')}
-</Invoice>`;
+  return buildUblTrInvoiceXml({
+    id: data.id,
+    uuid: data.uuid,
+    issueDate: data.issueDate,
+    issueTime: data.issueTime,
+    documentKind: isEArsiv ? "EARSIV" : "EFATURA",
+    profileId: isEArsiv ? "EARSIVFATURA" : "TEMELFATURA",
+    invoiceTypeCode: data.invoiceTypeCode === "SEVK" ? "SATIS" : data.invoiceTypeCode,
+    currencyCode: data.currencyCode || "TRY",
+    orderNumber: data.orderNumber,
+    orderDate: data.orderDate,
+    supplier: data.supplier,
+    customer: data.customer,
+    items: data.items.map((it) => ({
+      name: it.name,
+      quantity: it.quantity,
+      unitCode: it.unitCode,
+      unitPriceNet: it.price,
+      vatRate: it.taxRate,
+    })),
+    sendType: "ELEKTRONIK",
+    isInternetSale: Boolean(data.orderNumber),
+    internetWebsite: "https://www.pekefe.com",
+    internetPaymentMethod: "ODEMEARACISI",
+    internetPaymentAgentName: "PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş.",
+  });
 }

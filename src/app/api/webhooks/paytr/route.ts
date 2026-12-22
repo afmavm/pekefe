@@ -7,6 +7,8 @@ import { readLocalOrders, saveLocalOrder, updateLocalOrderStatus } from '@/lib/j
 import { deductOrderStockOnce } from '@/lib/stock-deduction';
 import { pickBestAddress, pickBestName, pickBestPhone } from '@/lib/order-address';
 import { resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
+import { getNesSettings, isNesConfigured } from '@/lib/nes/nesConfig';
+import { issueLegalInvoiceForOrder } from '@/lib/nes/nesService';
 import fs from 'fs';
 import path from 'path';
 
@@ -377,6 +379,14 @@ export async function POST(request: NextRequest) {
         siparisIcerik: orderSummary,
         hostUrl: emailNotificationService.getSiteUrl(),
       }).catch(() => {});
+
+      // Ödeme PayTR tarafından doğrulandığı anda otomatik yasal e-Fatura / e-Arşiv düzenle
+      if (isNesConfigured() && getNesSettings().autoIssueOnPaid) {
+        void issueLegalInvoiceForOrder({
+          orderId: finalOrderId,
+          source: 'PAYTR_WEBHOOK',
+        }).catch((nesErr) => console.error('[PAYTR NES AUTO-INVOICE ERROR]:', nesErr));
+      }
 
       console.log(`[PAYTR SUCCESS] Order ${finalOrderId} (${merchantOid}) confirmed.`);
       return okResponse();

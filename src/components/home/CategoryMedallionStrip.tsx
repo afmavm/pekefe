@@ -12,16 +12,12 @@ interface CategoryMedallionStripProps {
   activeCategory: string;
   onSelect: (categoryName: string) => void;
   fadeFromClass?: string;
+  ringBgHex?: string;
 }
 
 interface IconTheme {
-  bgGradient: string;
-  activeGradient: string;
-  borderColor: string;
   stroke: string;
   accentFill: string;
-  activeAccentFill: string;
-  ringColor: string;
   tagline: string;
   animClass: string;
   renderSvg: (stroke: string, accent: string, isActive: boolean) => React.ReactNode;
@@ -33,13 +29,8 @@ function getCategoryTheme(rawName: string): IconTheme {
   // 1. Tümü (Tüm Ürünler — PEKEFE Altın Hasat Mührü)
   if (name === "tümü" || name === "tumu") {
     return {
-      bgGradient: "radial-gradient(circle at 32% 28%, #FFFDF9 0%, #F5ECE1 100%)",
-      activeGradient: "linear-gradient(145deg, #7A1422 0%, #4E050E 100%)",
-      borderColor: "rgba(97, 0, 0, 0.14)",
-      stroke: "#610000",
-      accentFill: "rgba(180, 120, 42, 0.22)",
-      activeAccentFill: "rgba(254, 212, 136, 0.30)",
-      ringColor: "rgba(97, 0, 0, 0.28)",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.16)",
       tagline: "Tüm İspir Seçkisi",
       animClass: "pekefe-medallion-seal",
       renderSvg: (s, accent) => (
@@ -61,17 +52,12 @@ function getCategoryTheme(rawName: string): IconTheme {
     };
   }
 
-  // 2. Pekmez Çeşitleri (İspir Güneşi Altında Yoğunlaşan Dut Gün Pekmezi Kavanozu)
+  // 2. Pekmez Çeşitleri (İspir Dut & Karadut Özü — Product Truth Uyumlu)
   if (name.includes("pekmez")) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FFFDF7 0%, #FBEAD2 100%)",
-      activeGradient: "linear-gradient(145deg, #B25D14 0%, #7C3B08 100%)",
-      borderColor: "rgba(154, 78, 16, 0.18)",
-      stroke: "#9A4E10",
-      accentFill: "rgba(217, 132, 34, 0.25)",
-      activeAccentFill: "rgba(254, 212, 136, 0.34)",
-      ringColor: "rgba(154, 78, 16, 0.32)",
-      tagline: "Güneşte Yoğunlaşan",
+      stroke: "#7A4519",
+      accentFill: "rgba(197, 139, 50, 0.16)",
+      tagline: "İlave Şekersiz Özüt",
       animClass: "pekefe-medallion-pekmez",
       renderSvg: (s, accent) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
@@ -110,14 +96,9 @@ function getCategoryTheme(rawName: string): IconTheme {
   // 3. Pestil Çeşitleri (Keten Sergide Kurutulmuş Katlı İspir Dut Pestili)
   if (name.includes("pestil")) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FFFDF8 0%, #F6E9D3 100%)",
-      activeGradient: "linear-gradient(145deg, #9E6514 0%, #6E4309 100%)",
-      borderColor: "rgba(142, 91, 18, 0.18)",
-      stroke: "#8E5B12",
-      accentFill: "rgba(196, 138, 44, 0.24)",
-      activeAccentFill: "rgba(254, 212, 136, 0.32)",
-      ringColor: "rgba(142, 91, 18, 0.32)",
-      tagline: "İncecik & Katkısız",
+      stroke: "#72491D",
+      accentFill: "rgba(197, 139, 50, 0.16)",
+      tagline: "Doğal Güneş Kurusu",
       animClass: "pekefe-medallion-pestil",
       renderSvg: (s, accent) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
@@ -149,14 +130,9 @@ function getCategoryTheme(rawName: string): IconTheme {
   // 4. Köme Çeşitleri (İpe Dizili Gerçek İspir Cevizli Kömesi)
   if (name.includes("köme") || name.includes("kome")) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FFFBFB 0%, #F7E1E4 100%)",
-      activeGradient: "linear-gradient(145deg, #981F30 0%, #630B18 100%)",
-      borderColor: "rgba(139, 29, 44, 0.18)",
-      stroke: "#8B1D2C",
-      accentFill: "rgba(166, 42, 59, 0.20)",
-      activeAccentFill: "rgba(254, 212, 136, 0.32)",
-      ringColor: "rgba(139, 29, 44, 0.30)",
-      tagline: "Cevizli & İpe Dizili",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.16)",
+      tagline: "İpe Dizili Yerli Ceviz",
       animClass: "pekefe-medallion-kome",
       renderSvg: (s, accent) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
@@ -181,7 +157,7 @@ function getCategoryTheme(rawName: string): IconTheme {
     };
   }
 
-  // 5. Süt Ürünleri (İspir Yayla Peyniri & Tereyağı)
+  // 5. Süt Ürünleri (İspir Yayla Peyniri & Tereyağı & Horis)
   if (
     name.includes("süt") ||
     name.includes("sut") ||
@@ -190,14 +166,9 @@ function getCategoryTheme(rawName: string): IconTheme {
     name.includes("kaymak")
   ) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FFFDF6 0%, #F4EBD0 100%)",
-      activeGradient: "linear-gradient(145deg, #A47B18 0%, #725309 100%)",
-      borderColor: "rgba(148, 112, 21, 0.20)",
-      stroke: "#8F6A10",
-      accentFill: "rgba(202, 160, 46, 0.24)",
-      activeAccentFill: "rgba(254, 224, 150, 0.34)",
-      ringColor: "rgba(148, 112, 21, 0.32)",
-      tagline: "Yayla Sütünden",
+      stroke: "#6E521C",
+      accentFill: "rgba(197, 139, 50, 0.16)",
+      tagline: "Yayla Sütü & Horis",
       animClass: "pekefe-medallion-pop",
       renderSvg: (s, accent) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
@@ -228,13 +199,8 @@ function getCategoryTheme(rawName: string): IconTheme {
   // 6. Bal & Polen (Yüksek Rakım Karakovan & Petek Balı)
   if (name.includes("bal") || name.includes("polen")) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FFFDF6 0%, #FCE9CE 100%)",
-      activeGradient: "linear-gradient(145deg, #C46F10 0%, #8A4A06 100%)",
-      borderColor: "rgba(182, 100, 14, 0.20)",
-      stroke: "#B05F0A",
-      accentFill: "rgba(232, 152, 36, 0.26)",
-      activeAccentFill: "rgba(255, 224, 155, 0.36)",
-      ringColor: "rgba(182, 100, 14, 0.34)",
+      stroke: "#7A4B12",
+      accentFill: "rgba(197, 139, 50, 0.16)",
       tagline: "Yüksek Rakım Balı",
       animClass: "pekefe-medallion-pekmez",
       renderSvg: (s, accent) => (
@@ -261,13 +227,8 @@ function getCategoryTheme(rawName: string): IconTheme {
   // 7. Et Ürünleri / Kavurma
   if (name.includes("et ") || name.startsWith("et") || name.includes("kavurma") || name.includes("sucuk")) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FFFBFB 0%, #F7DFDD 100%)",
-      activeGradient: "linear-gradient(145deg, #A82C2C 0%, #731818 100%)",
-      borderColor: "rgba(155, 38, 38, 0.18)",
-      stroke: "#9B2626",
-      accentFill: "rgba(185, 56, 56, 0.22)",
-      activeAccentFill: "rgba(255, 212, 175, 0.30)",
-      ringColor: "rgba(155, 38, 38, 0.30)",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.16)",
       tagline: "Geleneksel Kavurma",
       animClass: "pekefe-medallion-pestil",
       renderSvg: (s, accent) => (
@@ -289,14 +250,9 @@ function getCategoryTheme(rawName: string): IconTheme {
   // 8. Doğal Yöresel Ürünler (Coğrafi İşaretli İspir Şeker Fasulyesi & Yayla Yaprağı)
   if (name.includes("yöresel") || name.includes("yoresel") || name.includes("fasulye") || name.includes("bakliyat")) {
     return {
-      bgGradient: "radial-gradient(circle at 32% 26%, #FBFCF8 0%, #E6EEDB 100%)",
-      activeGradient: "linear-gradient(145deg, #52732B 0%, #364E1B 100%)",
-      borderColor: "rgba(75, 104, 40, 0.18)",
-      stroke: "#466323",
-      accentFill: "rgba(96, 134, 52, 0.22)",
-      activeAccentFill: "rgba(222, 240, 188, 0.30)",
-      ringColor: "rgba(75, 104, 40, 0.30)",
-      tagline: "İspir Mahsulleri",
+      stroke: "#48522E",
+      accentFill: "rgba(197, 139, 50, 0.15)",
+      tagline: "Çoruh & Yayla Hasadı",
       animClass: "pekefe-medallion-kome",
       renderSvg: (s, accent) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
@@ -327,13 +283,8 @@ function getCategoryTheme(rawName: string): IconTheme {
 
   // 9. Varsayılan (İspir Lezzetleri — Altın Yayla Başağı & Aromatik Kiler)
   return {
-    bgGradient: "radial-gradient(circle at 32% 26%, #FFFDF9 0%, #F1E8DB 100%)",
-    activeGradient: "linear-gradient(145deg, #86651D 0%, #5B430E 100%)",
-    borderColor: "rgba(119, 90, 25, 0.18)",
-    stroke: "#775A19",
-    accentFill: "rgba(168, 132, 48, 0.24)",
-    activeAccentFill: "rgba(254, 218, 148, 0.32)",
-    ringColor: "rgba(119, 90, 25, 0.30)",
+    stroke: "#6A5021",
+    accentFill: "rgba(197, 139, 50, 0.16)",
     tagline: "Çoruh Vadisi Kileri",
     animClass: "pekefe-medallion-kome",
     renderSvg: (s, accent) => (
@@ -363,111 +314,138 @@ export function CategoryMedallionStrip({
   categories,
   activeCategory,
   onSelect,
-  fadeFromClass = "from-[#FDFBF7] via-[#FDFBF7]/75",
+  fadeFromClass = "from-[#F2EDE3] via-[#F2EDE3]/75",
+  ringBgHex = "#F2EDE3",
 }: CategoryMedallionStripProps) {
+  const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+
   if (!categories || categories.length <= 1) return null;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % categories.length;
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + categories.length) % categories.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = categories.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const target = categories[nextIdx];
+      onSelect(target.name);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
 
   return (
     <div className="relative">
       <div
-        className="flex items-start justify-start md:justify-center gap-3.5 sm:gap-5 md:gap-7 overflow-x-auto pb-2 pt-1.5 px-1 pr-8 md:pr-1 no-scrollbar snap-x snap-mandatory"
+        className="flex items-start justify-start md:justify-center gap-3 sm:gap-4 md:gap-6 overflow-x-auto pb-2 pt-1.5 px-1 pr-8 md:pr-1 no-scrollbar snap-x snap-mandatory"
         role="tablist"
         aria-label="Hızlı Kategori Seçimi"
       >
-      {categories.map((cat) => {
-        const isActive = activeCategory === cat.name;
-        const theme = getCategoryTheme(cat.name);
-        const iconStroke = isActive ? "#FFFDF8" : theme.stroke;
-        const iconAccent = isActive ? theme.activeAccentFill : theme.accentFill;
+        {categories.map((cat, idx) => {
+          const isActive = activeCategory === cat.name;
+          const theme = getCategoryTheme(cat.name);
+          const iconStroke = isActive ? "#FFFDF8" : theme.stroke;
+          const iconAccent = isActive ? "rgba(233, 193, 118, 0.32)" : theme.accentFill;
 
-        return (
-          <button
-            key={cat.name}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onSelect(cat.name)}
-            className={`group relative snap-start shrink-0 flex flex-col items-center gap-2 w-[82px] sm:w-[94px] md:w-[104px] focus:outline-none cursor-pointer ${theme.animClass} ${
-              isActive ? "is-active" : ""
-            }`}
-          >
-            {/* Bespoke Artisanal Seal Medallion */}
-            <div
-              className={`relative w-[64px] h-[64px] sm:w-[74px] sm:h-[74px] rounded-full flex items-center justify-center transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-active:scale-95 ${
-                isActive
-                  ? "shadow-[0_10px_24px_rgba(97,0,0,0.18)]"
-                  : "shadow-[0_3px_12px_rgba(97,0,0,0.05)] group-hover:shadow-[0_10px_22px_rgba(97,0,0,0.12)]"
-              }`}
-              style={{
-                background: isActive ? theme.activeGradient : theme.bgGradient,
-                border: isActive ? "1.5px solid rgba(254, 212, 136, 0.55)" : `1px solid ${theme.borderColor}`,
-                boxShadow: isActive ? `0 0 0 3px #FDFBF7, 0 0 0 4.5px ${theme.ringColor}, 0 10px 24px rgba(97,0,0,0.16)` : undefined,
+          return (
+            <button
+              key={cat.name}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
               }}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => onSelect(cat.name)}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
+              className={`group relative snap-start shrink-0 flex flex-col items-center gap-2 w-[92px] sm:w-[104px] md:w-[116px] rounded-2xl py-1.5 px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1D2F] cursor-pointer ${theme.animClass} ${
+                isActive ? "is-active" : ""
+              }`}
             >
-              {/* Inner Craft Hairline Ring */}
-              <span
-                className={`pointer-events-none absolute inset-[4px] rounded-full border transition-opacity duration-300 ${
+              {/* Unified Linen & Heritage Burgundy Medallion */}
+              <div
+                className={`relative w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] rounded-full flex items-center justify-center transition-all duration-300 ease-out group-hover:-translate-y-1 group-active:scale-95 ${
                   isActive
-                    ? "border-[#FED488]/35 opacity-100"
-                    : "border-white/70 opacity-75 group-hover:opacity-100"
+                    ? "shadow-[0_10px_24px_rgba(107,29,47,0.18)]"
+                    : "shadow-[0_2px_10px_rgba(42,31,27,0.05)] group-hover:shadow-[0_8px_20px_rgba(107,29,47,0.10)]"
                 }`}
-              />
+                style={{
+                  background: isActive
+                    ? "linear-gradient(145deg, #6B1D2F 0%, #4A0E1B 100%)"
+                    : "linear-gradient(155deg, #FDFBF7 0%, #EFE6D6 100%)",
+                  border: isActive
+                    ? "1.5px solid rgba(233, 193, 118, 0.55)"
+                    : "1px solid rgba(139, 94, 60, 0.20)",
+                  boxShadow: isActive
+                    ? `0 0 0 3px ${ringBgHex}, 0 0 0 4.5px rgba(107, 29, 47, 0.34), 0 10px 24px rgba(107, 29, 47, 0.18)`
+                    : undefined,
+                }}
+              >
+                {/* Inner Craft Hairline Ring */}
+                <span
+                  className={`pointer-events-none absolute inset-[4px] rounded-full border transition-opacity duration-300 ${
+                    isActive
+                      ? "border-[#E9C176]/35 opacity-100"
+                      : "border-white/75 opacity-75 group-hover:opacity-100"
+                  }`}
+                />
 
-              {/* One-shot Specular Light Sheen on Hover */}
-              <span className="pointer-events-none absolute inset-0 rounded-full overflow-hidden">
-                <span className="pekefe-medallion-sheen" />
-              </span>
+                {/* Duotone Bespoke SVG */}
+                <div className="relative z-10 pekefe-svg-wrap transition-transform duration-300 ease-out">
+                  {theme.renderSvg(iconStroke, iconAccent, isActive)}
+                </div>
 
-              {/* Duotone Bespoke SVG */}
-              <div className="relative z-10 pekefe-svg-wrap transition-transform duration-300 ease-out">
-                {theme.renderSvg(iconStroke, iconAccent, isActive)}
+                {/* Refined Count Pill */}
+                <span
+                  className={`absolute -top-0.5 -right-0.5 z-20 min-w-[22px] h-[22px] px-1.5 rounded-full text-[10.5px] font-sans font-bold tabular-nums leading-none flex items-center justify-center transition-all duration-250 ring-2 ${
+                    isActive
+                      ? "bg-[#E9C176] text-[#360C16] shadow-xs"
+                      : "bg-[#FBF8F3] text-[#4A3B34] border border-[#8B5E3C]/22 group-hover:bg-[#6B1D2F] group-hover:text-white group-hover:border-[#6B1D2F]"
+                  }`}
+                  style={{ ["--tw-ring-color" as any]: ringBgHex }}
+                >
+                  {cat.count}
+                </span>
               </div>
 
-              {/* Refined Count Pill */}
-              <span
-                className={`absolute -top-0.5 -right-0.5 z-20 min-w-[20px] h-[20px] px-1.5 rounded-full text-[10px] font-extrabold leading-none flex items-center justify-center transition-all duration-300 ${
-                  isActive
-                    ? "bg-[#FED488] text-[#4E050E] shadow-xs scale-105"
-                    : "bg-white/95 text-on-surface-variant border border-outline-variant/20 shadow-[0_1px_4px_rgba(0,0,0,0.06)] group-hover:bg-primary group-hover:text-white group-hover:border-primary"
-                }`}
-              >
-                {cat.count}
-              </span>
-            </div>
+              {/* Category Title + Always-Readable Editorial Subtitle */}
+              <div className="flex flex-col items-center gap-0.5 w-full px-0.5">
+                <span
+                  className={`text-[12px] sm:text-[12.5px] font-sans leading-tight text-center transition-colors line-clamp-2 ${
+                    isActive
+                      ? "text-[#6B1D2F] font-bold"
+                      : "text-[#2A1F1B] font-semibold group-hover:text-[#6B1D2F]"
+                  }`}
+                >
+                  {getShortLabel(cat.name)}
+                </span>
 
-            {/* Category Title + Micro Tagline */}
-            <div className="flex flex-col items-center gap-0.5">
-              <span
-                className={`text-[11px] sm:text-xs leading-tight text-center font-bold transition-colors line-clamp-2 ${
-                  isActive
-                    ? "text-primary"
-                    : "text-on-surface group-hover:text-primary"
-                }`}
-              >
-                {getShortLabel(cat.name)}
-              </span>
+                <span
+                  className={`text-[10px] font-sans text-center leading-tight line-clamp-1 transition-colors duration-200 ${
+                    isActive
+                      ? "text-[#8B5E3C] font-semibold"
+                      : "text-[#5A403C]/72 font-medium group-hover:text-[#6B1D2F]/85"
+                  }`}
+                >
+                  {theme.tagline}
+                </span>
 
-              {/* Subtle Artisanal Micro-Tagline (visible on active or desktop hover) */}
-              <span
-                className={`hidden sm:block text-[9.5px] font-semibold tracking-wide transition-all duration-300 text-center leading-tight ${
-                  isActive
-                    ? "text-secondary opacity-100 translate-y-0"
-                    : "text-secondary/80 opacity-0 -translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0"
-                }`}
-              >
-                {theme.tagline}
-              </span>
-
-              {/* Active Golden Dot Indicator */}
-              <span
-                className={`w-1.5 h-1.5 rounded-full bg-secondary transition-all duration-300 ${
-                  isActive ? "opacity-100 scale-100 mt-0.5" : "opacity-0 scale-0"
-                }`}
-              />
-            </div>
-          </button>
-        );
-      })}
+                {/* Active Hairline Gold Accent Bar (zero vertical shift) */}
+                <span
+                  aria-hidden="true"
+                  className={`h-[2px] w-6 rounded-full mt-1 transition-all duration-250 ${
+                    isActive
+                      ? "bg-[#C58B32] opacity-100 scale-x-100"
+                      : "bg-[#C58B32]/50 opacity-0 scale-x-50 group-hover:opacity-60 group-hover:scale-x-75"
+                  }`}
+                />
+              </div>
+            </button>
+          );
+        })}
       </div>
       {/* Mobile subtle right-edge fade indicating horizontal scroll */}
       <div

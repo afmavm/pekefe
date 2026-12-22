@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createNesClient } from "@/lib/nes/nesClient";
+import { isNesConfigured } from "@/lib/nes/nesConfig";
 
 /**
  * GİB (Gelir İdaresi Başkanlığı) e-Fatura / e-Arşiv Mükellef Sorgulama API
@@ -347,7 +349,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Önce gerçek GİB API'sini dene
+    // Öncelik 1: NES Bilgi Canlı / Test Entegratör Mükellef Sorgulama
+    if (isNesConfigured()) {
+      try {
+        const nesClient = createNesClient();
+        const [tp, compRes] = await Promise.all([
+          nesClient.checkEInvoiceTaxpayer(cleanVKN, "All"),
+          nesClient.getCompanies(cleanVKN, true).catch(() => null),
+        ]);
+        const compItem = Array.isArray(compRes?.data) ? compRes.data[0] : Array.isArray(compRes) ? compRes[0] : null;
+        return NextResponse.json({
+          success: true,
+          source: "NES_API",
+          efatura: tp.isEInvoiceUser,
+          earsiv: !tp.isEInvoiceUser,
+          firmaAdi: tp.title || compItem?.title || compItem?.name || null,
+          vkn: cleanVKN,
+          aliases: tp.aliases,
+          defaultPkAlias: tp.defaultPkAlias || null,
+          vergiDairesi: compItem?.taxOfficeName || null,
+          adres: compItem?.address || null,
+          sehir: compItem?.city || null,
+          ilce: compItem?.district || null,
+          sorguTarihi: new Date().toISOString(),
+          durum: tp.isEInvoiceUser ? "E_FATURA_MUKELLEF" : "E_ARSIV_MUKELLEF",
+          mesaj: tp.isEInvoiceUser
+            ? `NES GİB Kayıtlı e-Fatura Mükellefi (${tp.defaultPkAlias || "PK Aktif"}).`
+            : "e-Fatura mükellefi değil — e-Arşiv Fatura kesilmelidir.",
+        });
+      } catch (nesErr) {
+        console.warn("[GIB SORGU NES WARN]:", nesErr);
+      }
+    }
+
+    // Öncelik 2: Gerçek GİB API'sini dene
     const gibResult = await queryGIBApi(cleanVKN);
 
     if (gibResult) {

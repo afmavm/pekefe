@@ -364,16 +364,6 @@ export const POST = withAuth<any>(
           }
         });
 
-        // ─── Stok Düşümü ───────────────────────────────────────────
-        if (items && Array.isArray(items)) {
-          for (const item of items) {
-            await tx.product.update({
-              where: { sku: item.sku },
-              data: { stock: { decrement: Number(item.quantity) } }
-            });
-          }
-        }
-
         // ─── Cari Karta İşle: Transaction + Bakiye ─────────────────
         const targetAccountId = currentAccountId || "CARI-001";
         const orderTotal = Number(amount);
@@ -396,10 +386,10 @@ export const POST = withAuth<any>(
           data: { balance: { increment: orderTotal } }
         });
 
-        // 3) Siparişteki ürünlerin stoklarını düşür
+        // 3) Siparişteki ürünlerin stoklarını tek seferde düşür
         if (items && Array.isArray(items) && items.length > 0) {
           for (const it of items) {
-            const deductQty = Number(it.quantity || 1);
+            const deductQty = Math.max(1, Number(it.quantity || 1));
             if (it.sku) {
               await tx.product.updateMany({
                 where: { sku: it.sku },

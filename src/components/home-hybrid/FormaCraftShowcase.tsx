@@ -21,7 +21,7 @@ const CRAFT_CHAPTERS = [
     copy: "2000m–2200m İspir yaylalarında hasavan bezine toplanan beyaz dutlar yüksek ateşte yakılmadan güneşte yoğunlaşır.",
     ctaText: "Hikâyemizi keşfet",
     ctaHref: "/hikayemiz",
-    cutout: "/cutouts/pekmez-jar.png",
+    cutout: "/cutouts/pekmez-jar.webp",
     alt: "PEKEFE İspir Dut Gün Pekmezi",
   },
   {
@@ -32,7 +32,7 @@ const CRAFT_CHAPTERS = [
     copy: "Taze dut şırasından hazırlanan pelte keten bezlere yayılır, temiz dağ rüzgârı ve güneş altında yaklaşık iki günde kurutulur.",
     ctaText: "Pestil çeşitlerini gör",
     ctaHref: "/kategoriler",
-    cutout: "/cutouts/bowl-topdown.png",
+    cutout: "/cutouts/bowl-topdown.webp",
     alt: "İspir dut pekmezi ve tahin dokusu",
   },
   {
@@ -43,7 +43,7 @@ const CRAFT_CHAPTERS = [
     copy: "Yerli İspir cevizleri beyaz dut şırası, süt ve un harcına iki kez çekilip serin yayla rüzgârında kıvam alır.",
     ctaText: "Köme çeşitlerini gör",
     ctaHref: "/kategoriler",
-    cutout: "/cutouts/kome-cift-cekim.png",
+    cutout: "/cutouts/kome-cift-cekim.webp",
     alt: "PEKEFE İspir Çift Çekim Cevizli Dut Kömesi",
   },
 ];
@@ -230,7 +230,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
               className="hidden md:block absolute top-[34%] left-[4%] lg:left-[8%] w-20 lg:w-24 h-20 pointer-events-none"
               style={{ filter: "drop-shadow(0 16px 20px rgba(0,0,0,0.3))" }}
             >
-              <Image src="/cutouts/prop-mulberries.png" alt="" fill sizes="96px" className="object-contain" />
+              <Image src="/cutouts/prop-mulberries.webp" alt="" fill sizes="96px" className="object-contain" />
             </motion.div>
 
             <motion.div
@@ -240,7 +240,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
               className="hidden md:block absolute top-[34%] right-[4%] lg:right-[8%] w-20 lg:w-24 h-20 pointer-events-none"
               style={{ filter: "drop-shadow(0 16px 20px rgba(0,0,0,0.3))" }}
             >
-              <Image src="/cutouts/prop-walnuts.png" alt="" fill sizes="96px" className="object-contain" />
+              <Image src="/cutouts/prop-walnuts.webp" alt="" fill sizes="96px" className="object-contain" />
             </motion.div>
 
             {/* Hairline SVG Leader Lines (Desktop lg+) */}
@@ -291,7 +291,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
               style={{ filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.4))" }}
             >
               <Image
-                src="/cutouts/bowl-topdown.png"
+                src="/cutouts/bowl-topdown.webp"
                 alt="Üstten görünüm İspir dut gün pekmezi ve tahin kasesi"
                 fill
                 sizes="370px"
@@ -388,7 +388,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
             style={{ filter: "drop-shadow(0 30px 44px rgba(0,0,0,0.65))" }}
           >
             <Image
-              src="/cutouts/kome-cutout.png"
+              src="/cutouts/kome-cutout.webp"
               alt="PEKEFE Geleneksel İspir Cevizli Dut Kömesi"
               fill
               sizes="350px"
@@ -404,7 +404,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
             <div className="bg-[#FAF7F0] text-[#1D1A16] rounded-2xl px-5 py-4 sm:px-6 sm:py-5 border border-[#1D1A16]/12 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.28)] flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
               <div className="relative w-16 h-20 shrink-0" style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.18))" }}>
                 <Image
-                  src="/cutouts/pekmez-jar.png"
+                  src="/cutouts/pekmez-jar.webp"
                   alt={flagship?.name || "PEKEFE İspir Dut Gün Pekmezi"}
                   fill
                   sizes="64px"
@@ -417,7 +417,7 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                   <h3 className="font-sans font-semibold text-sm sm:text-base text-[#1D1A16] truncate">
                     {flagship?.name || "PEKEFE İspir Dut Gün Pekmezi"}
                   </h3>
-                  {flagship?.price && <p className="text-xs font-mono font-bold text-[#9F3524]">{flagship.price}</p>}
+                  {flagship?.price && <p className="text-xs font-sans font-bold tabular-nums text-[#6B1D2F]">{flagship.price}</p>}
                 </div>
 
                 <div className="flex items-center justify-center sm:justify-start gap-2.5">

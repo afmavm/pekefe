@@ -496,8 +496,8 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
         {/* 6. HAZIR SOFRALAR & PAKETLER (EDİTORYAL UYUMLU TEMA) */}
         <IspirBundlesSection products={products} onAddBundle={handleAddBundleToCart} theme="editorial" />
 
-        {/* 7. ZANAAT, ŞEFFAF ÜRETİM İLKELERİ & SINIRDA BAYRAK ÜRÜN (FORMA + COLDFRONT + HI-FIRE) */}
-        <FormaCraftShowcase products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
+        {/* 7. ZANAAT VE ŞEFFAF ÜRETİM İLKELERİ (BORDO ATÖLYE) */}
+        <FormaCraftShowcase />
 
         {/* 8. İLHAN EFE MİRASI, 5 ADIM, 4 MEVSİM, MİKROKLİMA, SUNUM REHBERİ, MÜŞTERİ DENEYİMİ & ATÖLYE */}
         <HeritageFunnelShowcase />

@@ -1,16 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronDown, ShieldCheck, Sparkles } from "lucide-react";
-import { slugifyTr } from "@/lib/category-utils";
-
-interface FormaCraftShowcaseProps {
-  products: any[];
-  onQuickAdd: (product: any) => void;
-}
 
 const CRAFT_CHAPTERS = [
   {
@@ -131,7 +125,7 @@ const TRANSPARENCY_PRINCIPLES: TransparencyPrinciple[] = [
   },
 ];
 
-export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseProps) {
+export function FormaCraftShowcase() {
   const [chapterIdx, setChapterIdx] = useState(0);
   const [activePrincipleId, setActivePrincipleId] = useState<string>("hasavan");
   const [showHorisInfo, setShowHorisInfo] = useState(false);
@@ -155,21 +149,6 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
     mouseX.set(((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2);
     mouseY.set(((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2);
   };
-
-  const flagship = useMemo(() => {
-    return (
-      products.find((p) => {
-        const n = String(p?.name || "").toLocaleLowerCase("tr-TR");
-        return n.includes("dut pekmezi") && !n.includes("karadut");
-      }) ||
-      products[0] ||
-      null
-    );
-  }, [products]);
-
-  const flagshipHref = flagship
-    ? `/urun/${flagship.slug || slugifyTr(flagship.name) || flagship.id}`
-    : "/kategoriler";
 
   return (
     <div id="zanaat" className="w-full overflow-hidden">
@@ -515,88 +494,6 @@ export function FormaCraftShowcase({ products, onQuickAdd }: FormaCraftShowcaseP
                     </Link>
                   </div>
                 )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 3: MATTE CHARCOAL (#1C1B19) + STRADDLING CREAM FLAGSHIP CARD ─── */}
-      <section className="bg-[#1C1B19] text-[#F4EFE2] pt-20 md:pt-24">
-        <div className="max-w-4xl mx-auto px-6 text-center space-y-2.5">
-          <span className="block text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-[#F4EFE2]/80">
-            BÖLÜM ÜÇ · İSPİR SOFRANIZDA
-          </span>
-          <h2
-            className="font-display font-bold tracking-[-0.025em] leading-[1.02] text-white"
-            style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.6rem)" }}
-          >
-            Bir sonraki hasat sofranızda.
-          </h2>
-          <p className="text-xs sm:text-sm text-[#F4EFE2]/85">
-            Güneşte olgunlaşır. Özenli ambalajla kapınıza ulaşır.
-          </p>
-        </div>
-
-        <div className="max-w-4xl mx-auto px-6 py-10 md:py-14 flex justify-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.65 }}
-            className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-[350px] md:h-[350px]"
-            style={{ filter: "drop-shadow(0 30px 44px rgba(0,0,0,0.65))" }}
-          >
-            <Image
-              src="/cutouts/kome-cutout.webp"
-              alt="PEKEFE Geleneksel İspir Cevizli Dut Kömesi"
-              fill
-              sizes="350px"
-              className="object-contain"
-            />
-          </motion.div>
-        </div>
-
-        <div className="relative pt-2">
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-[#F2EDE3]" />
-
-          <div className="relative z-10 max-w-xl mx-auto px-4 pb-8">
-            <div className="bg-[#FAF7F0] text-[#1D1A16] rounded-2xl px-5 py-4 sm:px-6 sm:py-5 border border-[#1D1A16]/12 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.28)] flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
-              <div className="relative w-16 h-20 shrink-0" style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.18))" }}>
-                <Image
-                  src="/cutouts/pekmez-jar.webp"
-                  alt={flagship?.name || "PEKEFE İspir Dut Gün Pekmezi"}
-                  fill
-                  sizes="64px"
-                  className="object-contain"
-                />
-              </div>
-
-              <div className="flex-1 min-w-0 text-center sm:text-left space-y-2.5">
-                <div>
-                  <h3 className="font-sans font-semibold text-sm sm:text-base text-[#1D1A16] truncate">
-                    {flagship?.name || "PEKEFE İspir Dut Gün Pekmezi"}
-                  </h3>
-                  {flagship?.price && <p className="text-xs font-sans font-bold tabular-nums text-[#6B1D2F]">{flagship.price}</p>}
-                </div>
-
-                <div className="flex items-center justify-center sm:justify-start gap-2.5">
-                  <Link
-                    href={flagshipHref}
-                    className="px-4 py-2 rounded-xl border border-[#8B5E3C]/30 font-sans text-xs font-semibold text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] hover:bg-[#FAF2E5] transition-colors cursor-pointer"
-                  >
-                    İncele
-                  </Link>
-                  {flagship && (
-                    <button
-                      type="button"
-                      onClick={() => onQuickAdd(flagship)}
-                      className="px-5 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] text-[#FFFDF8] font-sans text-xs font-semibold transition-colors cursor-pointer active:scale-95 shadow-sm"
-                    >
-                      Sipariş Ver · Sepete Ekle
-                    </button>
-                  )}
-                </div>
               </div>
             </div>
           </div>

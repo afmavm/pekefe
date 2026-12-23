@@ -83,9 +83,9 @@ const defaults: SeoState = {
   companyTaxOffice: "",
   companyMersis: "",
   mapCoordinates: "",
-  gtmId: "GTM-MVFDVLJL, GTM-5G6JF6TV",
+  gtmId: "GTM-WVKGLVTT",
   gaMeasurementId: "",
-  googleAdsConversionId: "",
+  googleAdsConversionId: "AW-18572163989/Jv8yCNSp6r4dEJX38pdF",
   gtmEnabled: true,
   gtmRequireConsent: false,
 };
@@ -124,7 +124,7 @@ export default function SeoAdminPage() {
             mapCoordinates: data.mapCoordinates || "",
             gtmId: data.gtmId !== undefined && data.gtmId !== null ? String(data.gtmId) : defaults.gtmId,
             gaMeasurementId: data.gaMeasurementId || "",
-            googleAdsConversionId: data.googleAdsConversionId || "",
+            googleAdsConversionId: data.googleAdsConversionId || defaults.googleAdsConversionId,
             gtmEnabled: data.gtmEnabled !== undefined ? Boolean(data.gtmEnabled === true || data.gtmEnabled === 1 || data.gtmEnabled === "true") : true,
             gtmRequireConsent: data.gtmRequireConsent !== undefined ? Boolean(data.gtmRequireConsent === true || data.gtmRequireConsent === 1 || data.gtmRequireConsent === "true") : false,
           });

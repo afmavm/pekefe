@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 import { captureUtmAttribution } from "@/lib/gtm-ecommerce";
 
 const STORAGE_KEY = "pekefe_cookie_consent_v1";
-const DEFAULT_GTM_IDS = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MVFDVLJL, GTM-5G6JF6TV";
+const DEFAULT_GTM_IDS = process.env.NEXT_PUBLIC_GTM_ID || "GTM-WVKGLVTT";
 const DEFAULT_GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
-const DEFAULT_ADS_CONVERSION_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID || "";
+const DEFAULT_ADS_CONVERSION_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID || "AW-18572163989/Jv8yCNSp6r4dEJX38pdF";
 
 const SAFE_GTM_REGEX = /^GTM-[A-Z0-9]+$/i;
 const SAFE_GA_REGEX = /^(G-[A-Z0-9]+|AW-[0-9]+)$/i;
@@ -147,6 +148,7 @@ export default function AnalyticsScripts() {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               window.gtag = window.gtag || gtag;
+              window.__PEKEFE_ADS_SEND_TO__ = '${adsConv.sendTo}';
               gtag('js', new Date());
               gtag('set', 'allow_enhanced_conversions', true);
               window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
@@ -186,6 +188,7 @@ export default function AnalyticsScripts() {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               window.gtag = window.gtag || gtag;
+              window.__PEKEFE_ADS_SEND_TO__ = '${adsConv.sendTo}';
               gtag('js', new Date());
               gtag('config', '${gaId}', {
                 page_path: window.location.pathname,

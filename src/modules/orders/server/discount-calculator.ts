@@ -39,63 +39,75 @@ export function calculateCartDiscounts(
   shippingFee: number,
   couponDiscount: number = 0
 ): DiscountBreakdown {
+  // Kuruş tutarlılığı: her basamakta 2 haneye yuvarla (0.01 TL sapmasını önler)
+  const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
   // 1. Ham Toplam
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const subtotal = r2(
+    items.reduce((acc, item) => acc + r2(item.price * item.quantity), 0)
+  );
 
   // 2. Ürün bazlı indirimler
   let itemDiscountTotal = 0;
   for (const item of items) {
     const rate = item.cartDiscountRate ?? 0;
     if (rate > 0) {
-      itemDiscountTotal += item.price * item.quantity * (rate / 100);
+      const lineTotal = r2(item.price * item.quantity);
+      itemDiscountTotal = r2(itemDiscountTotal + r2(lineTotal * (rate / 100)));
     }
   }
+  itemDiscountTotal = Math.min(itemDiscountTotal, subtotal);
 
   // 3. Genel kampanya indirimi
   let cartDiscount = 0;
   let cartDiscountApplied = false;
   const { cartDiscountType, cartDiscountValue, cartDiscountMinAmount } = settings;
+  const afterItemDiscounts = r2(Math.max(0, subtotal - itemDiscountTotal));
 
   if (cartDiscountType !== "none" && cartDiscountValue > 0) {
-    // Minimum sepet tutarı kontrolü (item indirimleri sonrası)
-    const afterItemDiscounts = subtotal - itemDiscountTotal;
     if (afterItemDiscounts >= cartDiscountMinAmount) {
       if (cartDiscountType === "percentage") {
-        cartDiscount = afterItemDiscounts * (cartDiscountValue / 100);
+        cartDiscount = r2(afterItemDiscounts * (cartDiscountValue / 100));
       } else if (cartDiscountType === "fixed") {
-        cartDiscount = Math.min(cartDiscountValue, afterItemDiscounts);
+        cartDiscount = r2(Math.min(cartDiscountValue, afterItemDiscounts));
       }
+      cartDiscount = Math.min(cartDiscount, afterItemDiscounts);
       cartDiscountApplied = true;
     }
   }
 
-  // 4. Kupon indirimi (dışarıdan gelir)
-  const totalDiscountBeforeBank = itemDiscountTotal + cartDiscount + couponDiscount;
-  const discountedSubtotalBeforeBank = Math.max(0, subtotal - totalDiscountBeforeBank);
+  // 4. Kupon indirimi (kalan ara toplamı aşamaz)
+  const afterCartDiscount = r2(Math.max(0, afterItemDiscounts - cartDiscount));
+  const appliedCoupon = Math.min(r2(Math.max(0, couponDiscount)), afterCartDiscount);
+  const discountedSubtotalBeforeBank = r2(Math.max(0, afterCartDiscount - appliedCoupon));
 
   // 5. Banka havalesi indirimi (kupon + ürün + kampanya sonrası)
   let bankTransferDiscount = 0;
   const bankRate = settings.bankTransferDiscountRate ?? 0;
   if (paymentMethod === "bankTransfer" && bankRate > 0) {
-    bankTransferDiscount = discountedSubtotalBeforeBank * (bankRate / 100);
+    bankTransferDiscount = r2(discountedSubtotalBeforeBank * (bankRate / 100));
+    bankTransferDiscount = Math.min(bankTransferDiscount, discountedSubtotalBeforeBank);
   }
 
-  // 6. Sonuçlar
-  const totalDiscount = totalDiscountBeforeBank + bankTransferDiscount;
-  const discountedSubtotal = Math.max(0, subtotal - totalDiscount);
-  const grandTotal = Math.max(0, discountedSubtotal + shippingFee);
+  // 6. Sonuçlar: tüm indirim kalemlerinin toplamı ve net ara toplam kuruşu kuruşuna tutarlı
+  const totalDiscount = r2(
+    itemDiscountTotal + cartDiscount + appliedCoupon + bankTransferDiscount
+  );
+  const discountedSubtotal = r2(Math.max(0, subtotal - totalDiscount));
+  const shipping = r2(Math.max(0, shippingFee));
+  const grandTotal = r2(Math.max(0, discountedSubtotal + shipping));
 
   return {
-    subtotal: Math.round(subtotal * 100) / 100,
-    itemDiscountTotal: Math.round(itemDiscountTotal * 100) / 100,
-    cartDiscount: Math.round(cartDiscount * 100) / 100,
-    bankTransferDiscount: Math.round(bankTransferDiscount * 100) / 100,
-    totalDiscount: Math.round(totalDiscount * 100) / 100,
-    discountedSubtotal: Math.round(discountedSubtotal * 100) / 100,
-    shipping: Math.round(shippingFee * 100) / 100,
-    grandTotal: Math.round(grandTotal * 100) / 100,
+    subtotal,
+    itemDiscountTotal,
+    cartDiscount,
+    bankTransferDiscount,
+    totalDiscount,
+    discountedSubtotal,
+    shipping,
+    grandTotal,
     bankTransferDiscountRate: bankRate,
-    cartDiscountApplied
+    cartDiscountApplied,
   };
 }
 

@@ -175,8 +175,8 @@ export function calculateTaxBreakdownClient(
   };
 
   let vat1 = calcRateVat((r) => r === 1);
-  const vat20 = calcRateVat((r) => r === 20);
-  const vatOther = calcRateVat((r) => r !== 1 && r !== 20);
+  let vat20 = calcRateVat((r) => r === 20);
+  let vatOther = calcRateVat((r) => r !== 1 && r !== 20);
   let totalVat = r2(vat1 + vat20 + vatOther);
   const grandTotal = orderAmount && orderAmount > 0 ? r2(orderAmount) : r2(subtotal + totalVat);
 
@@ -184,8 +184,12 @@ export function calculateTaxBreakdownClient(
   if (Math.abs(drift) > 0 && Math.abs(drift) <= 0.05) {
     if (vat1 > 0) {
       vat1 = r2(vat1 + drift);
-      totalVat = r2(vat1 + vat20 + vatOther);
+    } else if (vatOther > 0) {
+      vatOther = r2(vatOther + drift);
+    } else if (vat20 > 0) {
+      vat20 = r2(vat20 + drift);
     }
+    totalVat = r2(vat1 + vat20 + vatOther);
   }
 
   return { subtotal, vat1, vat20, vatOther, totalVat, grandTotal };

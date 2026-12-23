@@ -3,7 +3,7 @@
 3:I[96530,["3738","static/chunks/3738-0dec287d82af2893.js","8437","static/chunks/8437-36de158bb28040aa.js","3352","static/chunks/3352-14bee1b1bbb84f1d.js","2650","static/chunks/2650-52ea776bd453af6e.js","7922","static/chunks/app/(shop)/sepet/page-f2a1e4177e45f8df.js"],"default"]
 6:I[90484,[],"OutletBoundary"]
 7:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"Component":"$3","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@4","$@5"]}}],null,["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"Y2StrPPxaRIuJC-yClu23"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"Component":"$3","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@4","$@5"]}}],null,["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"zRZAnWe75WQuznY6715XW"}
 4:{}
 5:"$0:rsc:props:children:0:props:serverProvidedParams:params"
 8:null

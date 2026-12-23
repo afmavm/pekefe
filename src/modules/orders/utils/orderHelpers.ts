@@ -149,21 +149,23 @@ export function calculateMixedTaxBreakdown(
   items: Array<{ totalPrice?: number; unitPrice?: number; quantity?: number; isShipping?: boolean; vatRate?: number; name?: string }>,
   fallbackTotal = 0
 ): MixedTaxBreakdown {
+  const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
   if (!Array.isArray(items) || items.length === 0) {
-    const gross = Math.max(0, Number(fallbackTotal || 0));
-    const net = gross / 1.01;
-    const taxAmount = gross - net;
+    const gross = r2(Math.max(0, Number(fallbackTotal || 0)));
+    const net = r2(gross / 1.01);
+    const taxAmount = r2(gross - net);
     return {
-      gross: Number(gross.toFixed(2)),
-      net: Number(net.toFixed(2)),
-      taxAmount: Number(taxAmount.toFixed(2)),
-      foodGross: Number(gross.toFixed(2)),
-      foodNet: Number(net.toFixed(2)),
-      foodTax: Number(taxAmount.toFixed(2)),
+      gross,
+      net,
+      taxAmount,
+      foodGross: gross,
+      foodNet: net,
+      foodTax: taxAmount,
       shippingGross: 0,
       shippingNet: 0,
       shippingTax: 0,
-      effectiveVatRate: gross > 0 ? Number(((taxAmount / net) * 100).toFixed(2)) : 1,
+      effectiveVatRate: net > 0 ? r2((taxAmount / net) * 100) : 1,
     };
   }
 
@@ -200,23 +202,29 @@ export function calculateMixedTaxBreakdown(
     }
   }
 
-  const gross = foodGross + shippingGross;
-  const net = foodNet + shippingNet;
-  const foodTax = foodGross - foodNet;
-  const shippingTax = shippingGross - shippingNet;
-  const taxAmount = gross - net;
+  const foodGrossR = r2(foodGross);
+  const foodNetR = r2(foodNet);
+  const foodTaxR = r2(foodGrossR - foodNetR);
+
+  const shippingGrossR = r2(shippingGross);
+  const shippingNetR = r2(shippingNet);
+  const shippingTaxR = r2(shippingGrossR - shippingNetR);
+
+  const grossR = r2(foodGrossR + shippingGrossR);
+  const netR = r2(foodNetR + shippingNetR);
+  const taxAmountR = r2(foodTaxR + shippingTaxR);
 
   return {
-    gross: Number(gross.toFixed(2)),
-    net: Number(net.toFixed(2)),
-    taxAmount: Number(taxAmount.toFixed(2)),
-    foodGross: Number(foodGross.toFixed(2)),
-    foodNet: Number(foodNet.toFixed(2)),
-    foodTax: Number(foodTax.toFixed(2)),
-    shippingGross: Number(shippingGross.toFixed(2)),
-    shippingNet: Number(shippingNet.toFixed(2)),
-    shippingTax: Number(shippingTax.toFixed(2)),
-    effectiveVatRate: net > 0 ? Number(((taxAmount / net) * 100).toFixed(2)) : 1,
+    gross: grossR,
+    net: netR,
+    taxAmount: taxAmountR,
+    foodGross: foodGrossR,
+    foodNet: foodNetR,
+    foodTax: foodTaxR,
+    shippingGross: shippingGrossR,
+    shippingNet: shippingNetR,
+    shippingTax: shippingTaxR,
+    effectiveVatRate: netR > 0 ? r2((taxAmountR / netR) * 100) : 1,
   };
 }
 

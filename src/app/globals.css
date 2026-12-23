@@ -26,6 +26,20 @@
   --color-outline-variant: #d6c5b3;
   --color-error: #b91c1c;
   --color-error-container: #fee2e2;
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-foreground: var(--foreground);
 
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-display-lg: "Playfair Display", Georgia, "Times New Roman", serif;
@@ -95,6 +109,19 @@ html, body {
   --font-manrope: "Manrope";
   --background: #f9f9ff;
   --foreground: #111c2d;
+  --card: #faf7f1;
+  --card-foreground: #261e18;
+  --popover: #fffdf9;
+  --popover-foreground: #261e18;
+  --muted: #f2ede3;
+  --muted-foreground: #5a403c;
+  --accent: #f3eadb;
+  --accent-foreground: #6b1d2f;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: rgba(139, 94, 60, 0.22);
+  --input: rgba(139, 94, 60, 0.26);
+  --ring: #6b1d2f;
 }
 
 html {

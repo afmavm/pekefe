@@ -97,7 +97,13 @@ if [ ! -f .env ]; then
   cp .env.example .env 2>/dev/null || true
 fi
 
-# 4. İzole Reverse Proxy .htaccess senkronizasyonu (Sadece pekefe.com dizini için)
+# 4. Bağımlılık kontrolü (yeni eklenen paketler varsa eksik bırakma)
+if [ ! -d "node_modules/radix-ui" ] || [ ! -d "node_modules/class-variance-authority" ]; then
+  echo "[3/4-prep] Yeni UI bağımlılıkları yükleniyor..."
+  npm install --legacy-peer-deps --no-audit --no-fund 2>/dev/null || true
+fi
+
+# 5. İzole Reverse Proxy .htaccess senkronizasyonu (Sadece pekefe.com dizini için)
 echo "[3/4] İzole Reverse Proxy (.htaccess -> Port 4000) güncelleniyor..."
 if [ -f cpanel_fix.sh ]; then
   bash cpanel_fix.sh 2>/dev/null || true

@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import JsonLd from "@/components/seo/JsonLd";
 import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
 
 const faqData = [
@@ -376,10 +377,7 @@ export default function SSS() {
 
   return (
     <div className="bg-white dark:bg-slate-950 min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
+      <JsonLd data={faqJsonLd} />
 
       {/* HERO */}
       <section className="relative py-20 overflow-hidden bg-gradient-to-b from-amber-50 to-white dark:from-[#1a0807] dark:to-slate-950">

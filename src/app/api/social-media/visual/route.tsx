@@ -9,6 +9,8 @@ import path from 'path';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+type SharpOverlayItem = Parameters<ReturnType<typeof sharp>['composite']>[0][number];
+
 type VisualFormat =
   | 'ig-post'
   | 'ig-story-1'
@@ -584,7 +586,7 @@ async function renderVisualPng(
       </svg>`;
   }
 
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: SharpOverlayItem[] = [];
   if (rawImgBuf) {
     try {
       const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
@@ -714,7 +716,7 @@ async function renderChecklistCardPng(
       <text x="1008" y="1266" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="${theme.footerText}" text-anchor="end">www.pekefe.com</text>
     </svg>`;
 
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: SharpOverlayItem[] = [];
   if (rawImgBuf) {
     try {
       const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
@@ -816,7 +818,7 @@ async function renderTemplateSpecialPng(
       </svg>`;
   }
 
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: SharpOverlayItem[] = [];
   if (rawImgBuf) {
     try {
       const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);

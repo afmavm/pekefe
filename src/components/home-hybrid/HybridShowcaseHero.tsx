@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { ArrowLeft, ArrowRight, BookOpen, Compass, Gift, Layers, Pause, Play, ShieldCheck, Sparkles, Sun } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
+import { normalizeWeightLabel } from "@/lib/weight-utils";
 
 interface HarvestStage {
   id: number;
@@ -285,20 +286,6 @@ function formatCompactIngredient(raw: string): string {
   return `${clean.slice(0, 26).trim()}…`;
 }
 
-function normalizeWeightLabel(raw: string): { label: string; grams: number } {
-  const clean = raw
-    .replace(/\s*Cam Kavanoz|\s*Vakumlu Paket/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const m = clean.match(/^(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b/i);
-  if (!m) return { label: clean, grams: 999999 };
-  const num = Number(m[1].replace(",", "."));
-  const unit = m[2].toLowerCase();
-  const grams = unit === "kg" ? num * 1000 : num;
-  const displayUnit = unit === "kg" ? "kg" : "g";
-  return { label: `${m[1]} ${displayUnit}`, grams };
-}
-
 function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: string; value: string }[] {
   if (!product || scene.key === "tahin-uyum") {
     return scene.fallbackSpecs;
@@ -449,7 +436,7 @@ function CloudDriftProp({
         }}
         className="relative w-full h-full"
       >
-        <Image src={src} alt="" fill quality={92} sizes={sizes} className="object-contain" />
+        <Image src={src} alt="" fill priority quality={92} sizes={sizes} className="object-contain" />
       </motion.div>
     </motion.div>
   );
@@ -497,7 +484,7 @@ function JarBerryDrops({ variant }: { variant: "gun-pekmezi" | "karadut" }) {
           className="absolute -translate-x-1/2 -translate-y-1/2 w-[15%] aspect-[2/3]"
           style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.24))" }}
         >
-          <Image src={berrySrc} alt="" fill quality={92} sizes="72px" className="object-contain" />
+          <Image src={berrySrc} alt="" fill priority quality={92} sizes="72px" className="object-contain" />
         </motion.div>
       ))}
     </div>
@@ -554,7 +541,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       setHarvestStageIdx(0);
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [isPaused, sceneCount, activeIdx]);
+  }, [isPaused, sceneCount]);
 
   const current = enrichedScenes[activeIdx] || enrichedScenes[0];
   const sceneStages = current.harvestStages;
@@ -640,7 +627,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
         <nav
           aria-label="Ana bölüm başlıkları"
-          className="flex items-center gap-1 sm:gap-1.5 self-start md:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
+          className="no-scrollbar flex items-center gap-1 sm:gap-1.5 self-start md:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
           style={{
             backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.16)",
@@ -667,7 +654,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Unified Above-The-Fold 12-Col Viewport Stage (Left Funnel + Proof | Center Showcase | Right Journal + Controls) */}
-      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-3 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-4 xl:gap-6">
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-3 sm:py-4 xl:py-3 pb-28 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-4 xl:gap-6">
         {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
         <div className="order-2 xl:order-1 xl:col-span-4 flex flex-col gap-2.5 sm:gap-3">
           <div

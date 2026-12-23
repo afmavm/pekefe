@@ -2,6 +2,10 @@
   "version": 4,
   "routes": {
     "/_global-error": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 18045,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -27,6 +31,10 @@
     },
     "/_not-found": {
       "initialStatus": 404,
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 95142,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -51,6 +59,10 @@
       ]
     },
     "/403": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 29466,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -75,6 +87,10 @@
       ]
     },
     "/akademi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 109190,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -104,6 +120,9 @@
         "content-type": "image/png",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/apple-icon.png/layout,_N_T_/apple-icon.png/route,_N_T_/apple-icon.png"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -128,6 +147,10 @@
       ]
     },
     "/b2b": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 104947,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -152,6 +175,10 @@
       ]
     },
     "/blog": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 103439,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -176,6 +203,10 @@
       ]
     },
     "/blog/pekmezli-kurabiye": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 111722,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -205,6 +236,9 @@
         "content-type": "image/x-icon",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -229,6 +263,10 @@
       ]
     },
     "/galeri": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 106861,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -253,6 +291,10 @@
       ]
     },
     "/giris": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 27294,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -277,6 +319,10 @@
       ]
     },
     "/gizlilik": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 99119,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -301,6 +347,10 @@
       ]
     },
     "/hesap": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 97522,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -325,6 +375,10 @@
       ]
     },
     "/hikayemiz": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 119748,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -354,6 +408,9 @@
         "content-type": "image/png",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/icon.png/layout,_N_T_/icon.png/route,_N_T_/icon.png"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -378,6 +435,10 @@
       ]
     },
     "/iletisim": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 108878,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -402,6 +463,10 @@
       ]
     },
     "/kampanyalar": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 103465,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -426,6 +491,10 @@
       ]
     },
     "/kayit": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 36798,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -450,6 +519,10 @@
       ]
     },
     "/login": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 23479,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -479,6 +552,9 @@
         "content-type": "application/manifest+json",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/manifest.webmanifest/layout,_N_T_/manifest.webmanifest/route,_N_T_/manifest.webmanifest"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -503,6 +579,10 @@
       ]
     },
     "/mensei-dogrulama": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 105902,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -527,6 +607,10 @@
       ]
     },
     "/rekolte-kulubu": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 113639,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -556,6 +640,9 @@
         "content-type": "text/plain",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/robots.txt/layout,_N_T_/robots.txt/route,_N_T_/robots.txt"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -580,6 +667,10 @@
       ]
     },
     "/sepet": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 98239,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -604,6 +695,10 @@
       ]
     },
     "/sepet/odeme": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 114139,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -628,6 +723,10 @@
       ]
     },
     "/sepet/onay": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 94052,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -652,6 +751,10 @@
       ]
     },
     "/sozlesme": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 113536,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -676,6 +779,10 @@
       ]
     },
     "/sss": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 198517,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -700,6 +807,10 @@
       ]
     },
     "/tadim-odasi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 106458,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -724,6 +835,10 @@
       ]
     },
     "/tesisimiz": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 112458,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -748,6 +863,10 @@
       ]
     },
     "/teslimat": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 103237,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -775,8 +894,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "a36c9424d8b270551ef17a5be81554d0",
-    "previewModeSigningKey": "9ad25b34638182629caff4c0845441200b654cfdf4e6a886875dd153460f942e",
-    "previewModeEncryptionKey": "649a5c943859b30064ee2c319339dab2f76d98016ffc51915f8d89917e2670c6"
+    "previewModeId": "99dc648cc6a370c79fc0f0723daa4aa3",
+    "previewModeSigningKey": "0618b94e31b8e67242d078e40ceead02d6b3c458ec055e7cac369e8f160f73b1",
+    "previewModeEncryptionKey": "8d8abebf33ebe57789e0ad551c572c6b99e6503dd6b6eb0a0c7f0de945da63f5"
   }
 }

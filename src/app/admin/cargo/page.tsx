@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import { getOfficialCargoTrackingUrl } from "@/lib/cargo-tracking-url";
+import { escapeHtml } from "@/lib/sanitize-html";
 
 interface CargoOrder {
   id: string;
@@ -401,14 +402,14 @@ export default function CargoPage() {
             return `
             <tr style="border-bottom: 1px dotted #ccc;">
               <td style="padding: ${isCompactItems ? "0.45mm 0" : "0.75mm 0"}; font-weight: 700; color: #000; max-width: 64mm; overflow: hidden; text-overflow: ellipsis;">
-                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: ${isCompactItems ? "7.2px" : "8px"};">${item.name}</div>
-                ${safeMeasure ? `<div style="font-size: ${isCompactItems ? "6.2px" : "6.8px"}; font-weight: 800; color: #333; margin-top: 0.15mm;">Ölçü: ${safeMeasure}</div>` : ""}
+                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: ${isCompactItems ? "7.2px" : "8px"};">${escapeHtml(item.name)}</div>
+                ${safeMeasure ? `<div style="font-size: ${isCompactItems ? "6.2px" : "6.8px"}; font-weight: 800; color: #333; margin-top: 0.15mm;">Ölçü: ${escapeHtml(safeMeasure)}</div>` : ""}
               </td>
-              <td style="padding: ${isCompactItems ? "0.45mm 0" : "0.75mm 0"}; text-align: right; font-weight: 900; color: #000; font-size: ${isCompactItems ? "7.4px" : "8px"}; white-space: nowrap; vertical-align: top;">${item.quantity} Adet</td>
+              <td style="padding: ${isCompactItems ? "0.45mm 0" : "0.75mm 0"}; text-align: right; font-weight: 900; color: #000; font-size: ${isCompactItems ? "7.4px" : "8px"}; white-space: nowrap; vertical-align: top;">${escapeHtml(item.quantity)} Adet</td>
             </tr>
           `;
           }).join("") + (orderItems.length > 12 ? `<tr><td colspan="2" style="font-size: 6.8px; font-weight: 800; color: #555; padding-top: 0.4mm;">+ ${orderItems.length - 12} kalem daha...</td></tr>` : "")
-        : `<tr><td colspan="2" style="padding: 0.8mm 0; font-weight: 600; color: #333;">${o.summary || 'Standart Sevkiyat Paketi'}</td></tr>`;
+        : `<tr><td colspan="2" style="padding: 0.8mm 0; font-weight: 600; color: #333;">${escapeHtml(o.summary || 'Standart Sevkiyat Paketi')}</td></tr>`;
 
       // Deterministic SVG Barcode Pattern generation to avoid print dithering into solid black block
       let x = 10;
@@ -446,12 +447,12 @@ export default function CargoPage() {
           <!-- 1. ÜST BÖLÜM (LOGO & FİRMA BİLGİLERİ) -->
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 2mm; min-height: 15mm; box-sizing: border-box; gap: 3mm;">
             <div style="display: flex; align-items: center; gap: 3mm; flex: 1; min-width: 0;">
-              <img src="${fullLogoUrl}" alt="PEKEFE" style="height: 13mm; max-width: 30mm; object-fit: contain;" onerror="this.style.display='none'" />
+              <img src="${escapeHtml(fullLogoUrl)}" alt="PEKEFE" style="height: 13mm; max-width: 30mm; object-fit: contain;" onerror="this.style.display='none'" />
               <div style="min-width: 0;">
-                <h1 style="margin: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${companyName.toUpperCase()}</h1>
+                <h1 style="margin: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(companyName.toUpperCase())}</h1>
                 <div style="font-size: 8px; font-weight: 600; color: #111; line-height: 1.3; margin-top: 0.6mm;">
-                  ${companyAddress}<br />
-                  Tel: ${companyPhone} · www.pekefe.com
+                  ${escapeHtml(companyAddress)}<br />
+                  Tel: ${escapeHtml(companyPhone)} · www.pekefe.com
                 </div>
               </div>
             </div>
@@ -462,19 +463,19 @@ export default function CargoPage() {
             <table style="width: 100%; font-size: 8.5px; border-collapse: collapse; font-weight: bold; color: #000;">
               <tr>
                 <td style="width: 28%; padding-bottom: 0.8mm;">Sipariş No:</td>
-                <td style="font-size: 11px; font-weight: 900; padding-bottom: 0.8mm;">#${o.orderNumber || o.id.slice(-8).toUpperCase()}</td>
+                <td style="font-size: 11px; font-weight: 900; padding-bottom: 0.8mm;">#${escapeHtml(o.orderNumber || o.id.slice(-8).toUpperCase())}</td>
               </tr>
               <tr>
                 <td style="padding-bottom: 0.8mm;">Tarih / Saat:</td>
-                <td style="padding-bottom: 0.8mm;">${formatOrderDate(o.date)}</td>
+                <td style="padding-bottom: 0.8mm;">${escapeHtml(formatOrderDate(o.date))}</td>
               </tr>
               <tr>
                 <td style="padding-bottom: 0.8mm;">Ödeme Türü:</td>
-                <td style="padding-bottom: 0.8mm;">${o.method || 'Banka Havalesi'}</td>
+                <td style="padding-bottom: 0.8mm;">${escapeHtml(o.method || 'Banka Havalesi')}</td>
               </tr>
               <tr>
                 <td>Lojistik:</td>
-                <td>${orderCarrier} | Paket: 1/${logistics.koli}</td>
+                <td>${escapeHtml(orderCarrier)} | Paket: 1/${escapeHtml(logistics.koli)}</td>
               </tr>
             </table>
           </div>
@@ -482,9 +483,9 @@ export default function CargoPage() {
           <!-- 3. ALICI / TESLİMAT ADRESİ -->
           <div style="margin-top: 2mm; display: flex; flex-direction: column; justify-content: flex-start; color: #000;">
             <p style="font-size: 7.5px; font-weight: 900; margin: 0 0 1mm 0; border-bottom: 1px solid #000; padding-bottom: 0.4mm; letter-spacing: 0.5px;">ALICI / TESLİMAT ADRESİ</p>
-            <h3 style="margin: 0 0 1mm 0; font-size: 12px; font-weight: 900; text-transform: uppercase;">${o.client}</h3>
-            <p style="margin: 0; font-size: 9.5px; line-height: 1.3; font-weight: 700; word-break: break-word;">${o.address || "Cari sistem kayıtlı teslimat adresi."}</p>
-            <p style="margin: 1.5mm 0 0 0; font-size: 11px; font-weight: 900;">TEL: ${o.phone || "Belirtilmedi"}</p>
+            <h3 style="margin: 0 0 1mm 0; font-size: 12px; font-weight: 900; text-transform: uppercase;">${escapeHtml(o.client)}</h3>
+            <p style="margin: 0; font-size: 9.5px; line-height: 1.3; font-weight: 700; word-break: break-word;">${escapeHtml(o.address || "Cari sistem kayıtlı teslimat adresi.")}</p>
+            <p style="margin: 1.5mm 0 0 0; font-size: 11px; font-weight: 900;">TEL: ${escapeHtml(o.phone || "Belirtilmedi")}</p>
           </div>
 
           <!-- 4. HASSAS GIDA & ÖNCELİKLİ SEVKİYAT KARGO UYARI BANDI -->
@@ -501,14 +502,14 @@ export default function CargoPage() {
           <div style="border-top: 1.5px dashed #000; padding-top: 1.5mm; margin-top: 1.5mm; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; color: #000;">
             <div style="font-size: 7.5px; font-weight: 800; line-height: 1.35;">
               ${o.type === "B2B" ? `
-                <div>Cari Kodu: ${o.taxId ? `VKN: ${o.taxId}` : `#CR-${o.client.replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toUpperCase() || "B2B"}`}</div>
-                <div>Ödeme / Vade: ${o.method || "Cari Hesap / Vadesiz"}</div>
-                <div>Lojistik: ${logistics.koli} Koli | Net: ${logistics.netWeight} kg | Brüt: ${logistics.weight} kg | ${logistics.desi} Desi</div>
-                <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${o.status || 'Hazırlanıyor'} (${logistics.totalPieces} Adet Ürün)</div>
+                <div>Cari Kodu: ${escapeHtml(o.taxId ? `VKN: ${o.taxId}` : `#CR-${o.client.replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toUpperCase() || "B2B"}`)}</div>
+                <div>Ödeme / Vade: ${escapeHtml(o.method || "Cari Hesap / Vadesiz")}</div>
+                <div>Lojistik: ${escapeHtml(logistics.koli)} Koli | Net: ${escapeHtml(logistics.netWeight)} kg | Brüt: ${escapeHtml(logistics.weight)} kg | ${escapeHtml(logistics.desi)} Desi</div>
+                <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${escapeHtml(o.status || 'Hazırlanıyor')} (${escapeHtml(logistics.totalPieces)} Adet Ürün)</div>
               ` : `
-                <div>Sipariş Tipi: ${orderTypeLabel}</div>
-                <div>Lojistik: ${logistics.koli} Koli | Net: ${logistics.netWeight} kg | Brüt: ${logistics.weight} kg | ${logistics.desi} Desi</div>
-                <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${o.status || 'Hazırlanıyor'} (${logistics.totalPieces} Adet Ürün)</div>
+                <div>Sipariş Tipi: ${escapeHtml(orderTypeLabel)}</div>
+                <div>Lojistik: ${escapeHtml(logistics.koli)} Koli | Net: ${escapeHtml(logistics.netWeight)} kg | Brüt: ${escapeHtml(logistics.weight)} kg | ${escapeHtml(logistics.desi)} Desi</div>
+                <div style="margin-top: 0.5mm; font-weight: 900;">Depo Durumu: ${escapeHtml(o.status || 'Hazırlanıyor')} (${escapeHtml(logistics.totalPieces)} Adet Ürün)</div>
               `}
             </div>
             
@@ -529,7 +530,7 @@ export default function CargoPage() {
               <div style="display: flex; height: ${isCompactItems ? "11mm" : "13mm"}; align-items: stretch; width: 92%;">
                 ${barcodeSvg}
               </div>
-              <p style="margin: 0.4mm 0 0 0; font-size: ${isCompactItems ? "10px" : "11px"}; font-weight: 900; letter-spacing: 2px; text-align: left;">*${trackingNumber}*</p>
+              <p style="margin: 0.4mm 0 0 0; font-size: ${isCompactItems ? "10px" : "11px"}; font-weight: 900; letter-spacing: 2px; text-align: left;">*${escapeHtml(trackingNumber)}*</p>
             </div>
 
             <!-- Gelişmiş QR Kod sağ -->

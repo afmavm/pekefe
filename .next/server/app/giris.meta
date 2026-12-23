@@ -6,10 +6,29 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/giris/__PAGE__",
-    "/giris",
     "/_index",
-    "/_head"
-  ]
+    "/giris/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f81c510554c90ae7156b45d064e96dbd480f8148080590448adb995de36ef095/$/giris",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/giris/page"
+    },
+    "isFallback": false
+  }
 }

@@ -344,10 +344,10 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
                     <div
                       key={c.slug}
                       onClick={() => handleNavigate(`/kategoriler?cat=${c.slug}`)}
-                      className="p-3.5 bg-slate-50 dark:bg-slate-800/50 hover:bg-orange-500 hover:text-white border border-slate-200/60 dark:border-slate-800 rounded-2xl cursor-pointer transition text-center group"
+                      className="p-3 sm:p-3.5 bg-slate-50 dark:bg-slate-800/50 hover:bg-orange-500 hover:text-white border border-slate-200/60 dark:border-slate-800 rounded-2xl cursor-pointer transition text-center group flex flex-col items-center justify-center"
                     >
                       <span className="text-xl block mb-1">{c.icon}</span>
-                      <span className="text-xs font-bold block truncate">{c.name}</span>
+                      <span className="text-[11px] sm:text-xs font-bold block leading-snug line-clamp-2">{c.name}</span>
                     </div>
                   ))}
                 </div>
@@ -359,7 +359,7 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
         </div>
 
         {/* Modal Footer Bar */}
-        <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+        <div className="p-3.5 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-semibold">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-[9px] font-mono">⌘K</kbd> / <kbd className="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-[9px] font-mono">Ctrl+K</kbd> Hızlı Arama

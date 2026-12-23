@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/kampanyalar/__PAGE__",
-    "/!KHNob3Ap/kampanyalar",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/kampanyalar/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f4ba63855b57de5f90c9b6ecc164a5857671cd3cb0aad2c5c316a164387c27e3/$/kampanyalar",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/kampanyalar/page"
+    },
+    "isFallback": false
+  }
 }

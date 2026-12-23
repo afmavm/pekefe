@@ -330,7 +330,7 @@ export default function Header() {
 
   const getLinkClass = (path, isMenuOpen = false) => {
     const base =
-      "group relative inline-flex items-center gap-1.5 xl:gap-2 whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-2 rounded-xl text-[12.5px] xl:text-[13.5px] font-sans font-semibold tracking-[0.01em] transition-all duration-200 border after:content-[''] after:absolute after:bottom-1 after:left-4 after:right-4 after:h-[2px] after:rounded-full after:transition-transform after:duration-250 after:origin-center";
+      "group relative inline-flex items-center gap-1 2xl:gap-2 whitespace-nowrap shrink-0 px-2 xl:px-2.5 2xl:px-3 py-2 rounded-xl text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-sans font-semibold tracking-[0.01em] transition-all duration-200 border after:content-[''] after:absolute after:bottom-1 after:left-2.5 after:right-2.5 2xl:after:left-4 2xl:after:right-4 after:h-[2px] after:rounded-full after:transition-transform after:duration-250 after:origin-center";
     const active = isLinkActive(path, isMenuOpen);
 
     if (active) {
@@ -345,7 +345,25 @@ export default function Header() {
       return (
         <>
           {baseWord}
-          <span className="hidden xl:inline"> Çeşitleri</span>
+          <span className="hidden 2xl:inline"> Çeşitleri</span>
+        </>
+      );
+    }
+    if (label.endsWith(" Ürünleri")) {
+      const baseWord = label.slice(0, -" Ürünleri".length);
+      return (
+        <>
+          {baseWord}
+          <span className="hidden 2xl:inline"> Ürünleri</span>
+        </>
+      );
+    }
+    if (label.startsWith("Doğal ")) {
+      const rest = label.slice("Doğal ".length);
+      return (
+        <>
+          <span className="hidden 2xl:inline">Doğal </span>
+          {rest}
         </>
       );
     }
@@ -400,11 +418,11 @@ export default function Header() {
           </div>
 
           {/* Desktop Navigation Links — Editoryal Alt Çizgili Zanaat Menüsü */}
-          <ul ref={navRef} className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 2xl:gap-2 flex-1 min-w-0 h-full list-none m-0 p-0">
+          <ul ref={navRef} className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 2xl:gap-1.5 flex-1 min-w-0 h-full list-none m-0 p-0">
             <li className="flex items-center shrink-0">
               <Link href="/" className={getLinkClass("/")}>
                 <span
-                  className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                  className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                     isLinkActive("/")
                       ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
                       : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
@@ -416,7 +434,7 @@ export default function Header() {
               </Link>
             </li>
 
-            <li aria-hidden="true" className="hidden xl:block h-4 w-px bg-[#8B5E3C]/20 mx-0.5 shrink-0" />
+            <li aria-hidden="true" className="hidden 2xl:block h-4 w-px bg-[#8B5E3C]/20 mx-0.5 shrink-0" />
 
             {desktopNavCategories.map((cat, idx) => {
               const subs = getSubCategories(cat.id);
@@ -444,7 +462,7 @@ export default function Header() {
                   <li key={cat.id} className="flex items-center shrink-0">
                     <Link href={catHref} className={getLinkClass(catHref)}>
                       <span
-                        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                        className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                           isCatActive
                             ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
                             : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
@@ -479,7 +497,7 @@ export default function Header() {
                       className="relative z-10 inline-flex items-center gap-1.5"
                     >
                       <span
-                        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                        className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                           isCatActive
                             ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
                             : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
@@ -494,6 +512,7 @@ export default function Header() {
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
+                        clearMenuTimers();
                         setOpenDropdownSlug(isDropdownOpen ? null : cat.slug);
                       }}
                       aria-label={`${label} alt kategorilerini aç`}
@@ -529,8 +548,8 @@ export default function Header() {
                     }}
                     className={`absolute top-full pt-2.5 w-[min(640px,calc(100vw-2rem))] z-50 transition-all duration-200 ease-out before:content-[''] before:absolute before:-top-3 before:inset-x-0 before:h-4 ${panelAlignClass} ${
                       isDropdownOpen
-                        ? "opacity-100 translate-y-0 pointer-events-auto"
-                        : "opacity-0 -translate-y-1.5 pointer-events-none"
+                        ? "visible opacity-100 translate-y-0 pointer-events-auto"
+                        : "invisible opacity-0 -translate-y-1.5 pointer-events-none"
                     }`}
                   >
                     <div className="bg-[#FDFBF7] dark:bg-stone-900 rounded-2xl shadow-[0_24px_60px_rgba(33,22,18,0.16)] border border-[#8B5E3C]/20 border-t-2 border-t-[#6B1D2F] overflow-hidden grid grid-cols-[42%_58%]">
@@ -731,12 +750,12 @@ export default function Header() {
               );
             })}
 
-            <li aria-hidden="true" className="hidden xl:block h-4 w-px bg-[#8B5E3C]/20 mx-0.5 shrink-0" />
+            <li aria-hidden="true" className="hidden 2xl:block h-4 w-px bg-[#8B5E3C]/20 mx-0.5 shrink-0" />
 
             <li className="flex items-center shrink-0">
               <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>
                 <span
-                  className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                  className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                     isLinkActive("/hikayemiz")
                       ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
                       : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"

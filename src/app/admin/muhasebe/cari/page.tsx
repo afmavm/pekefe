@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { jsPDF } from "jspdf";
 import { turkeyLocations } from "@/data/turkey-locations";
 import { useSearchParams } from "next/navigation";
+import { escapeHtml } from "@/lib/sanitize-html";
 
 import type { Address, CurrentAccount } from "@/modules/current-accounts/types";
 import { sayiyiYaziyaCevir, getReceiptNo } from "@/modules/current-accounts/helpers";
@@ -475,8 +476,8 @@ export default function CariPage() {
       const bal    = Number(row.runningBalance || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) + " ₺";
       return `<tr style="border-bottom:1px solid #f1f5f9">
         <td style="padding:7px 10px;color:#64748b;white-space:nowrap">${d}</td>
-        <td style="padding:7px 10px;font-weight:700;white-space:nowrap">${formatEkstreTypeLabel(row.type)} <span style="font-size:9px;color:#94a3b8;font-weight:600">(${formatEkstreSourceLabel(row.source, row.paymentMethod)})</span></td>
-        <td style="padding:7px 10px;color:#334155">${formatEkstreDescription(row.description, row.type)}</td>
+        <td style="padding:7px 10px;font-weight:700;white-space:nowrap">${escapeHtml(formatEkstreTypeLabel(row.type))} <span style="font-size:9px;color:#94a3b8;font-weight:600">(${escapeHtml(formatEkstreSourceLabel(row.source, row.paymentMethod))})</span></td>
+        <td style="padding:7px 10px;color:#334155">${escapeHtml(formatEkstreDescription(row.description, row.type))}</td>
         <td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;white-space:nowrap">${debit}</td>
         <td style="padding:7px 10px;text-align:right;color:#059669;font-weight:700;white-space:nowrap">${credit}</td>
         <td style="padding:7px 10px;text-align:right;font-weight:800;color:#0f172a;white-space:nowrap">${bal}</td>
@@ -489,7 +490,7 @@ export default function CariPage() {
     const docBadge    = onlySelected ? `SEÇİLİ HAREKETLER (${rows.length} KAYIT)` : "CARİ HESAP EKSTRESİ";
 
     const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
-      <title>${docBadge} — ${accName}</title>
+      <title>${escapeHtml(docBadge)} — ${escapeHtml(accName)}</title>
       <style>
         body{font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;margin:0;padding:28px;font-size:12px}
         .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #b45309;padding-bottom:14px;margin-bottom:18px}
@@ -513,26 +514,26 @@ export default function CariPage() {
       </style></head><body>
       <div class="hdr">
         <div>
-          <p class="co-name">${coName}</p>
-          <p class="co-sub">${coAddress}${coTax ? ` &nbsp;|&nbsp; VD / VKN: ${coTax}` : ""}</p>
-          ${coContact ? `<p class="co-sub">${coContact}</p>` : ""}
+          <p class="co-name">${escapeHtml(coName)}</p>
+          <p class="co-sub">${escapeHtml(coAddress)}${coTax ? ` &nbsp;|&nbsp; VD / VKN: ${escapeHtml(coTax)}` : ""}</p>
+          ${coContact ? `<p class="co-sub">${escapeHtml(coContact)}</p>` : ""}
         </div>
-        <span class="badge">${docBadge}</span>
+        <span class="badge">${escapeHtml(docBadge)}</span>
       </div>
       <div class="ig">
         <div class="ic">
-          <div class="il">Cari Unvan · ${accTypeLabel}</div>
-          <div class="iv">${accName}</div>
-          ${accYetkili && accYetkili.toLowerCase() !== accName.toLowerCase() ? `<div style="font-size:10px;color:#64748b;margin-top:2px">Yetkili: ${accYetkili}</div>` : ""}
+          <div class="il">Cari Unvan · ${escapeHtml(accTypeLabel)}</div>
+          <div class="iv">${escapeHtml(accName)}</div>
+          ${accYetkili && accYetkili.toLowerCase() !== accName.toLowerCase() ? `<div style="font-size:10px;color:#64748b;margin-top:2px">Yetkili: ${escapeHtml(accYetkili)}</div>` : ""}
         </div>
-        <div class="ic"><div class="il">Cari Kod</div><div class="iv">${accKod}</div></div>
-        <div class="ic"><div class="il">Vergi Dairesi / VKN / TCKN</div><div class="iv">${accTax}</div></div>
-        <div class="ic"><div class="il">Telefon</div><div class="iv">${accPhone}</div></div>
-        <div class="ic"><div class="il">E-Posta</div><div class="iv" style="word-break:break-all">${accEmail}</div></div>
-        <div class="ic"><div class="il">Tarih Aralığı · ${rows.length} Hareket</div><div class="iv">${dateRange}</div></div>
+        <div class="ic"><div class="il">Cari Kod</div><div class="iv">${escapeHtml(accKod)}</div></div>
+        <div class="ic"><div class="il">Vergi Dairesi / VKN / TCKN</div><div class="iv">${escapeHtml(accTax)}</div></div>
+        <div class="ic"><div class="il">Telefon</div><div class="iv">${escapeHtml(accPhone)}</div></div>
+        <div class="ic"><div class="il">E-Posta</div><div class="iv" style="word-break:break-all">${escapeHtml(accEmail)}</div></div>
+        <div class="ic"><div class="il">Tarih Aralığı · ${rows.length} Hareket</div><div class="iv">${escapeHtml(dateRange)}</div></div>
         <div class="ic" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; gap:12px">
-          <div><div class="il">Adres</div><div class="iv" style="font-weight:700">${accAddress}</div></div>
-          <div style="text-align:right;white-space:nowrap"><div class="il">Oluşturulma</div><div class="iv" style="font-size:11px">${printDate}</div></div>
+          <div><div class="il">Adres</div><div class="iv" style="font-weight:700">${escapeHtml(accAddress)}</div></div>
+          <div style="text-align:right;white-space:nowrap"><div class="il">Oluşturulma</div><div class="iv" style="font-size:11px">${escapeHtml(printDate)}</div></div>
         </div>
       </div>
       <div class="sg">
@@ -544,7 +545,7 @@ export default function CariPage() {
         <th>Tarih</th><th>Tür / Kaynak</th><th>Açıklama</th>
         <th class="r">Borç</th><th class="r">Alacak</th><th class="r">Bakiye</th>
       </tr></thead><tbody>${rowsHtml || '<tr><td colspan="6" style="padding:18px;text-align:center;color:#94a3b8">Hareket kaydı bulunmamaktadır.</td></tr>'}</tbody></table>
-      <div class="ft"><span>${coName}</span><span>Belge ${printDate} tarihinde oluşturuldu.</span></div>
+      <div class="ft"><span>${escapeHtml(coName)}</span><span>Belge ${escapeHtml(printDate)} tarihinde oluşturuldu.</span></div>
     </body></html>`;
 
     const w = window.open("", "_blank");

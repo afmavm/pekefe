@@ -194,12 +194,12 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
             <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E5BA6D]/35 to-[#E5BA6D]/50" />
           </div>
 
-          <div className="relative w-full text-center">
+          <div className="relative w-full text-center py-2 sm:py-3">
             {/* Subtle Engraved Ghost Serif Outline */}
             <div
               aria-hidden="true"
-              className="font-display font-bold uppercase tracking-[0.06em] leading-[0.9] text-[#FAF6EE]/[0.09]"
-              style={{ fontSize: "clamp(3.6rem, 16.5vw, 13.5rem)" }}
+              className="font-display font-bold uppercase tracking-[0.06em] leading-[1.08] py-1 text-[#FAF6EE]/[0.09]"
+              style={{ fontSize: "clamp(3.3rem, 15.5vw, 13rem)" }}
             >
               PEKEFE
             </div>
@@ -207,9 +207,9 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
             {/* Brushed Amber Gold Liquid Reveal Layer */}
             <motion.div
               aria-hidden="true"
-              className="absolute inset-0 font-display font-bold uppercase tracking-[0.06em] leading-[0.9] bg-gradient-to-b from-[#F5DA9D] via-[#DFAC53] to-[#A67121] bg-clip-text text-transparent pointer-events-none"
+              className="absolute inset-0 font-display font-bold uppercase tracking-[0.06em] leading-[1.08] py-1 bg-gradient-to-b from-[#F5DA9D] via-[#DFAC53] to-[#A67121] bg-clip-text text-transparent pointer-events-none"
               style={{
-                fontSize: "clamp(3.6rem, 16.5vw, 13.5rem)",
+                fontSize: "clamp(3.3rem, 15.5vw, 13rem)",
                 clipPath: liquidClipPath,
               }}
             >

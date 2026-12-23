@@ -6,43 +6,12 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
 import { parseNumericPrice } from "@/utils/productsStorage";
+import { getNormalizedVariantLabel, parseWeightGrams } from "@/lib/weight-utils";
 
 interface EditorialProductCardProps {
   product: any;
   onAddToCart: (product: any, selectedVariant?: any) => void;
   eyebrow?: string;
-}
-
-function parseWeightGrams(raw: string): number {
-  const clean = raw
-    .replace(/\s*Cam Kavanoz|\s*Vakumlu Paket/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const m = clean.match(/(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b/i);
-  if (!m) return 999999;
-  const num = Number(m[1].replace(",", "."));
-  return m[2].toLowerCase() === "kg" ? num * 1000 : num;
-}
-
-function getVariantLabel(v: any): string {
-  if (!v) return "";
-  let attrs = v.attributes;
-  if (typeof attrs === "string") {
-    try {
-      attrs = JSON.parse(attrs);
-    } catch {
-      attrs = {};
-    }
-  }
-  const raw = String(attrs?.size || v.size || attrs?.weight || v.weight || attrs?.name || v.name || "")
-    .replace(/\s*Cam Kavanoz|\s*Vakumlu Paket/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const m = raw.match(/^(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b/i);
-  if (m) {
-    return `${m[1]} ${m[2].toLowerCase() === "kg" ? "kg" : "g"}`;
-  }
-  return raw;
 }
 
 function sanitizeCardCopy(raw: unknown): string {
@@ -59,7 +28,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
     const raw = Array.isArray(product?.variants) ? product.variants : [];
     return [...raw]
       .map((v, originalIndex) => {
-        const label = getVariantLabel(v);
+        const label = getNormalizedVariantLabel(v);
         return { variant: v, label, grams: parseWeightGrams(label), originalIndex };
       })
       .sort((a, b) => a.grams - b.grams || a.originalIndex - b.originalIndex);
@@ -113,11 +82,11 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
         {/* Warm Linen Tray with mix-blend-multiply so white product photos integrate seamlessly */}
         <div className="relative h-56 w-full rounded-xl bg-[#EFE7DA] border border-[#8B5E3C]/12 overflow-hidden flex items-center justify-center">
           <Image
-            src={product?.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+            src={String(product?.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
             alt={product?.name || "PEKEFE Ürünü"}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
+            className="object-contain p-4 brightness-105 contrast-[1.06] mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
           />
         </div>
       </Link>

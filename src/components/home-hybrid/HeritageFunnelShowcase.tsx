@@ -125,7 +125,7 @@ const REVIEWS = [
     initials: "M.E",
     badge: "Kurumsal İş Ortağı",
     name: "Mustafa E.",
-    meta: "İzmir · Gurme Şarküteri İşletmecisi",
+    meta: "İzmir · Yöresel Şarküteri İşletmecisi",
     quote:
       "İspir Cevizli Dut Kömesi ve Coğrafi İşaretli İspir Şeker Fasulyesi şarküterimizin en çok talep gören ürünleri oldu. Ceviz tazeliği ve TKDK onaylı hijyenik tesis standardı müşterilerimize tam güven veriyor.",
   },
@@ -484,7 +484,6 @@ export function HeritageFunnelShowcase() {
                   src={currentRecipe.bg}
                   alt={currentRecipe.title}
                   fill
-                  unoptimized
                   sizes="(max-width: 768px) 100vw, 40vw"
                   className="object-cover"
                 />

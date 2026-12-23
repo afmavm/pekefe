@@ -1,8 +1,8 @@
-"use strict";(()=>{var a={};a.id=4321,a.ids=[4321],a.modules={261:a=>{a.exports=require("next/dist/shared/lib/router/utils/app-paths")},1708:a=>{a.exports=require("node:process")},1932:a=>{a.exports=require("url")},3295:a=>{a.exports=require("next/dist/server/app-render/after-task-async-storage.external.js")},7066:a=>{a.exports=require("node:tty")},10846:a=>{a.exports=require("next/dist/compiled/next-server/app-page.runtime.prod.js")},11723:a=>{a.exports=require("querystring")},12412:a=>{a.exports=require("assert")},16421:(a,b,c)=>{c.r(b),c.d(b,{handler:()=>G,patchFetch:()=>F,routeModule:()=>B,serverHooks:()=>E,workAsyncStorage:()=>C,workUnitAsyncStorage:()=>D});var d={};c.r(d),c.d(d,{GET:()=>A});var e=c(19225),f=c(84006),g=c(8317),h=c(99373),i=c(34775),j=c(24235),k=c(261),l=c(54365),m=c(90771),n=c(73461),o=c(67798),p=c(92280),q=c(62018),r=c(45696),s=c(47929),t=c(86439),u=c(37527),v=c(23211),w=c(93061),x=c(41916),y=c(87969);let z=new Set(["SUPER_ADMIN","ADMIN","BRANCH_MANAGER","WAREHOUSE_SUPERVISOR","SALES_STAFF"]);async function A(a,{params:b}){try{let a=await (0,x.getServerSession)(y.authOptions);if(!a?.user)return new v.NextResponse("Bu belgeyi g\xf6r\xfcnt\xfclemek i\xe7in oturum a\xe7manız gerekmektedir.",{status:401});let c=String(a.user?.role||"").toUpperCase(),d=String(a.user.email||"").trim().toLowerCase(),e=z.has(c),{id:f}=await b,g=await w.prisma.despatchAdvice.findUnique({where:{id:f},include:{customerAccount:!0,lines:{include:{product:!0}}}});if(!g)return new v.NextResponse("İrsaliye bulunamadı.",{status:404});let h=String(g.customerAccount?.email||"").trim().toLowerCase();if(!e&&(!d||h!==d))return new v.NextResponse("Bu irsaliyeyi g\xf6r\xfcnt\xfcleme yetkiniz bulunmamaktadır.",{status:403});let i=await w.prisma.cMSData.findUnique({where:{id:"singleton"}}),j=a=>String(a??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),k=g.customerAccount,l=k?{...k,name:j(k.name),address:j(k.address),taxOffice:j(k.taxOffice),taxId:j(k.taxId),phone:j(k.phone),email:j(k.email)}:null,m=new Date(g.issueDate).toLocaleDateString("tr-TR"),n=new Date(g.issueDate).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),o=new Date(g.actualDespatchDate).toLocaleDateString("tr-TR"),p=`<!DOCTYPE html>
+"use strict";(()=>{var a={};a.id=4321,a.ids=[4321],a.modules={261:a=>{a.exports=require("next/dist/shared/lib/router/utils/app-paths")},1708:a=>{a.exports=require("node:process")},1932:a=>{a.exports=require("url")},3295:a=>{a.exports=require("next/dist/server/app-render/after-task-async-storage.external.js")},7066:a=>{a.exports=require("node:tty")},8128:a=>{a.exports=require("next/dist/server/runtime-reacts.external.js")},10846:a=>{a.exports=require("next/dist/compiled/next-server/app-page.runtime.prod.js")},11723:a=>{a.exports=require("querystring")},12412:a=>{a.exports=require("assert")},16698:a=>{a.exports=require("node:async_hooks")},19121:a=>{a.exports=require("next/dist/server/app-render/action-async-storage.external.js")},19225:(a,b,c)=>{a.exports=c(44870)},28354:a=>{a.exports=require("util")},29021:a=>{a.exports=require("fs")},29294:a=>{a.exports=require("next/dist/server/app-render/work-async-storage.external.js")},31421:a=>{a.exports=require("node:child_process")},33873:a=>{a.exports=require("path")},44870:a=>{a.exports=require("next/dist/compiled/next-server/app-route.runtime.prod.js")},48161:a=>{a.exports=require("node:os")},55511:a=>{a.exports=require("crypto")},55591:a=>{a.exports=require("https")},57975:a=>{a.exports=require("node:util")},63033:a=>{a.exports=require("next/dist/server/app-render/work-unit-async-storage.external.js")},63739:(a,b)=>{Object.defineProperty(b,"__esModule",{value:!0});var c={HTTP_METHODS:function(){return e},isHTTPMethod:function(){return f},isNullBodyStatus:function(){return g}};for(var d in c)Object.defineProperty(b,d,{enumerable:!0,get:c[d]});let e=["GET","HEAD","OPTIONS","POST","PUT","DELETE","PATCH"];function f(a){return e.includes(a)}function g(a){return 204===a||205===a||304===a}},69465:(a,b,c)=>{c.r(b),c.d(b,{GET:()=>i});var d=c(23211),e=c(93061),f=c(41916),g=c(87969);let h=new Set(["SUPER_ADMIN","ADMIN","BRANCH_MANAGER","WAREHOUSE_SUPERVISOR","SALES_STAFF"]);async function i(a,{params:b}){try{let a=await (0,f.getServerSession)(g.authOptions);if(!a?.user)return new d.NextResponse("Bu belgeyi g\xf6r\xfcnt\xfclemek i\xe7in oturum a\xe7manız gerekmektedir.",{status:401});let c=String(a.user?.role||"").toUpperCase(),i=String(a.user.email||"").trim().toLowerCase(),j=h.has(c),{id:k}=await b,l=await e.prisma.despatchAdvice.findUnique({where:{id:k},include:{customerAccount:!0,lines:{include:{product:!0}}}});if(!l)return new d.NextResponse("İrsaliye bulunamadı.",{status:404});let m=String(l.customerAccount?.email||"").trim().toLowerCase();if(!j&&(!i||m!==i))return new d.NextResponse("Bu irsaliyeyi g\xf6r\xfcnt\xfcleme yetkiniz bulunmamaktadır.",{status:403});let n=await e.prisma.cMSData.findUnique({where:{id:"singleton"}}),o=a=>String(a??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),p=l.customerAccount,q=p?{...p,name:o(p.name),address:o(p.address),taxOffice:o(p.taxOffice),taxId:o(p.taxId),phone:o(p.phone),email:o(p.email)}:null,r=new Date(l.issueDate).toLocaleDateString("tr-TR"),s=new Date(l.issueDate).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),t=new Date(l.actualDespatchDate).toLocaleDateString("tr-TR"),u=`<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>Sevk İrsaliyesi - ${g.despatchNo}</title>
+  <title>Sevk İrsaliyesi - ${l.despatchNo}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -245,15 +245,15 @@
 <body>
   <div class="page">
 
-    <!-- Header -->
+    \x3c!-- Header --\x3e
     <div class="header">
       <div class="company-logo">
-        ${i?.logoUrl?`<img src="${i.logoUrl}" alt="${i.siteName||"PEKEFE"}" />`:""}
-        <div class="company-name">${i?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
+        ${n?.logoUrl?`<img src="${n.logoUrl}" alt="${n.siteName||"PEKEFE"}" />`:""}
+        <div class="company-name">${n?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
         <div class="company-info">
-          ${i?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah. No:00<br>İspir / ERZURUM"}<br>
-          Tel: ${i?.contactPhone||"+90 534 270 91 40"} | E-Posta: ${i?.contactEmail||"info@pekefe.com"}<br>
-          VKN: ${i?.companyTaxNo||"3250088534"}
+          ${n?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah. No:00<br>İspir / ERZURUM"}<br>
+          Tel: ${n?.contactPhone||"+90 534 270 91 40"} | E-Posta: ${n?.contactEmail||"info@pekefe.com"}<br>
+          VKN: ${n?.companyTaxNo||"3250088534"}
         </div>
       </div>
 
@@ -261,64 +261,64 @@
         <div class="doc-title">Sevk İrsaliyesi</div>
         <div class="doc-subtitle">e-İrsaliye (GİB Entegre)</div>
         <table class="meta-table">
-          <tr><td class="lbl">İrsaliye No:</td><td class="val">${g.despatchNo}</td></tr>
-          <tr><td class="lbl">ETTN No:</td><td class="val" style="font-size:9px">${g.ettnNo.substring(0,18).toUpperCase()}…</td></tr>
-          <tr><td class="lbl">D\xfczenleme Tarihi:</td><td class="val">${m} ${n}</td></tr>
-          <tr><td class="lbl">Sevk Tarihi:</td><td class="val">${o}</td></tr>
-          <tr><td class="lbl">Durum:</td><td class="val" style="color:#27ae60">${g.status}</td></tr>
+          <tr><td class="lbl">İrsaliye No:</td><td class="val">${l.despatchNo}</td></tr>
+          <tr><td class="lbl">ETTN No:</td><td class="val" style="font-size:9px">${l.ettnNo.substring(0,18).toUpperCase()}…</td></tr>
+          <tr><td class="lbl">D\xfczenleme Tarihi:</td><td class="val">${r} ${s}</td></tr>
+          <tr><td class="lbl">Sevk Tarihi:</td><td class="val">${t}</td></tr>
+          <tr><td class="lbl">Durum:</td><td class="val" style="color:#27ae60">${l.status}</td></tr>
         </table>
       </div>
     </div>
 
-    <!-- Parties -->
+    \x3c!-- Parties --\x3e
     <div class="parties">
       <div class="party-box">
         <div class="party-title">📦 G\xf6nderen (Satıcı)</div>
-        <div class="party-name">${i?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
+        <div class="party-name">${n?.companyName||"PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER"}</div>
         <div class="party-detail">
-          ${i?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah.<br>İspir / ERZURUM"}<br>
-          VKN: ${i?.companyTaxNo||"3250088534"}<br>
-          Tel: ${i?.contactPhone||"+90 534 270 91 40"}
+          ${n?.contactAddress?.replace(/\n/g,"<br>")||"\xc7amlıca Mah.<br>İspir / ERZURUM"}<br>
+          VKN: ${n?.companyTaxNo||"3250088534"}<br>
+          Tel: ${n?.contactPhone||"+90 534 270 91 40"}
         </div>
       </div>
       <div class="party-box">
         <div class="party-title">🏢 Alıcı (M\xfcşteri)</div>
-        <div class="party-name">${l?.cariTipi==="KURUMSAL"?l?.name||`${l?.ad||""} ${l?.soyad||""}`.trim():`${l?.ad||""} ${l?.soyad||""}`.trim()||"M\xfcşteri"}</div>
+        <div class="party-name">${q?.cariTipi==="KURUMSAL"?q?.name||`${q?.ad||""} ${q?.soyad||""}`.trim():`${q?.ad||""} ${q?.soyad||""}`.trim()||"M\xfcşteri"}</div>
         <div class="party-detail">
-          ${l?.address?l.address.replace(/\n/g,"<br>"):"—"}<br>
-          ${l?.taxNo?`VKN/TCKN: ${l.taxNo}<br>`:""}
-          ${l?.taxOffice?`Vergi Dairesi: ${l.taxOffice}<br>`:""}
-          Tel: ${l?.phone||"—"} | E-Posta: ${l?.email||"—"}
+          ${q?.address?q.address.replace(/\n/g,"<br>"):"—"}<br>
+          ${q?.taxNo?`VKN/TCKN: ${q.taxNo}<br>`:""}
+          ${q?.taxOffice?`Vergi Dairesi: ${q.taxOffice}<br>`:""}
+          Tel: ${q?.phone||"—"} | E-Posta: ${q?.email||"—"}
         </div>
       </div>
     </div>
 
-    <!-- Transport Info -->
-    ${g.carrierId||g.driverName||g.licensePlate?`
+    \x3c!-- Transport Info --\x3e
+    ${l.carrierId||l.driverName||l.licensePlate?`
     <div class="transport-box">
       <div class="section-title">🚛 Taşıma Bilgileri</div>
       <div class="transport-grid">
         <div>
           <div class="t-lbl">Taşıyıcı</div>
-          <div class="t-val">${g.carrierId||"—"}</div>
+          <div class="t-val">${l.carrierId||"—"}</div>
         </div>
         <div>
           <div class="t-lbl">S\xfcr\xfcc\xfc Adı</div>
-          <div class="t-val">${g.driverName||"—"}</div>
+          <div class="t-val">${l.driverName||"—"}</div>
         </div>
         <div>
           <div class="t-lbl">TC Kimlik No</div>
-          <div class="t-val">${g.driverIdentityNo||"—"}</div>
+          <div class="t-val">${l.driverIdentityNo||"—"}</div>
         </div>
         <div>
           <div class="t-lbl">Plaka</div>
-          <div class="t-val">${g.licensePlate||"—"}</div>
+          <div class="t-val">${l.licensePlate||"—"}</div>
         </div>
       </div>
     </div>
     `:""}
 
-    <!-- Line Items -->
+    \x3c!-- Line Items --\x3e
     <table class="items-table">
       <thead>
         <tr>
@@ -330,7 +330,7 @@
         </tr>
       </thead>
       <tbody>
-        ${g.lines.map((a,b)=>{let c=a.product?.name||"—",d=a.product?.attributes&&"object"==typeof a.product.attributes?a.product.attributes:{},e=c.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt))\b/i),f=d?.weight||d?.gramaj||d?.unit||(e?e[1]:"Adet");return`
+        ${l.lines.map((a,b)=>{let c=a.product?.name||"—",d=a.product?.attributes&&"object"==typeof a.product.attributes?a.product.attributes:{},e=c.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt))\b/i),f=d?.weight||d?.gramaj||d?.unit||(e?e[1]:"Adet");return`
         <tr>
           <td style="text-align:center;color:#888">${b+1}</td>
           <td style="font-weight:bold">${c}</td>
@@ -342,39 +342,39 @@
       </tbody>
     </table>
 
-    <!-- Total -->
+    \x3c!-- Total --\x3e
     <div class="totals-row" style="justify-content: space-between; align-items: center;">
       <div class="gib-stamp">
         GİB ONAYLI<br>
         e-İRSALİYE
       </div>
       <div class="total-box">
-        Toplam Kalem Sayısı: <span>${g.lines.length}</span> &nbsp;|&nbsp;
-        Toplam Adet: <span>${g.lines.reduce((a,b)=>a+b.quantity,0)}</span>
+        Toplam Kalem Sayısı: <span>${l.lines.length}</span> &nbsp;|&nbsp;
+        Toplam Adet: <span>${l.lines.reduce((a,b)=>a+b.quantity,0)}</span>
       </div>
     </div>
 
-    <!-- Signature Boxes -->
+    \x3c!-- Signature Boxes --\x3e
     <div class="signatures">
       <div class="sig-box">G\xf6nderen İmza / Kaşe</div>
       <div class="sig-box">Taşıyıcı İmza</div>
       <div class="sig-box">Teslim Alan İmza / Kaşe</div>
     </div>
 
-    <!-- Legal Note -->
+    \x3c!-- Legal Note --\x3e
     <div class="legal-note">
       Bu belge 213 sayılı V.U.K. h\xfck\xfcmlerine g\xf6re elektronik ortamda d\xfczenlenmiş Sevk İrsaliyesidir. GİB entegrasyonu ile oluşturulmuştur.<br>
-      ${i?.companyName||"PEKEFE B2B"} | ${i?.contactPhone||""} | ${i?.contactEmail||""}
+      ${n?.companyName||"PEKEFE B2B"} | ${n?.contactPhone||""} | ${n?.contactEmail||""}
     </div>
 
-    <!-- Footer -->
+    \x3c!-- Footer --\x3e
     <div class="footer">
       e-İrsaliye Altyapısı PEKEFE B2B Bulut \xc7\xf6z\xfcmleri tarafından sağlanmaktadır. | Yazılım Versiyonu: v4.2.1-prod
     </div>
 
   </div>
 
-  <!-- Print Toolbar (hidden on print) -->
+  \x3c!-- Print Toolbar (hidden on print) --\x3e
   <div id="print-bar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#1a1a2e;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.4);font-family:Arial,sans-serif;">
     <div style="display:flex;align-items:center;gap:10px;">
       <span style="color:#e67e22;font-weight:900;font-size:13px;letter-spacing:1px;">🖨️ YAZDIR / PDF KAYDET</span>
@@ -385,15 +385,15 @@
       <button onclick="window.close()" style="background:#334155;color:#e2e8f0;border:none;padding:8px 16px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">✕ Kapat</button>
     </div>
   </div>
-  <!-- Spacer for toolbar -->
+  \x3c!-- Spacer for toolbar --\x3e
   <div id="print-spacer" style="height:52px;"></div>
 
   <script>
     window.onload = () => {
-      document.title = "\u0130rsaliye - ${g.despatchNo}";
+      document.title = "İrsaliye - ${l.despatchNo}";
       // Auto-trigger print dialog after short delay so page renders fully
       setTimeout(() => { window.print(); }, 400);
     };
-  </script>
+  <\/script>
 </body>
-</html>`;return new v.NextResponse(p,{headers:{"Content-Type":"text/html; charset=utf-8"}})}catch(a){return console.error("İrsaliye PDF hatası:",a),new v.NextResponse("İrsaliye oluşturulamadı: "+a.message,{status:500})}}let B=new e.AppRouteRouteModule({definition:{kind:f.RouteKind.APP_ROUTE,page:"/api/despatch/[id]/pdf/route",pathname:"/api/despatch/[id]/pdf",filename:"route",bundlePath:"app/api/despatch/[id]/pdf/route"},distDir:".next",relativeProjectDir:"",resolvedPagePath:"C:\\Users\\ETicaret\\Desktop\\PEKEFE\\webtasarim\\pekefe-app\\src\\app\\api\\despatch\\[id]\\pdf\\route.ts",nextConfigOutput:"",userland:d,...{}}),{workAsyncStorage:C,workUnitAsyncStorage:D,serverHooks:E}=B;function F(){return(0,g.patchFetch)({workAsyncStorage:C,workUnitAsyncStorage:D})}async function G(a,b,c){c.requestMeta&&(0,h.setRequestMeta)(a,c.requestMeta),B.isDev&&(0,h.addRequestMeta)(a,"devRequestTimingInternalsEnd",process.hrtime.bigint());let d="/api/despatch/[id]/pdf/route";"/index"===d&&(d="/");let e=await B.prepare(a,b,{srcPage:d,multiZoneDraftMode:!1});if(!e)return b.statusCode=400,b.end("Bad Request"),null==c.waitUntil||c.waitUntil.call(c,Promise.resolve()),null;let{buildId:g,deploymentId:v,params:w,nextConfig:x,parsedUrl:y,isDraftMode:z,prerenderManifest:A,routerServerContext:C,isOnDemandRevalidate:D,revalidateOnlyGenerated:E,resolvedPathname:F,clientReferenceManifest:G,serverActionsManifest:H}=e,I=(0,k.normalizeAppPath)(d),J=!!(A.dynamicRoutes[I]||A.routes[F]),K=async()=>((null==C?void 0:C.render404)?await C.render404(a,b,y,!1):b.end("This page could not be found"),null);if(J&&!z){let a=!!A.routes[F],b=A.dynamicRoutes[I];if(b&&!1===b.fallback&&!a){if(x.adapterPath)return await K();throw new t.NoFallbackError}}let L=null;!J||B.isDev||z||(L="/index"===(L=F)?"/":L);let M=!0===B.isDev||!J,N=J&&!M;H&&G&&(0,j.setManifestsSingleton)({page:d,clientReferenceManifest:G,serverActionsManifest:H});let O=a.method||"GET",P=(0,i.getTracer)(),Q=P.getActiveScopeSpan(),R=!!(null==C?void 0:C.isWrappedByNextServer),S=!!(0,h.getRequestMeta)(a,"minimalMode"),T=(0,h.getRequestMeta)(a,"incrementalCache")||await B.getIncrementalCache(a,x,A,S);null==T||T.resetRequestCache(),globalThis.__incrementalCache=T;let U={params:w,previewProps:A.preview,renderOpts:{experimental:{authInterrupts:!!x.experimental.authInterrupts},cacheComponents:!!x.cacheComponents,supportsDynamicResponse:M,incrementalCache:T,cacheLifeProfiles:x.cacheLife,waitUntil:c.waitUntil,onClose:a=>{b.on("close",a)},onAfterTaskError:void 0,onInstrumentationRequestError:(b,c,d,e)=>B.onRequestError(a,b,d,e,C)},sharedContext:{buildId:g,deploymentId:v}},V=new l.NodeNextRequest(a),W=new l.NodeNextResponse(b),X=m.NextRequestAdapter.fromNodeNextRequest(V,(0,m.signalFromNodeResponse)(b));try{let e,g=async a=>B.handle(X,U).finally(()=>{if(!a)return;a.setAttributes({"http.status_code":b.statusCode,"next.rsc":!1});let c=P.getRootSpanAttributes();if(!c)return;if(c.get("next.span_type")!==n.BaseServerSpan.handleRequest)return void console.warn(`Unexpected root span type '${c.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);let f=c.get("next.route");if(f){let b=`${O} ${f}`;a.setAttributes({"next.route":f,"http.route":f,"next.span_name":b}),a.updateName(b),e&&e!==a&&(e.setAttribute("http.route",f),e.updateName(b))}else a.updateName(`${O} ${d}`)}),h=async e=>{var h,i;let j=async({previousCacheEntry:f})=>{try{if(!S&&D&&E&&!f)return b.statusCode=404,b.setHeader("x-nextjs-cache","REVALIDATED"),b.end("This page could not be found"),null;let d=await g(e);a.fetchMetrics=U.renderOpts.fetchMetrics;let h=U.renderOpts.pendingWaitUntil;h&&c.waitUntil&&(c.waitUntil(h),h=void 0);let i=U.renderOpts.collectedTags;if(!J)return await (0,p.I)(V,W,d,U.renderOpts.pendingWaitUntil),null;{let a=await d.blob(),b=(0,q.toNodeOutgoingHttpHeaders)(d.headers);i&&(b[s.NEXT_CACHE_TAGS_HEADER]=i),!b["content-type"]&&a.type&&(b["content-type"]=a.type);let c=void 0!==U.renderOpts.collectedRevalidate&&!(U.renderOpts.collectedRevalidate>=s.INFINITE_CACHE)&&U.renderOpts.collectedRevalidate,e=void 0===U.renderOpts.collectedExpire||U.renderOpts.collectedExpire>=s.INFINITE_CACHE?void 0:U.renderOpts.collectedExpire;return{value:{kind:u.CachedRouteKind.APP_ROUTE,status:d.status,body:Buffer.from(await a.arrayBuffer()),headers:b},cacheControl:{revalidate:c,expire:e}}}}catch(b){throw(null==f?void 0:f.isStale)&&await B.onRequestError(a,b,{routerKind:"App Router",routePath:d,routeType:"route",revalidateReason:(0,o.c)({isStaticGeneration:N,isOnDemandRevalidate:D})},!1,C),b}},k=await B.handleResponse({req:a,nextConfig:x,cacheKey:L,routeKind:f.RouteKind.APP_ROUTE,isFallback:!1,prerenderManifest:A,isRoutePPREnabled:!1,isOnDemandRevalidate:D,revalidateOnlyGenerated:E,responseGenerator:j,waitUntil:c.waitUntil,isMinimalMode:S});if(!J)return null;if((null==k||null==(h=k.value)?void 0:h.kind)!==u.CachedRouteKind.APP_ROUTE)throw Object.defineProperty(Error(`Invariant: app-route received invalid cache entry ${null==k||null==(i=k.value)?void 0:i.kind}`),"__NEXT_ERROR_CODE",{value:"E701",enumerable:!1,configurable:!0});S||b.setHeader("x-nextjs-cache",D?"REVALIDATED":k.isMiss?"MISS":k.isStale?"STALE":"HIT"),z&&b.setHeader("Cache-Control","private, no-cache, no-store, max-age=0, must-revalidate");let l=(0,q.fromNodeOutgoingHttpHeaders)(k.value.headers);return S&&J||l.delete(s.NEXT_CACHE_TAGS_HEADER),!k.cacheControl||b.getHeader("Cache-Control")||l.get("Cache-Control")||l.set("Cache-Control",(0,r.getCacheControlHeader)(k.cacheControl)),await (0,p.I)(V,W,new Response(k.value.body,{headers:l,status:k.value.status||200})),null};R&&Q?await h(Q):(e=P.getActiveScopeSpan(),await P.withPropagatedContext(a.headers,()=>P.trace(n.BaseServerSpan.handleRequest,{spanName:`${O} ${d}`,kind:i.SpanKind.SERVER,attributes:{"http.method":O,"http.target":a.url}},h),void 0,!R))}catch(b){if(b instanceof t.NoFallbackError||await B.onRequestError(a,b,{routerKind:"App Router",routePath:I,routeType:"route",revalidateReason:(0,o.c)({isStaticGeneration:N,isOnDemandRevalidate:D})},!1,C),J)throw b;return await (0,p.I)(V,W,new Response(null,{status:500})),null}}},16698:a=>{a.exports=require("node:async_hooks")},19225:(a,b,c)=>{a.exports=c(44870)},28354:a=>{a.exports=require("util")},29021:a=>{a.exports=require("fs")},29294:a=>{a.exports=require("next/dist/server/app-render/work-async-storage.external.js")},31421:a=>{a.exports=require("node:child_process")},33873:a=>{a.exports=require("path")},44870:a=>{a.exports=require("next/dist/compiled/next-server/app-route.runtime.prod.js")},48161:a=>{a.exports=require("node:os")},55511:a=>{a.exports=require("crypto")},55591:a=>{a.exports=require("https")},57975:a=>{a.exports=require("node:util")},63033:a=>{a.exports=require("next/dist/server/app-render/work-unit-async-storage.external.js")},73024:a=>{a.exports=require("node:fs")},73836:a=>{a.exports=require("node:fs/promises")},74075:a=>{a.exports=require("zlib")},76760:a=>{a.exports=require("node:path")},77598:a=>{a.exports=require("node:crypto")},78474:a=>{a.exports=require("node:events")},79428:a=>{a.exports=require("buffer")},81630:a=>{a.exports=require("http")},84297:a=>{a.exports=require("async_hooks")},86439:a=>{a.exports=require("next/dist/shared/lib/no-fallback-error.external")},92280:(a,b,c)=>{Object.defineProperty(b,"I",{enumerable:!0,get:function(){return g}});let d=c(28208),e=c(47617),f=c(62018);async function g(a,b,c,g){if((0,d.isNodeNextResponse)(b)){var h;b.statusCode=c.status,b.statusMessage=c.statusText;let d=["set-cookie","www-authenticate","proxy-authenticate","vary"];null==(h=c.headers)||h.forEach((a,c)=>{if("x-middleware-set-cookie"!==c.toLowerCase())if("set-cookie"===c.toLowerCase())for(let d of(0,f.splitCookiesString)(a))b.appendHeader(c,d);else{let e=void 0!==b.getHeader(c);(d.includes(c.toLowerCase())||!e)&&b.appendHeader(c,a)}});let{originalResponse:i}=b;c.body&&"HEAD"!==a.method?await (0,e.pipeToNodeResponse)(c.body,i,g):i.end()}}},94735:a=>{a.exports=require("events")}};var b=require("../../../../../webpack-runtime.js");b.C(a);var c=b.X(0,[3445,5592,4013,5573,8914,3061,3365],()=>b(b.s=16421));module.exports=c})();
+</html>`;return new d.NextResponse(u,{headers:{"Content-Type":"text/html; charset=utf-8"}})}catch(a){return console.error("İrsaliye PDF hatası:",a),new d.NextResponse("İrsaliye oluşturulamadı: "+a.message,{status:500})}}},71636:(a,b,c)=>{c.r(b),c.d(b,{handler:()=>B,patchFetch:()=>A,routeModule:()=>w,serverHooks:()=>z,workAsyncStorage:()=>x,workUnitAsyncStorage:()=>y});var d=c(19225),e=c(84006),f=c(8317),g=c(99373),h=c(34775),i=c(24235),j=c(261),k=c(54365),l=c(90771),m=c(73461),n=c(67798),o=c(92280),p=c(63739),q=c(62018),r=c(45696),s=c(47929),t=c(86439),u=c(10246),v=c(37527);let w=new d.AppRouteRouteModule({definition:{kind:e.RouteKind.APP_ROUTE,page:"/api/despatch/[id]/pdf/route",pathname:"/api/despatch/[id]/pdf",filename:"route",bundlePath:"app/api/despatch/[id]/pdf/route"},distDir:".next",relativeProjectDir:"",resolvedPagePath:"C:\\Users\\ETicaret\\Desktop\\PEKEFE\\webtasarim\\pekefe-app\\src\\app\\api\\despatch\\[id]\\pdf\\route.ts",nextConfigOutput:"",userland:()=>c(69465),...{}}),{workAsyncStorage:x,workUnitAsyncStorage:y,serverHooks:z}=w;function A(){return(0,f.patchFetch)({workAsyncStorage:x,workUnitAsyncStorage:y})}async function B(a,b,c){c.requestMeta&&(0,g.setRequestMeta)(a,c.requestMeta),w.isDev&&(0,g.addRequestMeta)(a,"devRequestTimingInternalsEnd",process.hrtime.bigint());let d="/api/despatch/[id]/pdf/route";"/index"===d&&(d="/");let{instrumentation:f}=await w.ensureInstrumentation(a,{deferSpans:!0});return w.traceRequest(a,{tracer:(0,h.getTracer)(),spanName:`${a.method||"GET"} ${d}`,httpTarget:a.url,instrumentation:f},(f,x)=>(async function(a,b,c,d,f,x,y){let z=await w.prepare(a,b,{srcPage:d,multiZoneDraftMode:f});if(!z)return b.statusCode=400,b.end("Bad Request"),null==c.waitUntil||c.waitUntil.call(c,Promise.resolve()),null;let{buildId:A,deploymentId:B,params:C,nextConfig:D,parsedUrl:E,isDraftMode:F,prerenderManifest:G,routerServerContext:H,isOnDemandRevalidate:I,revalidateOnlyGenerated:J,resolvedPathname:K,clientReferenceManifest:L,serverActionsManifest:M,previewProps:N}=z,O=(0,j.normalizeAppPath)(d),P=!!G.routes[K]&&(w.isDev||(0,u.isRouteCacheOwner)(K,w.cacheOwner,G.routes[K])),Q=!!(G.dynamicRoutes[O]||P);if(Q&&!F){let c=G.dynamicRoutes[O];if(c&&!1===c.fallback&&!P){if(D.adapterPath)return await (async()=>((null==H?void 0:H.render404)?await H.render404(a,b,E,!1):b.end("This page could not be found"),null))();throw new t.NoFallbackError}}let R=null;!Q||w.isDev||F||(R="/index"===(R=K)?"/":R),M&&L&&(0,i.setManifestsSingleton)({page:d,clientReferenceManifest:L,serverActionsManifest:M});let S=a.method||"GET",T=(0,h.getTracer)(),U=!!(null==H?void 0:H.isWrappedByNextServer),V=!!(0,g.getRequestMeta)(a,"minimalMode"),W=(0,g.getRequestMeta)(a,"incrementalCache")||await w.getIncrementalCache(a,D,N,G,V);null==W||W.resetRequestCache(),globalThis.__incrementalCache=W;let X={params:C,previewProps:N,renderOpts:{experimental:{authInterrupts:!!D.experimental.authInterrupts,useCacheTimeout:D.experimental.useCacheTimeout,durableUseCacheEntries:!!D.experimental.durableUseCacheEntries},cacheComponents:!!D.cacheComponents,validationLevel:D.experimental.instantInsights.validationLevel,isDraftMode:F,incrementalCache:W,hmrRefreshHash:(0,g.getRequestMeta)(a,"hmrRefreshHash"),cacheLifeProfiles:D.cacheLife,staticPageGenerationTimeout:D.staticPageGenerationTimeout,waitUntil:c.waitUntil,onClose:a=>{b.closed?a():b.once("close",a)},onAfterTaskError:void 0},sharedContext:{buildId:A,deploymentId:B}},Y=new k.NodeNextRequest(a),Z=new k.NodeNextResponse(b),$=l.NextRequestAdapter.fromNodeNextRequest(Y,(0,l.signalFromNodeResponse)(b)),_=async({previousCacheEntry:e})=>{try{if(!V&&I&&J&&!e)return b.statusCode=404,b.setHeader("x-nextjs-cache","REVALIDATED"),b.end("This page could not be found"),null;let d=null===R?await w.handle($,X):await w.prerender($,X);a.fetchMetrics=X.renderOpts.fetchMetrics;let f=X.renderOpts.pendingWaitUntil;f&&c.waitUntil&&(c.waitUntil(f),f=void 0);let g=X.renderOpts.collectedTags;if(!Q)return await (0,o.I)(Y,Z,d,f),null;{let a=await d.blob(),b=(0,q.toNodeOutgoingHttpHeaders)(d.headers);g&&(b[s.NEXT_CACHE_TAGS_HEADER]=g),!b["content-type"]&&a.type&&(b["content-type"]=a.type);let c=void 0!==X.renderOpts.collectedRevalidate&&!(X.renderOpts.collectedRevalidate>=s.INFINITE_CACHE)&&X.renderOpts.collectedRevalidate,e=void 0===X.renderOpts.collectedExpire||X.renderOpts.collectedExpire>=s.INFINITE_CACHE?!1!==c&&c>0?D.expireTime:void 0:X.renderOpts.collectedExpire;return{value:{kind:v.CachedRouteKind.APP_ROUTE,status:d.status,body:Buffer.from(await a.arrayBuffer()),headers:b},cacheControl:{revalidate:c,expire:e}}}}catch(b){throw(null==e?void 0:e.isStale)&&await w.onRequestError(a,b,{routerKind:"App Router",routePath:d,routeType:"route",revalidateReason:(0,n.getRevalidateReason)({isStaticGeneration:null!==R,isOnDemandRevalidate:I})},!1,H),b}};U||void 0===a.url||null==x||x.setAttribute("http.target",a.url),await (async d=>{try{var f,g;let d=await w.handleResponse({req:a,nextConfig:D,cacheKey:R,routeKind:e.RouteKind.APP_ROUTE,isFallback:!1,previewProps:N,prerenderManifest:G,isRoutePPREnabled:!1,isOnDemandRevalidate:I,revalidateOnlyGenerated:J,responseGenerator:_,waitUntil:c.waitUntil,isMinimalMode:V});if(null!==d&&"error"in d)throw d.error;if(!Q)return;if((null==d||null==(f=d.value)?void 0:f.kind)!==v.CachedRouteKind.APP_ROUTE)throw Error(`Invariant: app-route received invalid cache entry ${null==d||null==(g=d.value)?void 0:g.kind}`);V||b.setHeader("x-nextjs-cache",I?"REVALIDATED":d.isMiss?"MISS":d.isStale?"STALE":"HIT"),F&&b.setHeader("Cache-Control","private, no-cache, no-store, max-age=0, must-revalidate");let h=(0,q.fromNodeOutgoingHttpHeaders)(d.value.headers);V&&Q||h.delete(s.NEXT_CACHE_TAGS_HEADER),!d.cacheControl||b.getHeader("Cache-Control")||h.get("Cache-Control")||h.set("Cache-Control",(0,r.getCacheControlHeader)(d.cacheControl));let i=d.value.status||200,j=(0,p.isNullBodyStatus)(i)?null:d.value.body;await (0,o.I)(Y,Z,new Response(j,{headers:h,status:i}));return}catch(c){if(c instanceof t.NoFallbackError||await w.onRequestError(a,c,{routerKind:"App Router",routePath:O,routeType:"route",revalidateReason:(0,n.getRevalidateReason)({isStaticGeneration:null!==R,isOnDemandRevalidate:I})},!1,H),Q)throw c;if(b.headersSent){if(d){let a=c instanceof Error?c:Error("Unknown app route error");d.recordException(a),d.setStatus({code:h.SpanStatusCode.ERROR,message:a.message}),d.setAttribute("error.type",a.name)}b.writableEnded||b.destroyed||b.end()}else await (0,o.I)(Y,Z,new Response(null,{status:500}));return}finally{(()=>{if(!d)return;let a=b.statusCode;d.setAttributes({"http.status_code":a,"next.rsc":!1}),a&&a>=500&&(d.setStatus({code:h.SpanStatusCode.ERROR}),d.setAttribute("error.type",a.toString()));let c=T.getRootSpanAttributes();if(!c)return;if(c.get("next.span_type")!==m.BaseServerSpan.handleRequest)return console.warn(`Unexpected root span type '${c.get("next.span_type")}'. Please report this Next.js issue https://github.com/vercel/next.js`);let e=c.get("next.route")||O,f=`${S} ${e}`;d.setAttributes({"next.route":e,"http.route":e,"next.span_name":f}),d.updateName(f),y&&y!==d&&(y.setAttribute("http.route",e),y.updateName(f))})()}})(x)})(a,b,c,d,!1,f,x))}},73024:a=>{a.exports=require("node:fs")},73836:a=>{a.exports=require("node:fs/promises")},74075:a=>{a.exports=require("zlib")},76760:a=>{a.exports=require("node:path")},77598:a=>{a.exports=require("node:crypto")},78474:a=>{a.exports=require("node:events")},79428:a=>{a.exports=require("buffer")},81630:a=>{a.exports=require("http")},84297:a=>{a.exports=require("async_hooks")},86439:a=>{a.exports=require("next/dist/shared/lib/no-fallback-error.external")},92280:(a,b,c)=>{Object.defineProperty(b,"I",{enumerable:!0,get:function(){return i}});let d=c(28208),e=c(47617),f=c(62018),g=["content-length","content-encoding","transfer-encoding"],h=()=>{};async function i(a,b,c,i){if((0,d.isNodeNextResponse)(b)){var j;b.statusCode=c.status,b.statusMessage=c.statusText;let d=["set-cookie","www-authenticate","proxy-authenticate","vary"];null==(j=c.headers)||j.forEach((a,c)=>{if("x-middleware-set-cookie"!==c.toLowerCase()&&!g.includes(c))if("set-cookie"===c.toLowerCase())for(let d of(0,f.splitCookiesString)(a))b.appendHeader(c,d);else{let e=b.hasHeader(c);(d.includes(c.toLowerCase())||!e)&&b.appendHeader(c,a)}});let{originalResponse:k}=b;if(c.body&&"HEAD"!==a.method)await (0,e.pipeToNodeResponse)(c.body,k,i);else{if(c.body)try{c.body.cancel().catch(h)}catch{}k.end()}}}},94735:a=>{a.exports=require("events")}};var b=require("../../../../../webpack-runtime.js");b.C(a);var c=b.X(0,[7266,5592,4013,5573,8914,3061,3365],()=>b(b.s=71636));module.exports=c})();

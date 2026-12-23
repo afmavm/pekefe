@@ -40,6 +40,7 @@ import {
 } from "../server/erpOrderActions";
 import {
   ORDER_STATUS_OPTIONS,
+  escapeHtml,
   extractCarrierAndChannel,
   parseOrderDateSafe,
 } from "../utils/orderHelpers";
@@ -530,7 +531,7 @@ export default function OrderCommandCenter() {
       <html>
         <head>
           <meta charset="UTF-8" />
-          <title>Sipariş Makbuzu - #${order.orderNumber || order.id}</title>
+          <title>Sipariş Makbuzu - #${escapeHtml(order.orderNumber || order.id)}</title>
           <style>
             @page { size: A4 portrait; margin: 12mm; }
             body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; background: #f8fafc; margin: 0; }

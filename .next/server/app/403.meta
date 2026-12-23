@@ -6,10 +6,29 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/403/__PAGE__",
-    "/403",
     "/_index",
-    "/_head"
-  ]
+    "/403/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f09954532539aa948a6c40616face2b43692ae4d6a2036a5ce24d5e49ca6f2d4/$/403",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/403/page"
+    },
+    "isFallback": false
+  }
 }

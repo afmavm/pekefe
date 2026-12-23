@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/sss/__PAGE__",
-    "/!KHNob3Ap/sss",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/sss/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/c1b62f0ae3f0773cea5e97f0426b3a46f7a30da37ca955395da952f07efb74ab/$/sss",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/sss/page"
+    },
+    "isFallback": false
+  }
 }

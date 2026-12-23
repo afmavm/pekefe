@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/rekolte-kulubu/__PAGE__",
-    "/!KHNob3Ap/rekolte-kulubu",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/rekolte-kulubu/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f3c499c037d09e25da356ed8f6ed0e0d55977d18ff28a82d5eb3e4777fb422d9/$/rekolte-kulubu",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/rekolte-kulubu/page"
+    },
+    "isFallback": false
+  }
 }

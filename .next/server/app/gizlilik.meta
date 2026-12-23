@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/gizlilik/__PAGE__",
-    "/!KHNob3Ap/gizlilik",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/gizlilik/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/71d47c1b927cede7dc41060b1b3eca791a2ce975813c56422931dd51a681eb56/$/gizlilik",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/gizlilik/page"
+    },
+    "isFallback": false
+  }
 }

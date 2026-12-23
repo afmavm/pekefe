@@ -6,12 +6,39 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/blog/pekmezli-kurabiye/__PAGE__",
-    "/!KHNob3Ap/blog/pekmezli-kurabiye",
-    "/!KHNob3Ap/blog",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/blog/pekmezli-kurabiye/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/993ef8411e89c772c9bc85078c7a0503ce5fc3670aeb9f67b2a865f1a857f7e8/$/blog/pekmezli-kurabiye",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/blog/pekmezli-kurabiye/page"
+    },
+    "isFallback": false
+  }
 }

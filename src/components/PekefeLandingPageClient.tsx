@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { useSession, signOut } from "next-auth/react";
 import { Link, useRouter } from "@/navigation";
+import JsonLd from "@/components/seo/JsonLd";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useTranslations } from "next-intl";
 import { useCartStore } from "@/modules/catalog/store";
@@ -141,66 +142,60 @@ export default function PekefeLandingPageClient({
       <div className="relative min-h-screen text-slate-800 dark:text-zinc-200 selection:bg-amber-500 selection:text-neutral-950 font-sans overflow-x-hidden transition-colors duration-300 bg-honeycomb homepage-bg">
         
         {/* JSON-LD Structured Data for Google SEO */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              "name": cmsData?.siteName || "PEKEFE Geleneksel & Doğal Lezzetler",
-              "url": "https://pekefe.com",
-              "logo": "https://pekefe.com/uploads/1779836095322-585290292-Logo.jpg",
-              "contactPoint": {
-                "@type": "ContactPoint",
-                "telephone": cmsData?.contactPhone || "+905441494851",
-                "contactType": "customer service",
-                "email": cmsData?.contactEmail || "info@pekefe.com"
-              },
-              "sameAs": [
-                cmsData?.socialInstagram || "https://www.instagram.com/pekefe.ispir/",
-                cmsData?.socialFacebook || "https://www.facebook.com/profile.php?id=61596982989457",
-                cmsData?.socialYoutube || "https://www.youtube.com/@pekefeispir"
-              ]
-            })
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": cmsData?.siteName || "PEKEFE Geleneksel & Doğal Lezzetler",
+            "url": "https://pekefe.com",
+            "logo": "https://pekefe.com/uploads/1779836095322-585290292-Logo.jpg",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": cmsData?.contactPhone || "+905441494851",
+              "contactType": "customer service",
+              "email": cmsData?.contactEmail || "info@pekefe.com"
+            },
+            "sameAs": [
+              cmsData?.socialInstagram || "https://www.instagram.com/pekefe.ispir/",
+              cmsData?.socialFacebook || "https://www.facebook.com/profile.php?id=61596982989457",
+              cmsData?.socialYoutube || "https://www.youtube.com/@pekefeispir"
+            ]
           }}
         />
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "ItemList",
-              "name": "Popüler yöresel ürünler",
-              "description": "PEKEFE Geleneksel & Doğal Lezzetler — Erzurum İspir dut gün pekmezi, dut pestili, cevizli köme ve coğrafi işaretli İspir şeker fasulyesi.",
-              "numberOfItems": products.length,
-              "itemListElement": products.map((p, idx) => {
-                const pImage = p.image && p.image.trim() !== "" ? p.image : "https://placehold.co/400x400?text=Gorsel+Yok";
-                const absoluteImage = pImage.startsWith("http") ? pImage : `https://pekefe.com${pImage.startsWith("/") ? "" : "/"}${pImage}`;
-                return {
-                  "@type": "ListItem",
-                  "position": idx + 1,
-                  "item": {
-                    "@type": "Product",
-                    "name": p.name,
-                    "image": absoluteImage,
-                    "description": p.desc || p.name,
-                    "sku": p.sku,
-                    "brand": {
-                      "@type": "Brand",
-                      "name": "PEKEFE Geleneksel & Doğal Lezzetler"
-                    },
-                    "offers": {
-                      "@type": "Offer",
-                      "priceCurrency": "TRY",
-                      "price": p.price,
-                      "itemCondition": "https://schema.org/NewCondition",
-                      "availability": p.stock && p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-                      "url": `https://pekefe.com/products/${slugify(p.name)}`
-                    }
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": "Popüler yöresel ürünler",
+            "description": "PEKEFE Geleneksel & Doğal Lezzetler — Erzurum İspir dut gün pekmezi, dut pestili, cevizli köme ve coğrafi işaretli İspir şeker fasulyesi.",
+            "numberOfItems": products.length,
+            "itemListElement": products.map((p, idx) => {
+              const pImage = p.image && p.image.trim() !== "" ? p.image : "https://placehold.co/400x400?text=Gorsel+Yok";
+              const absoluteImage = pImage.startsWith("http") ? pImage : `https://pekefe.com${pImage.startsWith("/") ? "" : "/"}${pImage}`;
+              return {
+                "@type": "ListItem",
+                "position": idx + 1,
+                "item": {
+                  "@type": "Product",
+                  "name": p.name,
+                  "image": absoluteImage,
+                  "description": p.desc || p.name,
+                  "sku": p.sku,
+                  "brand": {
+                    "@type": "Brand",
+                    "name": "PEKEFE Geleneksel & Doğal Lezzetler"
+                  },
+                  "offers": {
+                    "@type": "Offer",
+                    "priceCurrency": "TRY",
+                    "price": p.price,
+                    "itemCondition": "https://schema.org/NewCondition",
+                    "availability": p.stock && p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                    "url": `https://pekefe.com/products/${slugify(p.name)}`
                   }
-                };
-              })
+                }
+              };
             })
           }}
         />

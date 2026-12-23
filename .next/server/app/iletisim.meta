@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/iletisim/__PAGE__",
-    "/!KHNob3Ap/iletisim",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/iletisim/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/ca4e6a59fa865b59d7f9bd55ea73a09f4eb683d8184fa0de0f5f6477044e08be/$/iletisim",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/iletisim/page"
+    },
+    "isFallback": false
+  }
 }

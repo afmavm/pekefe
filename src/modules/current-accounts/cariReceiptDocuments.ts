@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
+import { escapeHtml } from "@/lib/sanitize-html";
 import { getReceiptNo, sayiyiYaziyaCevir } from "./helpers";
 
 export function printCariReceipt(data: any, account: any) {
@@ -27,7 +28,7 @@ export function printCariReceipt(data: any, account: any) {
     const clientAddress = account.address || "Belirtilmemis";
 
     const isOdeme = !!data.isOdeme;
-    const descriptionSub = data.description ? `<br/><span style="font-size: 9px; color: #64748b; font-weight: 500;">Not: ${data.description}</span>` : "";
+    const descriptionSub = data.description ? `<br/><span style="font-size: 9px; color: #64748b; font-weight: 500;">Not: ${escapeHtml(data.description)}</span>` : "";
     const bakiyeColor = data.newBalance > 0 ? '#ef4444' : '#10b981';
 
     const receiptHtml = `
@@ -42,8 +43,8 @@ export function printCariReceipt(data: any, account: any) {
           </div>
           <div style="text-align: right;">
             <div style="background: ${isOdeme ? '#ef444415' : '#f9731615'}; color: ${isOdeme ? '#ef4444' : '#f97316'}; padding: 6px 14px; font-size: 11px; font-weight: 800; border-radius: 6px; display: inline-block; border: 1px solid ${isOdeme ? '#ef444430' : '#f9731630'}; text-transform: uppercase; letter-spacing: 0.5px;">${isOdeme ? "ODEME FISI" : "TAHSILAT MAKBUZU"}</div>
-            <p style="margin: 8px 0 0 0; font-size: 14px; font-weight: 800; color: #0f172a;">No: #${receiptNo}</p>
-            <p style="margin: 3px 0 0 0; font-size: 10px; color: #94a3b8; font-weight: 600;">Tarih: ${dateStr}</p>
+            <p style="margin: 8px 0 0 0; font-size: 14px; font-weight: 800; color: #0f172a;">No: #${escapeHtml(receiptNo)}</p>
+            <p style="margin: 3px 0 0 0; font-size: 10px; color: #94a3b8; font-weight: 600;">Tarih: ${escapeHtml(dateStr)}</p>
           </div>
         </div>
 
@@ -51,17 +52,17 @@ export function printCariReceipt(data: any, account: any) {
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; font-size: 11px;">
           <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fafafa;">
             <div style="font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">${isOdeme ? "Odeme Yapilan Cari Bilgileri" : "Odeyen Cari Bilgileri"}</div>
-            <p style="margin: 0; font-weight: 800; font-size: 12px; color: #0f172a;">${data.cariName}</p>
-            <p style="margin: 4px 0 0 0; color: #475569;"><b>Cari Kodu:</b> ${clientCode}</p>
-            <p style="margin: 4px 0 0 0; color: #475569;"><b>Vergi Dairesi & No:</b> ${clientTax}</p>
-            <p style="margin: 4px 0 0 0; color: #475569;"><b>Iletisim:</b> Tel: ${clientPhone} | E-posta: ${clientEmail}</p>
-            <p style="margin: 4px 0 0 0; color: #475569; max-height: 40px; overflow: hidden; text-overflow: ellipsis;"><b>Adres:</b> ${clientAddress}</p>
+            <p style="margin: 0; font-weight: 800; font-size: 12px; color: #0f172a;">${escapeHtml(data.cariName)}</p>
+            <p style="margin: 4px 0 0 0; color: #475569;"><b>Cari Kodu:</b> ${escapeHtml(clientCode)}</p>
+            <p style="margin: 4px 0 0 0; color: #475569;"><b>Vergi Dairesi & No:</b> ${escapeHtml(clientTax)}</p>
+            <p style="margin: 4px 0 0 0; color: #475569;"><b>Iletisim:</b> Tel: ${escapeHtml(clientPhone)} | E-posta: ${escapeHtml(clientEmail)}</p>
+            <p style="margin: 4px 0 0 0; color: #475569; max-height: 40px; overflow: hidden; text-overflow: ellipsis;"><b>Adres:</b> ${escapeHtml(clientAddress)}</p>
           </div>
           <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fafafa;">
             <div style="font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">Islem Detaylari</div>
-            <p style="margin: 0; color: #475569;"><b>Odeme Yontemi:</b> <span style="font-weight: 700; color: #0f172a;">${data.paymentMethod}</span></p>
-            <p style="margin: 4px 0 0 0; color: #475569;"><b>Aciklama:</b> ${data.description || (isOdeme ? 'Cari Hesap Odeme Islemi' : 'Cari Hesap Tahsilat Islemi')}</p>
-            <p style="margin: 4px 0 0 0; color: #475569;"><b>Kapatilan Fatura Adedi:</b> ${data.closedInvoicesCount} Adet</p>
+            <p style="margin: 0; color: #475569;"><b>Odeme Yontemi:</b> <span style="font-weight: 700; color: #0f172a;">${escapeHtml(data.paymentMethod)}</span></p>
+            <p style="margin: 4px 0 0 0; color: #475569;"><b>Aciklama:</b> ${escapeHtml(data.description || (isOdeme ? 'Cari Hesap Odeme Islemi' : 'Cari Hesap Tahsilat Islemi'))}</p>
+            <p style="margin: 4px 0 0 0; color: #475569;"><b>Kapatilan Fatura Adedi:</b> ${escapeHtml(data.closedInvoicesCount)} Adet</p>
             <p style="margin: 4px 0 0 0; color: #475569;"><b>Kalan Cari Bakiye:</b> <span style="font-weight: 700; color: ${bakiyeColor}">${data.newBalance.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺</span></p>
           </div>
         </div>
@@ -77,7 +78,7 @@ export function printCariReceipt(data: any, account: any) {
           <tbody>
             <tr style="background: #fafafa; border-bottom: 1px solid #e2e8f0;">
               <td style="padding: 12px 8px; font-weight: 700; color: #0f172a;">
-                ${isOdeme ? `${data.cariName} cari hesabina odeme (${data.paymentMethod})` : `${data.cariName} cari hesabindan tahsilat (${data.paymentMethod})`}
+                ${isOdeme ? `${escapeHtml(data.cariName)} cari hesabina odeme (${escapeHtml(data.paymentMethod)})` : `${escapeHtml(data.cariName)} cari hesabindan tahsilat (${escapeHtml(data.paymentMethod)})`}
                 ${descriptionSub}
               </td>
               <td style="padding: 12px 8px; text-align: right; font-weight: 800; font-size: 14px; color: #0f172a;">
@@ -106,13 +107,13 @@ export function printCariReceipt(data: any, account: any) {
             <p style="margin: 0; font-weight: 800; color: #475569; text-transform: uppercase;">${isOdeme ? "Teslim Eden (Odeyen)" : "Teslim Eden (Musteri)"}</p>
             <p style="margin: 4px 0 0 0; color: #94a3b8; font-size: 9px;">Ad Soyad / Imza</p>
             <div style="height: 60px;"></div>
-            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? "PEKEFE İspir Yöresel Ürünler" : data.cariName}</p>
+            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? "PEKEFE İspir Yöresel Ürünler" : escapeHtml(data.cariName)}</p>
           </div>
           <div>
             <p style="margin: 0; font-weight: 800; color: #475569; text-transform: uppercase;">${isOdeme ? "Teslim Alan (Alici)" : "Teslim Alan (Tahsil Eden)"}</p>
             <p style="margin: 4px 0 0 0; color: #94a3b8; font-size: 9px;">Ad Soyad / Kase / Imza</p>
             <div style="height: 60px;"></div>
-            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? data.cariName : "PEKEFE İspir Yöresel Ürünler"}</p>
+            <p style="margin: 0; font-weight: 700; color: #0f172a;">${isOdeme ? escapeHtml(data.cariName) : "PEKEFE İspir Yöresel Ürünler"}</p>
           </div>
         </div>
 
@@ -128,7 +129,7 @@ export function printCariReceipt(data: any, account: any) {
     printWindow.document.write(`
       <html>
         <head>
-          <title>${isOdeme ? "Odeme Fisi" : "Tahsilat Makbuzu"} - #${receiptNo}</title>
+          <title>${isOdeme ? "Odeme Fisi" : "Tahsilat Makbuzu"} - #${escapeHtml(receiptNo)}</title>
           <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
           <style>
             body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

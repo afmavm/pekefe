@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/sozlesme/__PAGE__",
-    "/!KHNob3Ap/sozlesme",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/sozlesme/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/37c603defbe93d66740aacaf28d1c0592f278df11eb2f1c6d5524669de581cf3/$/sozlesme",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/sozlesme/page"
+    },
+    "isFallback": false
+  }
 }

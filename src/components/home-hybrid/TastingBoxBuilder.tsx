@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Minus, Plus, RotateCcw, Search, Share2, ShoppingBag, Sparkles, X } from "lucide-react";
 import { parseNumericPrice } from "@/utils/productsStorage";
+import { getNormalizedVariantLabel, parseWeightGrams } from "@/lib/weight-utils";
 
 export interface CustomBoxItemPayload {
   product: any;
@@ -55,33 +56,6 @@ const BOX_CATEGORY_TABS = [
   { key: "Bal", label: "Bal" },
   { key: "Yöresel", label: "Yöresel & Kiler" },
 ] as const;
-
-function parseWeightGrams(raw: string): number {
-  const clean = raw.replace(/\s*Cam Kavanoz|\s*Vakumlu Paket/gi, "").replace(/\s+/g, " ").trim();
-  const m = clean.match(/(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b/i);
-  if (!m) return 999999;
-  const num = Number(m[1].replace(",", "."));
-  return m[2].toLowerCase() === "kg" ? num * 1000 : num;
-}
-
-function getNormalizedVariantLabel(v: any): string {
-  if (!v) return "";
-  let attrs = v.attributes;
-  if (typeof attrs === "string") {
-    try {
-      attrs = JSON.parse(attrs);
-    } catch {
-      attrs = {};
-    }
-  }
-  const raw = String(attrs?.size || v.size || attrs?.weight || v.weight || attrs?.name || v.name || "")
-    .replace(/\s*Cam Kavanoz|\s*Vakumlu Paket/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const m = raw.match(/^(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b/i);
-  if (m) return `${m[1]} ${m[2].toLowerCase() === "kg" ? "kg" : "g"}`;
-  return raw;
-}
 
 function getProductOptions(product: any) {
   const rawVars = Array.isArray(product?.variants) ? product.variants : [];
@@ -156,6 +130,22 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tileImgRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const uidCounterRef = useRef(0);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
+  const scheduleTimeout = (cb: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((t) => t !== id);
+      cb();
+    }, ms);
+    timersRef.current.push(id);
+  };
 
   // All valid in-stock store products (no artificial 8-item cutoff!)
   const selectableProducts = useMemo(() => {
@@ -266,7 +256,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
       },
     ]);
 
-    window.setTimeout(() => {
+    scheduleTimeout(() => {
       setFlights((prev) => prev.filter((f) => f.id !== fid));
     }, 820);
   };
@@ -281,14 +271,14 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
     triggerFlightToSlot(product, targetIdx);
 
     setRecentlyAddedId(productId);
-    window.setTimeout(() => {
+    scheduleTimeout(() => {
       setRecentlyAddedId((cur) => (cur === productId ? null : cur));
     }, 780);
 
     // Trigger tray landing ripple right as the gliding product arrives in the slot
-    window.setTimeout(() => {
+    scheduleTimeout(() => {
       setJustLandedSlot(targetIdx);
-      window.setTimeout(() => {
+      scheduleTimeout(() => {
         setJustLandedSlot((cur) => (cur === targetIdx ? null : cur));
       }, 650);
     }, 560);
@@ -310,8 +300,8 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
     });
   };
 
-  const removeSlotAt = (idx: number) => {
-    setSelectedEntries((prev) => prev.filter((_, i) => i !== idx));
+  const removeSlotByUid = (slotUid: string) => {
+    setSelectedEntries((prev) => prev.filter((e) => e.slotUid !== slotUid));
   };
 
   const fillBalanced = () => {
@@ -368,7 +358,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
         await navigator.clipboard.writeText(`${summary} (https://www.pekefe.com)`);
         setCopied(true);
         onNotify?.("Seçki listeniz panoya kopyalandı, paylaşabilirsiniz.");
-        setTimeout(() => setCopied(false), 2500);
+        scheduleTimeout(() => setCopied(false), 2500);
       }
     } catch {
       // User dismissed native share dialog cleanly
@@ -380,7 +370,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
   return (
     <section
       id="kutu-olustur"
-      className="relative py-16 md:py-24 px-5 md:px-12 bg-[#EAE3D2] text-[#261E18] border-y border-[#8B5E3C]/16 scroll-mt-24"
+      className="relative py-16 md:py-24 px-5 sm:px-8 lg:px-14 bg-[#EAE3D2] text-[#261E18] border-y border-[#8B5E3C]/16 scroll-mt-24"
     >
       {/* Document-Body Portal Flying Layer: Spring Launch -> High Arc -> Gentle Glide Landing */}
       {typeof document !== "undefined" &&
@@ -592,7 +582,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                         >
                           <button
                             type="button"
-                            onClick={() => removeSlotAt(idx)}
+                            onClick={() => removeSlotByUid(slot.slotUid)}
                             aria-label={`${slot.product.name} çıkar`}
                             className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-[#261E18]/80 text-white flex items-center justify-center hover:bg-[#6B1D2F] transition-colors cursor-pointer"
                           >
@@ -604,9 +594,10 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                             }`}
                           >
                             <Image
-                              src={slot.product.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                              src={String(slot.product.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                               alt={slot.product.name}
                               fill
+                              loading="eager"
                               sizes={boxSize === 6 ? "96px" : "130px"}
                               className="object-contain p-1 mix-blend-multiply drop-shadow-[0_4px_10px_rgba(38,30,24,0.08)]"
                             />
@@ -775,9 +766,10 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                             className="relative w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-xl bg-[#FFFDF9] border border-[#8B5E3C]/16 shadow-[0_4px_12px_rgba(38,30,24,0.04)] shrink-0 p-1 flex items-center justify-center"
                           >
                             <Image
-                              src={p.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                              src={String(p.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                               alt={p.name}
                               fill
+                              loading="eager"
                               sizes="88px"
                               className="object-contain p-1 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.08]"
                             />

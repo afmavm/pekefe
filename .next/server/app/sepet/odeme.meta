@@ -6,12 +6,39 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/sepet/odeme/__PAGE__",
-    "/!KHNob3Ap/sepet/odeme",
-    "/!KHNob3Ap/sepet",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/sepet/odeme/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/5b47ef216aa933b1116b412f3c9771dbb4e73f86a5ad153474995282263280a7/$/sepet/odeme",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/sepet/odeme/page"
+    },
+    "isFallback": false
+  }
 }

@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/galeri/__PAGE__",
-    "/!KHNob3Ap/galeri",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/galeri/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/5f8066b7cd609bc77c3e13fbf1ea67a90751f836e06a615315de9579345fd36e/$/galeri",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/galeri/page"
+    },
+    "isFallback": false
+  }
 }

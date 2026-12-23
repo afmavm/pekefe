@@ -418,20 +418,20 @@ export function FormaCraftShowcase() {
                       className={`text-left rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2.5 ${
                         act
                           ? "bg-[#FAF6EE] text-[#261E18] border-[#E5BA6D] border-t-2 border-t-[#C58B32] shadow-[0_16px_36px_rgba(12,2,5,0.32)]"
-                          : "bg-white/[0.06] text-[#F6F0E6] border-white/15 hover:bg-white/[0.11] hover:border-white/28"
+                          : "bg-black/22 text-[#FFFDF8] border-white/20 hover:bg-black/32 hover:border-[#E5BA6D]/45"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span
                           className={`text-xs font-sans font-bold tabular-nums px-2 py-0.5 rounded-md ${
-                            act ? "bg-[#6B1D2F] text-[#FFFDF8]" : "bg-white/10 text-[#E5BA6D]"
+                            act ? "bg-[#6B1D2F] text-[#FFFDF8]" : "bg-white/15 text-[#E5BA6D]"
                           }`}
                         >
                           {item.num}
                         </span>
                         <span
                           className={`text-[10.5px] font-sans font-semibold ${
-                            act ? "text-[#8B5E3C]" : "text-[#F6F0E6]/70"
+                            act ? "text-[#8B5E3C]" : "text-[#FAF6EE]/88"
                           }`}
                         >
                           {item.short}
@@ -448,7 +448,7 @@ export function FormaCraftShowcase() {
                         </h3>
                         <p
                           className={`font-sans text-[12.5px] leading-relaxed mt-1.5 ${
-                            act ? "text-[#4A3D36]" : "text-[#F6F0E6]/80"
+                            act ? "text-[#4A3D36]" : "text-[#FAF6EE]/92"
                           }`}
                         >
                           {item.detail}

@@ -258,7 +258,7 @@ export default function Footer() {
         </address>
       </div>
 
-      <div className="px-margin-mobile md:px-margin-desktop md:pr-24 pt-6 pb-28 md:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
+      <div className="px-margin-mobile md:px-margin-desktop md:pr-24 pt-6 pb-32 md:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
         <p className="text-[11px] sm:text-label-sm text-on-surface-variant/80 font-label-sm">
           &copy; 2026 Pekefe Geleneksel Ürünler. Tüm hakları saklıdır.
         </p>
@@ -304,11 +304,11 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Back to top button — Mobilde SupportWidget üzerinde sağ rayda, masaüstünde aynı hizada */}
+      {/* Back to top button — Mobilde SupportWidget üzerinde sağ rayda, masaüstünde kompakt sağ alt ray */}
       <button
         type="button"
         onClick={scrollToTop}
-        className={`fixed bottom-[136px] right-4 md:bottom-28 md:right-9 bg-primary text-on-primary w-10 h-10 md:w-14 md:h-14 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
+        className={`fixed bottom-[140px] right-3 md:bottom-[76px] md:right-5 bg-primary text-on-primary w-10 h-10 md:w-11 md:h-11 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
           showBackToTop ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-90 pointer-events-none"
         }`}
         aria-label="Yukarı Git"

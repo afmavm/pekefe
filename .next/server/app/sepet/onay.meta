@@ -6,12 +6,39 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/sepet/onay/__PAGE__",
-    "/!KHNob3Ap/sepet/onay",
-    "/!KHNob3Ap/sepet",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/sepet/onay/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/a59314843770ef1338aee2bb92d7d70026c3f01e83acf5b4199c1594b4d2d414/$/sepet/onay",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/sepet/onay/page"
+    },
+    "isFallback": false
+  }
 }

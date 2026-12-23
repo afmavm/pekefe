@@ -57,6 +57,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { turkeyLocations } from "@/data/turkey-locations";
+import { sanitizeRichHtml } from "@/lib/sanitize-html";
 
 interface BackupFile {
   filename: string;
@@ -2848,7 +2849,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                     {companyInvoiceFooter && companyInvoiceFooter.trim().length > 0 ? (
                       <div
                         className="w-full overflow-x-auto text-slate-800"
-                        dangerouslySetInnerHTML={{ __html: companyInvoiceFooter }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(companyInvoiceFooter) }}
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center py-6 text-center gap-2">
@@ -3355,7 +3356,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                       finalHtml = editorEl.innerHTML;
                     }
                   }
-                  setCompanyInvoiceFooter(finalHtml);
+                  setCompanyInvoiceFooter(sanitizeRichHtml(finalHtml));
                   setIsHtmlEditorOpen(false);
                   toast.success("Fatura alt bilgisi geçici olarak güncellendi. Ayarları kaydetmek için lütfen 'Bilgileri Güncelle' butonuna tıklayın.");
                 }}

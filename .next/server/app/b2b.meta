@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/b2b/__PAGE__",
-    "/!KHNob3Ap/b2b",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/b2b/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f200b396dd604620c5a28113c624c2e766f1c266870d2d76fa777de1e03bb8ff/$/b2b",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/b2b/page"
+    },
+    "isFallback": false
+  }
 }

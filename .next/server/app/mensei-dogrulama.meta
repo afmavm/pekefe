@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/mensei-dogrulama/__PAGE__",
-    "/!KHNob3Ap/mensei-dogrulama",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/mensei-dogrulama/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/1dfd18231ce2441c5953970c4bb1e4726ce9977c66cce7258cadafaaf4ed0daa/$/mensei-dogrulama",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/mensei-dogrulama/page"
+    },
+    "isFallback": false
+  }
 }

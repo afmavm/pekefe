@@ -61,7 +61,7 @@ export default function SupportWidget() {
 
   return (
     <>
-      <div className="fixed bottom-[84px] right-3 md:bottom-8 md:right-8 z-40 flex flex-col items-end">
+      <div className="fixed bottom-[88px] right-3 md:bottom-5 md:right-5 z-40 flex flex-col items-end">
         {/* Floating Menu / Chatbot Window */}
         <div
           className={`absolute bottom-14 md:bottom-20 right-0 w-[calc(100vw-24px)] max-w-[360px] sm:w-[380px] bg-surface-container-lowest/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-outline-variant/20 transition-all duration-300 origin-bottom-right overflow-hidden flex flex-col ${

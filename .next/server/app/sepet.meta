@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/sepet/__PAGE__",
-    "/!KHNob3Ap/sepet",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/sepet/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/c13b9be20ddb8f71a8c28b6361234ca6a923e57f2db499210ae85987d65b5e33/$/sepet",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/sepet/page"
+    },
+    "isFallback": false
+  }
 }

@@ -20,7 +20,7 @@
     <tr>
       <td align="center">
         <table role="presentation" width="620" cellspacing="0" cellpadding="0" border="0" class="pekefe-card" style="width:100%;max-width:620px;background-color:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #ece3de;box-shadow:0 12px 36px rgba(92,17,34,0.08);">
-          <!-- Kurumsal Header & Logo -->
+          \x3c!-- Kurumsal Header & Logo --\x3e
           <tr>
             <td align="center" class="pekefe-header" style="background-color:#6b1d2f;background:linear-gradient(135deg,#6b1d2f 0%,#3a0a16 100%);padding:24px 24px 20px 24px;border-bottom:3px solid #d4a359;">
               <a href="${d}" target="_blank" style="text-decoration:none;display:inline-block;">
@@ -31,7 +31,7 @@
             </td>
           </tr>
 
-          <!-- İ\xe7erik G\xf6vdesi -->
+          \x3c!-- İ\xe7erik G\xf6vdesi --\x3e
           <tr>
             <td class="pekefe-body" style="padding:26px 26px 22px 26px;font-size:14px;line-height:1.7;color:#334155;">
               ${a?`<div style="margin-bottom:14px;"><span style="display:inline-block;background-color:#fdf2f4;color:#881337;border:1px solid #fbcfe8;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">${a}</span></div>`:""}
@@ -43,7 +43,7 @@
             </td>
           </tr>
 
-          <!-- G\xfcven & Hızlı Erişim Şeridi -->
+          \x3c!-- G\xfcven & Hızlı Erişim Şeridi --\x3e
           <tr>
             <td style="background-color:#fdf9f6;border-top:1px solid #f1e8e3;border-bottom:1px solid #f1e8e3;padding:12px 20px;text-align:center;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
@@ -56,7 +56,7 @@
             </td>
           </tr>
 
-          <!-- Kurumsal Firma Bilgileri Footer -->
+          \x3c!-- Kurumsal Firma Bilgileri Footer --\x3e
           <tr>
             <td class="pekefe-footer" style="background-color:#260811;color:#e2d5d8;padding:24px 26px;text-align:center;font-size:12px;line-height:1.7;">
               <div style="color:#ffffff;font-weight:800;font-size:13px;letter-spacing:0.06em;margin-bottom:6px;">PEKEFE İSPİR Y\xd6RESEL \xdcR\xdcNLER</div>
@@ -113,12 +113,12 @@
             <p style="margin:0;font-size:13.5px;color:#64748b;line-height:1.6;">Detaylı bilgi almak i\xe7in <a href="mailto:info@pekefe.com" style="color:#6b1d2f;font-weight:700;">info@pekefe.com</a> adresi \xfczerinden veya aşağıdaki iletişim bağlantısından bizimle iletişime ge\xe7ebilirsiniz.</p>
           `,ctaText:"İletişime Ge\xe7in →",ctaUrl:"{{contactUrl}}"})},order_received:{name:"Sipariş Alındı (Sipariş Onayı)",subject:"Siparişiniz Alındı — Sipariş No: {{siparis_no}} \uD83D\uDCE6",variables:"kullanici_adi,siparis_no,siparis_tutari,siparis_icerik,odeme_yontemi,kargo_adresi,kargo_sirketi,tarih,detay_linki",bodyHtml:`
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <!-- Header -->
+            \x3c!-- Header --\x3e
             <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
               <h2 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.05em;">PEKEFE</h2>
               <p style="color: #fef3c7; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Geleneksel & Doğal Lezzetler — Sipariş Onayı</p>
             </div>
-            <!-- Body -->
+            \x3c!-- Body --\x3e
             <div style="padding: 36px 32px;">
               <div style="text-align: center; margin-bottom: 28px;">
                 <div style="display: inline-block; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 50%; width: 64px; height: 64px; line-height: 64px; font-size: 32px;">✅</div>
@@ -128,7 +128,7 @@
               <p style="color: #475569; font-size: 15px; line-height: 1.7;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
               <p style="color: #475569; font-size: 15px; line-height: 1.7;">Siparişiniz başarıyla sistemimize ulaşmış ve hazırlık s\xfcrecine alınmıştır. Aşağıda sipariş detaylarınızı bulabilirsiniz.</p>
 
-              <!-- Sipariş \xd6zeti -->
+              \x3c!-- Sipariş \xd6zeti --\x3e
               <div style="background-color: #fffbf5; border: 1px solid #fde68a; border-radius: 14px; padding: 22px; margin: 24px 0;">
                 <p style="margin: 0 0 14px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #92400e;">📋 Sipariş \xd6zeti</p>
                 <table style="width: 100%; font-size: 14px; color: #1e293b; border-collapse: collapse;">
@@ -147,38 +147,38 @@
                 </table>
               </div>
 
-              <!-- \xdcr\xfcn Listesi -->
+              \x3c!-- \xdcr\xfcn Listesi --\x3e
               <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; margin: 20px 0;">
                 <p style="margin: 0 0 14px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #334155;">🛒 Sipariş Edilen \xdcr\xfcnler</p>
                 <div style="font-size: 14px; color: #475569; line-height: 2; white-space: pre-line;">{{siparis_icerik}}</div>
               </div>
 
-              <!-- Kargo Adresi -->
+              \x3c!-- Kargo Adresi --\x3e
               <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 22px; margin: 20px 0;">
                 <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #0369a1;">Kargo &amp; Teslimat Bilgileri</p>
                 <p style="margin: 0 0 8px 0; font-size: 14px; color: #1e293b;"><strong>Kargo Firması:</strong> {{kargo_sirketi}}</p>
                 <p style="margin: 0; font-size: 14px; color: #1e293b; line-height: 1.7;"><strong>Teslimat Adresi:</strong><br>{{kargo_adresi}}</p>
               </div>
 
-              <!-- CTA Butonu -->
+              \x3c!-- CTA Butonu --\x3e
               <div style="text-align: center; margin: 32px 0;">
                 <a href="{{detay_linki}}" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 15px 40px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.3);">Sipariş Durumumu Takip Et</a>
               </div>
               <p style="color: #64748b; font-size: 13px; line-height: 1.5; text-align: center;">Sorularınız i\xe7in <a href="mailto:info@pekefe.com" style="color: #6b1d2f;">info@pekefe.com</a> adresinden bize ulaşabilirsiniz.</p>
             </div>
-            <!-- Footer -->
+            \x3c!-- Footer --\x3e
             <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
               <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. T\xfcm hakları saklıdır.</p>
             </div>
           </div>
         `},order_status_updated:{name:"Sipariş Durum G\xfcncellemesi",subject:"Siparişinizin Durumu G\xfcncellendi: {{siparis_durumu}} — Sipariş No: {{siparis_no}} \uD83D\uDCE6",variables:"kullanici_adi,siparis_no,siparis_durumu,siparis_tutari,kargo_sirketi,takip_no,detay_linki,tarih",bodyHtml:`
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <!-- Header -->
+            \x3c!-- Header --\x3e
             <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
               <h2 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.05em;">PEKEFE</h2>
               <p style="color: #fef3c7; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Sipariş Durum G\xfcncellemesi</p>
             </div>
-            <!-- Body -->
+            \x3c!-- Body --\x3e
             <div style="padding: 36px 32px;">
               <h3 style="color: #1a0a10; margin-top: 0; font-size: 20px; font-weight: 700; text-align: center;">Siparişinizin Durumu G\xfcncellendi</h3>
               <p style="color: #475569; font-size: 15px; line-height: 1.7; margin-top: 24px;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
@@ -206,25 +206,25 @@
                 </table>
               </div>
 
-              <!-- CTA Butonu -->
+              \x3c!-- CTA Butonu --\x3e
               <div style="text-align: center; margin: 32px 0;">
                 <a href="{{detay_linki}}" style="background: linear-gradient(135deg, #6b1d2f, #8b2d3f); color: #ffffff; padding: 15px 40px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 29, 47, 0.3);">Sipariş Detayını G\xf6r\xfcnt\xfcle</a>
               </div>
               <p style="color: #64748b; font-size: 13px; line-height: 1.5; text-align: center;">Bizi tercih ettiğiniz i\xe7in teşekk\xfcr ederiz. Sorularınız i\xe7in <a href="mailto:info@pekefe.com" style="color: #6b1d2f;">info@pekefe.com</a> adresinden bize ulaşabilirsiniz.</p>
             </div>
-            <!-- Footer -->
+            \x3c!-- Footer --\x3e
             <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
               <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. T\xfcm hakları saklıdır.</p>
             </div>
           </div>
         `},order_cancelled:{name:"Sipariş İptal Bilgilendirmesi",subject:"Siparişiniz İptal Edildi — Sipariş No: #{{siparis_no}}",variables:"kullanici_adi,siparis_no,iptal_nedeni,siparis_ozeti,siparis_tutari,odeme_yontemi,tarih,detay_linki",bodyHtml:`
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #f1f5f9; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background-color: #ffffff;">
-            <!-- Header -->
+            \x3c!-- Header --\x3e
             <div style="background: linear-gradient(135deg, #6b1d2f 0%, #3b0a18 100%); padding: 36px 32px; text-align: center;">
               <h2 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.05em;">PEKEFE</h2>
               <p style="color: #fecdd3; font-size: 11px; margin: 6px 0 0 0; text-transform: uppercase; letter-spacing: 0.2em;">Sipariş İptal Bilgilendirmesi</p>
             </div>
-            <!-- Body -->
+            \x3c!-- Body --\x3e
             <div style="padding: 36px 32px;">
               <div style="text-align: center; margin-bottom: 24px;">
                 <span style="display: inline-block; background-color: #fff1f2; color: #be123c; border: 1px solid #fecdd3; padding: 6px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;">Sipariş İptal Edildi</span>
@@ -232,13 +232,13 @@
               <p style="color: #1e293b; font-size: 15px; line-height: 1.6; margin-top: 0;">Merhaba <strong>{{kullanici_adi}}</strong>,</p>
               <p style="color: #475569; font-size: 14px; line-height: 1.7;"><strong>#{{siparis_no}}</strong> numaralı siparişinizin iptal işlemi ger\xe7ekleştirilmiştir. İptal detayları ve gerek\xe7esi aşağıda bilgilerinize sunulmuştur:</p>
 
-              <!-- Cancellation Reason Box -->
+              \x3c!-- Cancellation Reason Box --\x3e
               <div style="background-color: #fff1f2; border-left: 4px solid #e11d48; border-radius: 12px; padding: 18px 20px; margin: 22px 0;">
                 <p style="margin: 0 0 6px 0; color: #9f1239; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;">İptal Nedeni</p>
                 <p style="margin: 0; color: #881337; font-size: 14px; font-weight: 600; line-height: 1.6;">{{iptal_nedeni}}</p>
               </div>
 
-              <!-- Order Summary Table -->
+              \x3c!-- Order Summary Table --\x3e
               <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin: 22px 0;">
                 <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                   <tr>
@@ -264,7 +264,7 @@
                 </table>
               </div>
 
-              <!-- Refund Info -->
+              \x3c!-- Refund Info --\x3e
               <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px 18px; margin: 20px 0;">
                 <p style="margin: 0; color: #166534; font-size: 12.5px; line-height: 1.6;">
                   <strong>\xd6deme &amp; İade Bilgilendirmesi:</strong> Kredi kartı veya banka havalesi ile \xf6deme ger\xe7ekleştirdiyseniz, iade tutarınız \xf6deme y\xf6nteminize bağlı olarak <strong>1–7 iş g\xfcn\xfc</strong> i\xe7erisinde hesabınıza/kartınıza yansıtılacaktır. \xd6deme yapılmadıysa tarafınızdan herhangi bir tahsilat yapılmayacaktır.
@@ -279,7 +279,7 @@
                 Herhangi bir sorunuz veya yeni sipariş desteğiniz i\xe7in <a href="mailto:info@pekefe.com" style="color: #6b1d2f; font-weight: 700;">info@pekefe.com</a> adresinden veya <strong>+90 537 440 85 70</strong> numaralı WhatsApp hattımızdan bize ulaşabilirsiniz.
               </p>
             </div>
-            <!-- Footer -->
+            \x3c!-- Footer --\x3e
             <div style="background-color: #fcf8f6; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
               <p style="color: #94a3b8; font-size: 11px; margin: 0;">\xa9 ${new Date().getFullYear()} Pekefe Geleneksel Lezzetler. T\xfcm hakları saklıdır.</p>
             </div>

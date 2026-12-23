@@ -6,8 +6,10 @@ import { NextRequest } from "next/server";
 const handler = NextAuth(authOptions);
 
 async function authHandler(req: NextRequest, context: any) {
-  const rateLimitResponse = await withRateLimit(req, "authLimit");
-  if (rateLimitResponse) return rateLimitResponse;
+  if (req.method === "POST") {
+    const rateLimitResponse = await withRateLimit(req, "authLimit");
+    if (rateLimitResponse) return rateLimitResponse;
+  }
 
   return handler(req, context);
 }

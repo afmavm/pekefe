@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/tesisimiz/__PAGE__",
-    "/!KHNob3Ap/tesisimiz",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/tesisimiz/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/227c0a618f932d41d9bfe0006737a80629c26c23657c37756a3b02b3280ff95f/$/tesisimiz",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/tesisimiz/page"
+    },
+    "isFallback": false
+  }
 }

@@ -8,6 +8,7 @@ import { getPublishedProductsServer } from "@/lib/category-server";
 import { normalizeBlogHtml } from "@/lib/blog-html-normalizer";
 import BlogShareActions from "@/components/blog/BlogShareActions";
 import BlogReadingProgress from "@/components/blog/BlogReadingProgress";
+import { sanitizeRichHtml } from "@/lib/sanitize-html";
 
 export const dynamic = "force-dynamic";
 
@@ -633,7 +634,7 @@ export default async function BlogPostPage({ params }) {
           {/* Makale İçeriği */}
           <article className="pekefe-blog-content mb-12">
             {/<[a-z][\s\S]*>/i.test(processedHtml) ? (
-              <div dangerouslySetInnerHTML={{ __html: processedHtml }} />
+              <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(processedHtml) }} />
             ) : (
               processedHtml.split("\n\n").map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>

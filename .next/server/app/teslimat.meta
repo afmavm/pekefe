@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/teslimat/__PAGE__",
-    "/!KHNob3Ap/teslimat",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/teslimat/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/0f43195b87584e414e251455fe50aa1b825883bae12457a1964183b13819a5ff/$/teslimat",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/teslimat/page"
+    },
+    "isFallback": false
+  }
 }

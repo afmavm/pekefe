@@ -44,7 +44,13 @@ export const GET = withAuth<any>(
         null
       );
 
-      const resolvedEmail = (dbUser?.email || localUser?.email || sessionEmail || "afmavm@gmail.com").toLowerCase();
+      const resolvedEmail = (dbUser?.email || localUser?.email || sessionEmail).toLowerCase();
+      if (!resolvedEmail) {
+        return NextResponse.json(
+          { error: 'Kullanıcı e-posta bilgisi doğrulanamadı.' },
+          { status: 400 }
+        );
+      }
       const resolvedName = dbUser?.name || localUser?.name || session.user.name || "Pekefe Müşterisi";
 
       // Bağlı olduğu cari hesabı bulalım (Önce DB, sonra Yerel)
@@ -175,7 +181,13 @@ export const PATCH = withAuth<any>(
         null
       );
 
-      const resolvedEmail = (existingDbUser?.email || existingLocal?.email || sessionEmail || "afmavm@gmail.com").toLowerCase();
+      const resolvedEmail = (existingDbUser?.email || existingLocal?.email || sessionEmail).toLowerCase();
+      if (!resolvedEmail) {
+        return NextResponse.json(
+          { error: 'Kullanıcı e-posta bilgisi doğrulanamadı.' },
+          { status: 400 }
+        );
+      }
       const resolvedName = name ? name.trim() : (existingDbUser?.name || existingLocal?.name || session.user.name || "Kullanıcı");
       const resolvedRole = existingDbUser?.role || existingLocal?.role || session.user.role || "USER";
 

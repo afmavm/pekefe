@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/akademi/__PAGE__",
-    "/!KHNob3Ap/akademi",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/akademi/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/8dfc8e0351073560179e2dbb648e3fe1e36d6ca6592394b6835e064556547229/$/akademi",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/akademi/page"
+    },
+    "isFallback": false
+  }
 }

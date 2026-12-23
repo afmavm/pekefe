@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, ArrowRight, ShieldCheck, Leaf, Package } from "lucide-react";
+import JsonLd from "@/components/seo/JsonLd";
 import type { CategoryRecord } from "@/lib/category-utils";
 import CategoryCatalogClient from "./CategoryCatalogClient";
 
@@ -169,14 +170,8 @@ export default function CategoryPageView({
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-stone-950">
       {/* Structured Data (JSON-LD) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-      />
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={collectionSchema} />
 
       {/* Breadcrumb Bar */}
       <div className="border-b border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-900/70">

@@ -14,6 +14,8 @@ import path from 'path';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+type SharpOverlayItem = Parameters<ReturnType<typeof sharp>['composite']>[0][number];
+
 type AiFormat =
   | 'ig-post'
   | 'ig-story'
@@ -326,7 +328,7 @@ async function buildBrandedComposite(params: {
     .png()
     .toBuffer();
 
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: SharpOverlayItem[] = [];
 
   // 2. Luxury editorial scrim + hairline frame so hook typography & product pop cleanly
   const scrimSvg = `

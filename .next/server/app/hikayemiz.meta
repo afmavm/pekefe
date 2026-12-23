@@ -6,11 +6,34 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/!KHNob3Ap/hikayemiz/__PAGE__",
-    "/!KHNob3Ap/hikayemiz",
-    "/!KHNob3Ap",
     "/_index",
-    "/_head"
-  ]
+    "/!KHNob3Ap/hikayemiz/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 0,
+    "slots": {
+      "children": {
+        "hints": 64,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/4f1ae75b1398304c3ff1a8db316d1bc696f16e82787bc6fd3e54f3ab7c1f7925/$/hikayemiz",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(shop)/hikayemiz/page"
+    },
+    "isFallback": false
+  }
 }

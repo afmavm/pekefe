@@ -140,7 +140,7 @@ export function ProductGallery({
                             src={`${item.url}#t=0.5`}
                             muted
                             playsInline
-                            preload="metadata"
+                            preload="none"
                             className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
                           />
                         )}

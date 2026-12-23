@@ -92,7 +92,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/pekmez-jar.webp",
-    cutoutAspectClass: "w-[162px] h-[324px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
+    cutoutAspectClass: "w-[130px] h-[242px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
     canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
     floodHex: "#A86622",
     waveHex: "#C58B32",
@@ -147,7 +147,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/karadut-jar.webp",
-    cutoutAspectClass: "w-[178px] h-[272px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
+    cutoutAspectClass: "w-[152px] h-[225px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
     canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
     floodHex: "#6B1D2F",
     waveHex: "#7A1D35",
@@ -654,11 +654,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Unified Above-The-Fold 12-Col Viewport Stage (Left Funnel + Proof | Center Showcase | Right Journal + Controls) */}
-      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-3 sm:py-4 xl:py-3 pb-28 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-4 xl:gap-6">
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-2 sm:py-4 xl:py-3 pb-28 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2.5 sm:gap-4 xl:gap-6">
         {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
-        <div className="order-2 xl:order-1 xl:col-span-4 flex flex-col gap-2.5 sm:gap-3">
+        <div className="order-2 xl:order-1 xl:col-span-4 flex flex-col gap-2 sm:gap-3">
           <div
-            className="rounded-2xl p-4 sm:p-5 border border-t-2 backdrop-blur-md space-y-2.5 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
+            className="rounded-2xl p-3.5 sm:p-5 border border-t-2 backdrop-blur-md space-y-2 sm:space-y-2.5 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
             style={{
               backgroundColor: current.glassBg,
               borderColor: current.glassBorder,

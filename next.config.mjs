@@ -104,45 +104,70 @@ const nextConfig = {
         destination: "/sozlesme",
         permanent: true,
       },
-      // Eski Google Search Console'da indekslenmiş ürün URL'leri -> 301 kalıcı yönlendirme
+      // Eski Google Search Console'da indekslenmiş ve kısa ürün URL'leri -> 301 kalıcı yönlendirme
       {
         source: "/urun/sade-pestil",
-        destination: "/urun/pekefe-sade-dut-pestili",
+        destination: "/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz",
+        statusCode: 301,
+      },
+      {
+        source: "/urun/pekefe-sade-dut-pestili",
+        destination: "/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz",
         statusCode: 301,
       },
       {
         source: "/urun/ispir-kome",
-        destination: "/urun/pekefe-ispir-dut-komesi-cevizli",
+        destination: "/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz",
+        statusCode: 301,
+      },
+      {
+        source: "/urun/pekefe-ispir-dut-komesi-cevizli",
+        destination: "/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz",
         statusCode: 301,
       },
       {
         source: "/urun/cevizli-pestil",
-        destination: "/urun/pekefe-cevizli-dut-pestili",
+        destination: "/urun/pekefe-ispir-cevizli-dut-pestili-katkisiz-ilave-sekersiz",
+        statusCode: 301,
+      },
+      {
+        source: "/urun/pekefe-cevizli-dut-pestili",
+        destination: "/urun/pekefe-ispir-cevizli-dut-pestili-katkisiz-ilave-sekersiz",
         statusCode: 301,
       },
       {
         source: "/urun/dut-pekmezi",
-        destination: "/urun/pekefe-ispir-dut-pekmezi",
+        destination: "/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz",
+        statusCode: 301,
+      },
+      {
+        source: "/urun/pekefe-ispir-dut-pekmezi",
+        destination: "/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz",
         statusCode: 301,
       },
       {
         source: "/urun/karadut-pekmezi",
-        destination: "/urun/pekefe-ispir-karadut-pekmezi",
+        destination: "/urun/pekefe-ispir-karadut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz",
+        statusCode: 301,
+      },
+      {
+        source: "/urun/pekefe-ispir-karadut-pekmezi",
+        destination: "/urun/pekefe-ispir-karadut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz",
         statusCode: 301,
       },
       {
         source: "/urun/pekefe-geleneksel-ispir-dut-gun-pekmezi",
-        destination: "/urun/pekefe-ispir-dut-pekmezi",
+        destination: "/urun/pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz",
         statusCode: 301,
       },
       {
         source: "/urun/pekefe-geleneksel-ispir-cevizli-kome-cevizli-sucuk",
-        destination: "/urun/pekefe-ispir-dut-komesi-cevizli",
+        destination: "/urun/pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz",
         statusCode: 301,
       },
       {
         source: "/urun/pekefe-hakiki-yaprak-dut-pestili",
-        destination: "/urun/pekefe-sade-dut-pestili",
+        destination: "/urun/pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz",
         statusCode: 301,
       },
       {

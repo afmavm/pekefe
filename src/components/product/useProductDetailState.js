@@ -48,6 +48,11 @@ export function useProductDetailState(params, initialProduct = null, initialRevi
 
   const [productState, setProductState] = useState(initialProduct || null);
   const [isLoading,    setIsLoading]    = useState(!initialProduct);
+  const [hasMounted,   setHasMounted]   = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!initialProduct) {
@@ -558,6 +563,8 @@ export function useProductDetailState(params, initialProduct = null, initialRevi
   }, [product, hmfLevelText, detailProfile]);
 
   const recommendations = useMemo(() => {
+    // Wait until client mount before reading localStorage-backed products to avoid SSR/CSR hydration mismatch (#418)
+    if (!hasMounted) return [];
     const allProds = getProducts();
     const candidates = allProds.filter(
       (p) =>
@@ -574,7 +581,7 @@ export function useProductDetailState(params, initialProduct = null, initialRevi
         image:  p.image  ? translateImage(p.image)  : p.image,
         images: p.images ? p.images.map(translateImage) : p.images,
       }));
-  }, [slugOrId, product]);
+  }, [hasMounted, slugOrId, product]);
 
   const productSchema = product ? {
     "@context": "https://schema.org/",

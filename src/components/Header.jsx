@@ -143,6 +143,7 @@ export default function Header() {
   const navRef = useRef(null);
   const closeTimeoutRef = useRef(null);
   const switchTimeoutRef = useRef(null);
+  const openedByHoverAtRef = useRef(0);
 
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -191,9 +192,13 @@ export default function Header() {
     // Eğer zaten aynı menü açıksa anında açık tut; başka bir menü açıksa çapraz fare geçişinde yanlışlıkla değişmemesi için kısa bir intent gecikmesi uygula
     if (openDropdownSlug && openDropdownSlug !== slug) {
       switchTimeoutRef.current = setTimeout(() => {
+        openedByHoverAtRef.current = Date.now();
         setOpenDropdownSlug(slug);
       }, 90);
     } else {
+      if (!openDropdownSlug) {
+        openedByHoverAtRef.current = Date.now();
+      }
       setOpenDropdownSlug(slug);
     }
   };
@@ -513,6 +518,11 @@ export default function Header() {
                         e.preventDefault();
                         e.stopPropagation();
                         clearMenuTimers();
+                        // Fareyle gelip hemen oka tıklamada hover'ın açtığı menüyü aynı anda kapatma
+                        if (isDropdownOpen && Date.now() - openedByHoverAtRef.current < 400) {
+                          openedByHoverAtRef.current = 0;
+                          return;
+                        }
                         setOpenDropdownSlug(isDropdownOpen ? null : cat.slug);
                       }}
                       aria-label={`${label} alt kategorilerini aç`}

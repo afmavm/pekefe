@@ -218,6 +218,10 @@ const nextConfig = {
             key: "Cache-Control",
             value: "public, max-age=0, must-revalidate",
           },
+          {
+            key: "X-LiteSpeed-Cache-Control",
+            value: "no-cache",
+          },
         ],
       },
       {
@@ -226,6 +230,10 @@ const nextConfig = {
           {
             key: "Cache-Control",
             value: "no-cache, no-store, must-revalidate",
+          },
+          {
+            key: "X-LiteSpeed-Cache-Control",
+            value: "no-cache",
           },
         ],
       },

@@ -436,34 +436,6 @@
       }
     }
   },
-  "/giris": {
-    "hints": 0,
-    "slots": {
-      "children": {
-        "hints": 64,
-        "slots": {
-          "children": {
-            "hints": 160,
-            "slots": null
-          }
-        }
-      }
-    }
-  },
-  "/kayit": {
-    "hints": 0,
-    "slots": {
-      "children": {
-        "hints": 64,
-        "slots": {
-          "children": {
-            "hints": 160,
-            "slots": null
-          }
-        }
-      }
-    }
-  },
   "/login": {
     "hints": 0,
     "slots": {

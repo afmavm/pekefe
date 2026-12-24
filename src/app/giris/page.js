@@ -614,7 +614,21 @@ function GirisForm() {
 
 export default function Giris() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#fbf9f6] flex items-center justify-center text-slate-500 text-sm">Yükleniyor...</div>}>
+    <Suspense
+      fallback={
+        <div
+          className="min-h-screen bg-[#fbf9f6] flex items-center justify-center p-6 text-slate-600 text-sm font-sans"
+          style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#fbf9f6", color: "#475569", fontFamily: "system-ui, sans-serif" }}
+        >
+          <div className="text-center space-y-2">
+            <div className="font-bold text-[#6b1d2f] text-lg" style={{ fontWeight: 700, color: "#6b1d2f", fontSize: "18px" }}>
+              PEKEFE İSPİR
+            </div>
+            <div>Giriş ekranı hazırlanıyor...</div>
+          </div>
+        </div>
+      }
+    >
       <GirisForm />
     </Suspense>
   );

@@ -1,7 +1,6 @@
-// PEKEFE Service Worker v2.0
-const CACHE_NAME = 'pekefe-cache-v2';
+// PEKEFE Service Worker v3.0
+const CACHE_NAME = 'pekefe-cache-v3';
 const PRECACHE_ASSETS = [
-  '/',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
@@ -39,11 +38,16 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Do not intercept API, Admin, Checkout/Cart, or cross-origin requests
+  // Do not intercept API, Admin, Auth pages, Checkout/Cart, RSC prefetches, or cross-origin requests
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/admin') ||
     url.pathname.startsWith('/sepet') ||
+    url.pathname.startsWith('/giris') ||
+    url.pathname.startsWith('/kayit') ||
+    url.pathname.startsWith('/hesap') ||
+    url.pathname.startsWith('/login') ||
+    url.searchParams.has('_rsc') ||
     url.hostname !== self.location.hostname
   ) {
     return;
@@ -52,12 +56,14 @@ self.addEventListener('fetch', (event) => {
   // Navigation requests: Network-first with offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        return caches.match(event.request).then((cachedResponse) => {
-          return cachedResponse || caches.match('/');
-        });
-      })
+      fetch(event.request).catch(() => caches.match(event.request))
     );
+    return;
+  }
+
+  // Hashed Next.js static chunks/CSS: Network-first so stale build chunks never hijack pages
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(fetch(event.request));
     return;
   }
 

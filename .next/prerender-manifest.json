@@ -290,34 +290,6 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/giris": {
-      "routeType": "page",
-      "response": "complete",
-      "compute": "static",
-      "htmlSize": 27294,
-      "experimentalBypassFor": [
-        {
-          "type": "header",
-          "key": "next-action"
-        },
-        {
-          "type": "header",
-          "key": "content-type",
-          "value": "multipart/form-data;.*"
-        }
-      ],
-      "initialRevalidateSeconds": false,
-      "srcRoute": "/giris",
-      "dataRoute": "/giris.rsc",
-      "allowHeader": [
-        "host",
-        "x-matched-path",
-        "x-prerender-revalidate",
-        "x-prerender-revalidate-if-generated",
-        "x-next-revalidated-tags",
-        "x-next-revalidate-tag-token"
-      ]
-    },
     "/gizlilik": {
       "routeType": "page",
       "response": "complete",
@@ -481,34 +453,6 @@
       "initialRevalidateSeconds": false,
       "srcRoute": "/kampanyalar",
       "dataRoute": "/kampanyalar.rsc",
-      "allowHeader": [
-        "host",
-        "x-matched-path",
-        "x-prerender-revalidate",
-        "x-prerender-revalidate-if-generated",
-        "x-next-revalidated-tags",
-        "x-next-revalidate-tag-token"
-      ]
-    },
-    "/kayit": {
-      "routeType": "page",
-      "response": "complete",
-      "compute": "static",
-      "htmlSize": 36798,
-      "experimentalBypassFor": [
-        {
-          "type": "header",
-          "key": "next-action"
-        },
-        {
-          "type": "header",
-          "key": "content-type",
-          "value": "multipart/form-data;.*"
-        }
-      ],
-      "initialRevalidateSeconds": false,
-      "srcRoute": "/kayit",
-      "dataRoute": "/kayit.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -894,8 +838,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "9cf42cab3ebae816757396d38b6148c6",
-    "previewModeSigningKey": "d7e533573a6fae25e7371b7a17ecf30f380a48fc755ae5af5d5a11f369abc5b1",
-    "previewModeEncryptionKey": "54493477345f008c5de4b51a89355561244498c23f1226d9b86700d791484712"
+    "previewModeId": "4039103cf2d8c30703b039ae03efe849",
+    "previewModeSigningKey": "4f115886128c3ec9132ddeeff874607dc519f4ef033d2f75420b20e6ac8c0984",
+    "previewModeEncryptionKey": "9368bdd44d7cec6f14bb1cc12f0befb55d6195dafa50633b01f88a84d8c5421b"
   }
 }

@@ -1,4 +1,6 @@
-// Giriş sayfası — noindex
+// Giriş sayfası — noindex, statik önbelleksiz canlı HTML
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: 'Giriş Yap | Pekefe',
   description: "Pekefe hesabınıza giriş yapın.",

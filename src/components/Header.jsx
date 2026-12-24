@@ -415,8 +415,8 @@ export default function Header() {
                 <span className="font-serif font-bold text-lg sm:text-xl md:text-[22px] tracking-[0.04em] text-[#6B1D2F] leading-none">
                   {cmsData?.siteName ? cmsData.siteName.split(" ")[0] : "PEKEFE"}
                 </span>
-                <span className="hidden sm:block text-[9.5px] font-sans font-semibold uppercase tracking-[0.18em] text-[#8B5E3C] leading-none mt-1">
-                  İSPİR · 2014
+                <span className="hidden sm:block text-[10px] xl:text-[10.5px] font-sans font-semibold tracking-[0.04em] text-[#8B5E3C] leading-none mt-1">
+                  İspir Yöresel Ürünler
                 </span>
               </div>
             </Link>

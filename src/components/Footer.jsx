@@ -304,11 +304,11 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Back to top button — Mobilde SupportWidget üzerinde sağ rayda, masaüstünde kompakt sağ alt ray */}
+      {/* Back to top button — Mobilde/tablette SupportWidget üzerinde sağ rayda, geniş ekranda kompakt sağ alt ray */}
       <button
         type="button"
         onClick={scrollToTop}
-        className={`fixed bottom-[140px] right-3 md:bottom-[76px] md:right-5 bg-primary text-on-primary w-10 h-10 md:w-11 md:h-11 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
+        className={`fixed bottom-[130px] right-3 lg:bottom-[76px] lg:right-5 bg-primary text-on-primary w-10 h-10 lg:w-11 lg:h-11 rounded-full shadow-xl transition-all duration-300 hover:bg-secondary flex items-center justify-center cursor-pointer border border-white/20 z-30 ${
           showBackToTop ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-90 pointer-events-none"
         }`}
         aria-label="Yukarı Git"

@@ -94,17 +94,17 @@ export default function MobileGlassBottomNav() {
         </Link>
 
         {/* 3. Ortada Yükselen Floating Sepet Butonu */}
-        <div className="flex flex-col items-center justify-center -mt-7">
+        <div className="flex flex-col items-center justify-center -mt-4">
           <Link
             href="/sepet"
             aria-label="Sepetim"
-            className={`relative w-14 h-14 rounded-full flex items-center justify-center text-white transition-transform duration-200 active:scale-95 ring-4 ring-white/95 dark:ring-slate-900 ${
+            className={`relative w-12 h-12 rounded-full flex items-center justify-center text-white transition-transform duration-200 active:scale-95 ring-4 ring-white/95 dark:ring-slate-900 ${
               isCart
                 ? "bg-gradient-to-br from-[#b45309] to-[#d97706] shadow-[0_10px_24px_rgba(180,83,9,0.42)] scale-105"
                 : "bg-gradient-to-br from-[#610000] via-[#7a1626] to-[#8b0000] shadow-[0_10px_24px_rgba(97,0,0,0.36)]"
             }`}
           >
-            <ShoppingBag className="w-5 h-5" strokeWidth={2.3} />
+            <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={2.3} />
             {cartCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-white">
                 {cartCount > 99 ? "99+" : cartCount}

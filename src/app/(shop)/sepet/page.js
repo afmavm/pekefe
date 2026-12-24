@@ -455,11 +455,11 @@ export default function Sepet() {
                 {/* Sağ Alan: Adet Stepper, Fiyat ve Sil Butonu */}
                 <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800">
                   {/* Adet Kontrolü */}
-                  <div className="flex items-center bg-slate-50 dark:bg-slate-800/80 rounded-xl px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                  <div className="flex items-center bg-slate-50 dark:bg-slate-800/80 rounded-xl px-1.5 py-1 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, -1)}
-                      className="w-7 h-7 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
+                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
                       aria-label={`${item.name} adetini azalt`}
                       title="Adet Azalt"
                     >
@@ -473,7 +473,7 @@ export default function Sepet() {
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, 1)}
-                      className="w-7 h-7 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
+                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
                       aria-label={`${item.name} adetini artır`}
                       title="Adet Artır"
                     >
@@ -639,7 +639,7 @@ export default function Sepet() {
                     <button
                       type="submit"
                       disabled={isApplyingPromo}
-                      className="bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1 shrink-0 shadow-xs"
+                      className="min-h-[42px] sm:min-h-[38px] bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1 shrink-0 shadow-xs"
                     >
                       {isApplyingPromo ? (
                         <span className="material-symbols-outlined animate-spin text-sm">sync</span>

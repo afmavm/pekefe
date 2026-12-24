@@ -92,7 +92,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/pekmez-jar.webp",
-    cutoutAspectClass: "w-[130px] h-[242px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
+    cutoutAspectClass: "w-[106px] h-[204px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
     canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
     floodHex: "#A86622",
     waveHex: "#C58B32",
@@ -147,7 +147,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/karadut-jar.webp",
-    cutoutAspectClass: "w-[152px] h-[225px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
+    cutoutAspectClass: "w-[126px] h-[192px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
     canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
     floodHex: "#6B1D2F",
     waveHex: "#7A1D35",
@@ -608,9 +608,9 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Elevated Editorial Coordinate Bar & Quick Navigation Dock */}
-      <div className="relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 pt-2.5 sm:pt-3 pb-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
+      <div className="relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 pt-2 sm:pt-3 pb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
         <div
-          className="inline-flex items-center gap-2 self-start rounded-full border backdrop-blur-md px-3.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase shadow-[0_6px_20px_rgba(18,14,10,0.06)] max-w-full"
+          className="inline-flex items-center gap-2 self-start rounded-full border backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-semibold tracking-[0.1em] sm:tracking-[0.14em] uppercase shadow-[0_6px_20px_rgba(18,14,10,0.06)] max-w-full"
           style={{
             backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.22)" : "rgba(33,25,18,0.16)",
@@ -622,12 +622,14 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
             aria-hidden="true"
           />
-          <span className="truncate">2014 · İSPİR / ERZURUM · 2200M YAYLA HASADI</span>
+          <span className="truncate">
+            2014 · İSPİR / ERZURUM<span className="hidden sm:inline"> · 2200M YAYLA HASADI</span>
+          </span>
         </div>
 
         <nav
           aria-label="Ana bölüm başlıkları"
-          className="no-scrollbar flex items-center gap-1 sm:gap-1.5 self-start md:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
+          className="no-scrollbar flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 self-stretch sm:self-start lg:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
           style={{
             backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.16)",
@@ -637,13 +639,13 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             <a
               key={href}
               href={href}
-              className={`group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-sans font-semibold tracking-[0.07em] uppercase transition-all duration-200 ${
+              className={`group inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[34px] sm:min-h-[36px] text-[10.5px] sm:text-xs font-sans font-semibold tracking-[0.02em] sm:tracking-[0.06em] uppercase transition-all duration-200 ${
                 current.isDark ? "hover:bg-white/14" : "hover:bg-white/85 hover:shadow-xs"
               }`}
               style={{ color: current.inkHex }}
             >
               <Icon
-                className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                className="hidden sm:block w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110"
                 style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
                 aria-hidden="true"
               />
@@ -654,7 +656,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Unified Above-The-Fold 12-Col Viewport Stage (Left Funnel + Proof | Center Showcase | Right Journal + Controls) */}
-      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-2 sm:py-4 xl:py-3 pb-28 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2.5 sm:gap-4 xl:gap-6">
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-1.5 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2 sm:gap-4 xl:gap-6">
         {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
         <div className="order-2 xl:order-1 xl:col-span-4 flex flex-col gap-2 sm:gap-3">
           <div
@@ -700,7 +702,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </p>
 
             <p
-              className="font-sans text-[12.5px] sm:text-[13px] leading-[1.52]"
+              className="font-sans text-[12px] sm:text-[13px] leading-[1.48] sm:leading-[1.52] line-clamp-3 sm:line-clamp-none"
               style={{ color: current.mutedHex }}
             >
               {current.desc}
@@ -842,7 +844,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
         <div className="order-1 xl:order-2 xl:col-span-5 relative flex items-center justify-center min-h-[265px] sm:min-h-[340px] xl:min-h-[450px]">
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
-          <div className="absolute inset-0 flex items-center justify-center -translate-y-6 sm:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
+          <div className="absolute inset-0 flex items-center justify-center -translate-y-12 sm:-translate-y-14 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`wordmark-${current.key}`}
@@ -1225,7 +1227,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
           {/* Slide Navigator + Auto-Play Switcher */}
           <div
-            className="rounded-2xl p-3.5 sm:p-4 border backdrop-blur-md shadow-[0_10px_28px_rgba(20,16,12,0.06)] flex flex-col gap-3"
+            className="rounded-2xl p-3.5 sm:p-4 sm:pr-16 xl:pr-4 border backdrop-blur-md shadow-[0_10px_28px_rgba(20,16,12,0.06)] flex flex-col gap-3"
             style={{
               backgroundColor: current.glassBg,
               borderColor: current.glassBorder,

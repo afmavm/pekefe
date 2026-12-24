@@ -350,7 +350,7 @@ export function ProductCard(props) {
                     key={v.id || i}
                     type="button"
                     onClick={() => setSelectedVariant(v)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer border ${
+                    className={`min-h-[38px] md:min-h-[28px] inline-flex items-center gap-1 px-3 py-1.5 md:px-2.5 md:py-1 rounded-full text-[11px] transition-all cursor-pointer border ${
                       isSelected
                         ? "border-[#6b1d2f] bg-[#6b1d2f] text-white font-bold shadow-sm"
                         : "border-[#8B5E3C]/25 bg-[#FAF5EC] text-slate-800 hover:border-[#6b1d2f]/50 font-medium"

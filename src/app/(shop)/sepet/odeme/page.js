@@ -1142,7 +1142,7 @@ export default function Odeme() {
               </div>
               <Link
                 href="/giris?redirect=/sepet/odeme"
-                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#6b1d2f] text-xs font-bold whitespace-nowrap self-start sm:self-center transition shadow-2xs"
+                className="min-h-[40px] sm:min-h-[34px] inline-flex items-center px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#6b1d2f] text-xs font-bold whitespace-nowrap self-start sm:self-center transition shadow-2xs"
               >
                 Üyeyim, Giriş Yap →
               </Link>
@@ -1955,7 +1955,7 @@ export default function Odeme() {
                           type: "success",
                         });
                       }}
-                      className="shrink-0 px-3 py-2 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] text-white text-[11px] font-bold transition cursor-pointer shadow-sm"
+                      className="shrink-0 min-h-[40px] sm:min-h-[34px] px-3.5 py-2 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] text-white text-[11px] font-bold transition cursor-pointer shadow-sm"
                     >
                       + Ekle
                     </button>
@@ -2078,7 +2078,7 @@ export default function Odeme() {
                         addToCart(p, 1);
                         setToast({ isOpen: true, message: `${p.name} sepete eklendi!`, type: "success" });
                       }}
-                      className="px-3 py-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-2 bg-primary/10 hover:bg-primary text-primary hover:text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-xs">add_shopping_cart</span>
                       <span>Ekle</span>

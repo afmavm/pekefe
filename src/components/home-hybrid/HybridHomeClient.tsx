@@ -438,7 +438,7 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
                         setActiveCategory(cat.name);
                         setShowAllProducts(false);
                       }}
-                      className={`group shrink-0 min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all duration-200 border cursor-pointer whitespace-nowrap ${
+                      className={`group shrink-0 min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all duration-200 border cursor-pointer whitespace-nowrap ${
                         isAct
                           ? "bg-[#6B1D2F] text-[#FFFDF8] border-[#6B1D2F] shadow-xs"
                           : "bg-transparent text-[#2A1F1B] border-transparent hover:bg-white hover:border-[#8B5E3C]/18 hover:text-[#6B1D2F]"
@@ -463,10 +463,15 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleProducts.map((p) => (
+            {visibleProducts.map((p, idx) => (
               <EditorialProductCard
                 key={p.id}
                 product={p}
+                className={
+                  idx === 8 && !showAllProducts && activeCategory === "Tümü"
+                    ? "md:hidden lg:flex"
+                    : ""
+                }
                 onAddToCart={(prod, v) => handleQuickAddSingle(prod, v)}
               />
             ))}

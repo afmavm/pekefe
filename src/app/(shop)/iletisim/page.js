@@ -275,7 +275,7 @@ export default function Iletisim() {
               <button
                 type="button"
                 onClick={() => setShowLiveMap(!showLiveMap)}
-                className="absolute top-3 right-3 z-20 bg-surface/90 hover:bg-surface text-primary border border-outline-variant/30 text-xs font-bold px-3.5 py-1.5 rounded-xl backdrop-blur-md shadow-md flex items-center gap-1.5 cursor-pointer transition-transform hover:scale-105"
+                className="min-h-[40px] absolute top-3 right-3 z-20 bg-surface/90 hover:bg-surface text-primary border border-outline-variant/30 text-xs font-bold px-3.5 py-2 rounded-xl backdrop-blur-md shadow-md flex items-center gap-1.5 cursor-pointer transition-transform hover:scale-105"
               >
                 <span className="material-symbols-outlined text-sm">{showLiveMap ? "photo_camera" : "map"}</span>
                 <span>{showLiveMap ? "Fotoğraf Görünümü" : "Canlı Haritaya Geç"}</span>

@@ -244,7 +244,7 @@ export default function AllProductsClient({
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}
-              className={`shrink-0 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+              className={`shrink-0 min-h-[40px] md:min-h-[34px] inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                 selectedCategoryId === "all"
                   ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-xs"
                   : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20"
@@ -267,7 +267,7 @@ export default function AllProductsClient({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`shrink-0 inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                  className={`shrink-0 min-h-[40px] md:min-h-[34px] inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                     isSelected
                       ? "bg-gradient-to-r from-[#7A1422] to-[#560712] text-white border-[#610000] shadow-xs"
                       : "bg-[#FFFDF9] text-[#4A2F26] border-[#8B5E3C]/20"
@@ -300,7 +300,7 @@ export default function AllProductsClient({
                 <button
                   type="button"
                   onClick={() => setSelectedCategoryId(activeMain.id)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                  className={`shrink-0 min-h-[40px] md:min-h-[32px] px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                     selectedCategoryId === activeMain.id
                       ? "bg-[#8B5E3C] text-white border-[#8B5E3C]"
                       : "bg-stone-100 text-stone-700 border-stone-200"
@@ -313,7 +313,7 @@ export default function AllProductsClient({
                     key={sub.id}
                     type="button"
                     onClick={() => setSelectedCategoryId(sub.id)}
-                    className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    className={`shrink-0 min-h-[40px] md:min-h-[32px] px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                       selectedCategoryId === sub.id
                         ? "bg-[#8B5E3C] text-white border-[#8B5E3C]"
                         : "bg-stone-100 text-stone-700 border-stone-200"

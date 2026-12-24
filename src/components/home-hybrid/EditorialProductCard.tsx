@@ -12,6 +12,7 @@ interface EditorialProductCardProps {
   product: any;
   onAddToCart: (product: any, selectedVariant?: any) => void;
   eyebrow?: string;
+  className?: string;
 }
 
 function sanitizeCardCopy(raw: unknown): string {
@@ -23,7 +24,7 @@ function sanitizeCardCopy(raw: unknown): string {
     .trim();
 }
 
-export function EditorialProductCard({ product, onAddToCart, eyebrow }: EditorialProductCardProps) {
+export function EditorialProductCard({ product, onAddToCart, eyebrow, className = "" }: EditorialProductCardProps) {
   const sortedVariants = useMemo(() => {
     const raw = Array.isArray(product?.variants) ? product.variants : [];
     return [...raw]
@@ -66,7 +67,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
   const cleanMeta = sanitizeCardCopy(product?.meta);
 
   return (
-    <article className="group relative rounded-2xl bg-[#FAF7F1] border border-[#8B5E3C]/16 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#6B1D2F]/25 hover:shadow-[0_20px_44px_-16px_rgba(38,30,24,0.14)]">
+    <article className={`group relative rounded-2xl bg-[#FAF7F1] border border-[#8B5E3C]/16 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#6B1D2F]/25 hover:shadow-[0_20px_44px_-16px_rgba(38,30,24,0.14)] ${className}`}>
       <Link href={href} className="relative z-10 block pt-5 px-5">
         <div className="flex items-center justify-between gap-2 text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#6B1D2F]/85 mb-2.5">
           <span className="truncate">{eyebrow || product?.category || "İspir Yöresel"}</span>
@@ -116,7 +117,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
                     aria-pressed={isAct}
-                    className={`min-h-[34px] px-3 py-1 rounded-lg text-[11.5px] font-sans font-semibold tabular-nums border transition-all cursor-pointer ${
+                    className={`min-h-[40px] md:min-h-[34px] px-3 py-1 rounded-lg text-[11.5px] font-sans font-semibold tabular-nums border transition-all cursor-pointer ${
                       isAct
                         ? "bg-[#6B1D2F] text-[#FFFDF8] border-[#6B1D2F] shadow-xs"
                         : "bg-white/80 text-[#261E18] border-[#8B5E3C]/22 hover:border-[#6B1D2F]/50 hover:text-[#6B1D2F]"
@@ -153,7 +154,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
           <div className="flex items-center gap-2">
             <Link
               href={href}
-              className="inline-flex items-center justify-center min-h-[38px] px-3.5 py-2 rounded-xl border border-[#8B5E3C]/28 font-sans text-xs font-semibold text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] hover:bg-[#FAF2E5] transition-colors"
+              className="inline-flex items-center justify-center min-h-[42px] md:min-h-[38px] px-3.5 py-2 rounded-xl border border-[#8B5E3C]/28 font-sans text-xs font-semibold text-[#261E18] hover:border-[#6B1D2F] hover:text-[#6B1D2F] hover:bg-[#FAF2E5] transition-colors"
             >
               İncele
             </Link>
@@ -161,7 +162,7 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow }: Editoria
               type="button"
               disabled={isOutOfStock}
               onClick={() => onAddToCart(product, activeVariant || undefined)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] disabled:bg-stone-300 text-[#FFFDF8] font-sans text-xs font-semibold transition-all cursor-pointer disabled:cursor-not-allowed active:scale-[0.97] shadow-[0_4px_12px_rgba(107,29,47,0.16)]"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] md:min-h-[38px] px-4 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] disabled:bg-stone-300 text-[#FFFDF8] font-sans text-xs font-semibold transition-all cursor-pointer disabled:cursor-not-allowed active:scale-[0.97] shadow-[0_4px_12px_rgba(107,29,47,0.16)]"
             >
               <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isOutOfStock ? "Tükendi" : "Ekle"}</span>

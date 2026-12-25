@@ -47,7 +47,7 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     height: 1350,
     aspect: '4:5',
     defaultEyebrow: 'PEKEFE · İSPİR 2014',
-    defaultCta: 'Ürünü & Hikâyeyi Keşfet → pekefe.com',
+    defaultCta: 'Keşfet · pekefe.com',
     layoutKind: 'portrait-card',
     description: 'Ana ürün vitrini, kanca başlığı ve gerçek ürün fotoğrafı kompozisyonu.',
   },

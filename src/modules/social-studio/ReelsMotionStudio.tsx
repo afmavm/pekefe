@@ -60,11 +60,16 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
   }, [pack]);
 
   const effectiveUrls = useMemo(() => {
-    const pool = (slideUrls || []).filter(Boolean);
-    if (pool.length >= 2) return pool.slice(0, 4);
-    if (pool.length === 1) return [pool[0], pool[0]];
-    return [pack?.productImage || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"];
-  }, [slideUrls, pack?.productImage]);
+    // Çift yazı çakışmasını önlemek için saf AI sahne görselleri + gerçek ürün fotoğrafını kullan
+    const aiCleanUrls = Array.isArray(pack?.aiGeneratedVisuals)
+      ? pack.aiGeneratedVisuals.map((v: any) => v?.url).filter(Boolean)
+      : [];
+    const productImg = pack?.productImage || "/pekefe-dut-pekmezi-kavanoz-tr.jpg";
+    const combined = Array.from(new Set([...aiCleanUrls, productImg].filter(Boolean)));
+    if (combined.length >= 2) return combined.slice(0, 4);
+    if (combined.length === 1) return [combined[0], combined[0]];
+    return [productImg];
+  }, [pack?.aiGeneratedVisuals, pack?.productImage]);
 
   useEffect(() => {
     let active = true;
@@ -83,6 +88,7 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
     ).then((imgs) => {
       if (!active) return;
       loadedImgsRef.current = imgs.filter((x): x is HTMLImageElement => Boolean(x));
+      drawFrame(progress);
     });
     return () => {
       active = false;

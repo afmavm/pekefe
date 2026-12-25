@@ -512,9 +512,9 @@ export function buildDefaultCarouselUrls(packId: string, absolute = false): stri
   const enc = encodeURIComponent(packId);
   return [
     `${prefix}/api/social-media/visual?packId=${enc}&template=premium-product-post&v=0`,
-    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=1&v=1&eyebrow=${encodeURIComponent('02 · İSPİR GELENEĞİ')}`,
-    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=2&v=2&eyebrow=${encodeURIComponent('03 · SOFRA & SAKLAMA')}`,
-    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=3&v=0&eyebrow=${encodeURIComponent('04 · KEŞFET & REHBER')}`,
+    `${prefix}/api/social-media/visual?packId=${enc}&template=traditional-production&v=1`,
+    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=3&v=2`,
+    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=4&v=0`,
   ];
 }
 

@@ -46,6 +46,7 @@ const DIMENSIONS: Record<VisualFormat, { width: number; height: number }> = {
 
 interface VisualTheme {
   name: string;
+  isLight: boolean;
   bgStart: string;
   bgMid: string;
   bgEnd: string;
@@ -62,115 +63,126 @@ interface VisualTheme {
   ctaText: string;
   footerText: string;
   imgBorder: string;
+  pedestalBg: string;
   glowColor: string;
 }
 
 // PEKEFE VISUAL BRAND BOOK RESMÎ 5 TEMA PALETİ
 // Kestane Kahvesi #493326 · Güneş Kehribarı #C58B32 · Keten Kremi #F2EBDD · Koyu Antrasit #292A28 · Toprak #B69A76
 const THEMES: VisualTheme[] = [
-  // 0: Kestane Editoryal (Kestane Kahvesi #493326 + Güneş Kehribarı #C58B32 + Keten Kremi #F2EBDD)
+  // 0: Kestane Editoryal
   {
     name: 'Kestane Editoryal',
-    bgStart: '#36241a',
+    isLight: false,
+    bgStart: '#3A261B',
     bgMid: '#493326',
-    bgEnd: '#261912',
-    cardBg: 'rgba(26, 17, 12, 0.50)',
-    cardStroke: 'rgba(197, 139, 50, 0.34)',
-    hairline: 'rgba(242, 235, 221, 0.18)',
+    bgEnd: '#241710',
+    cardBg: 'rgba(26, 17, 12, 0.42)',
+    cardStroke: 'rgba(197, 139, 50, 0.36)',
+    hairline: 'rgba(242, 235, 221, 0.20)',
     titleColor: '#F2EBDD',
-    subColor: '#e4d6c2',
+    subColor: '#E5D8C5',
     accentBg: '#C58B32',
-    accentText: '#261912',
-    pillBg: 'rgba(197, 139, 50, 0.18)',
-    pillText: '#f5d494',
+    accentText: '#241710',
+    pillBg: 'rgba(242, 235, 221, 0.10)',
+    pillText: '#F5D89B',
     ctaBg: '#F2EBDD',
     ctaText: '#493326',
-    footerText: '#e6c17a',
-    imgBorder: 'rgba(197, 139, 50, 0.58)',
+    footerText: '#E8C57B',
+    imgBorder: 'rgba(197, 139, 50, 0.48)',
+    pedestalBg: '#FBF7EE',
     glowColor: '#C58B32',
   },
-  // 1: Keten Kremi (Ferah Ana Yüzey #F2EBDD + Kestane Kahvesi #493326 + Toprak #B69A76)
+  // 1: Keten Kremi (Ferah Ana Yüzey)
   {
     name: 'Keten Kremi',
-    bgStart: '#f8f4ec',
+    isLight: true,
+    bgStart: '#F9F5EC',
     bgMid: '#F2EBDD',
-    bgEnd: '#e6d8c3',
-    cardBg: '#fdfbf7',
-    cardStroke: 'rgba(73, 51, 38, 0.18)',
-    hairline: 'rgba(182, 154, 118, 0.45)',
+    bgEnd: '#E8DBC5',
+    cardBg: '#FDFBF6',
+    cardStroke: 'rgba(73, 51, 38, 0.14)',
+    hairline: 'rgba(182, 154, 118, 0.42)',
     titleColor: '#493326',
-    subColor: '#5b4a3f',
+    subColor: '#5B4A3F',
     accentBg: '#C58B32',
-    accentText: '#ffffff',
-    pillBg: 'rgba(73, 51, 38, 0.09)',
+    accentText: '#FFFFFF',
+    pillBg: 'rgba(73, 51, 38, 0.07)',
     pillText: '#493326',
     ctaBg: '#493326',
     ctaText: '#F2EBDD',
     footerText: '#493326',
-    imgBorder: 'rgba(182, 154, 118, 0.65)',
+    imgBorder: 'rgba(182, 154, 118, 0.55)',
+    pedestalBg: '#FFFFFF',
     glowColor: '#C58B32',
   },
-  // 2: Koyu Antrasit (Koyu Antrasit #292A28 + Güneş Kehribarı #C58B32 + Keten Kremi #F2EBDD)
+  // 2: Koyu Antrasit
   {
     name: 'Koyu Antrasit',
-    bgStart: '#1d1e1c',
+    isLight: false,
+    bgStart: '#1C1D1B',
     bgMid: '#292A28',
-    bgEnd: '#151614',
+    bgEnd: '#141513',
     cardBg: 'rgba(255, 255, 255, 0.05)',
     cardStroke: 'rgba(197, 139, 50, 0.34)',
-    hairline: 'rgba(182, 154, 118, 0.22)',
+    hairline: 'rgba(182, 154, 118, 0.24)',
     titleColor: '#F2EBDD',
-    subColor: '#d7cfc3',
+    subColor: '#D8D0C4',
     accentBg: '#C58B32',
-    accentText: '#1d1e1c',
-    pillBg: 'rgba(197, 139, 50, 0.16)',
-    pillText: '#f3d28f',
+    accentText: '#1C1D1B',
+    pillBg: 'rgba(197, 139, 50, 0.15)',
+    pillText: '#F3D28F',
     ctaBg: '#C58B32',
-    ctaText: '#1d1e1c',
-    footerText: '#B69A76',
-    imgBorder: 'rgba(197, 139, 50, 0.48)',
+    ctaText: '#1C1D1B',
+    footerText: '#C58B32',
+    imgBorder: 'rgba(197, 139, 50, 0.46)',
+    pedestalBg: '#F9F5EC',
     glowColor: '#C58B32',
   },
-  // 3: Toprak & Kehribar (Doğal Toprak #B69A76 + Kestane Kahvesi #493326)
+  // 3: Toprak & Kehribar
   {
     name: 'Toprak & Kehribar',
-    bgStart: '#c7ae8d',
+    isLight: true,
+    bgStart: '#CEB695',
     bgMid: '#B69A76',
-    bgEnd: '#987c58',
-    cardBg: 'rgba(242, 235, 221, 0.92)',
-    cardStroke: 'rgba(73, 51, 38, 0.24)',
-    hairline: 'rgba(73, 51, 38, 0.22)',
+    bgEnd: '#9E815D',
+    cardBg: 'rgba(242, 235, 221, 0.94)',
+    cardStroke: 'rgba(73, 51, 38, 0.20)',
+    hairline: 'rgba(73, 51, 38, 0.20)',
     titleColor: '#292A28',
     subColor: '#493326',
     accentBg: '#493326',
     accentText: '#F2EBDD',
-    pillBg: 'rgba(73, 51, 38, 0.14)',
+    pillBg: 'rgba(242, 235, 221, 0.72)',
     pillText: '#493326',
     ctaBg: '#493326',
     ctaText: '#F2EBDD',
     footerText: '#292A28',
-    imgBorder: 'rgba(73, 51, 38, 0.36)',
+    imgBorder: 'rgba(73, 51, 38, 0.34)',
+    pedestalBg: '#FBF7EE',
     glowColor: '#F2EBDD',
   },
-  // 4: Yayla Orman (Yardımcı İkincil Ton #234232 + Keten Kremi #F2EBDD + Kehribar #C58B32)
+  // 4: Yayla Orman (Yardımcı İkincil Ton)
   {
     name: 'Yayla Orman',
+    isLight: false,
     bgStart: '#183024',
     bgMid: '#234232',
     bgEnd: '#102118',
-    cardBg: 'rgba(12, 26, 19, 0.48)',
+    cardBg: 'rgba(12, 26, 19, 0.46)',
     cardStroke: 'rgba(197, 139, 50, 0.30)',
     hairline: 'rgba(242, 235, 221, 0.18)',
     titleColor: '#F2EBDD',
-    subColor: '#d9e5dc',
+    subColor: '#D9E5DC',
     accentBg: '#C58B32',
     accentText: '#183024',
     pillBg: 'rgba(197, 139, 50, 0.18)',
-    pillText: '#f5d494',
+    pillText: '#F5D494',
     ctaBg: '#F2EBDD',
     ctaText: '#234232',
-    footerText: '#e6c17a',
-    imgBorder: 'rgba(197, 139, 50, 0.46)',
+    footerText: '#E6C17A',
+    imgBorder: 'rgba(197, 139, 50, 0.44)',
+    pedestalBg: '#FBF7EE',
     glowColor: '#C58B32',
   },
 ];
@@ -222,13 +234,14 @@ function renderMultilineSvgText(
   fontSize: number,
   fill: string,
   fontWeight: number | string = 800,
-  anchor: 'start' | 'middle' | 'end' = 'start'
+  anchor: 'start' | 'middle' | 'end' = 'start',
+  preferSerif = false
 ): string {
   if (lines.length === 0) return '';
   const fontFamily =
-    fontSize >= 32
-      ? "Playfair Display, Georgia, DejaVu Serif, Times New Roman, serif"
-      : "Manrope, Inter, DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif";
+    preferSerif || fontSize >= 36
+      ? 'Georgia, DejaVu Serif, Times New Roman, serif'
+      : 'DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif';
   const tspans = lines
     .map((line, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : lineHeight}">${line}</tspan>`)
     .join('');
@@ -239,6 +252,7 @@ function stripPricesFromText(str: string): string {
   return String(str || '')
     .replace(/\b\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?\s*(?:TL|₺)\b/gi, '')
     .replace(/₺\s*\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?/gi, '')
+    .replace(/ayn[ıi]\s*g[üu]n\s*kargo/gi, 'İspir’den Özenli Paketleme')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
@@ -246,35 +260,40 @@ function stripPricesFromText(str: string): string {
 function getHookKicker(pack: GeneratedSocialPack): string {
   const lower = `${pack.productName} ${pack.productCategory}`.toLocaleLowerCase('tr-TR');
   if (/(horis|hores|peynir helva)/i.test(lower)) return 'HER HELVA TATLI DEĞİLDİR';
-  if (/(kaymak|tereyağ|peynir)/i.test(lower)) return 'SIRADAN KAHVALTILARI UNUTUN';
-  if (/(fasulye|bakliyat)/i.test(lower)) return 'KABUK ATMAYAN COĞRAFİ İŞARETLİ LEZZET';
-  if (/(reyhan|kekik|baharat)/i.test(lower)) return 'GÖLGEDE KURUYAN İSPİR AROMASI';
-  if (/(aşma|kayısı|kurusu)/i.test(lower)) return 'KÜKÜRTSÜZ · GERÇEK GÜNEŞ KURUSU';
-  if (/(pekmez)/i.test(lower)) return 'ATEŞTE YAKMADAN · GÜNEŞLE YOĞUNLAŞTIRILDI';
-  if (/(pestil|köme|kome|muska|sarma)/i.test(lower)) return 'RAFİNE ŞEKER YOK · %100 SAF DUT ŞIRASI';
-  return 'GERÇEK İSPİR LEZZETİNİ HİÇ DENEDİNİZ Mİ?';
+  if (/(kaymak|tereyağ|peynir)/i.test(lower)) return 'YAYLADAN SOFRAYA';
+  if (/(fasulye|bakliyat)/i.test(lower)) return 'COĞRAFİ İŞARETLİ LEZZET';
+  if (/(reyhan|kekik|baharat)/i.test(lower)) return 'GÖLGEDE KURUYAN AROMA';
+  if (/(aşma|kayısı|kurusu)/i.test(lower)) return 'GÜNEŞ KURUSU GELENEĞİ';
+  if (/(pekmez)/i.test(lower)) return 'İSPİR GÜNEŞİNDE YOĞUNLAŞTI';
+  if (/(pestil|köme|kome|muska|sarma)/i.test(lower)) return '%100 SAF DUT ŞIRASI';
+  return 'İSPİR’DEN GELEN GELENEK';
 }
 
 function getCleanProductEyebrow(pack: GeneratedSocialPack): string {
   const lower = `${pack.productName} ${pack.productCategory}`.toLocaleLowerCase('tr-TR');
   if (/(horis|hores|peynir helva)/i.test(lower)) return 'ERZURUM İSPİR · TUZLU PEYNİR HELVASI';
   if (/(kaymak|tereyağ|peynir)/i.test(lower)) return 'İSPİR YAYLASI · DOĞAL SÜT ÜRÜNÜ';
-  if (/(fasulye|bakliyat)/i.test(lower)) return 'COĞRAFİ İŞARETLİ · İSPİR FASULYESİ';
-  if (/(reyhan|kekik|baharat)/i.test(lower)) return 'İSPİR YAYLASI · GÖLGE KURUSU';
-  if (/(aşma|kayısı|kurusu)/i.test(lower)) return 'ERZURUM İSPİR · GÜNEŞ KURUSU';
-  if (/(pekmez)/i.test(lower)) return 'İSPİR GÜN PEKMEZİ · %100 KATKISIZ';
-  if (/(pestil|köme|kome)/i.test(lower)) return 'ERZURUM İSPİR · GLİKOZSUZ & DOĞAL';
+  if (/(fasulye|bakliyat)/i.test(lower)) return 'COĞRAFİ İŞARETLİ · İSPİR ŞEKER FASULYESİ';
+  if (/(reyhan|kekik|baharat)/i.test(lower)) return 'İSPİR DAĞLARI · GÖLGE KURUSU';
+  if (/(aşma|kayısı|kurusu)/i.test(lower)) return 'ERZURUM İSPİR · KÜKÜRTSÜZ KURUTMA';
+  if (/(pekmez)/i.test(lower)) return 'İSPİR GÜN PEKMEZİ · %0 İLAVE ŞEKER';
+  if (/(pestil|köme|kome|muska|sarma)/i.test(lower)) return 'ERZURUM İSPİR · KETEN HASAVAN';
   return 'ERZURUM İSPİR · 2014’TEN BERİ';
 }
 
 async function loadProductImageBuffer(rawUrl: string): Promise<Buffer | null> {
   if (rawUrl) {
     try {
-      let relPath = rawUrl;
+      let relPath = rawUrl.trim();
       if (relPath.startsWith('https://www.pekefe.com/')) {
         relPath = relPath.replace('https://www.pekefe.com', '');
       } else if (relPath.startsWith('https://pekefe.com/')) {
         relPath = relPath.replace('https://pekefe.com', '');
+      }
+
+      // `/api/uploads/...` yolunu doğrudan diskteki `public/uploads/...` yoluna çöz
+      if (relPath.startsWith('/api/uploads/')) {
+        relPath = relPath.replace(/^\/api\/uploads\//, '/uploads/');
       }
 
       if (relPath.startsWith('/')) {
@@ -286,7 +305,7 @@ async function loadProductImageBuffer(rawUrl: string): Promise<Buffer | null> {
       }
 
       if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
-        const res = await fetch(rawUrl, { signal: AbortSignal.timeout(4000) });
+        const res = await fetch(rawUrl, { signal: AbortSignal.timeout(4500) });
         if (res.ok) {
           return Buffer.from(await res.arrayBuffer());
         }
@@ -296,22 +315,103 @@ async function loadProductImageBuffer(rawUrl: string): Promise<Buffer | null> {
     }
   }
 
-  for (const fallbackFile of ['premium-pekefe-kavanoz.png', 'pekefe-dut-pekmezi-kavanoz-tr.jpg', 'logo.png']) {
+  for (const fallbackFile of ['premium-pekefe-kavanoz-tr.png', 'pekefe-dut-pekmezi-kavanoz-tr.jpg', 'logo.png']) {
     const p = path.join(process.cwd(), 'public', fallbackFile);
     if (fs.existsSync(p)) return fs.readFileSync(p);
   }
   return null;
 }
 
-async function makeRoundedImage(
+async function loadBrandLogoBuffer(targetHeight = 56): Promise<{ buffer: Buffer; width: number; height: number } | null> {
+  for (const name of ['logo-transparent.png', 'logo.png']) {
+    const p = path.join(process.cwd(), 'public', name);
+    if (fs.existsSync(p)) {
+      try {
+        const trimmed = await sharp(p)
+          .trim()
+          .resize({ height: targetHeight, fit: 'inside' })
+          .png()
+          .toBuffer({ resolveWithObject: true });
+        return {
+          buffer: trimmed.data,
+          width: trimmed.info.width,
+          height: trimmed.info.height,
+        };
+      } catch {
+        // try next fallback
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Ürün fotoğrafını asla kapağı/etiketi kesmeden sunan editoryal galeri kadrajı.
+ * Şeffaf PNG veya açık arka planlı stüdyo fotoğraflarını zarif keten paspartu içine contain eder;
+ * tam sahne / AI sahneleri yumuşak yuvarlatılmış kenarlı tam kaplama ile oturtur.
+ */
+async function makeEditorialImageFrame(
   imgBuf: Buffer,
   width: number,
   height: number,
-  radius: number
+  radius: number,
+  pedestalBg: string
 ): Promise<Buffer> {
   const maskSvg = Buffer.from(
     `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="#ffffff"/></svg>`
   );
+
+  let isStudioCutout = false;
+  try {
+    const sample = await sharp(imgBuf).ensureAlpha().resize(24, 24, { fit: 'fill' }).raw().toBuffer();
+    const cornerOffsets = [0, 23 * 4, (23 * 24) * 4, (24 * 24 - 1) * 4];
+    let lightOrAlphaCorners = 0;
+    for (const off of cornerOffsets) {
+      const r = sample[off];
+      const g = sample[off + 1];
+      const b = sample[off + 2];
+      const a = sample[off + 3];
+      if (a < 235 || (r > 236 && g > 234 && b > 230)) {
+        lightOrAlphaCorners++;
+      }
+    }
+    if (lightOrAlphaCorners >= 2) {
+      isStudioCutout = true;
+    }
+  } catch {
+    isStudioCutout = false;
+  }
+
+  if (isStudioCutout) {
+    const padX = Math.round(width * 0.08);
+    const padY = Math.round(height * 0.07);
+    const innerW = Math.max(64, width - padX * 2);
+    const innerH = Math.max(64, height - padY * 2);
+    const contained = await sharp(imgBuf)
+      .resize(innerW, innerH, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png()
+      .toBuffer();
+
+    const base = await sharp({
+      create: {
+        width,
+        height,
+        channels: 4,
+        background: pedestalBg,
+      },
+    })
+      .composite([{ input: contained, gravity: 'center' }])
+      .png()
+      .toBuffer();
+
+    return sharp(base)
+      .composite([{ input: maskSvg, blend: 'dest-in' }])
+      .png()
+      .toBuffer();
+  }
 
   return sharp(imgBuf)
     .resize(width, height, { fit: 'cover', position: 'centre' })
@@ -323,229 +423,70 @@ async function makeRoundedImage(
 async function renderVisualPng(
   pack: GeneratedSocialPack,
   format: VisualFormat,
-  variantIndex: number
+  variantIndex: number,
+  overrides: VisualOverrides = {},
+  templateSpec: VisualTemplateSpec | null = null
 ): Promise<Buffer> {
   const { width, height } = DIMENSIONS[format];
   const defaultThemeIdx =
     format === 'wa-card' ? 3 : format === 'ig-post' ? 1 : format === 'yt-shorts' ? 2 : 0;
   const theme = THEMES[(defaultThemeIdx + variantIndex) % THEMES.length];
 
-  const rawImgBuf = await loadProductImageBuffer(pack.productImage);
-  const hookKicker = getHookKicker(pack);
-  const eyebrow = getCleanProductEyebrow(pack);
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(format === 'fb-post' ? 48 : 58) : null;
+
+  const hookKicker = escapeXml(getHookKicker(pack)).toUpperCase();
+  const eyebrow = escapeXml(overrides.eyebrow || templateSpec?.defaultEyebrow || getCleanProductEyebrow(pack)).toUpperCase();
 
   let svgOverlay = '';
-  let imgBox = { x: 140, y: 420, w: 800, h: 620, r: 36 };
+  let imgBox = { x: 140, y: 420, w: 800, h: 620, r: 32 };
+  const composites: SharpOverlayItem[] = [];
 
   if (format === 'ig-post') {
-    // 1080 x 1350 (4:5) — Luxury Hook Editorial Feed Poster (FİYATSIZ + KANCA ODAKLI)
-    imgBox = { x: 118, y: 468, w: 844, h: 604, r: 32 };
-    const cleanHook = stripPricesFromText(pack.instagram.post.hook);
-    const hookLines = wrapLines(cleanHook, 28, 3);
-    const titleLines = wrapLines(pack.productName, 36, 1);
-
-    svgOverlay = `
-      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${theme.bgStart}"/>
-            <stop offset="52%" stop-color="${theme.bgMid}"/>
-            <stop offset="100%" stop-color="${theme.bgEnd}"/>
-          </linearGradient>
-          <radialGradient id="aura" cx="50%" cy="56%" r="48%">
-            <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="${width}" height="${height}" fill="url(#bg)"/>
-        <rect width="${width}" height="${height}" fill="url(#aura)"/>
-        <rect x="26" y="26" width="${width - 52}" height="${height - 52}" rx="34" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
-        <rect x="38" y="38" width="${width - 76}" height="${height - 76}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="1" stroke-opacity="0.5"/>
-
-        <!-- Top Editorial Brand & Origin Strip -->
-        <rect x="64" y="64" width="590" height="48" rx="24" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="359" y="95" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.6">${escapeXml(eyebrow)}</text>
-        <text x="1016" y="98" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="30" font-weight="900" fill="${theme.footerText}" text-anchor="end" letter-spacing="6">PEKEFE</text>
-
-        <!-- Scroll-Stopping Hook (Kanca) Block -->
-        <rect x="64" y="138" width="952" height="292" rx="28" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <rect x="96" y="172" width="7" height="222" rx="3.5" fill="${theme.accentBg}"/>
-        <text x="128" y="198" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="900" fill="${theme.footerText}" letter-spacing="2.2">${escapeXml(hookKicker)}</text>
-        ${renderMultilineSvgText(hookLines, 128, 256, 56, 40, theme.titleColor, 900, 'start')}
-
-        <!-- Framed Product Pedestal -->
-        <rect x="${imgBox.x - 6}" y="${imgBox.y - 6}" width="${imgBox.w + 12}" height="${imgBox.h + 12}" rx="${imgBox.r + 6}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
-
-        <!-- Bottom Curiosity CTA Dock (ZERO PRICE!) -->
-        <rect x="64" y="1110" width="952" height="172" rx="28" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        ${renderMultilineSvgText(titleLines, 102, 1170, 34, 26, theme.titleColor, 900, 'start')}
-        <text x="102" y="1212" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="600" fill="${theme.subColor}">%100 Katkısız · Doğrudan İspir’den · Aynı Gün Kargo</text>
-
-        <rect x="102" y="1228" width="876" height="40" rx="14" fill="none"/>
-        <rect x="650" y="1142" width="334" height="106" rx="22" fill="${theme.ctaBg}"/>
-        <text x="817" y="1186" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" fill="${theme.ctaText}" text-anchor="middle">KEŞFET &amp; İNCELE</text>
-        <text x="817" y="1220" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="${theme.ctaText}" fill-opacity="0.78" text-anchor="middle" letter-spacing="1">www.pekefe.com</text>
-      </svg>`;
-  } else if (format === 'wa-card') {
-    // 1080 x 1080 (1:1) — Clean WhatsApp Channel & Broadcast Card (FİYATSIZ + KANCA)
-    imgBox = { x: 64, y: 196, w: 452, h: 632, r: 30 };
-    const titleLines = wrapLines(pack.productName, 19, 3);
-    const captionLines = wrapLines(stripPricesFromText(pack.whatsapp.statusCaption), 26, 4);
-
-    svgOverlay = `
-      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${theme.bgStart}"/>
-            <stop offset="50%" stop-color="${theme.bgMid}"/>
-            <stop offset="100%" stop-color="${theme.bgEnd}"/>
-          </linearGradient>
-          <radialGradient id="aura" cx="28%" cy="50%" r="45%">
-            <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="${width}" height="${height}" fill="url(#bg)"/>
-        <rect width="${width}" height="${height}" fill="url(#aura)"/>
-        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="32" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
-
-        <rect x="64" y="64" width="540" height="50" rx="25" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="334" y="96" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.5">${escapeXml(eyebrow)}</text>
-        <text x="1016" y="100" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="30" font-weight="900" fill="${theme.footerText}" text-anchor="end" letter-spacing="6">PEKEFE</text>
-
-        <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
-
-        <!-- Right Hook & Storytelling Column -->
-        <rect x="556" y="206" width="6" height="440" rx="3" fill="${theme.accentBg}"/>
-        <text x="582" y="232" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="900" fill="${theme.footerText}" letter-spacing="1.8">${escapeXml(hookKicker)}</text>
-        ${renderMultilineSvgText(titleLines, 582, 294, 50, 38, theme.titleColor, 900, 'start')}
-        ${renderMultilineSvgText(captionLines, 582, 486, 38, 24, theme.subColor, 500, 'start')}
-
-        <!-- Curiosity Trust Badge (ZERO PRICE!) -->
-        <rect x="556" y="704" width="460" height="114" rx="22" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="786" y="752" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" fill="${theme.footerText}" text-anchor="middle">DOĞRUDAN İSPİR’DEN SOFRANIZA</text>
-        <text x="786" y="788" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="${theme.subColor}" text-anchor="middle">%100 Katkısız · Taze Üretim · Aynı Gün Kargo</text>
-
-        <!-- Footer CTA -->
-        <rect x="64" y="886" width="952" height="122" rx="24" fill="${theme.ctaBg}"/>
-        <text x="108" y="957" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="${theme.ctaText}">Detaylar &amp; Sipariş: +90 534 270 91 40</text>
-        <text x="972" y="957" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="${theme.ctaText}" text-anchor="end">pekefe.com →</text>
-      </svg>`;
-  } else if (format === 'fb-post' || format === 'gbp-post') {
-    // 1200 x 630 (Facebook Link/Feed) or 1200 x 900 (Google Business Profile) — FİYATSIZ + KANCA ODAKLI
-    const isGbp = format === 'gbp-post';
-    imgBox = isGbp
-      ? { x: 54, y: 108, w: 468, h: 684, r: 28 }
-      : { x: 46, y: 48, w: 446, h: 534, r: 26 };
-    const badge = isGbp ? 'ERZURUM İSPİR · GOOGLE İŞLETME' : hookKicker;
-    const headlineRaw = stripPricesFromText(isGbp ? pack.productName : pack.facebook.hook);
-    const bodyRaw = stripPricesFromText(
-      isGbp
-        ? pack.googleBusiness.summary
-        : pack.facebook.questionForEngagement || pack.facebook.postText
-    );
-
-    const headLines = wrapLines(headlineRaw, 26, 3);
-    const bodyLines = wrapLines(bodyRaw, 40, isGbp ? 5 : 3);
-    const rx = isGbp ? 566 : 534;
-    const rw = width - rx - 50;
-
-    svgOverlay = `
-      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${theme.bgStart}"/>
-            <stop offset="52%" stop-color="${theme.bgMid}"/>
-            <stop offset="100%" stop-color="${theme.bgEnd}"/>
-          </linearGradient>
-          <radialGradient id="aura" cx="24%" cy="50%" r="48%">
-            <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.25"/>
-            <stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="${width}" height="${height}" fill="url(#bg)"/>
-        <rect width="${width}" height="${height}" fill="url(#aura)"/>
-        <rect x="20" y="20" width="${width - 40}" height="${height - 40}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
-        <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
-
-        <!-- Hook Kicker Pill + Brand -->
-        <rect x="${rx}" y="${isGbp ? 108 : 50}" width="${rw}" height="46" rx="23" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="${rx + 24}" y="${isGbp ? 137 : 79}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="900" fill="${theme.pillText}" letter-spacing="1.4">${escapeXml(badge.slice(0, 42))}</text>
-        <text x="${rx + rw - 24}" y="${isGbp ? 137 : 79}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="900" fill="${theme.footerText}" text-anchor="end" letter-spacing="3">PEKEFE</text>
-
-        <!-- Vertical Gold Accent + Viral Hook Headline -->
-        <rect x="${rx}" y="${isGbp ? 186 : 124}" width="6" height="${isGbp ? 210 : 162}" rx="3" fill="${theme.accentBg}"/>
-        ${renderMultilineSvgText(headLines, rx + 24, isGbp ? 232 : 164, isGbp ? 54 : 46, isGbp ? 40 : 35, theme.titleColor, 900, 'start')}
-        ${renderMultilineSvgText(bodyLines, rx + 24, isGbp ? 438 : 332, 34, 22, theme.subColor, 500, 'start')}
-
-        <!-- Editorial Trust Strip + Full-Width Curiosity CTA (ZERO PRICE!) -->
-        <text x="${rx}" y="${height - 158}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="${theme.footerText}" letter-spacing="1">%100 KATKISIZ · ERZURUM İSPİR · AYNI GÜN KARGO</text>
-
-        <rect x="${rx}" y="${height - 134}" width="${rw}" height="82" rx="22" fill="${theme.ctaBg}"/>
-        <text x="${rx + rw / 2}" y="${height - 84}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="25" font-weight="900" fill="${theme.ctaText}" text-anchor="middle" letter-spacing="0.5">Ürünü &amp; Hikayeyi Keşfet → pekefe.com</text>
-      </svg>`;
-  } else {
-    // 1080 x 1920 (9:16) — Instagram Story (1/2/3), Reels Cover, YouTube Shorts Cover (FİYATSIZ + KANCA)
-    const isStory = format.startsWith('ig-story-');
-    const slideIdx = format === 'ig-story-1' ? 0 : format === 'ig-story-2' ? 1 : 2;
-    const slide = pack.instagram.story.slides?.[slideIdx];
-
-    const badge =
-      format === 'ig-reels'
-        ? 'INSTAGRAM REELS · İSPİR YÖRESEL'
-        : format === 'yt-shorts'
-          ? 'YOUTUBE SHORTS · PEKEFE İSPİR'
-          : `HİKAYE ${slideIdx + 1} / 3 · PEKEFE İSPİR`;
-
+    // 1080 x 1350 (4:5) — Kinfolk / Lüks Editoryal Dergi Kurgusu
+    const isTestimonial = templateSpec?.id === 'customer-testimonial';
     const headlineRaw = stripPricesFromText(
-      format === 'ig-reels'
-        ? pack.instagram.reels.hook0_3s
-        : format === 'yt-shorts'
-          ? pack.youtube.shortsTitle.replace(/#shorts/gi, '').trim()
-          : slide?.headline || pack.instagram.post.hook
+      overrides.headline ||
+        (templateSpec?.id === 'brand-story'
+          ? `2014'ten Beri İspir'den Gelen Değişmeyen Zanaat`
+          : templateSpec?.id === 'ispir-heritage'
+            ? `Çoruh Vadisi ve Yüksek İspir Yaylalarının Mirası`
+            : templateSpec?.id === 'traditional-production'
+              ? pack.contentIntelligence?.story || pack.instagram.post.hook
+              : pack.instagram.post.hook)
+    );
+    const subtitleRaw = stripPricesFromText(
+      overrides.subtitle ||
+        (templateSpec?.id === 'product-carousel'
+          ? '01 / 04 · Gerçek İspir Farkını Kaydırarak Keşfedin'
+          : templateSpec?.id === 'educational-infographic'
+            ? pack.contentIntelligence?.proof || '%100 Katkısız · Doğal Geleneksel Üretim'
+            : pack.productName)
+    );
+    const ctaRaw = stripPricesFromText(
+      overrides.cta || templateSpec?.defaultCta || 'Keşfet · pekefe.com'
     );
 
-    const subRaw = stripPricesFromText(
-      format === 'ig-reels'
-        ? pack.instagram.reels.cta15_25s
-        : format === 'yt-shorts'
-          ? `${pack.productName} · Erzurum İspir Yöresel Üretim`
-          : slide?.body || pack.productName
-    );
+    imgBox = isTestimonial
+      ? { x: 310, y: 690, w: 460, h: 430, r: 28 }
+      : { x: 120, y: 474, w: 840, h: 642, r: 28 };
 
-    // ZERO PRICE — Curiosity & Action CTAs only!
-    const ctaRaw =
-      format === 'ig-story-1'
-        ? 'FARKI GÖRMEK İÇİN KAYDIR →'
-        : format === 'ig-story-2'
-          ? '%100 DOĞAL · KATKISIZ İSPİR ÜRETİMİ'
-          : format === 'ig-reels'
-            ? 'İZLE & KAYDET · WWW.PEKEFE.COM'
-            : format === 'yt-shorts'
-              ? 'KEŞFETMEK İÇİN: WWW.PEKEFE.COM'
-              : 'ÜRÜNÜ İNCELE → WWW.PEKEFE.COM';
+    const hookLines = wrapLines(headlineRaw, isTestimonial ? 28 : 26, 3);
+    const subLines = wrapLines(subtitleRaw, 46, 2);
+    const subY = 240 + Math.max(1, hookLines.length) * 58 + 12;
 
-    imgBox = { x: 110, y: 740, w: 860, h: 760, r: 38 };
-    const headLines = wrapLines(headlineRaw, 24, 3);
-    const subLines = wrapLines(subRaw, 35, 3);
-
-    const progressBars = isStory
-      ? [0, 1, 2]
-          .map(
-            (i) =>
-              `<rect x="${64 + i * 324}" y="58" width="304" height="8" rx="4" fill="${
-                i <= slideIdx ? theme.footerText : 'rgba(255,255,255,0.22)'
-              }"/>`
-          )
-          .join('')
-      : '';
+    const logoLeft = logoInfo ? width - 72 - logoInfo.width : width - 72;
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: logoLeft, top: 58 });
+    }
 
     svgOverlay = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="${theme.bgStart}"/>
-            <stop offset="50%" stop-color="${theme.bgMid}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
             <stop offset="100%" stop-color="${theme.bgEnd}"/>
           </linearGradient>
           <radialGradient id="aura" cx="50%" cy="58%" r="48%">
@@ -555,42 +496,246 @@ async function renderVisualPng(
         </defs>
         <rect width="${width}" height="${height}" fill="url(#bg)"/>
         <rect width="${width}" height="${height}" fill="url(#aura)"/>
-        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="40" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
-        ${progressBars}
+        <rect x="30" y="30" width="${width - 60}" height="${height - 60}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
 
-        <!-- Top Badge & Brand (Safe-zone aligned) -->
-        <rect x="64" y="114" width="520" height="54" rx="27" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="324" y="148" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.5">${badge}</text>
-        <text x="1016" y="152" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="32" font-weight="900" fill="${theme.footerText}" text-anchor="end" letter-spacing="6">PEKEFE</text>
+        <!-- Top Editorial Header Strip -->
+        <text x="72" y="88" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.footerText}" letter-spacing="2.2">${eyebrow.slice(0, 44)}</text>
+        ${!logoInfo && showLogo ? `<text x="1008" y="90" font-family="Georgia, DejaVu Serif, serif" font-size="26" font-weight="700" fill="${theme.footerText}" text-anchor="end" letter-spacing="5">PEKEFE</text>` : ''}
+        <line x1="72" y1="126" x2="1008" y2="126" stroke="${theme.hairline}" stroke-width="1"/>
 
-        <!-- Editorial Hook (Kanca) Card -->
-        <rect x="64" y="206" width="952" height="482" rx="34" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <rect x="98" y="246" width="8" height="402" rx="4" fill="${theme.accentBg}"/>
-        <text x="132" y="274" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="900" fill="${theme.footerText}" letter-spacing="2">${escapeXml(hookKicker)}</text>
-        ${renderMultilineSvgText(headLines, 132, 344, 62, 46, theme.titleColor, 900, 'start')}
-        ${renderMultilineSvgText(subLines, 132, 548, 42, 28, theme.subColor, 500, 'start')}
+        ${
+          isTestimonial
+            ? `<text x="540" y="232" font-family="Georgia, DejaVu Serif, serif" font-size="110" fill="${theme.accentBg}" text-anchor="middle" opacity="0.55">“</text>
+               ${renderMultilineSvgText(hookLines, 540, 290, 56, 40, theme.titleColor, 700, 'middle', true)}
+               ${renderMultilineSvgText(subLines, 540, 505, 34, 22, theme.subColor, 600, 'middle')}
+               <rect x="390" y="592" width="300" height="38" rx="19" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+               <text x="540" y="617" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.6">DOĞRULANMIŞ SOFRA DENEYİMİ</text>`
+            : `<rect x="72" y="168" width="54" height="4" rx="2" fill="${theme.accentBg}"/>
+               <text x="142" y="176" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="${theme.footerText}" letter-spacing="2.4">${escapeXml(hookKicker.slice(0, 42))}</text>
+               ${renderMultilineSvgText(hookLines, 72, 240, 58, 44, theme.titleColor, 700, 'start', true)}
+               ${renderMultilineSvgText(subLines, 72, subY, 32, 21, theme.subColor, 500, 'start')}`
+        }
 
-        <!-- Product Image Pedestal -->
-        <rect x="${imgBox.x - 6}" y="${imgBox.y - 6}" width="${imgBox.w + 12}" height="${imgBox.h + 12}" rx="${imgBox.r + 6}" fill="none" stroke="${theme.imgBorder}" stroke-width="3.5"/>
+        <!-- Framed Editorial Pedestal -->
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
 
-        <!-- Editorial Trust Pill + Clean Curiosity CTA inside Safe Zone (ZERO PRICE!) -->
-        <rect x="190" y="1540" width="700" height="62" rx="31" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="540" y="1579" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.8">%100 KATKISIZ · ERZURUM İSPİR · AYNI GÜN KARGO</text>
+        <!-- Refined Gallery Footer -->
+        <line x1="72" y1="1156" x2="1008" y2="1156" stroke="${theme.hairline}" stroke-width="1"/>
+        <text x="72" y="1212" font-family="Georgia, DejaVu Serif, serif" font-size="25" font-weight="700" fill="${theme.titleColor}">${escapeXml(pack.productName.slice(0, 34))}</text>
+        <text x="72" y="1248" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="600" fill="${theme.subColor}">Erzurum İspir · 2014&apos;ten Beri Doğal Üretim</text>
 
-        <rect x="96" y="1632" width="888" height="108" rx="28" fill="${theme.ctaBg}"/>
-        <text x="540" y="1697" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="28" font-weight="900" fill="${theme.ctaText}" text-anchor="middle" letter-spacing="1">${escapeXml(ctaRaw.slice(0, 44))}</text>
+        <rect x="646" y="1182" width="362" height="78" rx="39" fill="${theme.ctaBg}"/>
+        <text x="827" y="1227" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${escapeXml(ctaRaw.slice(0, 28))}</text>
+      </svg>`;
+  } else if (format === 'wa-card') {
+    // 1080 x 1080 (1:1)
+    imgBox = { x: 64, y: 186, w: 452, h: 650, r: 28 };
+    const titleLines = wrapLines(overrides.headline || pack.productName, 19, 3);
+    const captionLines = wrapLines(stripPricesFromText(overrides.subtitle || pack.whatsapp.statusCaption), 26, 4);
+    const ctaRaw = stripPricesFromText(overrides.cta || 'Detaylar & Sipariş: www.pekefe.com');
 
-        <!-- Footer -->
-        <text x="64" y="1844" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="${theme.footerText}">ERZURUM İSPİR · 2014’TEN BERİ</text>
-        <text x="1016" y="1844" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="${theme.footerText}" text-anchor="end">www.pekefe.com</text>
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 64 - logoInfo.width, top: 54 });
+    }
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="50%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+
+        <text x="64" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${eyebrow.slice(0, 40)}</text>
+        <line x1="64" y1="128" x2="1016" y2="128" stroke="${theme.hairline}" stroke-width="1"/>
+
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+
+        <rect x="556" y="206" width="5" height="440" rx="2.5" fill="${theme.accentBg}"/>
+        <text x="582" y="232" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${escapeXml(hookKicker)}</text>
+        ${renderMultilineSvgText(titleLines, 582, 294, 50, 38, theme.titleColor, 700, 'start', true)}
+        ${renderMultilineSvgText(captionLines, 582, 486, 38, 23, theme.subColor, 500, 'start')}
+
+        <text x="556" y="744" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.footerText}">DOĞRUDAN İSPİR’DEN SOFRANIZA</text>
+        <text x="556" y="782" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="600" fill="${theme.subColor}">%100 Katkısız · Geleneksel Hazırlık</text>
+
+        <rect x="64" y="896" width="952" height="104" rx="52" fill="${theme.ctaBg}"/>
+        <text x="540" y="958" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${escapeXml(ctaRaw.slice(0, 48))}</text>
+      </svg>`;
+  } else if (format === 'fb-post' || format === 'gbp-post') {
+    const isGbp = format === 'gbp-post';
+    imgBox = isGbp
+      ? { x: 54, y: 108, w: 468, h: 684, r: 24 }
+      : { x: 46, y: 48, w: 446, h: 534, r: 24 };
+    const badge = isGbp ? 'ERZURUM İSPİR · GOOGLE İŞLETME' : hookKicker;
+    const headlineRaw = stripPricesFromText(overrides.headline || (isGbp ? pack.productName : pack.facebook.hook));
+    const bodyRaw = stripPricesFromText(
+      overrides.subtitle ||
+        (isGbp ? pack.googleBusiness.summary : pack.facebook.questionForEngagement || pack.facebook.postText)
+    );
+    const ctaRaw = stripPricesFromText(overrides.cta || 'Ürünü & Hikâyeyi Keşfet → pekefe.com');
+
+    const headLines = wrapLines(headlineRaw, 25, 3);
+    const bodyLines = wrapLines(bodyRaw, 40, isGbp ? 5 : 3);
+    const rx = isGbp ? 566 : 534;
+    const rw = width - rx - 50;
+
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 54 - logoInfo.width, top: isGbp ? 98 : 42 });
+    }
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect x="20" y="20" width="${width - 40}" height="${height - 40}" rx="24" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+
+        <text x="${rx}" y="${isGbp ? 132 : 76}" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${escapeXml(badge.slice(0, 40))}</text>
+        <line x1="${rx}" y1="${isGbp ? 156 : 100}" x2="${rx + rw}" y2="${isGbp ? 156 : 100}" stroke="${theme.hairline}" stroke-width="1"/>
+
+        ${renderMultilineSvgText(headLines, rx, isGbp ? 218 : 158, isGbp ? 54 : 46, isGbp ? 40 : 36, theme.titleColor, 700, 'start', true)}
+        ${renderMultilineSvgText(bodyLines, rx, isGbp ? 430 : 326, 34, 21, theme.subColor, 500, 'start')}
+
+        <text x="${rx}" y="${height - 148}" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${theme.footerText}" letter-spacing="1.2">%100 KATKISIZ · ERZURUM İSPİR · 2014</text>
+
+        <rect x="${rx}" y="${height - 122}" width="${rw}" height="74" rx="37" fill="${theme.ctaBg}"/>
+        <text x="${rx + rw / 2}" y="${height - 77}" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${escapeXml(ctaRaw.slice(0, 42))}</text>
+      </svg>`;
+  } else {
+    // 1080 x 1920 (9:16) — Instagram Story (Safe-Zone Protected: Top 250px & Bottom 320px clean!)
+    //                       & Reels Cover (Centered 4:5 Profile Grid Safe y=285..1635!)
+    //                       & YouTube Shorts Cover
+    const isStory = format.startsWith('ig-story-');
+    const isReels = format === 'ig-reels';
+    const isShorts = format === 'yt-shorts';
+    const slideIdx = format === 'ig-story-1' ? 0 : format === 'ig-story-2' ? 1 : 2;
+    const slide = pack.instagram.story.slides?.[slideIdx];
+
+    const badge = isReels
+      ? 'REELS · İSPİR YÖRESEL'
+      : isShorts
+        ? 'SHORTS · @PEKEFEISPIR'
+        : `HİKÂYE 0${slideIdx + 1} / 03 · İSPİR`;
+
+    const headlineRaw = stripPricesFromText(
+      overrides.headline ||
+        (isReels
+          ? pack.instagram.reels.hook0_3s
+          : isShorts
+            ? pack.youtube.shortsTitle.replace(/#shorts/gi, '').split(/\s+/).slice(0, 4).join(' ')
+            : slide?.headline || pack.instagram.post.hook)
+    );
+
+    const subRaw = stripPricesFromText(
+      overrides.subtitle ||
+        (isReels
+          ? pack.instagram.reels.cta15_25s
+          : isShorts
+            ? pack.productName
+            : slide?.body || pack.productName)
+    );
+
+    const ctaRaw = stripPricesFromText(
+      overrides.cta ||
+        (format === 'ig-story-1'
+          ? 'Farkı Görmek İçin İlerle →'
+          : format === 'ig-story-2'
+            ? '%100 Doğal İspir Üretimi'
+            : isReels
+              ? 'İzle, Kaydet · pekefe.com'
+              : isShorts
+                ? 'www.pekefe.com'
+                : 'Ürünü Keşfet → pekefe.com')
+    );
+
+    // Tamamen Güvenli Alanda (y=260..1580) konumlandırılmış editoryal yerleşim!
+    imgBox = { x: 130, y: 740, w: 820, h: 650, r: 30 };
+    const headLines = wrapLines(headlineRaw, 22, 3);
+    const subLines = wrapLines(subRaw, 38, 2);
+    const storySubY = 442 + Math.max(1, headLines.length) * 64 + 14;
+
+    const stepDots = isStory
+      ? [0, 1, 2]
+          .map(
+            (i) =>
+              `<rect x="${76 + i * 32}" y="276" width="${i === slideIdx ? 26 : 12}" height="6" rx="3" fill="${
+                i === slideIdx ? theme.accentBg : theme.hairline
+              }"/>`
+          )
+          .join('')
+      : '';
+
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 76 - logoInfo.width, top: 256 });
+    }
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+          <radialGradient id="aura" cx="50%" cy="55%" r="45%">
+            <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect width="${width}" height="${height}" fill="url(#aura)"/>
+
+        <!-- Safe-zone Centered Editorial Border (4:5 Grid Alignment Guide for Reels/Story) -->
+        <rect x="44" y="236" width="${width - 88}" height="1376" rx="34" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+        ${stepDots}
+
+        <!-- Top Badge inside Safe Zone (y >= 260) -->
+        <text x="${isStory ? 186 : 76}" y="294" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.footerText}" letter-spacing="2.2">${escapeXml(badge)}</text>
+        <line x1="76" y1="330" x2="1004" y2="330" stroke="${theme.hairline}" stroke-width="1"/>
+
+        <!-- Hook Serif Headline (No Clunky Heavy Box) -->
+        <rect x="76" y="370" width="56" height="4" rx="2" fill="${theme.accentBg}"/>
+        <text x="148" y="378" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${escapeXml(hookKicker)}</text>
+        ${renderMultilineSvgText(headLines, 76, 442, 64, 48, theme.titleColor, 700, 'start', true)}
+        ${renderMultilineSvgText(subLines, 76, storySubY, 36, 24, theme.subColor, 500, 'start')}
+
+        <!-- Framed Product Visual (y=740..1390) -->
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+
+        ${
+          isReels
+            ? `<circle cx="968" cy="378" r="24" fill="${theme.pillBg}" stroke="${theme.accentBg}" stroke-width="1.5"/>
+               <polygon points="962,368 962,388 979,378" fill="${theme.accentBg}"/>`
+            : ''
+        }
+
+        <!-- CTA Pill strictly inside bottom Safe Zone (y <= 1560, leaves 320px+ clear!) -->
+        <rect x="130" y="1446" width="820" height="92" rx="46" fill="${theme.ctaBg}"/>
+        <text x="540" y="1501" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${escapeXml(ctaRaw.slice(0, 42))}</text>
       </svg>`;
   }
 
-  const composites: SharpOverlayItem[] = [];
   if (rawImgBuf) {
     try {
-      const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
-      composites.push({ input: roundedImg, left: imgBox.x, top: imgBox.y });
+      const framedImg = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        theme.pedestalBg
+      );
+      composites.unshift({ input: framedImg, left: imgBox.x, top: imgBox.y });
     } catch (imgErr) {
       console.warn('[SOCIAL VISUAL] Image composite skipped:', imgErr);
     }
@@ -613,18 +758,30 @@ async function renderChecklistCardPng(
   const theme = THEMES[variantIndex % THEMES.length];
   const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
   const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(52) : null;
   const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+  const clampedDot = Math.max(1, Math.min(7, activeDot));
 
-  const headline = stripPricesFromText(
-    overrides.headline ||
-      pack.contentIntelligence?.hook ||
-      pack.instagram?.post?.hook ||
-      pack.productName
+  // Slayt numarasına (dot) göre tutarlı Carousel hikâye akışı
+  const defaultHeadlineByDot =
+    clampedDot === 2
+      ? `İspir’in Geleneksel Üretim Kültürü`
+      : clampedDot === 3
+        ? `Sofra, Saklama ve Doğrulanan Kanıtlar`
+        : clampedDot >= 4
+          ? `Gerçek İspir Farkını Keşfedin`
+          : pack.contentIntelligence?.hook || pack.instagram?.post?.hook || pack.productName;
+
+  const headline = stripPricesFromText(overrides.headline || defaultHeadlineByDot);
+  const defaultEyebrowByDot =
+    clampedDot >= 2 && clampedDot <= 4
+      ? `0${clampedDot} · ${pack.productName.slice(0, 28)}`
+      : template.defaultEyebrow;
+  const eyebrow = escapeXml(overrides.eyebrow || defaultEyebrowByDot).toUpperCase();
+  const cta = escapeXml(
+    overrides.cta || `Yoruma "${commentFunnel.keyword}" yaz, rehberi gönderelim`
   );
-  const eyebrow = escapeXml(overrides.eyebrow || template.defaultEyebrow).toUpperCase();
-  const cta = escapeXml(overrides.cta || `Yoruma "${commentFunnel.keyword}" yaz, rehberi gönderelim`);
 
-  // 3 kısa check-list maddesi: "|" veya ";" ile verilmişse onu al, yoksa pack'in doğrulanmış maddelerinden kur
   const rawSubtitle = stripPricesFromText(overrides.subtitle || '');
   let checklistItems: string[] = [];
   if (rawSubtitle.includes('|') || rawSubtitle.includes(';')) {
@@ -640,42 +797,54 @@ async function renderChecklistCardPng(
       '%100 katkısız · ilave şeker ve koruyucu yok',
     ];
   } else {
+    const storyClean = stripPricesFromText(pack.contentIntelligence?.story || '').split('.')[0]?.trim();
     const proofClean = stripPricesFromText(pack.contentIntelligence?.proof || '').split('.')[0]?.trim();
     const valueClean = stripPricesFromText(pack.contentIntelligence?.value || '').split('.')[0]?.trim();
-    checklistItems = [
-      proofClean || `${pack.productName} · İspir köken garantisi`,
-      valueClean || 'İlave şeker ve yapay katkı içermeyen gerçek üretim',
-      'Korumalı özel ambalajla İspir’den doğrudan gönderim',
-    ];
+    checklistItems =
+      clampedDot === 2
+        ? [
+            storyClean || `${pack.productName} · İspir yüksek yayla mirası`,
+            '2014’ten beri değişmeyen geleneksel hazırlık',
+            'Doğal aroma ve doku korunarak özenli paketleme',
+          ]
+        : [
+            proofClean || `${pack.productName} · İspir köken garantisi`,
+            valueClean || 'İlave şeker ve yapay katkı içermeyen gerçek üretim',
+            'Serin ve güneş görmeyen ortamda muhafaza önerisi',
+          ];
   }
 
-  const clampedDot = Math.max(1, Math.min(7, activeDot));
-  const dotsSvg = [1, 2, 3, 4, 5, 6, 7]
+  const dotsSvg = [1, 2, 3, 4]
     .map((dotNo) => {
-      const cx = 812 + (dotNo - 1) * 32;
-      const active = dotNo === clampedDot;
-      return `<circle cx="${cx}" cy="92" r="${active ? 10 : 6}" fill="${
+      const cx = 860 + (dotNo - 1) * 34;
+      const active = dotNo === Math.min(4, clampedDot);
+      return `<circle cx="${cx}" cy="88" r="${active ? 8 : 5}" fill="${
         active ? theme.accentBg : theme.hairline
       }"/>`;
     })
     .join('');
 
-  const headLines = wrapLines(headline, 26, 2);
-  const imgBox = { x: 616, y: 544, w: 392, h: 492, r: 28 };
+  const headLines = wrapLines(headline, 24, 2);
+  const imgBox = { x: 616, y: 500, w: 392, h: 520, r: 24 };
 
   const rowsSvg = checklistItems
     .slice(0, 3)
     .map((item, idx) => {
-      const rowY = 560 + idx * 164;
-      const lines = wrapLines(item, 24, 3);
+      const rowY = 516 + idx * 170;
+      const lines = wrapLines(item, 25, 3);
       return `
-        <rect x="72" y="${rowY}" width="510" height="142" rx="22" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <circle cx="114" cy="${rowY + 46}" r="18" fill="${theme.accentBg}"/>
-        <path d="M105 ${rowY + 46} L111 ${rowY + 52} L124 ${rowY + 39}" stroke="${theme.accentText}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        ${renderMultilineSvgText(lines, 148, rowY + 46, 30, 22, theme.titleColor, 700, 'start')}
+        <rect x="72" y="${rowY}" width="510" height="146" rx="20" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.2"/>
+        <circle cx="114" cy="${rowY + 46}" r="16" fill="${theme.accentBg}"/>
+        <path d="M106 ${rowY + 46} L111 ${rowY + 51} L123 ${rowY + 40}" stroke="${theme.accentText}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        ${renderMultilineSvgText(lines, 146, rowY + 46, 30, 21, theme.titleColor, 600, 'start')}
       `;
     })
     .join('');
+
+  const composites: SharpOverlayItem[] = [];
+  if (logoInfo) {
+    composites.push({ input: logoInfo.buffer, left: 72, top: 1206 });
+  }
 
   const svgOverlay = `
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
@@ -687,40 +856,38 @@ async function renderChecklistCardPng(
         </linearGradient>
       </defs>
       <rect width="${width}" height="${height}" fill="url(#bg)"/>
-      <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="36" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
+      <rect x="30" y="30" width="${width - 60}" height="${height - 60}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
 
-      <!-- Eyebrow pill + 7-Dot Reel Progress Indicator -->
-      <rect x="72" y="66" width="520" height="52" rx="26" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-      <text x="332" y="99" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.8">${eyebrow}</text>
+      <text x="72" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${eyebrow}</text>
       ${dotsSvg}
+      <line x1="72" y1="128" x2="1008" y2="128" stroke="${theme.hairline}" stroke-width="1"/>
 
-      <!-- Bold Question / Hook Card -->
-      <rect x="72" y="156" width="936" height="338" rx="30" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-      <rect x="104" y="190" width="8" height="270" rx="4" fill="${theme.accentBg}"/>
-      <text x="134" y="220" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="900" fill="${theme.footerText}" letter-spacing="2">${escapeXml(pack.productName.toUpperCase().slice(0, 42))}</text>
-      ${renderMultilineSvgText(headLines, 134, 294, 58, 44, theme.titleColor, 900, 'start')}
-      <text x="134" y="440" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" fill="${theme.subColor}">Kaydet &amp; 3 Temel Gerçeği İncele</text>
+      <rect x="72" y="168" width="52" height="4" rx="2" fill="${theme.accentBg}"/>
+      <text x="140" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${escapeXml(pack.productName.toUpperCase().slice(0, 38))}</text>
+      ${renderMultilineSvgText(headLines, 72, 246, 58, 44, theme.titleColor, 700, 'start', true)}
+      <text x="72" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="500" fill="${theme.subColor}">Kaydet &amp; 3 Temel Gerçeği İncele</text>
 
-      <!-- 3 Checklist Cards (Left) -->
       ${rowsSvg}
 
-      <!-- Product Photo Frame (Right) -->
-      <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
+      <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
 
-      <!-- Comment-Keyword Lead Magnet CTA Pill -->
-      <rect x="72" y="1090" width="936" height="96" rx="24" fill="${theme.ctaBg}"/>
-      <text x="540" y="1147" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="${theme.ctaText}" text-anchor="middle">${cta}</text>
+      <rect x="72" y="1076" width="936" height="88" rx="44" fill="${theme.ctaBg}"/>
+      <text x="540" y="1129" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${cta}</text>
 
-      <!-- Footer -->
-      ${showLogo ? `<text x="72" y="1266" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" fill="${theme.footerText}" letter-spacing="4">PEKEFE · İSPİR 2014</text>` : ''}
-      <text x="1008" y="1266" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="${theme.footerText}" text-anchor="end">www.pekefe.com</text>
+      ${!logoInfo && showLogo ? `<text x="72" y="1248" font-family="Georgia, serif" font-size="22" font-weight="700" fill="${theme.footerText}" letter-spacing="4">PEKEFE · İSPİR 2014</text>` : ''}
+      <text x="1008" y="1248" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="${theme.footerText}" text-anchor="end">www.pekefe.com</text>
     </svg>`;
 
-  const composites: SharpOverlayItem[] = [];
   if (rawImgBuf) {
     try {
-      const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
-      composites.push({ input: roundedImg, left: imgBox.x, top: imgBox.y });
+      const framedImg = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        theme.pedestalBg
+      );
+      composites.unshift({ input: framedImg, left: imgBox.x, top: imgBox.y });
     } catch {}
   }
 
@@ -740,13 +907,13 @@ async function renderTemplateSpecialPng(
   const theme = THEMES[variantIndex % THEMES.length];
   const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
   const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(52) : null;
 
-  const baseHeadline = stripPricesFromText(
-    overrides.headline ||
-      pack.contentIntelligence?.hook ||
-      pack.instagram?.post?.hook ||
-      pack.productName
-  );
+  const rawTitleFallback =
+    template.layoutKind === 'youtube-thumb'
+      ? pack.youtube?.thumbnailText || pack.productName
+      : pack.contentIntelligence?.hook || pack.instagram?.post?.hook || pack.productName;
+  const baseHeadline = stripPricesFromText(overrides.headline || rawTitleFallback);
   const headline = template.maxHeadlineWords
     ? baseHeadline.split(/\s+/).filter(Boolean).slice(0, template.maxHeadlineWords).join(' ')
     : baseHeadline;
@@ -757,18 +924,22 @@ async function renderTemplateSpecialPng(
   const cta = escapeXml(overrides.cta || template.defaultCta);
 
   let svgOverlay = '';
-  let imgBox = { x: 0, y: 0, w: 0, h: 0, r: 28 };
+  let imgBox = { x: 0, y: 0, w: 0, h: 0, r: 24 };
+  const composites: SharpOverlayItem[] = [];
 
   if (template.layoutKind === 'youtube-thumb') {
     const scale = width / 1280;
     imgBox = {
       x: Math.round(700 * scale),
-      y: Math.round(64 * scale),
-      w: Math.round(516 * scale),
-      h: Math.round(592 * scale),
-      r: Math.round(28 * scale),
+      y: Math.round(58 * scale),
+      w: Math.round(522 * scale),
+      h: Math.round(604 * scale),
+      r: Math.round(24 * scale),
     };
-    const headLines = wrapLines(headline, 16, 2);
+    const headLines = wrapLines(headline, 15, 2);
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: Math.round(68 * scale), top: Math.round(590 * scale) });
+    }
     svgOverlay = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -779,20 +950,22 @@ async function renderTemplateSpecialPng(
           </linearGradient>
         </defs>
         <rect width="${width}" height="${height}" fill="url(#bg)"/>
-        <rect x="${Math.round(24 * scale)}" y="${Math.round(24 * scale)}" width="${width - Math.round(48 * scale)}" height="${height - Math.round(48 * scale)}" rx="${Math.round(26 * scale)}" fill="none" stroke="${theme.hairline}" stroke-width="${Math.max(1.5, 2 * scale)}"/>
-        <rect x="${Math.round(68 * scale)}" y="${Math.round(72 * scale)}" width="${Math.round(340 * scale)}" height="${Math.round(44 * scale)}" rx="${Math.round(22 * scale)}" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="${Math.round(238 * scale)}" y="${Math.round(100 * scale)}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="${Math.round(17 * scale)}" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="2">${eyebrow}</text>
-        <rect x="${Math.round(68 * scale)}" y="${Math.round(186 * scale)}" width="${Math.round(10 * scale)}" height="${Math.round(220 * scale)}" rx="5" fill="${theme.accentBg}"/>
-        ${renderMultilineSvgText(headLines, Math.round(102 * scale), Math.round(262 * scale), Math.round(92 * scale), Math.round(72 * scale), theme.titleColor, 900, 'start')}
-        <text x="${Math.round(68 * scale)}" y="${Math.round(528 * scale)}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="${Math.round(24 * scale)}" font-weight="700" fill="${theme.subColor}">${escapeXml(pack.productName.slice(0, 38))}</text>
-        ${showLogo ? `<text x="${Math.round(68 * scale)}" y="${Math.round(628 * scale)}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="${Math.round(24 * scale)}" font-weight="900" fill="${theme.footerText}" letter-spacing="5">PEKEFE · ${cta}</text>` : ''}
-        <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
+        <rect x="${Math.round(24 * scale)}" y="${Math.round(24 * scale)}" width="${width - Math.round(48 * scale)}" height="${height - Math.round(48 * scale)}" rx="${Math.round(22 * scale)}" fill="none" stroke="${theme.hairline}" stroke-width="${Math.max(1.5, 2 * scale)}"/>
+        <text x="${Math.round(68 * scale)}" y="${Math.round(98 * scale)}" font-family="DejaVu Sans, Arial, sans-serif" font-size="${Math.round(17 * scale)}" font-weight="800" fill="${theme.footerText}" letter-spacing="2.4">${eyebrow}</text>
+        <rect x="${Math.round(68 * scale)}" y="${Math.round(186 * scale)}" width="${Math.round(8 * scale)}" height="${Math.round(220 * scale)}" rx="4" fill="${theme.accentBg}"/>
+        ${renderMultilineSvgText(headLines, Math.round(102 * scale), Math.round(256 * scale), Math.round(94 * scale), Math.round(74 * scale), theme.titleColor, 700, 'start', true)}
+        <text x="${Math.round(68 * scale)}" y="${Math.round(528 * scale)}" font-family="DejaVu Sans, Arial, sans-serif" font-size="${Math.round(24 * scale)}" font-weight="600" fill="${theme.subColor}">${escapeXml(pack.productName.slice(0, 38))}</text>
+        <text x="${Math.round((logoInfo ? 148 : 68) * scale)}" y="${Math.round(632 * scale)}" font-family="DejaVu Sans, Arial, sans-serif" font-size="${Math.round(22 * scale)}" font-weight="800" fill="${theme.footerText}" letter-spacing="3">${cta}</text>
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
       </svg>`;
   } else {
     // Pinterest Pin (1000x1500, 2:3)
-    imgBox = { x: 80, y: 500, w: 840, h: 720, r: 30 };
-    const headLines = wrapLines(headline, 24, 3);
+    imgBox = { x: 80, y: 500, w: 840, h: 720, r: 26 };
+    const headLines = wrapLines(headline, 23, 3);
     const subLines = wrapLines(subtitle, 42, 2);
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 72 - logoInfo.width, top: 54 });
+    }
     svgOverlay = `
       <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -803,26 +976,29 @@ async function renderTemplateSpecialPng(
           </linearGradient>
         </defs>
         <rect width="${width}" height="${height}" fill="url(#bg)"/>
-        <rect x="26" y="26" width="${width - 52}" height="${height - 52}" rx="34" fill="none" stroke="${theme.hairline}" stroke-width="2"/>
-        <rect x="64" y="64" width="440" height="46" rx="23" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <text x="284" y="93" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.8">${eyebrow}</text>
-        ${showLogo ? `<text x="936" y="96" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="26" font-weight="900" fill="${theme.footerText}" text-anchor="end" letter-spacing="5">PEKEFE</text>` : ''}
-        <rect x="64" y="142" width="872" height="320" rx="28" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
-        <rect x="92" y="172" width="7" height="260" rx="3.5" fill="${theme.accentBg}"/>
-        ${renderMultilineSvgText(headLines, 120, 232, 54, 40, theme.titleColor, 900, 'start')}
-        ${renderMultilineSvgText(subLines, 120, 396, 32, 22, theme.subColor, 500, 'start')}
-        <rect x="${imgBox.x - 5}" y="${imgBox.y - 5}" width="${imgBox.w + 10}" height="${imgBox.h + 10}" rx="${imgBox.r + 5}" fill="none" stroke="${theme.imgBorder}" stroke-width="3"/>
-        <rect x="80" y="1272" width="840" height="84" rx="22" fill="${theme.ctaBg}"/>
-        <text x="500" y="1323" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="${theme.ctaText}" text-anchor="middle">${cta}</text>
-        <text x="500" y="1426" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="${theme.footerText}" text-anchor="middle" letter-spacing="1.5">PEKEFE İSPİR · 2014’TEN BERİ · WWW.PEKEFE.COM</text>
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+        <text x="72" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.footerText}" letter-spacing="2">${eyebrow}</text>
+        <line x1="72" y1="124" x2="928" y2="124" stroke="${theme.hairline}" stroke-width="1"/>
+        <rect x="72" y="168" width="52" height="4" rx="2" fill="${theme.accentBg}"/>
+        ${renderMultilineSvgText(headLines, 72, 236, 56, 42, theme.titleColor, 700, 'start', true)}
+        ${renderMultilineSvgText(subLines, 72, 412, 32, 22, theme.subColor, 500, 'start')}
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+        <rect x="80" y="1272" width="840" height="84" rx="42" fill="${theme.ctaBg}"/>
+        <text x="500" y="1323" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${cta}</text>
+        <text x="500" y="1426" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="${theme.footerText}" text-anchor="middle" letter-spacing="2">PEKEFE İSPİR · 2014’TEN BERİ · WWW.PEKEFE.COM</text>
       </svg>`;
   }
 
-  const composites: SharpOverlayItem[] = [];
   if (rawImgBuf) {
     try {
-      const roundedImg = await makeRoundedImage(rawImgBuf, imgBox.w, imgBox.h, imgBox.r);
-      composites.push({ input: roundedImg, left: imgBox.x, top: imgBox.y });
+      const framedImg = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        theme.pedestalBg
+      );
+      composites.unshift({ input: framedImg, left: imgBox.x, top: imgBox.y });
     } catch {}
   }
 
@@ -854,13 +1030,84 @@ export async function GET(request: NextRequest) {
     };
 
     const config = await getSocialMediaConfig();
-    const pack = config.packs.find((p) => p.id === packId) || config.packs[0];
+    const fallbackPreviewPack: GeneratedSocialPack = {
+      id: 'preview-pekefe',
+      productId: 'preview-pekefe',
+      productName: 'İspir Dut Gün Pekmezi',
+      productSlug: 'ispir-dut-gun-pekmezi',
+      productUrl: 'https://www.pekefe.com',
+      productImage: '/pekefe-dut-pekmezi-kavanoz-tr.jpg',
+      productPrice: 0,
+      productCategory: 'Dut Pekmezi',
+      generatedBy: 'template',
+      createdAt: new Date().toISOString(),
+      contentIntelligence: {
+        pillar: 'product_spotlight',
+        title: 'İspir Dut Gün Pekmezi',
+        hook: 'Gerçek dut pekmezi boğazı yakmaz; ateşi değil, İspir güneşini taşır.',
+        story: 'Keten hasavan bezine toplanan beyaz dutların saf şırası yüksek alevde kaynatılmadan İspir güneşinde sabırla yoğunlaşır.',
+        proof: '%100 saf İspir beyaz dut şırası ve ilave şekersiz geleneksel üretim.',
+        value: 'Kahvaltıda seramik veya tahta kaşıkla sade ya da tahinle sunulur.',
+        mainCopy: '',
+        cta: 'pekefe.com',
+        seoKeywords: ['ispir dut pekmezi'],
+        visualBrief: '',
+        videoBrief: '',
+        alternativeCopy: '',
+        publishingRecommendation: '',
+        brandBrainSources: [],
+      },
+      instagram: {
+        post: {
+          hook: 'Gerçek dut pekmezi boğazı yakmaz; ateşi değil, İspir güneşini taşır.',
+          caption: '',
+          hashtags: ['#pekefe', '#ispir'],
+          cta: 'Yoruma PEKMEZ yaz, sofra rehberini gönderelim.',
+        },
+        story: {
+          slides: [
+            { slideNo: 1, type: 'hook', headline: 'Gerçek dut pekmezi neden yanık kokmaz?', body: 'Yüksek alevde değil İspir güneşinde sabırla yoğunlaşır.', stickerSuggestion: '' },
+            { slideNo: 2, type: 'benefit', headline: '%100 Saf Beyaz Dut Şırası', body: 'Keten hasavan hasadı · İlave şekersiz.', stickerSuggestion: '' },
+            { slideNo: 3, type: 'cta', headline: 'İspir Sofrası Sizi Bekliyor', body: 'Detaylar pekefe.com adresinde.', stickerSuggestion: '' },
+          ],
+        },
+        reels: {
+          hook0_3s: 'İspir güneşinde yoğunlaşan gerçek dut pekmezi',
+          body3_15s: 'Keten hasavan bezine toplanan beyaz dutların saf şırası.',
+          cta15_25s: 'Kaydet & yoruma PEKMEZ yaz',
+          visualDirection: '',
+          caption: '',
+          hashtags: [],
+        },
+      },
+      facebook: {
+        hook: 'Gerçek dut pekmezi boğazı yakmaz; ateşi değil, İspir güneşini taşır.',
+        postText: '',
+        questionForEngagement: 'Kahvaltıda pekmezi nasıl tercih edersiniz?',
+        hashtags: [],
+        linkUrl: 'https://www.pekefe.com',
+      },
+      whatsapp: {
+        broadcastText: '',
+        statusCaption: 'İspir güneşinde sabırla yoğunlaşan gerçek dut gün pekmezi.',
+        waShareUrl: '',
+      },
+      youtube: {
+        shortsTitle: 'Ateşsiz Güneş Pekmezi Sırrı',
+        seoDescription: '',
+        script0_30s: '',
+        tags: [],
+      },
+      googleBusiness: {
+        summary: 'Erzurum İspir dut gün pekmezi.',
+        ctaType: 'LEARN_MORE',
+        ctaUrl: 'https://www.pekefe.com',
+        localKeywords: [],
+      },
+      publishStatus: {},
+    };
+    const pack = config.packs.find((p) => p.id === packId) || config.packs[0] || fallbackPreviewPack;
 
-    if (!pack) {
-      return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
-    }
-
-    // Düzenlenebilir query override'ları varsa geçici bir pack kopyası üzerinden uygula (gerçek kaydı bozmaz)
     const effectivePack: GeneratedSocialPack = {
       ...pack,
       productImage: overrides.imageUrl || pack.productImage,
@@ -908,7 +1155,7 @@ export async function GET(request: NextRequest) {
           ? formatParam
           : 'ig-post';
       fileTag = (templateSpec?.id || mappedFormat) as any;
-      pngBuffer = await renderVisualPng(effectivePack, mappedFormat, variantIndex);
+      pngBuffer = await renderVisualPng(effectivePack, mappedFormat, variantIndex, overrides, templateSpec);
     }
 
     const headers: Record<string, string> = {

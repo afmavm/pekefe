@@ -170,14 +170,12 @@ export default function PrizmaCommandStudio({
 
   const carouselUrls = useMemo(() => {
     if (!activePack) return [];
-    const defaults: string[] = Array.isArray(activePack.carouselVisualUrls) && activePack.carouselVisualUrls.length >= 2
-      ? activePack.carouselVisualUrls
-      : [
-          `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=premium-product-post&v=${themeVariant}`,
-          `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=1&v=1`,
-          `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=2&v=2`,
-          `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=3&v=0`,
-        ];
+    const defaults: string[] = [
+      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=premium-product-post&v=${themeVariant}`,
+      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=traditional-production&v=${(themeVariant + 1) % 5}`,
+      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=3&v=${(themeVariant + 2) % 5}`,
+      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=4&v=${themeVariant}`,
+    ];
     if (activePack.selectedVisualUrl) {
       return [activePack.selectedVisualUrl, ...defaults.slice(1)];
     }
@@ -186,9 +184,12 @@ export default function PrizmaCommandStudio({
 
   const primaryVisualUrl = useMemo(() => {
     if (!activePack) return "";
-    if (activePack.selectedVisualUrl) return activePack.selectedVisualUrl;
+    if (previewChannel === "ig-post" && activePack.selectedVisualUrl) return activePack.selectedVisualUrl;
+    if (previewChannel === "reels") {
+      return `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=ig-reels&v=${themeVariant}`;
+    }
     if (previewChannel === "facebook") {
-      return `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=fb-post&v=${themeVariant}`;
+      return activePack.selectedVisualUrl || `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=fb-post&v=${themeVariant}`;
     }
     if (previewChannel === "whatsapp") {
       return `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=wa-card&v=${themeVariant}`;
@@ -196,7 +197,7 @@ export default function PrizmaCommandStudio({
     if (previewChannel === "youtube") {
       return `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=yt-shorts&v=${themeVariant}`;
     }
-    return `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=ig-post&v=${themeVariant}`;
+    return `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=premium-product-post&v=${themeVariant}`;
   }, [activePack, previewChannel, themeVariant]);
 
   const activeChannelCopy = useMemo(() => {
@@ -1007,7 +1008,7 @@ export default function PrizmaCommandStudio({
                   </span>
                 </div>
 
-                {/* Mockup Media Frame */}
+                {/* Mockup Media Frame (Platform-Accurate Aspect Ratios) */}
                 <div className="relative bg-[#F2EBDD]/40">
                   {previewChannel === "ig-carousel" ? (
                     <div className="relative aspect-4/5 overflow-hidden">
@@ -1042,7 +1043,7 @@ export default function PrizmaCommandStudio({
                       </div>
                     </div>
                   ) : previewChannel === "ig-story" ? (
-                    <div className="relative aspect-9/16 max-h-[340px] mx-auto overflow-hidden">
+                    <div className="relative aspect-9/16 max-h-[380px] mx-auto overflow-hidden">
                       <img
                         src={`/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=ig-story-${(storyIdx % 3) + 1}&v=${themeVariant}`}
                         alt="Story önizleme"
@@ -1064,7 +1065,17 @@ export default function PrizmaCommandStudio({
                       </div>
                     </div>
                   ) : (
-                    <div className="aspect-4/5 max-h-[340px] overflow-hidden bg-[#FFF8F6] flex items-center justify-center">
+                    <div
+                      className={`overflow-hidden bg-[#FFF8F6] flex items-center justify-center mx-auto ${
+                        previewChannel === "reels" || previewChannel === "youtube"
+                          ? "aspect-9/16 max-h-[380px]"
+                          : previewChannel === "facebook"
+                            ? "aspect-video"
+                            : previewChannel === "whatsapp"
+                              ? "aspect-square max-h-[320px]"
+                              : "aspect-4/5 max-h-[380px]"
+                      }`}
+                    >
                       <img src={primaryVisualUrl} alt="Kanal önizleme" className="w-full h-full object-contain" />
                     </div>
                   )}
@@ -1100,6 +1111,27 @@ export default function PrizmaCommandStudio({
                         <Edit3 className="w-3 h-3" />
                         {editingCopy ? "İptal" : "Düzenle"}
                       </button>
+                      <a
+                        href={`${
+                          previewChannel === "ig-carousel"
+                            ? carouselUrls[carouselIdx % carouselUrls.length]
+                            : previewChannel === "ig-story"
+                              ? `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&format=ig-story-${(storyIdx % 3) + 1}&v=${themeVariant}`
+                              : primaryVisualUrl
+                        }${
+                          (previewChannel === "ig-carousel"
+                            ? carouselUrls[carouselIdx % carouselUrls.length]
+                            : primaryVisualUrl
+                          ).includes("?")
+                            ? "&download=1"
+                            : ""
+                        }`}
+                        download
+                        title="Görseli İndir"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FFF1ED] text-[11px] font-semibold text-[#241916]"
+                      >
+                        <Download className="w-3 h-3" />
+                      </a>
                       <Bookmark className="w-4 h-4 ml-1" />
                     </div>
                   </div>
@@ -1153,47 +1185,77 @@ export default function PrizmaCommandStudio({
 
               {/* Tek Tıkla Doğrudan Yayın Butonları */}
               <div className="space-y-2 pt-1">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => onPublishTarget(activePack.id, "instagramPost")}
                     disabled={publishingKey === `${activePack.id}:instagramPost`}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-xs font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-[11px] font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
                   >
                     <Camera className="w-3.5 h-3.5 text-[#973311]" />
-                    IG Tek Post
+                    IG Post
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onPublishTarget(activePack.id, "instagramCarousel")}
                     disabled={publishingKey === `${activePack.id}:instagramCarousel`}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-xs font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-[11px] font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
                   >
                     <Layers className="w-3.5 h-3.5 text-[#973311]" />
-                    IG 4&apos;lü Carousel
+                    IG Carousel
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onPublishTarget(activePack.id, "instagramStory")}
+                    disabled={publishingKey === `${activePack.id}:instagramStory`}
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-[11px] font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#973311]" />
+                    IG Story
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onPublishTarget(activePack.id, "facebookPost")}
                     disabled={publishingKey === `${activePack.id}:facebookPost`}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-xs font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white border border-[#DEC0B8] hover:bg-[#FFF1ED] text-[11px] font-semibold text-[#241916] cursor-pointer disabled:opacity-50"
                   >
                     <Globe className="w-3.5 h-3.5 text-[#005C7A]" />
-                    Facebook Sayfa
+                    Facebook
                   </button>
 
                   <a
                     href={activePack.whatsapp?.waShareUrl || "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#166534]/10 border border-[#166534]/25 hover:bg-[#166534]/20 text-xs font-semibold text-[#166534]"
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#166534]/10 border border-[#166534]/25 hover:bg-[#166534]/20 text-[11px] font-semibold text-[#166534]"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    WhatsApp Paylaş
+                    WhatsApp ile Paylaş
                   </a>
                 </div>
+
+                {activePack.publishStatus && Object.keys(activePack.publishStatus).length > 0 && (
+                  <div className="rounded-xl bg-[#FFF8F6] border border-[#DEC0B8]/50 px-3 py-2 flex flex-wrap gap-1.5 text-[10px]">
+                    {Object.entries(activePack.publishStatus).map(([chKey, st]: [string, any]) => (
+                      <span
+                        key={chKey}
+                        title={st?.message || ""}
+                        className={`px-2 py-0.5 rounded-full font-semibold ${
+                          st?.status === "published"
+                            ? "bg-[#166534]/10 text-[#166534]"
+                            : st?.status === "failed"
+                              ? "bg-[#FFDAD6] text-[#BA1A1A]"
+                              : "bg-[#FFE4B5] text-[#663C00]"
+                        }`}
+                      >
+                        {chKey}: {st?.status === "published" ? "Yayınlandı ✓" : st?.status === "failed" ? "Hata" : "Bekliyor"}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 <button
                   type="button"

@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ArrowLeft, ArrowRight, BookOpen, Compass, Gift, Layers, Pause, Play, ShieldCheck, Sparkles, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Gift, Layers, Pause, Play, ShieldCheck, Sparkles, Sun } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
 import { normalizeWeightLabel } from "@/lib/weight-utils";
 
@@ -92,7 +92,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/pekmez-jar.webp",
-    cutoutAspectClass: "w-[106px] h-[204px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
+    cutoutAspectClass: "w-[92px] h-[176px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
     canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
     floodHex: "#A86622",
     waveHex: "#C58B32",
@@ -147,7 +147,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/karadut-jar.webp",
-    cutoutAspectClass: "w-[126px] h-[192px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
+    cutoutAspectClass: "w-[108px] h-[165px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
     canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
     floodHex: "#6B1D2F",
     waveHex: "#7A1D35",
@@ -201,7 +201,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/kome-cift-cekim.webp",
-    cutoutAspectClass: "w-[256px] h-[118px] sm:w-[350px] sm:h-[162px] xl:w-[385px] xl:h-[178px] 2xl:w-[440px] 2xl:h-[204px]",
+    cutoutAspectClass: "w-[218px] h-[102px] sm:w-[350px] sm:h-[162px] xl:w-[385px] xl:h-[178px] 2xl:w-[440px] 2xl:h-[204px]",
     canvasBg: "linear-gradient(155deg, #EDE3D6 0%, #DAC7B2 100%)",
     floodHex: "#5C3A24",
     waveHex: "#734B30",
@@ -255,7 +255,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/bowl-topdown.webp",
-    cutoutAspectClass: "w-[190px] h-[180px] sm:w-[255px] sm:h-[241px] xl:w-[285px] xl:h-[270px] 2xl:w-[325px] 2xl:h-[307px]",
+    cutoutAspectClass: "w-[158px] h-[150px] sm:w-[255px] sm:h-[241px] xl:w-[285px] xl:h-[270px] 2xl:w-[325px] 2xl:h-[307px]",
     canvasBg: "linear-gradient(155deg, #23211E 0%, #141311 100%)",
     floodHex: "#C58B32",
     waveHex: "#C58B32",
@@ -607,29 +607,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </svg>
       </div>
 
-      {/* Elevated Editorial Coordinate Bar & Quick Navigation Dock */}
-      <div className="relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 pt-2 sm:pt-3 pb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-        <div
-          className="inline-flex items-center gap-2 self-start rounded-full border backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-semibold tracking-[0.1em] sm:tracking-[0.14em] uppercase shadow-[0_6px_20px_rgba(18,14,10,0.06)] max-w-full"
-          style={{
-            backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
-            borderColor: current.isDark ? "rgba(244,239,226,0.22)" : "rgba(33,25,18,0.16)",
-            color: current.inkHex,
-          }}
-        >
-          <Compass
-            className="w-3.5 h-3.5 shrink-0"
-            style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
-            aria-hidden="true"
-          />
-          <span className="truncate">
-            2014 · İSPİR / ERZURUM<span className="hidden sm:inline"> · 2200M YAYLA HASADI</span>
-          </span>
-        </div>
-
+      {/* Quick Navigation Dock (2014 badge removed cleanly for crisp mobile above-the-fold framing) */}
+      <div className="relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 pt-1.5 sm:pt-3 pb-0.5 sm:pb-1 flex items-center justify-center lg:justify-end">
         <nav
           aria-label="Ana bölüm başlıkları"
-          className="no-scrollbar flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 self-stretch sm:self-start lg:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
+          className="no-scrollbar flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 self-stretch sm:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
           style={{
             backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.16)",
@@ -639,7 +621,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             <a
               key={href}
               href={href}
-              className={`group inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[34px] sm:min-h-[36px] text-[10.5px] sm:text-xs font-sans font-semibold tracking-[0.02em] sm:tracking-[0.06em] uppercase transition-all duration-200 ${
+              className={`group inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1 sm:py-1.5 min-h-[32px] sm:min-h-[36px] text-[10.5px] sm:text-xs font-sans font-semibold tracking-[0.02em] sm:tracking-[0.06em] uppercase transition-all duration-200 ${
                 current.isDark ? "hover:bg-white/14" : "hover:bg-white/85 hover:shadow-xs"
               }`}
               style={{ color: current.inkHex }}
@@ -655,12 +637,12 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </nav>
       </div>
 
-      {/* Unified Above-The-Fold 12-Col Viewport Stage (Left Funnel + Proof | Center Showcase | Right Journal + Controls) */}
-      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-10 py-1.5 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2 sm:gap-4 xl:gap-6">
+      {/* Unified Above-The-Fold Stage (Mobile: Visual -> Slide Dock -> Product Card | Desktop XL: 12-col Grid) */}
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 py-1 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2 sm:gap-4 xl:gap-6">
         {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
-        <div className="order-2 xl:order-1 xl:col-span-4 flex flex-col gap-2 sm:gap-3">
+        <div className="order-3 xl:order-1 xl:col-span-4 flex flex-col gap-2 sm:gap-3">
           <div
-            className="rounded-2xl p-3.5 sm:p-5 border border-t-2 backdrop-blur-md space-y-2 sm:space-y-2.5 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
+            className="rounded-2xl p-3 sm:p-5 border border-t-2 backdrop-blur-md space-y-1.5 sm:space-y-2.5 shadow-[0_14px_34px_rgba(20,16,12,0.08)]"
             style={{
               backgroundColor: current.glassBg,
               borderColor: current.glassBorder,
@@ -669,14 +651,14 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           >
             <div className="flex items-center justify-between gap-2">
               <p
-                className="font-sans text-[10.5px] font-bold tracking-[0.16em] uppercase"
+                className="font-sans text-[10px] sm:text-[10.5px] font-bold tracking-[0.14em] sm:tracking-[0.16em] uppercase truncate"
                 style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
               >
                 {current.eyebrow}
               </p>
               {current.product?.stock > 0 && (
                 <span
-                  className="text-[10px] font-sans font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0"
+                  className="text-[9.5px] sm:text-[10px] font-sans font-semibold tracking-wide px-2 sm:px-2.5 py-0.5 rounded-full shrink-0"
                   style={{
                     backgroundColor: current.isDark ? "rgba(197,139,50,0.20)" : "rgba(122,29,53,0.09)",
                     color: current.isDark ? "#E5BA6D" : current.floodHex,
@@ -689,26 +671,44 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
             <h1
               className="font-display font-bold tracking-[-0.015em] leading-[1.06]"
-              style={{ fontSize: "clamp(1.5rem, 2.3vw, 2.15rem)", color: current.inkHex }}
+              style={{ fontSize: "clamp(1.32rem, 2.3vw, 2.15rem)", color: current.inkHex }}
             >
               {current.titleTop} {current.titleBottom}
             </h1>
 
             <p
-              className="font-display italic text-[13.5px] sm:text-[14.5px] font-medium leading-snug border-l-2 pl-2.5"
+              className="font-display italic text-[12px] sm:text-[14.5px] font-medium leading-snug border-l-2 pl-2 sm:pl-2.5 line-clamp-2 sm:line-clamp-none"
               style={{ color: current.inkHex, borderColor: current.isDark ? "#C58B32" : current.floodHex }}
             >
               “{current.italicTagline}”
             </p>
 
+            {/* Full editorial paragraph on Tablet/Desktop (condensed cleanly above-the-fold on Mobile) */}
             <p
-              className="font-sans text-[12px] sm:text-[13px] leading-[1.48] sm:leading-[1.52] line-clamp-3 sm:line-clamp-none"
+              className="hidden sm:block font-sans text-[13px] leading-[1.52]"
               style={{ color: current.mutedHex }}
             >
               {current.desc}
             </p>
 
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {/* Dynamic Live Product Specs row on Mobile (< sm) — updates per slide cleanly above fold */}
+            <div className="flex sm:hidden flex-wrap gap-1 pt-0.5">
+              {current.specs.slice(0, 3).map((sp, idx) => (
+                <span
+                  key={`${current.key}-mspec-${idx}`}
+                  className="px-2 py-0.5 rounded-full text-[9.5px] font-sans font-semibold border truncate max-w-full"
+                  style={{
+                    backgroundColor: current.isDark ? "rgba(255,255,255,0.06)" : "rgba(33,25,18,0.035)",
+                    borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.14)",
+                    color: current.inkHex,
+                  }}
+                >
+                  {sp.value}
+                </span>
+              ))}
+            </div>
+
+            <div className="hidden sm:flex flex-wrap gap-1.5 pt-0.5">
               {current.chips.map((chip) => (
                 <span
                   key={chip}
@@ -724,12 +724,12 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex items-center gap-2 pt-0.5 sm:pt-1">
               {current.product ? (
                 <button
                   type="button"
                   onClick={() => onQuickAdd(current.product)}
-                  className="inline-flex items-center gap-2 min-h-[40px] px-4 sm:px-5 py-2 rounded-xl font-sans text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[40px] px-3.5 sm:px-5 py-2 rounded-xl font-sans text-[12px] sm:text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm whitespace-nowrap"
                   style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
                 >
                   <span>Sepete Ekle</span>
@@ -740,7 +740,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               ) : (
                 <Link
                   href={current.href}
-                  className="inline-flex items-center gap-2 min-h-[40px] px-4 sm:px-5 py-2 rounded-xl font-sans text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[40px] px-4 sm:px-5 py-2 rounded-xl font-sans text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm"
                   style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
                 >
                   <span>Koleksiyonu Gör</span>
@@ -750,7 +750,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
 
               <Link
                 href={current.href}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl font-sans text-[12.5px] font-semibold border transition-colors hover:opacity-80 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl font-sans text-[12px] sm:text-[12.5px] font-semibold border transition-colors hover:opacity-80 cursor-pointer whitespace-nowrap"
                 style={{
                   borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.24)",
                   color: current.inkHex,
@@ -760,14 +760,14 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               </Link>
             </div>
 
-            <p className="font-sans text-[11px] font-medium pt-0.5 flex items-center gap-1.5" style={{ color: current.mutedHex }}>
+            <p className="font-sans text-[10.5px] sm:text-[11px] font-medium pt-0.5 flex items-center gap-1.5" style={{ color: current.mutedHex }}>
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
-              <span>15:00&apos;e kadar aynı gün kargo · 5.000 ₺ üzeri ücretsiz</span>
+              <span className="truncate">15:00&apos;e kadar aynı gün kargo · 5.000 ₺ üzeri ücretsiz</span>
             </p>
 
-            {/* Compact Specs & Story Strip on < xl */}
+            {/* Compact Specs & Story Strip on Tablet (sm .. lg) */}
             <div
-              className="xl:hidden mt-2 pt-2.5 border-t flex items-center gap-3"
+              className="hidden sm:flex xl:hidden mt-2 pt-2.5 border-t items-center gap-3"
               style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.10)" }}
             >
               <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border" style={{ borderColor: current.glassBorder }}>
@@ -783,7 +783,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               </div>
             </div>
 
-            <div className="xl:hidden pt-1 flex flex-wrap items-center gap-1.5">
+            <div className="hidden sm:flex xl:hidden pt-1 flex-wrap items-center gap-1.5">
               {sceneStages.map((st, idx) => {
                 const act = idx === harvestStageIdx;
                 return (
@@ -842,9 +842,9 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </div>
 
         {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
-        <div className="order-1 xl:order-2 xl:col-span-5 relative flex items-center justify-center min-h-[265px] sm:min-h-[340px] xl:min-h-[450px]">
+        <div className="order-1 xl:order-2 xl:col-span-5 relative flex items-center justify-center min-h-[180px] sm:min-h-[340px] xl:min-h-[450px]">
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
-          <div className="absolute inset-0 flex items-center justify-center -translate-y-12 sm:-translate-y-14 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
+          <div className="absolute inset-0 flex items-center justify-center -translate-y-6 sm:-translate-y-14 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`wordmark-${current.key}`}
@@ -855,7 +855,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
                 style={{
-                  fontSize: "clamp(2.75rem, 7.2vw, 6.4rem)",
+                  fontSize: "clamp(2.45rem, 7.2vw, 6.4rem)",
                   color: current.inkHex,
                 }}
               >
@@ -1144,8 +1144,111 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           </div>
         </div>
 
-        {/* RIGHT COLUMN (xl:col-span-3): Zanaat Günlüğü + Scene Navigator */}
-        <div className="order-3 xl:col-span-3 flex flex-col gap-3">
+        {/* MOBILE / TABLET ONLY (xl:hidden): Compact Above-The-Fold Slide Info & Switcher Dock */}
+        <div
+          className="order-2 xl:hidden rounded-2xl p-2 sm:p-3 border backdrop-blur-md shadow-[0_8px_22px_rgba(20,16,12,0.06)] space-y-1.5"
+          style={{
+            backgroundColor: current.glassBg,
+            borderColor: current.glassBorder,
+          }}
+        >
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-sans font-bold text-sm tabular-nums leading-none shrink-0" style={{ color: current.inkHex }}>
+                {current.num}
+                <span className="text-[10px] font-mono font-normal opacity-65 ml-0.5">/ 0{sceneCount}</span>
+              </span>
+              <span className="text-[10.5px] sm:text-[11px] font-sans font-semibold truncate" style={{ color: current.mutedHex }}>
+                {current.storyImgCaption}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => cycle(-1)}
+                aria-label="Önceki ürün sahnesi"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                style={{
+                  borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.24)",
+                  color: current.inkHex,
+                }}
+              >
+                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPaused((p) => !p)}
+                aria-label={isPaused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat"}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                style={{
+                  borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.24)",
+                  color: current.inkHex,
+                }}
+              >
+                {isPaused ? <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => cycle(1)}
+                aria-label="Sonraki ürün sahnesi"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center transition-opacity hover:opacity-80 cursor-pointer"
+                style={{
+                  borderColor: current.isDark ? "rgba(244,239,226,0.34)" : "rgba(33,25,18,0.24)",
+                  color: current.inkHex,
+                }}
+              >
+                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1">
+            {enrichedScenes.map((s, idx) => {
+              const isAct = idx === activeIdx;
+              return (
+                <button
+                  key={`mob-nav-${s.key}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveIdx(idx);
+                    setHarvestStageIdx(0);
+                  }}
+                  className="relative overflow-hidden min-h-[28px] sm:min-h-[32px] px-1 sm:px-2 py-1 rounded-xl text-[9.5px] sm:text-[10.5px] font-mono font-semibold tracking-[0.02em] sm:tracking-[0.06em] uppercase transition-all cursor-pointer border text-center truncate"
+                  style={
+                    isAct
+                      ? {
+                          backgroundColor: current.ctaBgHex,
+                          color: current.ctaTextHex,
+                          borderColor: current.ctaBgHex,
+                        }
+                      : {
+                          backgroundColor: current.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.65)",
+                          color: current.inkHex,
+                          borderColor: current.isDark ? "rgba(244,239,226,0.22)" : "rgba(33,25,18,0.16)",
+                        }
+                  }
+                >
+                  <span className="relative z-10">{s.wordmark}</span>
+                  {isAct && !isPaused && (
+                    <motion.span
+                      key={`mob-prog-${current.key}-${activeIdx}`}
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: AUTOPLAY_INTERVAL_MS / 1000, ease: "linear" }}
+                      className="absolute bottom-0 left-0 right-0 h-[2px] origin-left opacity-75"
+                      style={{ backgroundColor: current.isDark ? "#C58B32" : "#FAF5EB" }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (hidden on mobile/tablet < xl; Desktop XL Zanaat Günlüğü + Scene Navigator) */}
+        <div className="hidden xl:flex xl:order-3 xl:col-span-3 flex-col gap-3">
           {/* Zanaat & Hasat Günlüğü Card */}
           <div
             className="hidden xl:block rounded-2xl p-4 border border-t-2 backdrop-blur-md shadow-[0_12px_32px_rgba(20,16,12,0.06)]"

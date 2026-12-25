@@ -397,11 +397,11 @@ export default function Header() {
         }`}
         aria-label="Ana Navigasyon"
       >
-        <div className="max-w-[1400px] mx-auto px-4 lg:px-6 h-16 md:h-[76px] flex items-center justify-between gap-2 xl:gap-4 w-full">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 h-16 md:h-[76px] flex items-center justify-between gap-2 xl:gap-4 w-full">
 
           {/* Brand Logo — Beyaz sticker kutusunu karıştırmadan doğrudan krem zemine oturt */}
           <div className="flex items-center shrink-0 z-10 py-1.5">
-            <Link href="/" className="group flex items-center gap-2 sm:gap-2.5 tracking-tight hover:opacity-92 transition-opacity whitespace-nowrap">
+            <Link href="/" className="group flex items-center gap-1.5 sm:gap-2.5 tracking-tight hover:opacity-92 transition-opacity whitespace-nowrap">
               <Image
                 src={logoSrc}
                 onError={() => setFailedLogoUrl(cmsData?.logoUrl || "/logo.png")}
@@ -415,7 +415,7 @@ export default function Header() {
                 <span className="font-serif font-bold text-lg sm:text-xl md:text-[22px] tracking-[0.04em] text-[#6B1D2F] leading-none">
                   {cmsData?.siteName ? cmsData.siteName.split(" ")[0] : "PEKEFE"}
                 </span>
-                <span className="hidden sm:block text-[10px] xl:text-[10.5px] font-sans font-semibold tracking-[0.04em] text-[#8B5E3C] leading-none mt-1">
+                <span className="block text-[8.5px] sm:text-[10px] xl:text-[10.5px] font-sans font-semibold tracking-[0.015em] sm:tracking-[0.04em] text-[#8B5E3C] leading-none mt-0.5 sm:mt-1">
                   İspir Yöresel Ürünler
                 </span>
               </div>

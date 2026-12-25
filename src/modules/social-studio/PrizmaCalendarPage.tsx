@@ -19,15 +19,12 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PrizmaPageId } from "./types";
+import { PrizmaPageId, PublishTarget } from "./types";
 
 interface PrizmaCalendarPageProps {
   packs: any[];
   onRefreshData: () => Promise<void>;
-  onPublishTarget: (
-    packId: string,
-    target: "instagramPost" | "instagramStory" | "facebookPost" | "whatsapp" | "youtube" | "googleBusiness" | "all"
-  ) => Promise<void> | void;
+  onPublishTarget: (packId: string, target: PublishTarget) => Promise<void> | void;
   publishingKey: string | null;
   onSelectPackForStudio: (packId: string) => void;
   onNavigatePage: (page: PrizmaPageId) => void;

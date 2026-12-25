@@ -125,6 +125,31 @@ export interface AiGeneratedVisualItem {
   createdAt: string;
 }
 
+export interface AbHookVariation {
+  angle: string;
+  hook: string;
+  cta: string;
+}
+
+export interface SocialAutopilotConfig {
+  enabled: boolean;
+  daysOfWeek: number[]; // 0=Pazar..6=Cumartesi
+  primeTimes: string[]; // örn. ['12:15', '19:30']
+  autoApprovePassingPacks: boolean;
+  minAlgorithmScore: number;
+  channels: {
+    instagramPost: boolean;
+    instagramCarousel: boolean;
+    instagramStory: boolean;
+    facebookPost: boolean;
+    whatsapp: boolean;
+    youtube: boolean;
+    googleBusiness: boolean;
+  };
+  lastRunAt?: string;
+  lastRunSummary?: string;
+}
+
 export interface GeneratedSocialPack {
   id: string;
   productId: string;
@@ -152,6 +177,10 @@ export interface GeneratedSocialPack {
   contentIntelligence?: ContentIntelligencePayload;
   aiScenePrompt?: string;
   aiGeneratedVisuals?: AiGeneratedVisualItem[];
+  selectedVisualUrl?: string;
+  carouselVisualUrls?: string[];
+  abHooks?: AbHookVariation[];
+  selectedHookIndex?: number;
   createdAt: string;
   visuals?: SocialPackVisuals;
   instagram: {
@@ -208,6 +237,7 @@ export interface GeneratedSocialPack {
   extendedPlatforms?: ExtendedPlatformsContent;
   publishStatus: {
     instagramPost?: { status: 'published' | 'failed' | 'pending'; externalId?: string; message?: string; at?: string };
+    instagramCarousel?: { status: 'published' | 'failed' | 'pending'; externalId?: string; message?: string; at?: string };
     instagramStory?: { status: 'published' | 'failed' | 'pending'; externalId?: string; message?: string; at?: string };
     facebookPost?: { status: 'published' | 'failed' | 'pending'; externalId?: string; message?: string; at?: string };
     whatsapp?: { status: 'published' | 'failed' | 'pending'; message?: string; at?: string };
@@ -255,7 +285,27 @@ export interface SocialMediaConfig {
     igTags: string;
     ytTags: string;
   };
+  autopilot?: SocialAutopilotConfig;
   packs: GeneratedSocialPack[];
+}
+
+function createDefaultAutopilotConfig(): SocialAutopilotConfig {
+  return {
+    enabled: false,
+    daysOfWeek: [2, 4, 6],
+    primeTimes: ['12:15', '19:30'],
+    autoApprovePassingPacks: false,
+    minAlgorithmScore: 85,
+    channels: {
+      instagramPost: true,
+      instagramCarousel: false,
+      instagramStory: true,
+      facebookPost: true,
+      whatsapp: false,
+      youtube: false,
+      googleBusiness: false,
+    },
+  };
 }
 
 function createDefaultSocialConfig(): SocialMediaConfig {
@@ -298,6 +348,7 @@ function createDefaultSocialConfig(): SocialMediaConfig {
       igTags: '#Pekefe #İspirDutPekmezi #GüneşteYoğunlaşan #KatkısızLezzet',
       ytTags: 'ispir dut pekmezi, gün pekmezi, yaprak dut pestili, cevizli köme, horis',
     },
+    autopilot: createDefaultAutopilotConfig(),
     packs: [],
   };
 }
@@ -384,6 +435,16 @@ export async function getSocialMediaConfig(): Promise<SocialMediaConfig> {
       ...(localData?.brandVoice || {}),
       ...(dbData?.brandVoice || {}),
     },
+    autopilot: {
+      ...createDefaultAutopilotConfig(),
+      ...(localData?.autopilot || {}),
+      ...(dbData?.autopilot || {}),
+      channels: {
+        ...createDefaultAutopilotConfig().channels,
+        ...(localData?.autopilot?.channels || {}),
+        ...(dbData?.autopilot?.channels || {}),
+      },
+    },
     packs: (Array.isArray(dbData?.packs)
       ? dbData!.packs
       : Array.isArray(localData?.packs)
@@ -392,6 +453,7 @@ export async function getSocialMediaConfig(): Promise<SocialMediaConfig> {
     ).map((p) => ({
       ...p,
       visuals: p.visuals || buildSocialVisualUrls(p.id, false),
+      carouselVisualUrls: p.carouselVisualUrls?.length ? p.carouselVisualUrls : buildDefaultCarouselUrls(p.id, false),
     })),
   };
 }
@@ -400,6 +462,7 @@ export async function saveSocialMediaConfig(
   patch: Partial<SocialMediaConfig>
 ): Promise<SocialMediaConfig> {
   const current = await getSocialMediaConfig();
+  const defaultAutopilot = createDefaultAutopilotConfig();
   const next: SocialMediaConfig = {
     ...current,
     ...patch,
@@ -413,6 +476,16 @@ export async function saveSocialMediaConfig(
     brandVoice: patch.brandVoice
       ? { ...(current.brandVoice || createDefaultSocialConfig().brandVoice!), ...patch.brandVoice }
       : current.brandVoice,
+    autopilot: patch.autopilot
+      ? {
+          ...(current.autopilot || defaultAutopilot),
+          ...patch.autopilot,
+          channels: {
+            ...((current.autopilot || defaultAutopilot).channels),
+            ...(patch.autopilot.channels || {}),
+          },
+        }
+      : current.autopilot,
     packs: (patch.packs ?? current.packs).slice(0, 50),
   };
   await persistSocialConfig(next);
@@ -432,6 +505,24 @@ function toAbsoluteUrl(url?: string): string {
   const trimmed = String(url).trim();
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
   return `${SITE_URL}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+}
+
+export function buildDefaultCarouselUrls(packId: string, absolute = false): string[] {
+  const prefix = absolute ? SITE_URL : '';
+  const enc = encodeURIComponent(packId);
+  return [
+    `${prefix}/api/social-media/visual?packId=${enc}&template=premium-product-post&v=0`,
+    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=1&v=1&eyebrow=${encodeURIComponent('02 · İSPİR GELENEĞİ')}`,
+    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=2&v=2&eyebrow=${encodeURIComponent('03 · SOFRA & SAKLAMA')}`,
+    `${prefix}/api/social-media/visual?packId=${enc}&template=checklist-reel-card&dot=3&v=0&eyebrow=${encodeURIComponent('04 · KEŞFET & REHBER')}`,
+  ];
+}
+
+function resolveAbsoluteMediaUrl(url?: string, fallbackAbsolute?: string): string {
+  const clean = String(url || '').trim();
+  if (!clean) return fallbackAbsolute || `${SITE_URL}/pekefe-dut-pekmezi-kavanoz-tr.jpg`;
+  if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+  return `${SITE_URL}${clean.startsWith('/') ? '' : '/'}${clean}`;
 }
 
 function stripPriceMentions(str = ''): string {
@@ -627,7 +718,16 @@ export async function updateSocialPackContent(
   patch: Partial<
     Pick<
       GeneratedSocialPack,
-      'instagram' | 'facebook' | 'whatsapp' | 'youtube' | 'googleBusiness' | 'extendedPlatforms'
+      | 'instagram'
+      | 'facebook'
+      | 'whatsapp'
+      | 'youtube'
+      | 'googleBusiness'
+      | 'extendedPlatforms'
+      | 'selectedVisualUrl'
+      | 'carouselVisualUrls'
+      | 'abHooks'
+      | 'selectedHookIndex'
     >
   >
 ): Promise<GeneratedSocialPack | null> {
@@ -638,6 +738,10 @@ export async function updateSocialPackContent(
   const existing = config.packs[idx];
   const updated: GeneratedSocialPack = {
     ...existing,
+    ...(patch.selectedVisualUrl !== undefined ? { selectedVisualUrl: patch.selectedVisualUrl } : {}),
+    ...(patch.carouselVisualUrls !== undefined ? { carouselVisualUrls: patch.carouselVisualUrls } : {}),
+    ...(patch.abHooks !== undefined ? { abHooks: patch.abHooks } : {}),
+    ...(patch.selectedHookIndex !== undefined ? { selectedHookIndex: patch.selectedHookIndex } : {}),
     instagram: patch.instagram
       ? {
           post: { ...existing.instagram.post, ...(patch.instagram.post || {}) },
@@ -1058,12 +1162,32 @@ Sadece geçerli JSON döndür (markdown kod bloğu kullanma), şema:
   const existingForProduct = config.packs.find((p) => p.productId === String(boundProduct.id));
 
   const packId = `soc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const defaultAbHooks: AbHookVariation[] = [
+    {
+      angle: 'Merak & Zıtlık Kancası',
+      hook: finalCore.instagram.post.hook,
+      cta: finalCore.instagram.post.cta,
+    },
+    {
+      angle: 'Zanaat & İspir Coğrafyası',
+      hook: `Erzurum İspir'in yüksek yaylalarından katkı ve koruyucu eklemeden: ${boundProduct.name}`,
+      cta: commentFunnel.ctaLine,
+    },
+    {
+      angle: 'Sofra & Kaydetme Rehberi',
+      hook: `${boundProduct.name} alırken çoğu kişinin bilmediği 3 doğal üretim işareti`,
+      cta: `Kaydetmeyi unutmayın · pekefe.com`,
+    },
+  ];
   const pack: GeneratedSocialPack = {
     ...finalCore,
     id: packId,
     approvalStatus,
     guardrailAudit,
     algorithmReport,
+    abHooks: defaultAbHooks,
+    selectedHookIndex: 0,
+    carouselVisualUrls: buildDefaultCarouselUrls(packId, false),
     createdAt: new Date().toISOString(),
     visuals: buildSocialVisualUrls(packId, false),
     aiGeneratedVisuals: existingForProduct?.aiGeneratedVisuals || [],
@@ -1126,11 +1250,23 @@ export async function updatePackWorkflow(
  * Bir icerik paketini secili platforma (veya 'all' ile bagli tum platformlara) otomatik yayinlar.
  * MARKA ANAYASASI (Bölüm 13/14): Yayın öncesi yönetici onayı (APPROVED / SCHEDULED) ve Guardrail geçişi zorunludur.
  */
+export type SocialPublishTarget =
+  | 'all'
+  | 'instagram'
+  | 'instagramPost'
+  | 'instagramCarousel'
+  | 'instagramStory'
+  | 'facebook'
+  | 'facebookPost'
+  | 'whatsapp'
+  | 'youtube'
+  | 'googleBusiness';
+
 export async function publishSocialPack(
   packId: string,
-  rawTarget: 'all' | 'instagram' | 'instagramPost' | 'instagramStory' | 'facebook' | 'facebookPost' | 'whatsapp' | 'youtube' | 'googleBusiness' = 'all'
+  rawTarget: SocialPublishTarget = 'all'
 ): Promise<{ pack: GeneratedSocialPack; results: Record<string, any> }> {
-  const target: 'all' | 'instagramPost' | 'instagramStory' | 'facebookPost' | 'whatsapp' | 'youtube' | 'googleBusiness' =
+  const target: Exclude<SocialPublishTarget, 'instagram' | 'facebook'> =
     rawTarget === 'instagram' ? 'instagramPost' : rawTarget === 'facebook' ? 'facebookPost' : rawTarget;
   const config = await getSocialMediaConfig();
   const idx = config.packs.findIndex((p) => p.id === packId);
@@ -1160,10 +1296,12 @@ export async function publishSocialPack(
   }
 
   const absVisuals = buildSocialVisualUrls(pack.id, true);
+  const primaryIgImageUrl = resolveAbsoluteMediaUrl(pack.selectedVisualUrl, absVisuals.instagramPost);
+  const primaryFbImageUrl = resolveAbsoluteMediaUrl(pack.selectedVisualUrl, absVisuals.facebookPost);
   const results: Record<string, any> = {};
   const nowIso = new Date().toISOString();
 
-  // 1. Instagram Post (Meta Graph API v21 — 1080x1350 Marka Görseli)
+  // 1. Instagram Post (Meta Graph API v21 — Seçili AI/Şablon Görseli)
   if ((target === 'all' || target === 'instagramPost') && config.instagram.enabled && config.instagram.publishPost) {
     if (config.instagram.accountId && config.instagram.accessToken) {
       try {
@@ -1174,7 +1312,7 @@ export async function publishSocialPack(
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              image_url: absVisuals.instagramPost,
+              image_url: primaryIgImageUrl,
               caption,
               access_token: config.instagram.accessToken,
             }),
@@ -1214,6 +1352,90 @@ export async function publishSocialPack(
       }
     } else if (target === 'instagramPost') {
       results.instagramPost = { ok: false, error: 'Instagram Business Account ID ve Access Token eksik.' };
+    }
+  }
+
+  // 1B. Instagram Carousel (Meta Graph API v21 — Çoklu Slayt Serisi)
+  if (target === 'instagramCarousel' && config.instagram.enabled) {
+    if (config.instagram.accountId && config.instagram.accessToken) {
+      try {
+        const rawSlides =
+          Array.isArray(pack.carouselVisualUrls) && pack.carouselVisualUrls.length >= 2
+            ? pack.carouselVisualUrls
+            : buildDefaultCarouselUrls(pack.id, true);
+        const slideAbsUrls = rawSlides
+          .slice(0, 6)
+          .map((u, i) => (i === 0 && pack.selectedVisualUrl ? primaryIgImageUrl : resolveAbsoluteMediaUrl(u, absVisuals.instagramPost)));
+
+        const childIds: string[] = [];
+        for (const slideUrl of slideAbsUrls) {
+          const itemRes = await fetch(
+            `${GRAPH_API_BASE}/${encodeURIComponent(config.instagram.accountId)}/media`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                image_url: slideUrl,
+                is_carousel_item: true,
+                access_token: config.instagram.accessToken,
+              }),
+            }
+          );
+          const itemData = await itemRes.json();
+          if (!itemRes.ok || !itemData.id) {
+            throw new Error(itemData?.error?.message || 'Carousel slayt konteyneri oluşturulamadı.');
+          }
+          childIds.push(String(itemData.id));
+        }
+
+        const caption = `${pack.instagram.post.caption}\n\n${pack.instagram.post.hashtags.join(' ')}`;
+        const carouselRes = await fetch(
+          `${GRAPH_API_BASE}/${encodeURIComponent(config.instagram.accountId)}/media`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              media_type: 'CAROUSEL',
+              children: childIds,
+              caption,
+              access_token: config.instagram.accessToken,
+            }),
+          }
+        );
+        const carouselData = await carouselRes.json();
+        if (!carouselRes.ok || !carouselData.id) {
+          throw new Error(carouselData?.error?.message || 'Instagram Carousel konteyneri oluşturulamadı.');
+        }
+
+        const pubRes = await fetch(
+          `${GRAPH_API_BASE}/${encodeURIComponent(config.instagram.accountId)}/media_publish`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              creation_id: carouselData.id,
+              access_token: config.instagram.accessToken,
+            }),
+          }
+        );
+        const pubData = await pubRes.json();
+        if (!pubRes.ok || !pubData.id) {
+          throw new Error(pubData?.error?.message || 'Instagram Carousel yayınlanamadı.');
+        }
+
+        pack.publishStatus.instagramCarousel = {
+          status: 'published',
+          externalId: String(pubData.id),
+          message: `${childIds.length} slaytlı Instagram Carousel olarak yayınlandı.`,
+          at: nowIso,
+        };
+        results.instagramCarousel = { ok: true, id: pubData.id, slides: childIds.length };
+      } catch (err: any) {
+        pack.publishStatus.instagramCarousel = { status: 'failed', message: err?.message, at: nowIso };
+        results.instagramCarousel = { ok: false, error: err?.message };
+      }
+    } else {
+      results.instagramCarousel = { ok: false, error: 'Instagram Business Account ID ve Access Token eksik.' };
     }
   }
 
@@ -1293,7 +1515,7 @@ export async function publishSocialPack(
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              url: absVisuals.facebookPost,
+              url: primaryFbImageUrl,
               caption: message,
               access_token: effectivePageToken,
             }),
@@ -1456,4 +1678,289 @@ export async function handleNewProductSocialAutomation(
     console.warn('[SOCIAL AUTOMATION ERROR]', err?.message);
     return { generated: false };
   }
+}
+
+/**
+ * Tek bir içerik paketi için 3 farklı reklam psikolojisi / A/B kanca açısı üretir.
+ */
+export async function generateAbHooksForPack(packId: string): Promise<GeneratedSocialPack | null> {
+  const config = await getSocialMediaConfig();
+  const idx = config.packs.findIndex((p) => p.id === packId);
+  if (idx === -1) return null;
+
+  const pack = config.packs[idx];
+  const truth = await getProductTruthById(pack.productId).catch(() => null);
+  const funnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+  const apiKey = process.env.GEMINI_API_KEY || '';
+
+  let hooks: AbHookVariation[] = [
+    {
+      angle: 'Merak & Zıtlık Kancası',
+      hook: `Market raflarında göremeyeceğiniz fark: ${pack.productName} neden İspir'den tek mevsim çıkar?`,
+      cta: funnel.ctaLine,
+    },
+    {
+      angle: 'Üretim & Coğrafya Kanıtı',
+      hook: `2014'ten beri katkı ve ilave şeker olmadan: Gerçek ${pack.productName} böyle anlaşılır.`,
+      cta: `Ürünü ve üretim hikâyesini pekefe.com'da inceleyin.`,
+    },
+    {
+      angle: 'Sofra & Kaydetme Tetikleyici',
+      hook: `Kahvaltı sofranızda bir kaşıkla farkı anlayacağınız geleneksel İspir sırrı.`,
+      cta: `Bu gönderiyi kaydedin · ${funnel.ctaLine}`,
+    },
+  ];
+
+  if (apiKey) {
+    const prompt = `Sen PEKEFE'nin dönüşüm ve kanca uzmanısın. Aşağıdaki ürün için 3 farklı psikolojik açıdan Instagram/Reels açılış kancası ve CTA üret.
+Ürün: ${pack.productName} (${pack.productCategory})
+Ürün Gerçeği: ${truth ? truth.verifiedBrandStory : pack.contentIntelligence?.proof || ''}
+Yorum Anahtar Kelimesi CTA Örneği: ${funnel.ctaLine}
+KESİN KURALLAR: Fiyat/TL/₺ yazma; Dut Gün Pekmezi için odun ateşi veya bakır kazan yazma; tıbbi tedavi/şifa vaadi verme.
+Sadece geçerli JSON dizisi döndür: [{"angle":"...","hook":"6-14 kelimelik vurucu cümle","cta":"..."}]`;
+
+    for (const modelName of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.8, responseMimeType: 'application/json' },
+            }),
+            signal: AbortSignal.timeout(12000),
+          }
+        );
+        if (!res.ok) continue;
+        const json = await res.json();
+        const raw = String(json?.candidates?.[0]?.content?.parts?.[0]?.text || '')
+          .replace(/^```json\s*/i, '')
+          .replace(/```$/i, '')
+          .trim();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length >= 2) {
+          hooks = parsed.slice(0, 4).map((h: any, i: number) => ({
+            angle: stripPriceMentions(String(h?.angle || `Açı ${i + 1}`)),
+            hook: stripPriceMentions(String(h?.hook || '')),
+            cta: stripPriceMentions(String(h?.cta || funnel.ctaLine)),
+          }));
+          break;
+        }
+      } catch {}
+    }
+  }
+
+  const nextPacks = [...config.packs];
+  nextPacks[idx] = { ...pack, abHooks: hooks, selectedHookIndex: 0 };
+  await saveSocialMediaConfig({ packs: nextPacks });
+  return nextPacks[idx];
+}
+
+/**
+ * Haftalık akıllı otopilot takvimini prime-time pencerelerine göre doldurur.
+ */
+export async function autoScheduleWeekPacks(params: {
+  productsPool: SocialProductInput[];
+  daysOfWeek?: number[];
+  primeTimes?: string[];
+  count?: number;
+  generateMissing?: boolean;
+}): Promise<{ scheduledCount: number; generatedCount: number; packIds: string[] }> {
+  const config = await getSocialMediaConfig();
+  const ap = config.autopilot || createDefaultAutopilotConfig();
+  const allowedDays = params.daysOfWeek?.length ? params.daysOfWeek : ap.daysOfWeek;
+  const times = params.primeTimes?.length ? params.primeTimes : ap.primeTimes;
+  const targetCount = Math.min(7, Math.max(1, Number(params.count || allowedDays.length || 3)));
+
+  // Önümüzdeki 14 gün içinden hedef gün+saat slotlarını sırayla topla
+  const slotDates: Date[] = [];
+  const baseNow = new Date();
+  for (let dOffset = 0; dOffset < 14 && slotDates.length < targetCount; dOffset++) {
+    const candidateDay = new Date(baseNow);
+    candidateDay.setDate(baseNow.getDate() + dOffset);
+    if (!allowedDays.includes(candidateDay.getDay())) continue;
+    for (const t of times) {
+      const [hh, mm] = String(t).split(':').map(Number);
+      const dt = new Date(candidateDay);
+      dt.setHours(Number.isFinite(hh) ? hh : 19, Number.isFinite(mm) ? mm : 30, 0, 0);
+      if (dt.getTime() > baseNow.getTime() + 10 * 60 * 1000) {
+        slotDates.push(dt);
+        if (slotDates.length >= targetCount) break;
+      }
+    }
+  }
+
+  let currentConfig = await getSocialMediaConfig();
+  let generatedCount = 0;
+  const pillars: ContentPillar[] = ['product_spotlight', 'educational', 'brand_story', 'campaign_sales'];
+
+  // Önce mevcut Guardrail temiz ama henüz SCHEDULED/PUBLISHED olmayan paketleri aday al
+  let readyPool = currentConfig.packs.filter(
+    (p) => p.guardrailAudit?.passed !== false && !['SCHEDULED', 'PUBLISHED'].includes(String(p.approvalStatus || ''))
+  );
+
+  // Eksik varsa canlı ürün havuzundan yeni paket üret (maksimum 3 yeni üretimle timeout koruması)
+  if (params.generateMissing !== false && readyPool.length < slotDates.length && params.productsPool.length > 0) {
+    const usedIds = new Set(currentConfig.packs.map((p) => String(p.productId)));
+    const freshProducts = params.productsPool.filter((pr) => !usedIds.has(String(pr.id)));
+    const candidates = freshProducts.length > 0 ? freshProducts : params.productsPool;
+    const needed = Math.min(3, slotDates.length - readyPool.length);
+
+    for (let i = 0; i < needed && i < candidates.length; i++) {
+      const created = await generateSocialPackForProduct(candidates[i], {
+        tone: i % 2 === 0 ? 'viral' : 'heritage',
+        pillar: pillars[i % pillars.length],
+      });
+      if (created.guardrailAudit?.passed !== false) {
+        generatedCount++;
+      }
+    }
+    currentConfig = await getSocialMediaConfig();
+    readyPool = currentConfig.packs.filter(
+      (p) => p.guardrailAudit?.passed !== false && !['SCHEDULED', 'PUBLISHED'].includes(String(p.approvalStatus || ''))
+    );
+  }
+
+  const nowIso = new Date().toISOString();
+  const scheduledIds: string[] = [];
+  const nextPacks = [...currentConfig.packs];
+
+  for (let i = 0; i < slotDates.length && i < readyPool.length; i++) {
+    const targetPack = readyPool[i];
+    const pIdx = nextPacks.findIndex((p) => p.id === targetPack.id);
+    if (pIdx >= 0) {
+      nextPacks[pIdx] = {
+        ...nextPacks[pIdx],
+        approvalStatus: 'SCHEDULED',
+        scheduledAt: slotDates[i].toISOString(),
+        approvedBy: 'Otopilot Takvim',
+        approvedAt: nowIso,
+      };
+      scheduledIds.push(targetPack.id);
+    }
+  }
+
+  if (scheduledIds.length > 0) {
+    await saveSocialMediaConfig({ packs: nextPacks });
+  }
+
+  return {
+    scheduledCount: scheduledIds.length,
+    generatedCount,
+    packIds: scheduledIds,
+  };
+}
+
+/**
+ * Zamanı gelmiş SCHEDULED paketleri (ve isteğe bağlı otomatik onaylı yüksek skorlu paketleri) yayınlar.
+ */
+export async function runSocialAutopilotCron(): Promise<{
+  success: boolean;
+  skipped?: boolean;
+  reason?: string;
+  checkedAt: string;
+  dueCount: number;
+  publishedCount: number;
+  failedCount: number;
+  details: Array<{ packId: string; productName: string; ok: boolean; error?: string }>;
+}> {
+  const checkedAt = new Date().toISOString();
+  const config = await getSocialMediaConfig();
+  if (!config.enabled) {
+    return {
+      success: true,
+      skipped: true,
+      reason: 'Sosyal medya motoru pasif.',
+      checkedAt,
+      dueCount: 0,
+      publishedCount: 0,
+      failedCount: 0,
+      details: [],
+    };
+  }
+
+  const ap = config.autopilot || createDefaultAutopilotConfig();
+  const nowMs = Date.now();
+  const duePacks = (config.packs || []).filter((p) => {
+    const schedMs = p.scheduledAt ? new Date(p.scheduledAt).getTime() : NaN;
+    const isDueTime = Number.isFinite(schedMs) && schedMs <= nowMs;
+    if (!isDueTime) return false;
+    if (p.approvalStatus === 'SCHEDULED') return true;
+    if (
+      ap.enabled &&
+      ap.autoApprovePassingPacks &&
+      p.approvalStatus === 'AI_GENERATED' &&
+      p.guardrailAudit?.passed !== false &&
+      Number(p.algorithmReport?.totalScore || 0) >= Number(ap.minAlgorithmScore || 85)
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  const activeTargets: SocialPublishTarget[] = [];
+  if (ap.channels.instagramPost) activeTargets.push('instagramPost');
+  if (ap.channels.instagramCarousel) activeTargets.push('instagramCarousel');
+  if (ap.channels.instagramStory) activeTargets.push('instagramStory');
+  if (ap.channels.facebookPost) activeTargets.push('facebookPost');
+  if (ap.channels.whatsapp) activeTargets.push('whatsapp');
+  if (ap.channels.youtube) activeTargets.push('youtube');
+  if (ap.channels.googleBusiness) activeTargets.push('googleBusiness');
+
+  const details: Array<{ packId: string; productName: string; ok: boolean; error?: string }> = [];
+  let publishedCount = 0;
+  let failedCount = 0;
+
+  for (const pack of duePacks.slice(0, 5)) {
+    try {
+      if (pack.approvalStatus === 'AI_GENERATED') {
+        await updatePackWorkflow(pack.id, { approvalStatus: 'SCHEDULED', actorEmail: 'Otopilot' });
+      }
+      if (activeTargets.length === 0) {
+        const out = await publishSocialPack(pack.id, 'all');
+        const ok = Object.values(out.results || {}).some((r: any) => r?.ok);
+        if (ok) publishedCount++;
+        else failedCount++;
+        details.push({ packId: pack.id, productName: pack.productName, ok });
+      } else {
+        let anyOk = false;
+        let lastErr: string | undefined;
+        for (const t of activeTargets) {
+          const out = await publishSocialPack(pack.id, t);
+          if (out.results?.[t]?.ok) anyOk = true;
+          else if (out.results?.[t]?.error) lastErr = out.results[t].error;
+        }
+        if (anyOk) publishedCount++;
+        else failedCount++;
+        details.push({ packId: pack.id, productName: pack.productName, ok: anyOk, error: anyOk ? undefined : lastErr });
+      }
+    } catch (err: any) {
+      failedCount++;
+      details.push({
+        packId: pack.id,
+        productName: pack.productName,
+        ok: false,
+        error: err?.message || 'Yayınlama hatası',
+      });
+    }
+  }
+
+  await saveSocialMediaConfig({
+    autopilot: {
+      ...ap,
+      lastRunAt: checkedAt,
+      lastRunSummary: `${duePacks.length} bekleyen · ${publishedCount} yayınlandı · ${failedCount} hata`,
+    },
+  });
+
+  return {
+    success: true,
+    checkedAt,
+    dueCount: duePacks.length,
+    publishedCount,
+    failedCount,
+    details,
+  };
 }

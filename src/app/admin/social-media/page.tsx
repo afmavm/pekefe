@@ -4,23 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import PrizmaShell from "@/modules/social-studio/PrizmaShell";
-import PrizmaContentStudioPage from "@/modules/social-studio/PrizmaContentStudioPage";
-import PrizmaAiGeneratorPage from "@/modules/social-studio/PrizmaAiGeneratorPage";
-import PrizmaCalendarPage from "@/modules/social-studio/PrizmaCalendarPage";
-import PrizmaCampaignKitTab from "@/modules/social-studio/PrizmaCampaignKitTab";
-import PrizmaBrandSettingsPage from "@/modules/social-studio/PrizmaBrandSettingsPage";
-import PrizmaAnalyticsPage from "@/modules/social-studio/PrizmaAnalyticsPage";
-import PrizmaAiHubTab from "@/modules/social-studio/PrizmaAiHubTab";
-import { downloadJson, PrizmaPageId } from "@/modules/social-studio/types";
-
-type PublishTarget =
-  | "instagramPost"
-  | "instagramStory"
-  | "facebookPost"
-  | "whatsapp"
-  | "youtube"
-  | "googleBusiness"
-  | "all";
+import PrizmaCommandStudio from "@/modules/social-studio/PrizmaCommandStudio";
+import PrizmaAutopilotHub from "@/modules/social-studio/PrizmaAutopilotHub";
+import PrizmaBrandHub from "@/modules/social-studio/PrizmaBrandHub";
+import { downloadJson, PrizmaPageId, PublishTarget } from "@/modules/social-studio/types";
 
 export default function AdminSocialMediaPage() {
   const [data, setData] = useState<any>(null);
@@ -280,10 +267,11 @@ export default function AdminSocialMediaPage() {
       activePage={activePage}
       onSelectPage={setActivePage}
       brandVoiceLabel={data?.settings?.brandVoice?.voice || "Doğal & Zanaatkâr"}
+      autopilotEnabled={Boolean(settings?.autopilot?.enabled)}
       onExportAll={handleExportAll}
     >
       {activePage === "studio" && (
-        <PrizmaContentStudioPage
+        <PrizmaCommandStudio
           products={products}
           packs={packs}
           activePack={activePack}
@@ -306,27 +294,17 @@ export default function AdminSocialMediaPage() {
           publishingKey={publishingKey}
           onDeletePack={handleDeletePack}
           onSavePackPatch={handleSavePackPatch}
+          onRefreshData={loadData}
           onNavigatePage={setActivePage}
           aiCapabilities={data?.aiCapabilities}
         />
       )}
 
-      {activePage === "ai-generator" && (
-        <PrizmaAiGeneratorPage
-          products={products}
-          activePack={activePack}
-          selectedProductId={selectedProductId}
-          onSelectProductId={setSelectedProductId}
-          onGenerateTextPack={async (pid, brief) => handleGenerate(pid, brief)}
-          generatingText={generating}
-          onRefreshData={loadData}
-          onNavigatePage={setActivePage}
-        />
-      )}
-
-      {activePage === "calendar" && (
-        <PrizmaCalendarPage
+      {activePage === "autopilot" && (
+        <PrizmaAutopilotHub
           packs={packs}
+          settings={settings}
+          onChangeSettings={setSettings}
           onRefreshData={loadData}
           onPublishTarget={handlePublish}
           publishingKey={publishingKey}
@@ -335,39 +313,22 @@ export default function AdminSocialMediaPage() {
         />
       )}
 
-      {activePage === "campaign-kit" && (
-        <PrizmaCampaignKitTab
-          products={products}
-          packs={packs}
-          onGenerateForProduct={(pid) => handleGenerate(pid)}
-          generating={generating}
-        />
-      )}
-
-      {activePage === "brand-settings" && (
-        <PrizmaBrandSettingsPage
+      {activePage === "brand" && (
+        <PrizmaBrandHub
           settings={settings}
           onChangeSettings={setSettings}
           onSaveSettings={handleSaveSettings}
           saving={saving}
           packs={packs}
-        />
-      )}
-
-      {activePage === "analytics" && (
-        <PrizmaAnalyticsPage
-          packs={packs}
-          onPublishTarget={handlePublish}
-          publishingKey={publishingKey}
-        />
-      )}
-
-      {activePage === "ai-hub" && (
-        <PrizmaAiHubTab
+          activePack={activePack}
+          products={products}
           aiCapabilities={data?.aiCapabilities}
           brandBrain={data?.brandBrain}
-          brandVoice={data?.settings?.brandVoice}
           onRefreshData={loadData}
+          onGenerateForProduct={async (pid) => {
+            await handleGenerate(pid);
+          }}
+          generating={generating}
         />
       )}
     </PrizmaShell>

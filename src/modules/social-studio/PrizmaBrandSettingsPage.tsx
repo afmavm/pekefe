@@ -21,16 +21,50 @@ export default function PrizmaBrandSettingsPage({
 }: PrizmaBrandSettingsPageProps) {
   const [brandName, setBrandName] = useState("PEKEFE Geleneksel Ürünler");
   const [tagline, setTagline] = useState("İspir'den Gelen Gelenek · Katkısız Doğal Üretim");
-  const [addressing, setAddressing] = useState<"Siz" | "Sen">("Siz");
-  const [voice, setVoice] = useState<"Doğal & Zanaatkâr" | "Şeffaf Üretim">("Doğal & Zanaatkâr");
-  const [forbidden, setForbidden] = useState(
-    "ucuz, şok indirim, yapay aroma, fabrikasyon, glikoz, odun ateşi, bakır kazan, dut sirkesi, şifa"
+  const [addressing, setAddressing] = useState<"Siz" | "Sen">(
+    settings?.brandVoice?.addressing === "Sen" ? "Sen" : "Siz"
   );
-  const [igTags, setIgTags] = useState("#Pekefe #İspirDutPekmezi #GüneşteYoğunlaşan #KatkısızLezzet");
+  const [voice, setVoice] = useState<"Doğal & Zanaatkâr" | "Şeffaf Üretim">(
+    settings?.brandVoice?.voice === "Şeffaf Üretim" ? "Şeffaf Üretim" : "Doğal & Zanaatkâr"
+  );
+  const [forbidden, setForbidden] = useState(
+    settings?.brandVoice?.forbidden ||
+      "ucuz, şok indirim, yapay aroma, fabrikasyon, glikoz, odun ateşi, bakır kazan, dut sirkesi, şifa"
+  );
+  const [igTags, setIgTags] = useState(
+    settings?.brandVoice?.igTags || "#Pekefe #İspirDutPekmezi #GüneşteYoğunlaşan #KatkısızLezzet"
+  );
   const [ytTags, setYtTags] = useState(
-    "ispir dut pekmezi, gün pekmezi, yaprak dut pestili, cevizli köme, horis"
+    settings?.brandVoice?.ytTags ||
+      "ispir dut pekmezi, gün pekmezi, yaprak dut pestili, cevizli köme, horis"
   );
   const [selectedTemplate, setSelectedTemplate] = useState(0);
+
+  useEffect(() => {
+    const bv = settings?.brandVoice;
+    if (!bv) return;
+    if (bv.addressing === "Siz" || bv.addressing === "Sen") setAddressing(bv.addressing);
+    if (bv.voice === "Doğal & Zanaatkâr" || bv.voice === "Şeffaf Üretim") setVoice(bv.voice);
+    if (bv.forbidden) setForbidden(bv.forbidden);
+    if (bv.igTags) setIgTags(bv.igTags);
+    if (bv.ytTags) setYtTags(bv.ytTags);
+  }, [settings?.brandVoice]);
+
+  const patchBrandVoice = (nextPatch: Record<string, any>) => {
+    onChangeSettings({
+      ...settings,
+      brandVoice: {
+        addressing,
+        voice,
+        campaignSeason: settings?.brandVoice?.campaignSeason || "Yeni Hasat Sezonu",
+        forbidden,
+        igTags,
+        ytTags,
+        ...(settings?.brandVoice || {}),
+        ...nextPatch,
+      },
+    });
+  };
 
   // Live API Health Check state
   const [testingApi, setTestingApi] = useState(false);
@@ -530,7 +564,10 @@ export default function PrizmaBrandSettingsPage({
                     <button
                       key={opt}
                       type="button"
-                      onClick={() => setAddressing(opt)}
+                      onClick={() => {
+                        setAddressing(opt);
+                        patchBrandVoice({ addressing: opt });
+                      }}
                       className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
                         addressing === opt ? "bg-[#973311] text-white" : "bg-[#FFF1ED] text-[#57423C]"
                       }`}
@@ -548,7 +585,10 @@ export default function PrizmaBrandSettingsPage({
                     <button
                       key={opt}
                       type="button"
-                      onClick={() => setVoice(opt)}
+                      onClick={() => {
+                        setVoice(opt);
+                        patchBrandVoice({ voice: opt });
+                      }}
                       className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
                         voice === opt ? "bg-[#973311] text-white" : "bg-[#FFF1ED] text-[#57423C]"
                       }`}
@@ -566,7 +606,10 @@ export default function PrizmaBrandSettingsPage({
                 <input
                   type="text"
                   value={igTags}
-                  onChange={(e) => setIgTags(e.target.value)}
+                  onChange={(e) => {
+                    setIgTags(e.target.value);
+                    patchBrandVoice({ igTags: e.target.value });
+                  }}
                   className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3.5 py-2.5 font-mono text-xs text-[#241916]"
                 />
               </label>
@@ -576,7 +619,10 @@ export default function PrizmaBrandSettingsPage({
                 <input
                   type="text"
                   value={ytTags}
-                  onChange={(e) => setYtTags(e.target.value)}
+                  onChange={(e) => {
+                    setYtTags(e.target.value);
+                    patchBrandVoice({ ytTags: e.target.value });
+                  }}
                   className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3.5 py-2.5 font-mono text-xs text-[#241916]"
                 />
               </label>
@@ -587,7 +633,10 @@ export default function PrizmaBrandSettingsPage({
               <input
                 type="text"
                 value={forbidden}
-                onChange={(e) => setForbidden(e.target.value)}
+                onChange={(e) => {
+                  setForbidden(e.target.value);
+                  patchBrandVoice({ forbidden: e.target.value });
+                }}
                 className="w-full rounded-xl border border-[#DEC0B8] bg-[#FFF8F6] px-3.5 py-2.5 text-xs sm:text-sm text-[#241916]"
               />
             </label>

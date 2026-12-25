@@ -2,14 +2,11 @@
 
 import React from "react";
 import {
-  BarChart3,
-  CalendarDays,
-  Cpu,
+  CalendarClock,
   Download,
   Layers,
-  Megaphone,
   Mic,
-  SlidersHorizontal,
+  ShieldCheck,
   Sparkles,
   Store,
 } from "lucide-react";
@@ -19,35 +16,27 @@ interface PrizmaShellProps {
   activePage: PrizmaPageId;
   onSelectPage: (page: PrizmaPageId) => void;
   brandVoiceLabel?: string;
+  autopilotEnabled?: boolean;
   onExportAll: () => void;
   children: React.ReactNode;
 }
-
-const MOBILE_BOTTOM_IDS: PrizmaPageId[] = ["studio", "ai-generator", "calendar", "analytics"];
 
 export default function PrizmaShell({
   activePage,
   onSelectPage,
   brandVoiceLabel = "Doğal & Zanaatkâr",
+  autopilotEnabled = false,
   onExportAll,
   children,
 }: PrizmaShellProps) {
-  const renderIcon = (id: PrizmaPageId, cls = "w-5 h-5") => {
+  const renderIcon = (id: PrizmaPageId, cls = "w-4 h-4") => {
     switch (id) {
       case "studio":
-        return <Layers className={cls} />;
-      case "ai-generator":
         return <Sparkles className={cls} />;
-      case "calendar":
-        return <CalendarDays className={cls} />;
-      case "campaign-kit":
-        return <Megaphone className={cls} />;
-      case "brand-settings":
-        return <SlidersHorizontal className={cls} />;
-      case "analytics":
-        return <BarChart3 className={cls} />;
-      case "ai-hub":
-        return <Cpu className={cls} />;
+      case "autopilot":
+        return <CalendarClock className={cls} />;
+      case "brand":
+        return <ShieldCheck className={cls} />;
     }
   };
 
@@ -85,7 +74,7 @@ export default function PrizmaShell({
               </span>
             </div>
 
-            {/* Desktop Soft Pill Page Navigation (All 7 Stitch Screens) */}
+            {/* Desktop Soft Pill Page Navigation (3 Unified Hubs) */}
             <nav
               aria-label="Prizma Stüdyo Sayfaları"
               className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[#FFF1ED] border border-[#DEC0B8]/40 overflow-x-auto max-w-full"
@@ -98,21 +87,33 @@ export default function PrizmaShell({
                     type="button"
                     aria-current={active ? "page" : undefined}
                     onClick={() => onSelectPage(item.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                       active
                         ? "bg-white text-[#241916] shadow-xs"
                         : "text-[#57423C] hover:text-[#241916]"
                     }`}
                   >
-                    {item.label}
+                    {renderIcon(item.id, "w-3.5 h-3.5 text-[#973311]")}
+                    <span>{item.label}</span>
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          {/* Right: Voice Badge & Global Export */}
+          {/* Right: Autopilot Status, Voice Badge & Global Export */}
           <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border ${
+                autopilotEnabled
+                  ? "bg-[#166534]/10 text-[#166534] border-[#166534]/20"
+                  : "bg-white text-[#57423C] border-[#DEC0B8]/40"
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${autopilotEnabled ? "bg-[#166534]" : "bg-[#DEC0B8]"}`} />
+              {autopilotEnabled ? "Otopilot Aktif" : "Otopilot Manuel"}
+            </span>
+
             <div className="hidden 2xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-[0_2px_8px_rgba(36,25,22,0.04)] border border-[#DEC0B8]/40">
               <Mic className="w-3.5 h-3.5 text-[#005C7A]" />
               <span className="text-xs font-semibold text-[#57423C]">
@@ -131,9 +132,9 @@ export default function PrizmaShell({
           </div>
         </div>
 
-        {/* Mobile Quick Module Bar (all secondary pages reachable in 1 tap on mobile) */}
+        {/* Mobile Hub Switcher */}
         <div className="md:hidden px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
-          {PRIZMA_NAV_ITEMS.filter((n) => !MOBILE_BOTTOM_IDS.includes(n.id)).map((item) => {
+          {PRIZMA_NAV_ITEMS.map((item) => {
             const active = activePage === item.id;
             return (
               <button
@@ -147,7 +148,7 @@ export default function PrizmaShell({
                 }`}
               >
                 {renderIcon(item.id, "w-3.5 h-3.5")}
-                {item.label}
+                {item.mobileLabel}
               </button>
             );
           })}
@@ -159,25 +160,24 @@ export default function PrizmaShell({
         {children}
       </main>
 
-      {/* Fixed Mobile Bottom Navigation (Stitch Mobile Spec) */}
+      {/* Fixed Mobile Bottom Navigation */}
       <nav
         aria-label="Mobil alt gezinme"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-xs border-t border-[#DEC0B8]/60 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-[0_-4px_16px_rgba(36,25,22,0.06)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-xs border-t border-[#DEC0B8]/60 px-2 py-1.5 grid grid-cols-3 gap-1 shadow-[0_-4px_16px_rgba(36,25,22,0.06)]"
       >
-        {MOBILE_BOTTOM_IDS.map((id) => {
-          const item = PRIZMA_NAV_ITEMS.find((n) => n.id === id)!;
-          const active = activePage === id;
+        {PRIZMA_NAV_ITEMS.map((item) => {
+          const active = activePage === item.id;
           return (
             <button
-              key={id}
+              key={item.id}
               type="button"
               aria-current={active ? "page" : undefined}
-              onClick={() => onSelectPage(id)}
+              onClick={() => onSelectPage(item.id)}
               className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer ${
                 active ? "text-[#973311] bg-[#FFF1ED]" : "text-[#57423C]"
               }`}
             >
-              {renderIcon(id, "w-4 h-4 mb-0.5")}
+              {renderIcon(item.id, "w-4 h-4 mb-0.5")}
               <span>{item.mobileLabel}</span>
             </button>
           );

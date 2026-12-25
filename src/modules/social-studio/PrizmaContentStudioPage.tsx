@@ -282,7 +282,7 @@ export default function PrizmaContentStudioPage({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigatePage("campaign-kit")}
+            onClick={() => onNavigatePage("brand")}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#241916] shadow-[0_2px_8px_rgba(36,25,22,0.04)] border border-[#DEC0B8]/50 hover:bg-[#FFF1ED] text-xs font-semibold transition cursor-pointer"
           >
             <Megaphone className="w-4 h-4 text-[#973311]" />
@@ -292,7 +292,7 @@ export default function PrizmaContentStudioPage({
 
           <button
             type="button"
-            onClick={() => onNavigatePage("ai-hub")}
+            onClick={() => onNavigatePage("brand")}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#241916] shadow-[0_2px_8px_rgba(36,25,22,0.04)] border border-[#DEC0B8]/50 hover:bg-[#FFF1ED] text-xs font-semibold transition cursor-pointer"
           >
             <Cpu className="w-4 h-4 text-[#973311]" />

@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { PublishTarget } from "./types";
 
 interface PrizmaAnalyticsPageProps {
   packs: any[];
-  onPublishTarget: (
-    packId: string,
-    target: "instagramPost" | "instagramStory" | "facebookPost" | "whatsapp" | "youtube" | "googleBusiness" | "all"
-  ) => Promise<void> | void;
+  onPublishTarget: (packId: string, target: PublishTarget) => Promise<void> | void;
   publishingKey: string | null;
 }
 

@@ -1,24 +1,26 @@
 export type PrizmaPageId =
   | "studio"
-  | "ai-generator"
-  | "calendar"
-  | "campaign-kit"
-  | "brand-settings"
-  | "analytics"
-  | "ai-hub";
+  | "autopilot"
+  | "brand";
+
+export type PublishTarget =
+  | "instagramPost"
+  | "instagramCarousel"
+  | "instagramStory"
+  | "facebookPost"
+  | "whatsapp"
+  | "youtube"
+  | "googleBusiness"
+  | "all";
 
 export const PRIZMA_NAV_ITEMS: Array<{
   id: PrizmaPageId;
   label: string;
   mobileLabel: string;
 }> = [
-  { id: "studio", label: "İçerik Stüdyosu", mobileLabel: "Stüdyo" },
-  { id: "ai-generator", label: "Metin & Görsel", mobileLabel: "Üretim" },
-  { id: "calendar", label: "İçerik Takvimi", mobileLabel: "Takvim" },
-  { id: "campaign-kit", label: "Kampanya Seti", mobileLabel: "Kampanya" },
-  { id: "brand-settings", label: "Marka Ayarları", mobileLabel: "Marka" },
-  { id: "analytics", label: "Analitik", mobileLabel: "Analitik" },
-  { id: "ai-hub", label: "AI & Antigravity", mobileLabel: "AI Hub" },
+  { id: "studio", label: "Komuta Merkezi", mobileLabel: "Stüdyo" },
+  { id: "autopilot", label: "Takvim & Otopilot", mobileLabel: "Otopilot" },
+  { id: "brand", label: "Marka Beyni & Kanallar", mobileLabel: "Marka & API" },
 ];
 
 export function stripHtml(raw: string): string {

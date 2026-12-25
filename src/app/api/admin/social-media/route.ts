@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth-helpers';
 import { getPublishedProductsServer } from '@/lib/category-server';
 import {
+  autoScheduleWeekPacks,
+  generateAbHooksForPack,
   generateSocialPackForProduct,
   getSocialMediaConfig,
   publishSocialPack,
+  runSocialAutopilotCron,
   saveSocialMediaConfig,
   updatePackWorkflow,
   updateSocialPackContent,
@@ -100,6 +103,7 @@ export async function GET() {
         },
         universalWebhookUrl: config.universalWebhookUrl,
         brandVoice: config.brandVoice,
+        autopilot: config.autopilot,
       },
       packs,
       products: (products || []).map((p: any) => ({
@@ -171,6 +175,54 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, pack: updated });
     }
 
+    if (action === 'select-media') {
+      if (!body.packId) {
+        return NextResponse.json({ error: 'Paket ID zorunludur.' }, { status: 400 });
+      }
+      const updated = await updateSocialPackContent(String(body.packId), {
+        ...(body.selectedVisualUrl !== undefined ? { selectedVisualUrl: String(body.selectedVisualUrl || '') } : {}),
+        ...(Array.isArray(body.carouselVisualUrls) ? { carouselVisualUrls: body.carouselVisualUrls.map(String) } : {}),
+        ...(typeof body.selectedHookIndex === 'number' ? { selectedHookIndex: body.selectedHookIndex } : {}),
+      });
+      if (!updated) {
+        return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, pack: updated });
+    }
+
+    if (action === 'generate-hooks') {
+      if (!body.packId) {
+        return NextResponse.json({ error: 'Paket ID zorunludur.' }, { status: 400 });
+      }
+      const updated = await generateAbHooksForPack(String(body.packId));
+      if (!updated) {
+        return NextResponse.json({ error: 'İçerik paketi bulunamadı.' }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, pack: updated });
+    }
+
+    if (action === 'auto-fill-week') {
+      const products = await getPublishedProductsServer().catch(() => []);
+      const out = await autoScheduleWeekPacks({
+        productsPool: products,
+        daysOfWeek: Array.isArray(body.daysOfWeek) ? body.daysOfWeek : undefined,
+        primeTimes: Array.isArray(body.primeTimes) ? body.primeTimes : undefined,
+        count: body.count ? Number(body.count) : undefined,
+        generateMissing: body.generateMissing !== false,
+      });
+      return NextResponse.json({ success: true, ...out });
+    }
+
+    if (action === 'run-cron-now') {
+      const out = await runSocialAutopilotCron();
+      return NextResponse.json(out);
+    }
+
+    if (action === 'save-autopilot') {
+      const saved = await saveSocialMediaConfig({ autopilot: body.autopilot || {} });
+      return NextResponse.json({ success: true, autopilot: saved.autopilot });
+    }
+
     if (action === 'set-workflow') {
       if (!body.packId) {
         return NextResponse.json({ error: 'İçerik paketi ID zorunludur.' }, { status: 400 });
@@ -221,6 +273,12 @@ export async function POST(request: Request) {
     }
     if (typeof body.universalWebhookUrl === 'string') {
       patch.universalWebhookUrl = body.universalWebhookUrl.trim();
+    }
+    if (body.brandVoice && typeof body.brandVoice === 'object') {
+      patch.brandVoice = body.brandVoice;
+    }
+    if (body.autopilot && typeof body.autopilot === 'object') {
+      patch.autopilot = body.autopilot;
     }
 
     if (body.instagram && typeof body.instagram === 'object') {

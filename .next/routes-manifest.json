@@ -1788,6 +1788,12 @@
       "namedRegex": "^/api/integrations/gib\\-sorgu(?:/)?$"
     },
     {
+      "page": "/api/integrations/izibiz",
+      "regex": "^/api/integrations/izibiz(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/integrations/izibiz(?:/)?$"
+    },
+    {
       "page": "/api/integrations/logs",
       "regex": "^/api/integrations/logs(?:/)?$",
       "routeKeys": {},

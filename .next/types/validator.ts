@@ -2890,6 +2890,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/integrations/izibiz/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/integrations/izibiz">> = Specific
+  const handler = {} as typeof import("../../src/app/api/integrations/izibiz/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/integrations/logs/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/integrations/logs">> = Specific

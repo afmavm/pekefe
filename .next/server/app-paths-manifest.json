@@ -168,6 +168,7 @@
   "/api/integrations/blogger/route": "app/api/integrations/blogger/route.js",
   "/api/integrations/blogger/sync/route": "app/api/integrations/blogger/sync/route.js",
   "/api/integrations/gib-settings/route": "app/api/integrations/gib-settings/route.js",
+  "/api/integrations/izibiz/route": "app/api/integrations/izibiz/route.js",
   "/api/integrations/nes/route": "app/api/integrations/nes/route.js",
   "/api/integrations/route": "app/api/integrations/route.js",
   "/api/invoices/[id]/ubl/route": "app/api/invoices/[id]/ubl/route.js",

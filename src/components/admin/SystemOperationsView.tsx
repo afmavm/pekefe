@@ -178,6 +178,32 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [nesCreditSummary, setNesCreditSummary] = useState<any>(null);
   const [nesLookupVkn, setNesLookupVkn] = useState<string>("");
   const [nesLookupResult, setNesLookupResult] = useState<any>(null);
+
+  // İzibiz e-Dönüşüm REST API Entegrasyon Ayarları
+  const [activeEfaturaProvider, setActiveEfaturaProvider] = useState<"auto" | "izibiz" | "nes">("auto");
+  const [resolvedEfaturaProvider, setResolvedEfaturaProvider] = useState<string>("local");
+  const [izibizEnv, setIzibizEnv] = useState<"test" | "live">("test");
+  const [izibizBaseUrl, setIzibizBaseUrl] = useState<string>("https://apitest.izibiz.com.tr");
+  const [izibizUsername, setIzibizUsername] = useState<string>("");
+  const [izibizPassword, setIzibizPassword] = useState<string>("");
+  const [izibizPasswordMasked, setIzibizPasswordMasked] = useState<string>("");
+  const [izibizToken, setIzibizToken] = useState<string>("");
+  const [izibizTokenMasked, setIzibizTokenMasked] = useState<string>("");
+  const [izibizEfaturaPrefix, setIzibizEfaturaPrefix] = useState<string>("GIB");
+  const [izibizEarsivPrefix, setIzibizEarsivPrefix] = useState<string>("EAR");
+  const [izibizEdespatchPrefix, setIzibizEdespatchPrefix] = useState<string>("IRS");
+  const [izibizEmmPrefix, setIzibizEmmPrefix] = useState<string>("EMM");
+  const [izibizEsmmPrefix, setIzibizEsmmPrefix] = useState<string>("SMM");
+  const [izibizXsltName, setIzibizXsltName] = useState<string>("DEFAULT");
+  const [izibizAssignNumber, setIzibizAssignNumber] = useState<boolean>(true);
+  const [izibizDirectSend, setIzibizDirectSend] = useState<boolean>(false);
+  const [izibizAutoIssueOnPaid, setIzibizAutoIssueOnPaid] = useState<boolean>(false);
+  const [izibizMailFlag, setIzibizMailFlag] = useState<boolean>(true);
+  const [izibizTesting, setIzibizTesting] = useState<boolean>(false);
+  const [izibizSaving, setIzibizSaving] = useState<boolean>(false);
+  const [izibizConnectionInfo, setIzibizConnectionInfo] = useState<any>(null);
+  const [izibizLookupVkn, setIzibizLookupVkn] = useState<string>("");
+  const [izibizLookupResult, setIzibizLookupResult] = useState<any>(null);
   const [cartDiscountType, setCartDiscountType] = useState<string>("none");
   const [cartDiscountValue, setCartDiscountValue] = useState<number>(0);
   const [cartDiscountMinAmount, setCartDiscountMinAmount] = useState<number>(0);
@@ -342,6 +368,39 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
             setNesDespatchAlias(nesData.settings.despatchSenderAlias || "");
             setNesDirectSend(Boolean(nesData.settings.isDirectSend));
             setNesAutoIssueOnPaid(Boolean(nesData.settings.autoIssueOnPaid));
+          }
+        }
+      } catch {}
+
+      // Fetch İzibiz REST API settings
+      try {
+        const izRes = await fetch("/api/integrations/izibiz");
+        if (izRes.ok) {
+          const izData = await izRes.json();
+          if (izData.activeProviderPreference) {
+            setActiveEfaturaProvider(izData.activeProviderPreference);
+          }
+          if (izData.resolvedProvider) {
+            setResolvedEfaturaProvider(izData.resolvedProvider);
+          }
+          if (izData.settings) {
+            setIzibizEnv(izData.settings.environment === "live" ? "live" : "test");
+            setIzibizBaseUrl(izData.settings.baseUrl || "https://apitest.izibiz.com.tr");
+            setIzibizUsername(izData.settings.username || "");
+            setIzibizPassword(izData.settings.passwordMasked || "");
+            setIzibizPasswordMasked(izData.settings.passwordMasked || "");
+            setIzibizToken(izData.settings.accessTokenMasked || "");
+            setIzibizTokenMasked(izData.settings.accessTokenMasked || "");
+            setIzibizEfaturaPrefix(izData.settings.efaturaPrefix || "GIB");
+            setIzibizEarsivPrefix(izData.settings.earsivPrefix || "EAR");
+            setIzibizEdespatchPrefix(izData.settings.edespatchPrefix || "IRS");
+            setIzibizEmmPrefix(izData.settings.emmPrefix || "EMM");
+            setIzibizEsmmPrefix(izData.settings.esmmPrefix || "SMM");
+            setIzibizXsltName(izData.settings.xsltName || "DEFAULT");
+            setIzibizAssignNumber(Boolean(izData.settings.assignNumber ?? true));
+            setIzibizDirectSend(Boolean(izData.settings.isDirectSend));
+            setIzibizAutoIssueOnPaid(Boolean(izData.settings.autoIssueOnPaid));
+            setIzibizMailFlag(Boolean(izData.settings.mailFlag ?? true));
           }
         }
       } catch {}
@@ -550,6 +609,36 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
           if (!nesSaveRes.ok) {
             const nesErr = await nesSaveRes.json().catch(() => ({}));
             toast.error(`NES Ayarları Uyarısı: ${nesErr.error || "Kaydedilemedi"}`);
+          }
+        } catch {}
+
+        try {
+          const izSaveRes = await fetch("/api/integrations/izibiz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "save_settings",
+              activeProvider: activeEfaturaProvider,
+              environment: izibizEnv,
+              baseUrl: izibizBaseUrl,
+              username: izibizUsername,
+              password: izibizPassword,
+              accessToken: izibizToken,
+              efaturaPrefix: izibizEfaturaPrefix,
+              earsivPrefix: izibizEarsivPrefix,
+              edespatchPrefix: izibizEdespatchPrefix,
+              emmPrefix: izibizEmmPrefix,
+              esmmPrefix: izibizEsmmPrefix,
+              xsltName: izibizXsltName,
+              assignNumber: izibizAssignNumber,
+              isDirectSend: izibizDirectSend,
+              autoIssueOnPaid: izibizAutoIssueOnPaid,
+              mailFlag: izibizMailFlag,
+            }),
+          });
+          if (izSaveRes.ok) {
+            const d = await izSaveRes.json().catch(() => ({}));
+            if (d.resolvedProvider) setResolvedEfaturaProvider(d.resolvedProvider);
           }
         } catch {}
 
@@ -2042,6 +2131,365 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                       {nesLookupResult.success
                         ? `${nesLookupResult.firmaAdi || nesLookupResult.vkn} • ${nesLookupResult.efatura ? "e-Fatura Mükellefi" : "e-Arşiv"} (${nesLookupResult.source})`
                         : nesLookupResult.error}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* 6. İzibiz e-Dönüşüm REST API Entegratörü (JWT / e-Fatura v1-v2 / e-Arşiv / e-İrsaliye v2 / e-MM / e-SMM) */}
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="w-5 h-5 text-emerald-600" />
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                      6. İzibiz e-Dönüşüm REST API Entegratörü (Test / Canlı)
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      JWT Auth (`/v1/auth/token`), e-Fatura (v1/v2), e-Arşiv, e-İrsaliye (v2), e-Müstahsil, e-SMM, Tarife &amp; GİB NACE Sorgulama.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={izibizTesting}
+                    onClick={async () => {
+                      setIzibizTesting(true);
+                      try {
+                        const res = await fetch("/api/integrations/izibiz", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "test_connection",
+                            environment: izibizEnv,
+                            baseUrl: izibizBaseUrl,
+                            username: izibizUsername,
+                            password: izibizPassword,
+                            accessToken: izibizToken,
+                          }),
+                        });
+                        const d = await res.json();
+                        if (res.ok && d.success) {
+                          setIzibizConnectionInfo(d);
+                          toast.success(`İzibiz (${d.environment.toUpperCase()}) JWT token alındı ve hesap doğrulandı!`);
+                        } else {
+                          toast.error(d.error || "İzibiz bağlantı testi başarısız.");
+                        }
+                      } catch (err: any) {
+                        toast.error(err?.message || "İzibiz bağlantı hatası.");
+                      } finally {
+                        setIzibizTesting(false);
+                      }
+                    }}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {izibizTesting ? "Bağlanıyor..." : "JWT Test Et & Hesap/Seri Çek"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={izibizSaving}
+                    onClick={async () => {
+                      setIzibizSaving(true);
+                      try {
+                        const res = await fetch("/api/integrations/izibiz", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "save_settings",
+                            activeProvider: activeEfaturaProvider,
+                            environment: izibizEnv,
+                            baseUrl: izibizBaseUrl,
+                            username: izibizUsername,
+                            password: izibizPassword,
+                            accessToken: izibizToken,
+                            efaturaPrefix: izibizEfaturaPrefix,
+                            earsivPrefix: izibizEarsivPrefix,
+                            edespatchPrefix: izibizEdespatchPrefix,
+                            emmPrefix: izibizEmmPrefix,
+                            esmmPrefix: izibizEsmmPrefix,
+                            xsltName: izibizXsltName,
+                            assignNumber: izibizAssignNumber,
+                            isDirectSend: izibizDirectSend,
+                            autoIssueOnPaid: izibizAutoIssueOnPaid,
+                            mailFlag: izibizMailFlag,
+                          }),
+                        });
+                        const d = await res.json();
+                        if (res.ok && d.success) {
+                          setIzibizPasswordMasked(d.passwordMasked || "");
+                          setIzibizTokenMasked(d.accessTokenMasked || "");
+                          if (d.resolvedProvider) setResolvedEfaturaProvider(d.resolvedProvider);
+                          toast.success("İzibiz REST API ayarları kaydedildi.");
+                        } else {
+                          toast.error(d.error || "İzibiz ayarları kaydedilemedi.");
+                        }
+                      } finally {
+                        setIzibizSaving(false);
+                      }
+                    }}
+                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {izibizSaving ? "Kaydediliyor..." : "İzibiz Ayarlarını Kaydet"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-200/70">
+                <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3 p-3 bg-white rounded-xl border border-emerald-200">
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Aktif e-Belge Entegratör Seçimi</p>
+                    <p className="text-[10px] text-slate-500">
+                      Sipariş onayı, PayTR webhook ve Admin faturalandırma işlemlerinde kullanılacak entegratör (Şu an çözümlenen: <b className="uppercase">{resolvedEfaturaProvider}</b>).
+                    </p>
+                  </div>
+                  <select
+                    value={activeEfaturaProvider}
+                    onChange={(e) => setActiveEfaturaProvider(e.target.value as "auto" | "izibiz" | "nes")}
+                    className="px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-slate-800"
+                  >
+                    <option value="auto">Otomatik (İzibiz / NES hangisi kuruluysa)</option>
+                    <option value="izibiz">İzibiz REST API (Birincil)</option>
+                    <option value="nes">NES Bilgi (Birincil)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    İzibiz Ortam Seçimi
+                  </label>
+                  <select
+                    value={izibizEnv}
+                    onChange={(e) => {
+                      const nextEnv = e.target.value === "live" ? "live" : "test";
+                      setIzibizEnv(nextEnv);
+                      if (nextEnv === "test" && !izibizBaseUrl) {
+                        setIzibizBaseUrl("https://apitest.izibiz.com.tr");
+                      }
+                    }}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-bold bg-white text-slate-700"
+                  >
+                    <option value="test">Test Ortamı (https://apitest.izibiz.com.tr)</option>
+                    <option value="live">Canlı Ortam (Özel REST API Base URL)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    İzibiz REST Base URL
+                  </label>
+                  <input
+                    type="url"
+                    value={izibizBaseUrl}
+                    onChange={(e) => setIzibizBaseUrl(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="https://apitest.izibiz.com.tr"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    İzibiz Kullanıcı Adı (Username)
+                  </label>
+                  <input
+                    type="text"
+                    value={izibizUsername}
+                    onChange={(e) => setIzibizUsername(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="İzibiz API kullanıcı adı"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    İzibiz Şifre (Password)
+                  </label>
+                  <input
+                    type="password"
+                    value={izibizPassword}
+                    onChange={(e) => setIzibizPassword(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder={izibizPasswordMasked || "İzibiz şifre (/v1/auth/token)"}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    Sabit Access Token (Opsiyonel)
+                  </label>
+                  <input
+                    type="password"
+                    value={izibizToken}
+                    onChange={(e) => setIzibizToken(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder={izibizTokenMasked || "Kullanıcı adı/şifre yoksa Bearer token girilebilir"}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    XSLT Şablon Adı
+                  </label>
+                  <input
+                    type="text"
+                    value={izibizXsltName}
+                    onChange={(e) => setIzibizXsltName(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="DEFAULT"
+                  />
+                </div>
+
+                <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">e-Fatura Seri</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={izibizEfaturaPrefix}
+                      onChange={(e) => setIzibizEfaturaPrefix(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">e-Arşiv Seri</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={izibizEarsivPrefix}
+                      onChange={(e) => setIzibizEarsivPrefix(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">e-İrsaliye Seri</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={izibizEdespatchPrefix}
+                      onChange={(e) => setIzibizEdespatchPrefix(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">e-MM Seri</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={izibizEmmPrefix}
+                      onChange={(e) => setIzibizEmmPrefix(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">e-SMM Seri</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={izibizEsmmPrefix}
+                      onChange={(e) => setIzibizEsmmPrefix(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                    />
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={izibizAssignNumber}
+                    onChange={(e) => setIzibizAssignNumber(e.target.checked)}
+                    className="rounded text-emerald-600"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Otomatik Belge No Ata (assignNumber)</p>
+                    <p className="text-[10px] text-slate-400">Seri ön ekine göre İzibiz üzerinden sıradaki numarayı atar.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={izibizDirectSend}
+                    onChange={(e) => setIzibizDirectSend(e.target.checked)}
+                    className="rounded text-emerald-600"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Doğrudan GİB&apos;e Gönder (SEND / DRAFT)</p>
+                    <p className="text-[10px] text-slate-400">Kapalıysa önce İzibiz portala taslak olarak kaydeder.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={izibizAutoIssueOnPaid}
+                    onChange={(e) => setIzibizAutoIssueOnPaid(e.target.checked)}
+                    className="rounded text-emerald-600"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Ödeme Alınınca İzibiz Otomatik Fatura Kes</p>
+                    <p className="text-[10px] text-slate-400">PayTR 3D onayı veya Havale tahsilatında otomatik düzenler.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={izibizMailFlag}
+                    onChange={(e) => setIzibizMailFlag(e.target.checked)}
+                    className="rounded text-emerald-600"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Müşteriye E-Posta İletimi (mailFlag)</p>
+                    <p className="text-[10px] text-slate-400">Fatura onaylandığında alıcı e-posta adresine PDF/HTML yollar.</p>
+                  </div>
+                </label>
+
+                {izibizConnectionInfo && (
+                  <div className="md:col-span-2 p-3 bg-white border border-emerald-200 rounded-xl text-xs space-y-1 text-emerald-950">
+                    <div className="flex flex-wrap gap-4">
+                      <span><b>Durum:</b> Bağlı ({izibizConnectionInfo.baseUrl})</span>
+                      <span><b>Token Geçerlilik:</b> {izibizConnectionInfo.tokenValidity || "Aktif"}</span>
+                      <span><b>Müşteri Tipi:</b> {izibizConnectionInfo.customerType || "-"}</span>
+                    </div>
+                    {izibizConnectionInfo.customer?.title && (
+                      <div><b>Ünvan:</b> {izibizConnectionInfo.customer.title}</div>
+                    )}
+                  </div>
+                )}
+
+                <div className="md:col-span-2 flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-200/70">
+                  <input
+                    type="text"
+                    value={izibizLookupVkn}
+                    onChange={(e) => setIzibizLookupVkn(e.target.value)}
+                    placeholder="İzibiz VKN / NACE Mükellef Sorgula (10/11 hane VKN/TCKN)..."
+                    className="flex-1 min-w-[220px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!izibizLookupVkn.trim()) return;
+                      const res = await fetch("/api/integrations/izibiz", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          action: "check_taxpayer",
+                          identifier: izibizLookupVkn.trim(),
+                        }),
+                      });
+                      const d = await res.json();
+                      setIzibizLookupResult(d);
+                    }}
+                    className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    İzibiz Mükellef / NACE Sorgula
+                  </button>
+                  {izibizLookupResult && (
+                    <span className="text-[11px] font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                      {izibizLookupResult.success
+                        ? `${izibizLookupResult.data?.title || izibizLookupResult.data?.name || izibizLookupVkn} • Kayıtlı (${Array.isArray(izibizLookupResult.data?.activities) ? izibizLookupResult.data.activities.length : 0} NACE)`
+                        : izibizLookupResult.error}
                     </span>
                   )}
                 </div>

@@ -7,8 +7,7 @@ import { readLocalOrders, saveLocalOrder, updateLocalOrderStatus } from '@/lib/j
 import { deductOrderStockOnce } from '@/lib/stock-deduction';
 import { pickBestAddress, pickBestName, pickBestPhone } from '@/lib/order-address';
 import { resolveAndSyncCurrentAccount } from '@/lib/order-contact-sync';
-import { getNesSettings, isNesConfigured } from '@/lib/nes/nesConfig';
-import { issueLegalInvoiceForOrder } from '@/lib/nes/nesService';
+import { isAnyEfaturaAutoIssueEnabled, issueActiveLegalInvoiceForOrder } from '@/lib/efatura/efaturaDispatcher';
 import fs from 'fs';
 import path from 'path';
 
@@ -380,12 +379,12 @@ export async function POST(request: NextRequest) {
         hostUrl: emailNotificationService.getSiteUrl(),
       }).catch(() => {});
 
-      // Ödeme PayTR tarafından doğrulandığı anda otomatik yasal e-Fatura / e-Arşiv düzenle
-      if (isNesConfigured() && getNesSettings().autoIssueOnPaid) {
-        void issueLegalInvoiceForOrder({
+      // Ödeme PayTR tarafından doğrulandığı anda otomatik yasal e-Fatura / e-Arşiv düzenle (İzibiz / NES)
+      if (isAnyEfaturaAutoIssueEnabled()) {
+        void issueActiveLegalInvoiceForOrder({
           orderId: finalOrderId,
           source: 'PAYTR_WEBHOOK',
-        }).catch((nesErr) => console.error('[PAYTR NES AUTO-INVOICE ERROR]:', nesErr));
+        }).catch((eErr) => console.error('[PAYTR AUTO-INVOICE ERROR]:', eErr));
       }
 
       console.log(`[PAYTR SUCCESS] Order ${finalOrderId} (${merchantOid}) confirmed.`);

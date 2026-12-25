@@ -4,8 +4,7 @@ import { prisma, withTimeout } from "@/lib/prisma";
 import { readLocalOrders, updateLocalOrderStatus } from "@/lib/jsonOrderDb";
 import { emailNotificationService } from "@/lib/email-notification-service";
 import { recordOrderAuditLog } from "@/modules/orders/server/orderAudit";
-import { getNesSettings, isNesConfigured } from "@/lib/nes/nesConfig";
-import { issueLegalInvoiceForOrder } from "@/lib/nes/nesService";
+import { isAnyEfaturaAutoIssueEnabled, issueActiveLegalInvoiceForOrder } from "@/lib/efatura/efaturaDispatcher";
 
 export const dynamic = "force-dynamic";
 
@@ -184,10 +183,10 @@ export async function POST(request: NextRequest) {
       note: note || `Havale / ödeme tahsilatı onaylandı (${nextStatus}).`,
     });
 
-    // Yasal Otomatik Fatura: NES aktif ve otomatik kesim açıksa havale onayıyla e-Fatura/e-Arşiv düzenle
+    // Yasal Otomatik Fatura: Aktif e-Belge entegratörü (İzibiz veya NES) otomatik kesim açıksa düzenle
     let autoInvoice: any = null;
-    if (isNesConfigured() && getNesSettings().autoIssueOnPaid) {
-      autoInvoice = await issueLegalInvoiceForOrder({
+    if (isAnyEfaturaAutoIssueEnabled()) {
+      autoInvoice = await issueActiveLegalInvoiceForOrder({
         orderId: updatedOrder?.id || rawId,
         source: "HAVALE_PAYMENT_CONFIRMED",
       }).catch((e) => ({ success: false, error: e?.message }));

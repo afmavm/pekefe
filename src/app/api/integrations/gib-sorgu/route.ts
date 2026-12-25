@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createNesClient } from "@/lib/nes/nesClient";
 import { isNesConfigured } from "@/lib/nes/nesConfig";
+import { createIzibizClient } from "@/lib/izibiz/izibizClient";
+import { resolveActiveEfaturaProvider } from "@/lib/efatura/efaturaDispatcher";
 
 /**
  * GİB (Gelir İdaresi Başkanlığı) e-Fatura / e-Arşiv Mükellef Sorgulama API
@@ -349,7 +351,46 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Öncelik 1: NES Bilgi Canlı / Test Entegratör Mükellef Sorgulama
+    const activeProvider = resolveActiveEfaturaProvider();
+
+    // Öncelik 1: Aktif entegratör İzibiz ise İzibiz /v2/taxpayers/{vkn} üzerinden Mükellef & NACE Sorgulama
+    if (activeProvider === "izibiz") {
+      try {
+        const izClient = createIzibizClient();
+        const tp = await izClient.queryTaxpayer(cleanVKN, {
+          includeActivities: true,
+          enforceFromGib: true,
+        });
+        const isEFatura =
+          Boolean(tp?.isEInvoiceUser) ||
+          Boolean(tp?.einvoiceUser) ||
+          (Array.isArray(tp?.aliases) && tp.aliases.length > 0) ||
+          String(tp?.profile || "").toUpperCase().includes("FATURA");
+        return NextResponse.json({
+          success: true,
+          source: "IZIBIZ_API",
+          efatura: isEFatura,
+          earsiv: !isEFatura,
+          firmaAdi: tp?.title || tp?.name || tp?.unvan || null,
+          vkn: cleanVKN,
+          aliases: tp?.aliases || [],
+          activities: tp?.activities || [],
+          vergiDairesi: tp?.taxOffice || tp?.taxOfficeName || null,
+          adres: tp?.address || null,
+          sehir: tp?.city || null,
+          ilce: tp?.district || null,
+          sorguTarihi: new Date().toISOString(),
+          durum: isEFatura ? "E_FATURA_MUKELLEF" : "E_ARSIV_MUKELLEF",
+          mesaj: isEFatura
+            ? `İzibiz GİB Kayıtlı e-Fatura Mükellefi.`
+            : "e-Fatura mükellefi değil veya NACE sorgusunda aktif GİB kaydı bulunamadı — e-Arşiv Fatura kesilmelidir.",
+        });
+      } catch (izErr) {
+        console.warn("[GIB SORGU IZIBIZ WARN]:", izErr);
+      }
+    }
+
+    // Öncelik 2: NES Bilgi Canlı / Test Entegratör Mükellef Sorgulama
     if (isNesConfigured()) {
       try {
         const nesClient = createNesClient();

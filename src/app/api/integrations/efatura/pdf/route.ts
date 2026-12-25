@@ -9,6 +9,11 @@ import { loadCatalogProductsForHydration, resolveVariantLabelForItem } from "@/l
 import { createNesClient } from "@/lib/nes/nesClient";
 import { isNesConfigured } from "@/lib/nes/nesConfig";
 import { extractNesMetadataFromNotes } from "@/lib/nes/nesService";
+import { isIzibizConfigured } from "@/lib/izibiz/izibizConfig";
+import {
+  downloadIzibizInvoiceBinary,
+  extractIzibizMetadataFromNotes,
+} from "@/lib/izibiz/izibizService";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
@@ -75,10 +80,46 @@ export async function GET(request: NextRequest) {
       return new NextResponse("Bu faturayı görüntüleme yetkiniz bulunmamaktadır.", { status: 403 });
     }
 
-    // NES Bilgi üzerinden resmî PDF / XML / HTML indirme (source=nes parametresiyle)
+    // NES Bilgi veya İzibiz üzerinden resmî PDF / XML / HTML indirme
     const reqSource = searchParams.get("source");
-    const reqFormat = (searchParams.get("format") || "pdf").toLowerCase() as "pdf" | "html" | "xml";
+    const rawFormat = (searchParams.get("format") || "pdf").toLowerCase();
+    const reqFormat = (rawFormat === "xml" ? "xml" : rawFormat === "ubl" ? "ubl" : rawFormat === "html" ? "html" : "pdf") as "pdf" | "html" | "xml" | "ubl";
     const nesMeta = extractNesMetadataFromNotes(invoice.notes);
+    const izMeta = extractIzibizMetadataFromNotes(invoice.notes);
+
+    if (
+      (reqSource === "izibiz" || (!reqSource && izMeta.izibizUuid && !nesMeta.nesUuid)) &&
+      (izMeta.izibizUuid || izMeta.izibizDocId) &&
+      isIzibizConfigured()
+    ) {
+      try {
+        const mod = izMeta.izibizModule || (invoice.type === "e-Fatura" ? "einvoice" : "earchive");
+        const izFormat = reqFormat === "xml" ? "ubl" : reqFormat;
+        const bin = await downloadIzibizInvoiceBinary({
+          moduleName: mod,
+          uuid: izMeta.izibizUuid,
+          docId: izMeta.izibizDocId,
+          format: izFormat,
+          direction: "outbox",
+        });
+        const mime =
+          izFormat === "pdf"
+            ? "application/pdf"
+            : izFormat === "ubl"
+              ? "application/xml; charset=utf-8"
+              : "text/html; charset=utf-8";
+        return new NextResponse(bin.buffer, {
+          status: 200,
+          headers: {
+            "Content-Type": mime,
+            "Content-Disposition": `${izFormat === "pdf" ? "inline" : "attachment"}; filename="${izMeta.izibizDocNo || izMeta.izibizUuid || invoiceId}.${izFormat === "ubl" ? "xml" : izFormat}"`,
+          },
+        });
+      } catch (izDownErr: any) {
+        console.warn("[IZIBIZ PDF/UBL DOWNLOAD WARN]:", izDownErr?.message || izDownErr);
+      }
+    }
+
     if (
       reqSource === "nes" &&
       nesMeta.nesUuid &&

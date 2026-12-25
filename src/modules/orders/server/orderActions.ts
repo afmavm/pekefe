@@ -10,8 +10,11 @@ import { readLocalOrders, updateLocalOrderStatus } from "@/lib/jsonOrderDb";
 import { cancelOrderWithSideEffects } from "@/lib/orderCancellation";
 import { recordOrderAuditLog } from "./orderAudit";
 import { calculateMixedTaxBreakdown } from "../utils/orderHelpers";
-import { getNesSettings, isNesConfigured } from "@/lib/nes/nesConfig";
-import { issueLegalInvoiceForOrder } from "@/lib/nes/nesService";
+import {
+  isAnyEfaturaAutoIssueEnabled,
+  issueActiveLegalInvoiceForOrder,
+  resolveActiveEfaturaProvider,
+} from "@/lib/efatura/efaturaDispatcher";
 
 async function assertAdminAuth() {
   const session = await getServerSession(authOptions);
@@ -181,16 +184,15 @@ export async function updateOrderStatusAction(orderId: string, status: string, n
       }
     }
 
-    // Sipariş "Ödeme Onaylandı" / "Faturalandı" durumuna geçtiyse ve NES otomatik kesim aktifse yasal belge düzenle
+    // Sipariş "Ödeme Onaylandı" / "Faturalandı" durumuna geçtiyse ve aktif entegratör otomatik kesim açıksa yasal belge düzenle
     if (
       /ödeme\s*onayland|faturaland/i.test(String(status || "")) &&
-      isNesConfigured() &&
-      getNesSettings().autoIssueOnPaid
+      isAnyEfaturaAutoIssueEnabled()
     ) {
-      void issueLegalInvoiceForOrder({
+      void issueActiveLegalInvoiceForOrder({
         orderId,
         source: "STATUS_UPDATED_AUTO",
-      }).catch((e) => console.warn("[AUTO NES INVOICE ON STATUS WARN]:", e?.message || e));
+      }).catch((e) => console.warn("[AUTO EFATURA ON STATUS WARN]:", e?.message || e));
     }
 
     return { success: true as const, order: updated, error: undefined };
@@ -412,12 +414,12 @@ export async function bulkGenerateInvoicesAction(orderIds: string[]) {
           console.warn("[BULK INVOICE] DB invoice create skipped (offline/unreachable):", dbCreateErr);
         }
 
-        if (isNesConfigured()) {
-          void issueLegalInvoiceForOrder({
+        if (resolveActiveEfaturaProvider() !== "local") {
+          void issueActiveLegalInvoiceForOrder({
             orderId: order.id,
             invoiceId: createdInvoiceId,
             source: "BULK_GENERATE_INVOICES",
-          }).catch((e) => console.warn("[BULK NES INVOICE WARN]:", e?.message || e));
+          }).catch((e) => console.warn("[BULK EFATURA WARN]:", e?.message || e));
         }
 
         // Always update local disk DB

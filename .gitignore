@@ -26,5 +26,8 @@ yarn-error.log*
 **/.env*
 .vercel
 data/visitor_analytics_db.json
+data/izibiz_settings.json
+data/nes_settings.json
+data/efatura_provider.json
 data/*.tmp
 public/uploads/social-ai/

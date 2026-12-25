@@ -203,28 +203,29 @@ export function OrderDetailDrawer({
   const handleIssueNesInvoice = async () => {
     setIssuingNes(true);
     try {
-      const res = await fetch("/api/integrations/nes", {
+      const res = await fetch("/api/integrations/efatura", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "issue_order_invoice",
           orderId: order.id,
         }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        const providerName =
+          data.provider === "IZIBIZ" ? "İzibiz" : data.provider === "NES" ? "NES" : "";
         toast.success(
-          data.provider === "NES"
-            ? `NES ${data.documentKind === "EFATURA" ? "e-Fatura" : "e-Arşiv"} kesildi (${data.documentNumber})`
-            : `Yerel taslak fatura oluşturuldu (${data.documentNumber})`
+          providerName
+            ? `${providerName} ${data.documentKind === "EFATURA" ? "e-Fatura" : "e-Arşiv"} kesildi (${data.documentNumber || data.data?.invoiceNumber})`
+            : `Yerel taslak fatura oluşturuldu (${data.documentNumber || data.data?.invoiceNumber})`
         );
         await onRefreshOrders();
         await loadErpDetail();
       } else {
-        toast.error(data.error || "NES e-Belge gönderilemedi.");
+        toast.error(data.error || "e-Belge gönderilemedi.");
       }
     } catch {
-      toast.error("NES API bağlantısında hata oluştu.");
+      toast.error("e-Belge API bağlantısında hata oluştu.");
     } finally {
       setIssuingNes(false);
     }
@@ -661,7 +662,7 @@ export function OrderDetailDrawer({
                     onClick={handleIssueNesInvoice}
                     className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-[11px] font-black cursor-pointer shadow-xs"
                   >
-                    {issuingNes ? "NES'e İletiliyor..." : "NES e-Fatura / e-Arşiv Kes"}
+                    {issuingNes ? "e-Belge İletiliyor..." : "e-Fatura / e-Arşiv Kes"}
                   </button>
                 </div>
                 {erpDetail?.invoices && erpDetail.invoices.length > 0 ? (

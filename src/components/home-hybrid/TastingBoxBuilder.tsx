@@ -537,17 +537,18 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                             className="w-full h-full flex flex-col items-center justify-between gap-1.5 text-center cursor-pointer focus:outline-none"
                           >
                             <div
-                              className={`relative flex-1 w-full rounded-lg bg-[#FFFDF9] border border-[#8B5E3C]/10 flex items-center justify-center p-1 ${
-                                boxSize === 6 ? "max-h-[78px]" : "max-h-[108px] sm:max-h-[122px]"
+                              className={`relative flex-1 w-full rounded-lg bg-[#FFFDF9] border border-[#8B5E3C]/10 flex items-center justify-center p-0.5 ${
+                                boxSize === 6 ? "max-h-[96px]" : "max-h-[126px] sm:max-h-[144px]"
                               }`}
                             >
                               <Image
                                 src={String(slot.product.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                                 alt={slot.product.name}
                                 fill
+                                quality={92}
                                 loading="eager"
-                                sizes={boxSize === 6 ? "96px" : "130px"}
-                                className="object-contain p-1 mix-blend-multiply drop-shadow-[0_4px_10px_rgba(38,30,24,0.08)]"
+                                sizes={boxSize === 6 ? "128px" : "180px"}
+                                className="object-contain p-0.5 brightness-[1.03] contrast-[1.06] mix-blend-multiply drop-shadow-[0_6px_12px_rgba(38,30,24,0.09)]"
                               />
                             </div>
                             <div className="w-full px-0.5 text-center shrink-0">
@@ -818,13 +819,14 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className="relative w-16 h-16 rounded-xl bg-[#FAF7F1] border border-[#8B5E3C]/14 shrink-0 p-1 flex items-center justify-center">
+                            <div className="relative w-[88px] h-[88px] sm:w-24 sm:h-24 rounded-xl bg-[#FAF7F1] border border-[#8B5E3C]/14 shrink-0 p-0.5 flex items-center justify-center">
                               <Image
                                 src={String(p.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                                 alt={p.name}
                                 fill
-                                sizes="64px"
-                                className="object-contain p-1 mix-blend-multiply"
+                                quality={90}
+                                sizes="112px"
+                                className="object-contain p-0.5 brightness-[1.04] contrast-[1.06] mix-blend-multiply"
                               />
                             </div>
                             <div className="flex-1 min-w-0">

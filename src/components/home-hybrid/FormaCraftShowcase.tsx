@@ -20,7 +20,7 @@ const CRAFT_CHAPTERS = [
     secondaryText: "Hikâyemiz",
     secondaryHref: "/hikayemiz",
     cutout: "/cutouts/pekmez-jar.webp",
-    aspectClass: "w-56 h-[340px] sm:w-64 sm:h-[385px] md:w-72 md:h-[420px]",
+    aspectClass: "w-64 h-[375px] sm:w-72 sm:h-[420px] md:w-80 md:h-[465px]",
     alt: "PEKEFE İspir Dut Gün Pekmezi",
   },
   {
@@ -36,7 +36,7 @@ const CRAFT_CHAPTERS = [
     secondaryText: "Sade Dut Pestili",
     secondaryHref: "/pestil-cesitleri/sade-dut-pestili",
     cutout: "/cutouts/pestil-yaprak.webp",
-    aspectClass: "w-64 h-[265px] sm:w-72 sm:h-[305px] md:w-[330px] md:h-[345px]",
+    aspectClass: "w-72 h-[298px] sm:w-80 sm:h-[332px] md:w-[360px] md:h-[375px]",
     alt: "PEKEFE Doğal İspir Sade Yaprak Dut Pestili",
   },
   {
@@ -52,7 +52,7 @@ const CRAFT_CHAPTERS = [
     secondaryText: "Cevizli Köme",
     secondaryHref: "/kome-cesitleri/cevizli-kome",
     cutout: "/cutouts/kome-cift-cekim.webp",
-    aspectClass: "w-[285px] h-[140px] sm:w-[385px] sm:h-[188px] md:w-[465px] md:h-[225px]",
+    aspectClass: "w-[310px] h-[154px] sm:w-[415px] sm:h-[202px] md:w-[495px] md:h-[242px]",
     alt: "PEKEFE İspir Çift Çekim Cevizli Dut Kömesi",
   },
 ];
@@ -255,7 +255,7 @@ export function FormaCraftShowcase() {
                   className={`relative ${chapter.aspectClass}`}
                   style={{ filter: "drop-shadow(0 20px 28px rgba(38,30,24,0.22))" }}
                 >
-                  <Image src={chapter.cutout} alt={chapter.alt} fill sizes="480px" className="object-contain" />
+                  <Image src={chapter.cutout} alt={chapter.alt} fill quality={95} sizes="560px" className="object-contain brightness-[1.03] contrast-[1.06] saturate-[1.04]" />
                 </motion.div>
               </motion.div>
             </AnimatePresence>

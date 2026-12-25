@@ -92,7 +92,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/pekmez-jar.webp",
-    cutoutAspectClass: "w-[92px] h-[176px] sm:w-[205px] sm:h-[410px] xl:w-[215px] xl:h-[430px] 2xl:w-[235px] 2xl:h-[470px]",
+    cutoutAspectClass: "w-[116px] h-[218px] sm:w-[230px] sm:h-[450px] xl:w-[250px] xl:h-[485px] 2xl:w-[275px] 2xl:h-[530px]",
     canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
     floodHex: "#A86622",
     waveHex: "#C58B32",
@@ -147,7 +147,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/karadut-jar.webp",
-    cutoutAspectClass: "w-[108px] h-[165px] sm:w-[225px] sm:h-[345px] xl:w-[238px] xl:h-[365px] 2xl:w-[265px] 2xl:h-[406px]",
+    cutoutAspectClass: "w-[136px] h-[206px] sm:w-[250px] sm:h-[380px] xl:w-[268px] xl:h-[408px] 2xl:w-[295px] 2xl:h-[450px]",
     canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
     floodHex: "#6B1D2F",
     waveHex: "#7A1D35",
@@ -201,7 +201,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/kome-cift-cekim.webp",
-    cutoutAspectClass: "w-[218px] h-[102px] sm:w-[350px] sm:h-[162px] xl:w-[385px] xl:h-[178px] 2xl:w-[440px] 2xl:h-[204px]",
+    cutoutAspectClass: "w-[268px] h-[130px] sm:w-[390px] sm:h-[182px] xl:w-[425px] xl:h-[198px] 2xl:w-[480px] 2xl:h-[224px]",
     canvasBg: "linear-gradient(155deg, #EDE3D6 0%, #DAC7B2 100%)",
     floodHex: "#5C3A24",
     waveHex: "#734B30",
@@ -255,7 +255,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/bowl-topdown.webp",
-    cutoutAspectClass: "w-[158px] h-[150px] sm:w-[255px] sm:h-[241px] xl:w-[285px] xl:h-[270px] 2xl:w-[325px] 2xl:h-[307px]",
+    cutoutAspectClass: "w-[192px] h-[182px] sm:w-[285px] sm:h-[268px] xl:w-[315px] xl:h-[296px] 2xl:w-[355px] 2xl:h-[334px]",
     canvasBg: "linear-gradient(155deg, #23211E 0%, #141311 100%)",
     floodHex: "#C58B32",
     waveHex: "#C58B32",
@@ -842,7 +842,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </div>
 
         {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
-        <div className="order-1 xl:order-2 xl:col-span-5 relative flex-1 xl:flex-none flex items-center justify-center min-h-[188px] sm:min-h-[300px] xl:min-h-[450px]">
+        <div className="order-1 xl:order-2 xl:col-span-5 relative flex-1 xl:flex-none flex items-center justify-center min-h-[212px] sm:min-h-[320px] xl:min-h-[470px]">
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
           <div className="absolute inset-0 flex items-center justify-center -translate-y-4 sm:-translate-y-12 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
             <AnimatePresence mode="wait">
@@ -1124,16 +1124,16 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                   animate={{ y: [0, -8, 0] }}
                   transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
                   className="relative w-full h-full"
-                  style={{ filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.30))" }}
+                  style={{ filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.34))" }}
                 >
                   <Image
                     src={current.cutoutSrc}
                     alt={current.product?.name || `${current.titleTop} ${current.titleBottom}`}
                     fill
                     priority
-                    quality={95}
-                    sizes="(max-width: 768px) 340px, 640px"
-                    className="object-contain"
+                    quality={100}
+                    sizes="(max-width: 768px) 480px, 760px"
+                    className="object-contain brightness-[1.03] contrast-[1.06] saturate-[1.05]"
                   />
                   {(isPekmezDrop || isKaradutDrop) && (
                     <JarBerryDrops variant={isKaradutDrop ? "karadut" : "gun-pekmezi"} />

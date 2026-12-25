@@ -68,8 +68,8 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow, className 
 
   return (
     <article className={`group relative rounded-2xl bg-[#FAF7F1] border border-[#8B5E3C]/16 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#6B1D2F]/25 hover:shadow-[0_20px_44px_-16px_rgba(38,30,24,0.14)] ${className}`}>
-      <Link href={href} className="relative z-10 block pt-5 px-5">
-        <div className="flex items-center justify-between gap-2 text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#6B1D2F]/85 mb-2.5">
+      <Link href={href} className="relative z-10 block pt-3.5 px-3.5 sm:pt-4 sm:px-4">
+        <div className="flex items-center justify-between gap-2 text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#6B1D2F]/85 mb-2">
           <span className="truncate">{eyebrow || product?.category || "İspir Yöresel"}</span>
           {isOutOfStock ? (
             <span className="px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700 text-[9.5px] font-semibold tracking-wider shrink-0">
@@ -80,14 +80,15 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow, className 
           )}
         </div>
 
-        {/* Warm Linen Tray with mix-blend-multiply so white product photos integrate seamlessly */}
-        <div className="relative h-56 w-full rounded-xl bg-[#EFE7DA] border border-[#8B5E3C]/12 overflow-hidden flex items-center justify-center">
+        {/* Warm Linen Tray — generous height & minimal inset so products look bold and crisp */}
+        <div className="relative h-64 sm:h-72 w-full rounded-xl bg-[#EFE7DA] border border-[#8B5E3C]/12 overflow-hidden flex items-center justify-center">
           <Image
             src={String(product?.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
             alt={product?.name || "PEKEFE Ürünü"}
             fill
-            sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-contain p-4 brightness-105 contrast-[1.06] mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
+            quality={95}
+            sizes="(max-width: 768px) 100vw, 42vw"
+            className="object-contain p-1.5 sm:p-2 brightness-[1.04] contrast-[1.08] saturate-[1.05] mix-blend-multiply drop-shadow-[0_10px_18px_rgba(38,30,24,0.08)] transition-transform duration-500 group-hover:scale-[1.06]"
           />
         </div>
       </Link>

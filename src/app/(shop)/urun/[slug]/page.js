@@ -199,6 +199,28 @@ export default async function UrunDetayPage({ params }) {
           }
         : {};
 
+    const now = new Date();
+    const defaultValidFrom = `${now.getFullYear()}-01-01T00:00:00+03:00`;
+    const rawStart =
+      product.isCampaignActive && product.discount_start_date
+        ? new Date(product.discount_start_date)
+        : product.createdAt
+          ? new Date(product.createdAt)
+          : null;
+    const offerValidFrom =
+      rawStart && !Number.isNaN(rawStart.getTime()) && rawStart <= now
+        ? rawStart.toISOString()
+        : defaultValidFrom;
+
+    const rawEnd =
+      product.isCampaignActive && product.discount_end_date
+        ? new Date(product.discount_end_date)
+        : null;
+    const offerValidUntil =
+      rawEnd && !Number.isNaN(rawEnd.getTime()) && rawEnd > now
+        ? rawEnd.toISOString()
+        : `${now.getFullYear() + 1}-12-31T23:59:59+03:00`;
+
     productJsonLd = {
       "@context": "https://schema.org",
       "@type": "Product",
@@ -217,7 +239,8 @@ export default async function UrunDetayPage({ params }) {
         url: canonicalUrl,
         priceCurrency: "TRY",
         price: price.toFixed(2),
-        priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
+        validFrom: offerValidFrom,
+        priceValidUntil: offerValidUntil,
         availability:
           stock > 0
             ? "https://schema.org/InStock"

@@ -117,7 +117,14 @@ function matchesBoxTab(product: any, tabKey: string): boolean {
 
 export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: TastingBoxBuilderProps) {
   const [boxSize, setBoxSize] = useState<4 | 6>(4);
-  const [selectedEntries, setSelectedEntries] = useState<SelectedSlotEntry[]>([]);
+  const [slotEntries, setSlotEntries] = useState<(SelectedSlotEntry | null)[]>([
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+  ]);
   const [activeTab, setActiveTab] = useState<string>("Tümü");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showAllCatalog, setShowAllCatalog] = useState<boolean>(false);
@@ -127,17 +134,39 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
   const [flights, setFlights] = useState<FlightParticle[]>([]);
   const [copied, setCopied] = useState(false);
 
+  // Slot-tap quick picker modal state (eliminates mobile scroll up/down while filling slots)
+  const [pickerSlotIdx, setPickerSlotIdx] = useState<number | null>(null);
+  const [pickerTab, setPickerTab] = useState<string>("Tümü");
+  const [pickerSearch, setPickerSearch] = useState<string>("");
+  const [pickerFeedback, setPickerFeedback] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tileImgRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const uidCounterRef = useRef(0);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
+    setMounted(true);
     return () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
   }, []);
+
+  useEffect(() => {
+    if (pickerSlotIdx === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPickerSlotIdx(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [pickerSlotIdx]);
 
   const scheduleTimeout = (cb: () => void, ms: number) => {
     const id = window.setTimeout(() => {
@@ -196,29 +225,42 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
     return filteredCatalog.slice(0, 12);
   }, [filteredCatalog, showAllCatalog, activeTab, searchQuery]);
 
+  const pickerCatalog = useMemo(() => {
+    const q = pickerSearch.trim().toLocaleLowerCase("tr-TR");
+    return selectableProducts.filter((p) => {
+      if (!matchesBoxTab(p, pickerTab)) return false;
+      if (!q) return true;
+      const hay = `${p.name || ""} ${p.category || ""}`.toLocaleLowerCase("tr-TR");
+      return hay.includes(q);
+    });
+  }, [selectableProducts, pickerTab, pickerSearch]);
+
   const productMap = useMemo(() => {
     const map = new Map<string, any>();
     for (const p of selectableProducts) map.set(String(p.id), p);
     return map;
   }, [selectableProducts]);
 
+  const resolvedSlots = useMemo(() => {
+    return Array.from({ length: boxSize }).map((_, idx) => {
+      const entry = slotEntries[idx];
+      if (!entry) return null;
+      const product = productMap.get(entry.productId);
+      if (!product) return null;
+      const options = getProductOptions(product);
+      const opt = options.find((o: any) => o.key === entry.variantKey) || options[0];
+      if (!opt) return null;
+      return {
+        slotUid: entry.slotUid,
+        product,
+        option: opt,
+      };
+    });
+  }, [slotEntries, boxSize, productMap]);
+
   const activeSlots = useMemo(() => {
-    return selectedEntries
-      .slice(0, boxSize)
-      .map((entry) => {
-        const product = productMap.get(entry.productId);
-        if (!product) return null;
-        const options = getProductOptions(product);
-        const opt = options.find((o: any) => o.key === entry.variantKey) || options[0];
-        if (!opt) return null;
-        return {
-          slotUid: entry.slotUid,
-          product,
-          option: opt,
-        };
-      })
-      .filter((x): x is { slotUid: string; product: any; option: any } => Boolean(x));
-  }, [selectedEntries, boxSize, productMap]);
+    return resolvedSlots.filter((x): x is { slotUid: string; product: any; option: any } => Boolean(x));
+  }, [resolvedSlots]);
 
   const discountPct = boxSize === 6 ? 10 : 5;
   const isFull = activeSlots.length === boxSize;
@@ -262,11 +304,11 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
   };
 
   const addSlot = (product: any) => {
-    if (activeSlots.length >= boxSize) return;
+    const targetIdx = resolvedSlots.findIndex((s) => s === null);
+    if (targetIdx === -1) return;
     const productId = String(product.id);
     const options = getProductOptions(product);
     const chosenKey = selectedVariantByProduct[productId] || options[0]?.key || "base";
-    const targetIdx = activeSlots.length;
 
     triggerFlightToSlot(product, targetIdx);
 
@@ -285,46 +327,113 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
 
     uidCounterRef.current += 1;
     const slotUid = `${productId}-${chosenKey}-${uidCounterRef.current}`;
-    setSelectedEntries((prev) => [
-      ...prev.slice(0, boxSize),
-      { slotUid, productId, variantKey: chosenKey },
-    ]);
-  };
-
-  const removeLastOfProduct = (productId: string) => {
-    setSelectedEntries((prev) => {
-      const idx = [...prev].reverse().findIndex((e) => e.productId === productId);
-      if (idx === -1) return prev;
-      const realIdx = prev.length - 1 - idx;
-      return prev.filter((_, i) => i !== realIdx);
+    setSlotEntries((prev) => {
+      const next = [...prev];
+      next[targetIdx] = { slotUid, productId, variantKey: chosenKey };
+      return next;
     });
   };
 
-  const removeSlotByUid = (slotUid: string) => {
-    setSelectedEntries((prev) => prev.filter((e) => e.slotUid !== slotUid));
+  const openPickerForSlot = (idx: number) => {
+    setPickerFeedback(null);
+    setPickerSlotIdx(idx);
+  };
+
+  const assignProductFromPicker = (product: any) => {
+    if (pickerSlotIdx === null) return;
+    const targetIdx = pickerSlotIdx;
+    const productId = String(product.id);
+    const options = getProductOptions(product);
+    const chosenKey = selectedVariantByProduct[productId] || options[0]?.key || "base";
+    const chosenOpt = options.find((o: any) => o.key === chosenKey) || options[0];
+
+    uidCounterRef.current += 1;
+    const slotUid = `${productId}-${chosenKey}-${uidCounterRef.current}`;
+
+    const nextSlots = [...slotEntries];
+    nextSlots[targetIdx] = { slotUid, productId, variantKey: chosenKey };
+    setSlotEntries(nextSlots);
+
+    setRecentlyAddedId(productId);
+    scheduleTimeout(() => {
+      setRecentlyAddedId((cur) => (cur === productId ? null : cur));
+    }, 700);
+
+    setJustLandedSlot(targetIdx);
+    scheduleTimeout(() => {
+      setJustLandedSlot((cur) => (cur === targetIdx ? null : cur));
+    }, 650);
+
+    // Find next empty slot circularly so user can fill all slots without closing/scrolling
+    let nextEmptyIdx: number | null = null;
+    for (let offset = 1; offset < boxSize; offset++) {
+      const candidate = (targetIdx + offset) % boxSize;
+      if (!nextSlots[candidate]) {
+        nextEmptyIdx = candidate;
+        break;
+      }
+    }
+
+    const optSuffix = chosenOpt?.label ? ` (${chosenOpt.label})` : "";
+    if (nextEmptyIdx === null) {
+      setPickerFeedback(`${product.name}${optSuffix} · 0${targetIdx + 1}. bölmeye eklendi — Kutunuz hazır!`);
+      scheduleTimeout(() => {
+        setPickerSlotIdx(null);
+        setPickerFeedback(null);
+      }, 280);
+    } else {
+      setPickerFeedback(`${product.name}${optSuffix} · 0${targetIdx + 1}. bölmeye eklendi. Şimdi 0${nextEmptyIdx + 1}. bölme seçiliyor.`);
+      setPickerSlotIdx(nextEmptyIdx);
+    }
+  };
+
+  const removeLastOfProduct = (productId: string) => {
+    setSlotEntries((prev) => {
+      for (let i = boxSize - 1; i >= 0; i--) {
+        if (prev[i]?.productId === productId) {
+          const next = [...prev];
+          next[i] = null;
+          return next;
+        }
+      }
+      return prev;
+    });
+  };
+
+  const removeSlotAtIndex = (idx: number) => {
+    setSlotEntries((prev) => {
+      const next = [...prev];
+      next[idx] = null;
+      return next;
+    });
   };
 
   const fillBalanced = () => {
     if (selectableProducts.length === 0) return;
-    const next: SelectedSlotEntry[] = [];
+    const next: (SelectedSlotEntry | null)[] = [null, null, null, null, null, null];
     for (let i = 0; i < boxSize; i++) {
       const p = selectableProducts[i % selectableProducts.length];
       const pid = String(p.id);
       const opts = getProductOptions(p);
       const vKey = selectedVariantByProduct[pid] || opts[0]?.key || "base";
       uidCounterRef.current += 1;
-      next.push({
+      next[i] = {
         slotUid: `${pid}-${vKey}-auto-${uidCounterRef.current}`,
         productId: pid,
         variantKey: vKey,
-      });
+      };
     }
-    setSelectedEntries(next);
+    setSlotEntries(next);
   };
 
   const handleSizeSwitch = (nextSize: 4 | 6) => {
     setBoxSize(nextSize);
-    setSelectedEntries((prev) => prev.slice(0, nextSize));
+    if (nextSize === 4) {
+      setSlotEntries((prev) => prev.map((entry, idx) => (idx < 4 ? entry : null)));
+      if (pickerSlotIdx !== null && pickerSlotIdx >= 4) {
+        setPickerSlotIdx(0);
+      }
+    }
   };
 
   const handleAddCompleteBox = () => {
@@ -491,7 +600,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                 <p className="text-[11.5px] font-sans text-[#5A403C]/80 mt-0.5">
                   {isFull
                     ? `Kutunuz tamamlandı · %${discountPct} seçki avantajı uygulandı.`
-                    : `Tamamlamak için ${boxSize - activeSlots.length} ürün daha seçin.`}
+                    : `Bölmeye dokunarak ${boxSize - activeSlots.length} ürün daha seçin.`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -505,7 +614,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                 {activeSlots.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setSelectedEntries([])}
+                    onClick={() => setSlotEntries([null, null, null, null, null, null])}
                     aria-label="Kutuyu sıfırla"
                     className="p-1.5 rounded-full border border-[#8B5E3C]/22 text-[#5A403C] hover:text-[#6B1D2F] hover:border-[#6B1D2F] cursor-pointer transition-colors"
                   >
@@ -527,14 +636,13 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
               />
             </div>
 
-            {/* Tray Visual */}
+            {/* Tray Visual — Every slot is directly clickable to pick/change products without scrolling */}
             <div
               className={`grid gap-3 p-3.5 rounded-2xl bg-[#EAE0CE]/75 border border-[#8B5E3C]/16 ${
                 boxSize === 6 ? "grid-cols-3" : "grid-cols-2"
               }`}
             >
-              {Array.from({ length: boxSize }).map((_, idx) => {
-                const slot = activeSlots[idx];
+              {resolvedSlots.map((slot, idx) => {
                 const isLanded = justLandedSlot === idx;
                 return (
                   <div
@@ -542,12 +650,12 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                     ref={(el) => {
                       slotRefs.current[idx] = el;
                     }}
-                    className={`relative aspect-[4/4.3] rounded-xl bg-[#FAF7F1] border flex flex-col items-center justify-center p-2 overflow-hidden transition-colors ${
+                    className={`relative aspect-[4/4.3] rounded-xl bg-[#FAF7F1] border flex flex-col items-center justify-center p-2 overflow-hidden transition-all ${
                       slot
                         ? isLanded
                           ? "border-[#C58B32] shadow-[0_0_0_3px_rgba(197,139,50,0.22)]"
-                          : "border-[#8B5E3C]/20 shadow-xs"
-                        : "border-dashed border-[#8B5E3C]/28"
+                          : "border-[#8B5E3C]/20 shadow-xs hover:border-[#6B1D2F]/45"
+                        : "border-dashed border-[#8B5E3C]/32 hover:border-[#6B1D2F]/60 hover:bg-white"
                     }`}
                   >
                     {/* Gold Landing Ripple */}
@@ -582,42 +690,62 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                         >
                           <button
                             type="button"
-                            onClick={() => removeSlotByUid(slot.slotUid)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeSlotAtIndex(idx);
+                            }}
                             aria-label={`${slot.product.name} çıkar`}
-                            className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-[#261E18]/80 text-white flex items-center justify-center hover:bg-[#6B1D2F] transition-colors cursor-pointer"
+                            className="absolute top-1.5 right-1.5 z-10 w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-[#261E18]/80 text-white flex items-center justify-center hover:bg-[#6B1D2F] transition-colors cursor-pointer"
                           >
                             <X className="w-3 h-3" />
                           </button>
-                          <div
-                            className={`relative flex-1 w-full rounded-lg bg-[#FFFDF9] border border-[#8B5E3C]/10 flex items-center justify-center p-1 ${
-                              boxSize === 6 ? "max-h-[78px]" : "max-h-[108px] sm:max-h-[122px]"
-                            }`}
+                          <button
+                            type="button"
+                            onClick={() => openPickerForSlot(idx)}
+                            aria-label={`0${idx + 1}. bölmedeki ${slot.product.name} ürününü değiştir`}
+                            className="w-full h-full flex flex-col items-center justify-between gap-1.5 text-center cursor-pointer focus:outline-none"
                           >
-                            <Image
-                              src={String(slot.product.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
-                              alt={slot.product.name}
-                              fill
-                              loading="eager"
-                              sizes={boxSize === 6 ? "96px" : "130px"}
-                              className="object-contain p-1 mix-blend-multiply drop-shadow-[0_4px_10px_rgba(38,30,24,0.08)]"
-                            />
-                          </div>
-                          <div className="w-full px-0.5 text-center shrink-0">
-                            <p className="text-[10.5px] font-sans font-semibold text-[#261E18] line-clamp-2 leading-tight">
-                              {slot.product.name}
-                            </p>
-                            {slot.option.label && (
-                              <span className="inline-block mt-0.5 text-[9.5px] font-sans font-bold text-[#6B1D2F]">
-                                {slot.option.label}
-                              </span>
-                            )}
-                          </div>
+                            <div
+                              className={`relative flex-1 w-full rounded-lg bg-[#FFFDF9] border border-[#8B5E3C]/10 flex items-center justify-center p-1 ${
+                                boxSize === 6 ? "max-h-[78px]" : "max-h-[108px] sm:max-h-[122px]"
+                              }`}
+                            >
+                              <Image
+                                src={String(slot.product.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                                alt={slot.product.name}
+                                fill
+                                loading="eager"
+                                sizes={boxSize === 6 ? "96px" : "130px"}
+                                className="object-contain p-1 mix-blend-multiply drop-shadow-[0_4px_10px_rgba(38,30,24,0.08)]"
+                              />
+                            </div>
+                            <div className="w-full px-0.5 text-center shrink-0">
+                              <p className="text-[10.5px] font-sans font-semibold text-[#261E18] line-clamp-2 leading-tight">
+                                {slot.product.name}
+                              </p>
+                              {slot.option.label && (
+                                <span className="inline-block mt-0.5 text-[9.5px] font-sans font-bold text-[#6B1D2F]">
+                                  {slot.option.label}
+                                </span>
+                              )}
+                            </div>
+                          </button>
                         </motion.div>
                       ) : (
-                        <div className="flex flex-col items-center justify-center gap-1 text-[#8B5E3C]/50">
+                        <button
+                          type="button"
+                          onClick={() => openPickerForSlot(idx)}
+                          aria-label={`0${idx + 1}. bölmeye ürün seç`}
+                          className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#8B5E3C]/75 hover:text-[#6B1D2F] transition-colors cursor-pointer group/slot focus:outline-none"
+                        >
                           <span className="text-[10px] font-sans font-bold tabular-nums">0{idx + 1}</span>
-                          <Plus className="w-3.5 h-3.5" />
-                        </div>
+                          <span className="w-8 h-8 rounded-full bg-[#FAF0E2] border border-[#8B5E3C]/22 group-hover/slot:bg-[#6B1D2F] group-hover/slot:text-[#FFFDF8] group-hover/slot:border-[#6B1D2F] flex items-center justify-center transition-all">
+                            <Plus className="w-4 h-4" />
+                          </span>
+                          <span className="text-[10px] font-sans font-semibold text-[#6B1D2F]/85 group-hover/slot:text-[#6B1D2F]">
+                            Ürün Seç
+                          </span>
+                        </button>
                       )}
                     </AnimatePresence>
                   </div>
@@ -877,6 +1005,280 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
           </div>
         </div>
       </div>
+
+      {/* Slot-Tap Product Picker Sheet/Modal — Scroll-free instant selection */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {pickerSlotIdx !== null && (
+              <motion.div
+                key="slot-picker-overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-[9998] flex items-end sm:items-center justify-center sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="slot-picker-title"
+              >
+            {/* Backdrop */}
+            <div
+              onClick={() => setPickerSlotIdx(null)}
+              className="fixed inset-0 bg-[#1B130F]/60 backdrop-blur-[3px] transition-opacity"
+              aria-hidden="true"
+            />
+
+            {/* Sheet / Dialog Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 28, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full sm:max-w-2xl max-h-[88dvh] sm:max-h-[84vh] bg-[#FAF7F1] text-[#261E18] rounded-t-3xl sm:rounded-3xl border border-[#8B5E3C]/25 shadow-[0_28px_70px_rgba(20,12,10,0.35)] flex flex-col overflow-hidden"
+            >
+              {/* Sticky Sheet Header + Live Slot Strip */}
+              <div className="px-4 sm:px-6 pt-3.5 pb-3 bg-[#FFFDF8] border-b border-[#8B5E3C]/16 shrink-0 space-y-3">
+                {/* Mobile Drag Indicator */}
+                <div className="sm:hidden w-10 h-1 rounded-full bg-[#8B5E3C]/25 mx-auto" />
+
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#6B1D2F] text-[#FFFDF8] text-[10px] font-sans font-bold tabular-nums">
+                        0{pickerSlotIdx + 1}. Bölme
+                      </span>
+                      <span className="text-[11px] font-sans font-semibold text-[#8B5E3C] tabular-nums">
+                        {activeSlots.length} / {boxSize} Dolu
+                      </span>
+                    </div>
+                    <h3 id="slot-picker-title" className="font-display font-bold text-lg sm:text-xl text-[#261E18] mt-1">
+                      {resolvedSlots[pickerSlotIdx] ? "Bölme Ürününü Değiştirin" : "Kutunuza Ürün Seçin"}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPickerSlotIdx(null)}
+                    aria-label="Ürün seçiciyi kapat"
+                    className="w-9 h-9 rounded-full bg-[#FAF0E2] border border-[#8B5E3C]/20 text-[#261E18] hover:bg-[#6B1D2F] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Live Mini Slot Bar inside sheet — jump to any slot with 1 tap */}
+                <div className={`grid gap-1.5 ${boxSize === 6 ? "grid-cols-6" : "grid-cols-4"}`}>
+                  {resolvedSlots.map((slot, idx) => {
+                    const isActiveTarget = pickerSlotIdx === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setPickerSlotIdx(idx)}
+                        className={`relative h-12 rounded-xl border p-1 flex items-center gap-1.5 transition-all cursor-pointer text-left ${
+                          isActiveTarget
+                            ? "bg-[#FFFDF8] border-[#6B1D2F] ring-2 ring-[#6B1D2F]/20"
+                            : slot
+                              ? "bg-[#FAF0E2]/70 border-[#8B5E3C]/25 hover:border-[#6B1D2F]/50"
+                              : "bg-[#EAE0CE]/45 border-dashed border-[#8B5E3C]/30 hover:border-[#6B1D2F]/50"
+                        }`}
+                      >
+                        <span
+                          className={`text-[9.5px] font-sans font-bold tabular-nums shrink-0 px-1 rounded ${
+                            isActiveTarget ? "text-[#6B1D2F]" : "text-[#8B5E3C]"
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        {slot ? (
+                          <div className="relative w-7 h-7 rounded bg-white border border-[#8B5E3C]/12 shrink-0 overflow-hidden">
+                            <Image
+                              src={String(slot.product.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                              alt={slot.product.name}
+                              fill
+                              sizes="28px"
+                              className="object-contain p-0.5 mix-blend-multiply"
+                            />
+                          </div>
+                        ) : (
+                          <Plus className="w-3.5 h-3.5 text-[#8B5E3C]/65 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Live Instant Feedback Banner */}
+                {pickerFeedback && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#E9C176]/30 border border-[#C58B32]/40 text-[11px] font-sans font-semibold text-[#521120]">
+                    <Check className="w-3.5 h-3.5 text-[#6B1D2F] shrink-0" />
+                    <span className="truncate">{pickerFeedback}</span>
+                  </div>
+                )}
+
+                {/* Search & Category Tabs inside Picker */}
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-[#8B5E3C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={pickerSearch}
+                      onChange={(e) => setPickerSearch(e.target.value)}
+                      placeholder="Ürün veya kategori ara (örn. pekmez, pestil, köme, horis)..."
+                      aria-label="Seçici içinde ürün ara"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#8B5E3C]/22 text-xs font-sans text-[#261E18] placeholder:text-[#5A403C]/55 focus:outline-none focus:border-[#6B1D2F]"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                    {BOX_CATEGORY_TABS.map((tab) => {
+                      const isAct = pickerTab === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setPickerTab(tab.key)}
+                          className={`px-3 py-1 rounded-full font-sans text-[11px] font-semibold border whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                            isAct
+                              ? "bg-[#6B1D2F] text-[#FFFDF8] border-[#6B1D2F]"
+                              : "bg-white text-[#4A3D36] border-[#8B5E3C]/18 hover:border-[#6B1D2F]/45"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Scrollable Product List inside Sheet */}
+              <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-2.5">
+                {pickerCatalog.length === 0 ? (
+                  <div className="rounded-2xl bg-white border border-[#8B5E3C]/16 p-8 text-center space-y-2">
+                    <p className="font-display font-semibold text-sm text-[#261E18]">
+                      Aradığınız kritere uygun ürün bulunamadı.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPickerTab("Tümü");
+                        setPickerSearch("");
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#6B1D2F] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Tüm Ürünleri Göster
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {pickerCatalog.map((p) => {
+                      const pid = String(p.id);
+                      const options = getProductOptions(p);
+                      const selectedKey = selectedVariantByProduct[pid] || options[0]?.key || "base";
+                      const activeOpt = options.find((o: any) => o.key === selectedKey) || options[0];
+                      const countInBox = activeSlots.filter((x) => String(x.product.id) === pid).length;
+
+                      return (
+                        <div
+                          key={pid}
+                          className={`rounded-2xl bg-white p-3 border transition-all flex flex-col justify-between gap-2.5 ${
+                            countInBox > 0 ? "border-[#6B1D2F]/40 shadow-xs" : "border-[#8B5E3C]/16 hover:border-[#6B1D2F]/45"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="relative w-16 h-16 rounded-xl bg-[#FAF7F1] border border-[#8B5E3C]/14 shrink-0 p-1 flex items-center justify-center">
+                              <Image
+                                src={String(p.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
+                                alt={p.name}
+                                fill
+                                sizes="64px"
+                                className="object-contain p-1 mix-blend-multiply"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-sans font-bold text-[12.5px] text-[#261E18] line-clamp-2 leading-snug">
+                                {p.name}
+                              </p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <span className="text-xs font-sans font-bold tabular-nums text-[#6B1D2F]">
+                                  ₺{Number(activeOpt.price).toLocaleString("tr-TR")}
+                                </span>
+                                {activeOpt.label && (
+                                  <span className="text-[11px] font-sans font-medium text-[#5A403C]/75">
+                                    · {activeOpt.label}
+                                  </span>
+                                )}
+                                {countInBox > 0 && (
+                                  <span className="ml-auto px-1.5 py-0.5 rounded bg-[#FAF0E2] text-[#6B1D2F] text-[9.5px] font-bold">
+                                    Kutuda: {countInBox}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#8B5E3C]/10">
+                            <div className="flex flex-wrap items-center gap-1 min-w-0">
+                              {options.slice(0, 3).map((opt: any) => {
+                                if (!opt.label) return null;
+                                const act = opt.key === activeOpt.key;
+                                return (
+                                  <button
+                                    key={opt.key}
+                                    type="button"
+                                    onClick={() =>
+                                      setSelectedVariantByProduct((prev) => ({ ...prev, [pid]: opt.key }))
+                                    }
+                                    className={`min-h-[30px] px-2 py-0.5 rounded-md text-[10px] font-sans font-semibold tabular-nums border transition-colors cursor-pointer ${
+                                      act
+                                        ? "bg-[#261E18] text-white border-[#261E18]"
+                                        : "bg-[#FAF7F1] text-[#4A3D36] border-[#8B5E3C]/22 hover:border-[#6B1D2F]"
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => assignProductFromPicker(p)}
+                              className="min-h-[36px] inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#6B1D2F] hover:bg-[#521120] text-[#FFFDF8] font-sans text-[11px] font-semibold transition-all cursor-pointer active:scale-95 shrink-0 ml-auto"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>0{pickerSlotIdx + 1}&apos;e Seç</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky Footer Action Strip */}
+              <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#FFFDF8] border-t border-[#8B5E3C]/16 flex items-center justify-between gap-3 shrink-0">
+                <div className="text-xs font-sans">
+                  <span className="text-[#5A403C]/80">Kutunuz: </span>
+                  <strong className="text-[#261E18] tabular-nums">
+                    {activeSlots.length}/{boxSize} · ₺{finalTotal.toLocaleString("tr-TR")}
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPickerSlotIdx(null)}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#261E18] hover:bg-[#6B1D2F] text-[#FFFDF8] font-sans text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  {isFull ? "Kutuya Dön (Hazır)" : "Seçimi Tamamla"}
+                </button>
+              </div>
+            </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </section>
   );
 }

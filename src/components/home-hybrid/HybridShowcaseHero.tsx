@@ -575,7 +575,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         cursorX.set(0);
         cursorY.set(0);
       }}
-      className="relative xl:min-h-[calc(100svh-5rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
+      className="relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-4.75rem)] xl:min-h-[calc(100svh-5rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
       style={{ background: current.canvasBg, color: current.inkHex }}
     >
       {/* Liquid Glossy Flood Wipe on Flavor Switch (SHIZUKU) */}
@@ -637,8 +637,8 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </nav>
       </div>
 
-      {/* Unified Above-The-Fold Stage (Mobile: Visual -> Slide Dock -> Product Card | Desktop XL: 12-col Grid) */}
-      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 pt-2.5 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2 sm:gap-4 xl:gap-6">
+      {/* Unified Above-The-Fold Stage (Mobile: Flex distributes upper stage & anchors both cards cleanly above bottom nav | Desktop XL: 12-col Grid) */}
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 pt-3 sm:pt-4 xl:py-3 pb-[92px] sm:pb-10 xl:pb-5 flex flex-col xl:grid xl:grid-cols-12 items-stretch xl:items-center gap-2 sm:gap-4 xl:gap-6">
         {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
         <div className="order-3 xl:order-1 xl:col-span-4 flex flex-col gap-2 sm:gap-3">
           <div
@@ -842,9 +842,9 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </div>
 
         {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
-        <div className="order-1 xl:order-2 xl:col-span-5 relative flex items-center justify-center min-h-[180px] sm:min-h-[340px] xl:min-h-[450px]">
+        <div className="order-1 xl:order-2 xl:col-span-5 relative flex-1 xl:flex-none flex items-center justify-center min-h-[188px] sm:min-h-[300px] xl:min-h-[450px]">
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
-          <div className="absolute inset-0 flex items-center justify-center -translate-y-6 sm:-translate-y-14 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
+          <div className="absolute inset-0 flex items-center justify-center -translate-y-4 sm:-translate-y-12 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`wordmark-${current.key}`}

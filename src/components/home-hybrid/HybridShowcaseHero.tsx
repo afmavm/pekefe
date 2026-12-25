@@ -607,11 +607,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         </svg>
       </div>
 
-      {/* Quick Navigation Dock (2014 badge removed cleanly for crisp mobile above-the-fold framing) */}
-      <div className="relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 pt-1.5 sm:pt-3 pb-0.5 sm:pb-1 flex items-center justify-center lg:justify-end">
+      {/* Quick Navigation Dock — Desktop only (hidden on mobile to keep the hero clean & above-the-fold) */}
+      <div className="hidden lg:flex relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-6 xl:px-10 pt-3 pb-1 items-center justify-end">
         <nav
           aria-label="Ana bölüm başlıkları"
-          className="no-scrollbar flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 self-stretch sm:self-auto rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
+          className="no-scrollbar flex items-center justify-start gap-1.5 rounded-full border backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(18,14,10,0.08)] overflow-x-auto max-w-full"
           style={{
             backgroundColor: current.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,252,246,0.78)",
             borderColor: current.isDark ? "rgba(244,239,226,0.24)" : "rgba(33,25,18,0.16)",
@@ -621,13 +621,13 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             <a
               key={href}
               href={href}
-              className={`group inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1 sm:py-1.5 min-h-[32px] sm:min-h-[36px] text-[10.5px] sm:text-xs font-sans font-semibold tracking-[0.02em] sm:tracking-[0.06em] uppercase transition-all duration-200 ${
+              className={`group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 min-h-[36px] text-xs font-sans font-semibold tracking-[0.06em] uppercase transition-all duration-200 ${
                 current.isDark ? "hover:bg-white/14" : "hover:bg-white/85 hover:shadow-xs"
               }`}
               style={{ color: current.inkHex }}
             >
               <Icon
-                className="hidden sm:block w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110"
                 style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}
                 aria-hidden="true"
               />
@@ -638,7 +638,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
       </div>
 
       {/* Unified Above-The-Fold Stage (Mobile: Visual -> Slide Dock -> Product Card | Desktop XL: 12-col Grid) */}
-      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 py-1 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2 sm:gap-4 xl:gap-6">
+      <div className="relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 xl:px-10 pt-2.5 sm:py-4 xl:py-3 pb-24 sm:pb-8 xl:pb-5 grid grid-cols-1 xl:grid-cols-12 items-center gap-2 sm:gap-4 xl:gap-6">
         {/* LEFT COLUMN (xl:col-span-4): Primary Conversion Card + Compact Menşei Proof */}
         <div className="order-3 xl:order-1 xl:col-span-4 flex flex-col gap-2 sm:gap-3">
           <div

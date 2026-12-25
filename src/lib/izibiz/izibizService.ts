@@ -15,6 +15,7 @@ import {
 import { buildUblTrInvoiceXml } from "@/lib/nes/ublTrBuilder";
 import { createIzibizClient, type IzibizFormat } from "./izibizClient";
 import { getIzibizSettings, isIzibizConfigured } from "./izibizConfig";
+import { createIzibizSoapClient } from "./izibizSoapClient";
 
 const inFlightIzibizInvoices = new Set<string>();
 
@@ -31,6 +32,7 @@ export function extractIzibizMetadataFromNotes(notes?: string | null): {
   izibizDocId?: string;
   izibizModule?: "einvoice" | "earchive" | "edespatch" | "emm" | "esmm";
   izibizEnvironment?: string;
+  izibizPkAlias?: string;
 } {
   const txt = String(notes || "");
   const izibizUuid =
@@ -50,8 +52,9 @@ export function extractIzibizMetadataFromNotes(notes?: string | null): {
       ? modRaw
       : undefined;
   const izibizEnvironment = txt.match(/\[IZIBIZ_ENV:\s*([a-z]+)\]/i)?.[1]?.trim();
+  const izibizPkAlias = txt.match(/\[IZIBIZ_PK_ALIAS:\s*([^\]]+)\]/i)?.[1]?.trim();
 
-  return { izibizUuid, izibizDocNo, izibizDocId, izibizModule, izibizEnvironment };
+  return { izibizUuid, izibizDocNo, izibizDocId, izibizModule, izibizEnvironment, izibizPkAlias };
 }
 
 function mapPaymentMethodToGibInternet(methodStr?: string | null): {
@@ -237,31 +240,58 @@ export async function issueLegalInvoiceToIzibiz(params: {
     const izSettings = getIzibizSettings();
     const izReady = isIzibizConfigured();
 
-    // 1. İzibiz /v2/taxpayers/{vkn} üzerinden GİB e-Fatura mükellefi mi kontrol et
+    // 1. Önce SOAP AuthenticationWS.CheckUser (tekil VKN -> kesin PK etiketi), ardından REST /v2/taxpayers/{vkn} ile mükellef kontrolü
     let isEFatura = Boolean(account?.eFaturaDurumu);
+    let receiverPkAlias: string | undefined;
     if (izReady && effectiveVkn !== "11111111111") {
       try {
-        const izClient = createIzibizClient();
-        const tp = await izClient.queryTaxpayer(effectiveVkn, {
-          includeActivities: true,
-          enforceFromGib: true,
-        });
-        if (tp && typeof tp === "object") {
-          const hasEinvoiceRole =
-            Boolean(tp.isEInvoiceUser) ||
-            Boolean(tp.einvoiceUser) ||
-            (Array.isArray(tp.aliases) && tp.aliases.length > 0) ||
-            String(tp.profile || "").toUpperCase().includes("FATURA");
-          if (hasEinvoiceRole) isEFatura = true;
+        if (izSettings.soapBaseUrl && izSettings.username && izSettings.password) {
+          const soap = createIzibizSoapClient();
+          const soapUser = await soap.checkUser(effectiveVkn, "INVOICE");
+          if (soapUser?.found) {
+            isEFatura = true;
+            receiverPkAlias = soapUser.defaultPkAlias || soapUser.pkAliases?.[0];
+          }
         }
-      } catch (lookupErr) {
-        console.warn("[IZIBIZ TAXPAYER CHECK WARN]:", lookupErr);
+      } catch (soapLookupErr) {
+        console.warn("[IZIBIZ SOAP CHECKUSER WARN]:", soapLookupErr);
+      }
+
+      if (!receiverPkAlias) {
+        try {
+          const izClient = createIzibizClient();
+          const tp = await izClient.queryTaxpayer(effectiveVkn, {
+            includeActivities: true,
+            enforceFromGib: true,
+          });
+          if (tp && typeof tp === "object") {
+            const tpAliases = Array.isArray(tp.aliases) ? tp.aliases : [];
+            const firstAlias = tpAliases[0];
+            if (!receiverPkAlias && firstAlias) {
+              receiverPkAlias =
+                typeof firstAlias === "string" ? firstAlias : firstAlias?.alias || firstAlias?.name;
+            }
+            const hasEinvoiceRole =
+              Boolean(tp.isEInvoiceUser) ||
+              Boolean(tp.einvoiceUser) ||
+              tpAliases.length > 0 ||
+              String(tp.profile || "").toUpperCase().includes("FATURA");
+            if (hasEinvoiceRole) isEFatura = true;
+          }
+        } catch (lookupErr) {
+          console.warn("[IZIBIZ TAXPAYER CHECK WARN]:", lookupErr);
+        }
       }
     }
 
+    const isInternetSale = Boolean(targetOrderId || localMatch);
+    const activeEarsivPrefix = isInternetSale
+      ? izSettings.earsivInternetPrefix || izSettings.earsivPrefix
+      : izSettings.earsivPrefix;
+
     const documentKind: "EFATURA" | "EARSIV" = isEFatura ? "EFATURA" : "EARSIV";
     const documentUuid = uuidv4();
-    const prefix = isEFatura ? izSettings.efaturaPrefix : izSettings.earsivPrefix;
+    const prefix = isEFatura ? izSettings.efaturaPrefix : activeEarsivPrefix;
     const serialCandidate = generateGibSerial(prefix || supplier.efaturaPrefix);
     const now = new Date();
     const issueDate = now.toISOString().split("T")[0];
@@ -304,11 +334,12 @@ export async function issueLegalInvoiceToIzibiz(params: {
         vatRate: l.taxRate ?? 1,
       })),
       sendType: "ELEKTRONIK",
-      isInternetSale: true,
-      internetWebsite: supplier.website || "https://www.pekefe.com",
-      internetPaymentMethod: payInfo.code,
-      internetPaymentAgentName: payInfo.agentName,
-      internetPaymentDate: orderDate,
+      isInternetSale,
+      internetWebsite: isInternetSale ? supplier.website || "https://www.pekefe.com" : undefined,
+      internetPaymentMethod: isInternetSale ? payInfo.code : undefined,
+      internetPaymentAgentName: isInternetSale ? payInfo.agentName : undefined,
+      internetPaymentDate: isInternetSale ? orderDate : undefined,
+      carrierName: isInternetSale ? dbOrder?.cargoCompany || "Yurtiçi Kargo A.Ş." : undefined,
     });
 
     // 3. Veritabanında Invoice kaydı yoksa oluştur
@@ -386,7 +417,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         apiRes = await izClient.sendEArchiveJson({
           documentAction: "DRAFT",
           assignNumber: izSettings.assignNumber,
-          seriePrefix: izSettings.earsivPrefix,
+          seriePrefix: activeEarsivPrefix,
           ...(izSettings.xsltName ? { xsltName: izSettings.xsltName } : {}),
           mailFlag: izSettings.mailFlag && Boolean(buyerEmail),
           ...(buyerEmail ? { mailAdress: [buyerEmail] } : {}),
@@ -401,6 +432,9 @@ export async function issueLegalInvoiceToIzibiz(params: {
             notes: [
               targetOrderId ? `Sipariş No: #${targetOrderId}` : "",
               `Ödeme Yöntemi: ${dbOrder?.method || localMatch?.method || "Online Ödeme"}`,
+              ...(isInternetSale
+                ? [`Bu satış ${supplier.website || "https://www.pekefe.com"} üzerinden internet satışı olarak yapılmıştır.`]
+                : []),
             ].filter(Boolean),
             supplierParty: {
               schemeId: supplier.taxId.length === 10 ? "VKN" : "TCKN",
@@ -433,8 +467,37 @@ export async function issueLegalInvoiceToIzibiz(params: {
             },
             additionalReferences: [
               { id: "ELEKTRONIK", documentTypeCode: "SendingType", issueDate },
-              { id: "NORMAL", documentTypeCode: "EArchiveType", issueDate },
+              {
+                id: isInternetSale ? "INTERNET" : "NORMAL",
+                documentTypeCode: "EArchiveType",
+                issueDate,
+              },
+              ...(isInternetSale
+                ? [
+                    {
+                      id: supplier.website || "https://www.pekefe.com",
+                      documentTypeCode: "WebAddress",
+                      issueDate,
+                    },
+                  ]
+                : []),
             ],
+            ...(isInternetSale
+              ? {
+                  paymentMeans: {
+                    paymentCode: payInfo.code,
+                    paymentDueDate: orderDate,
+                    instructionNote:
+                      payInfo.agentName || dbOrder?.method || localMatch?.method || "Online Ödeme",
+                  },
+                  delivery: {
+                    actualDeliveryDate: issueDate,
+                    carrierParty: {
+                      name: dbOrder?.cargoCompany || "Yurtiçi Kargo A.Ş.",
+                    },
+                  },
+                }
+              : {}),
             taxTotal: {
               taxAmount: round2(totalTaxAmount),
               taxSubTotal: taxSubTotals,
@@ -490,6 +553,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         `[IZIBIZ_UUID: ${officialUuid}]`,
         `[IZIBIZ_DOC_NO: ${officialNo}]`,
         officialDocId ? `[IZIBIZ_ID: ${officialDocId}]` : "",
+        receiverPkAlias ? `[IZIBIZ_PK_ALIAS: ${receiverPkAlias}]` : "",
         `[e-Fatura No: ${officialNo}]`,
         `[UUID: ${officialUuid}]`,
       ]
@@ -518,6 +582,8 @@ export async function issueLegalInvoiceToIzibiz(params: {
             officialUuid,
             officialNo,
             officialDocId,
+            receiverPkAlias,
+            isInternetSale,
             environment: izSettings.environment,
             directSend,
           },

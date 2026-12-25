@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { createIzibizClient, IzibizApiError } from "@/lib/izibiz/izibizClient";
+import { createIzibizSoapClient, IzibizSoapError } from "@/lib/izibiz/izibizSoapClient";
+import { describeIzibizStatus } from "@/lib/izibiz/izibizStatusMap";
 import {
   getConfiguredEfaturaProvider,
   getIzibizSettings,
@@ -46,6 +48,7 @@ export async function GET(request: NextRequest) {
     settings: {
       environment: settings.environment,
       baseUrl: settings.baseUrl,
+      soapBaseUrl: settings.soapBaseUrl,
       username: settings.username,
       hasPassword: Boolean(settings.password),
       passwordMasked: maskIzibizSecret(settings.password),
@@ -53,6 +56,7 @@ export async function GET(request: NextRequest) {
       accessTokenMasked: maskIzibizSecret(settings.accessToken),
       efaturaPrefix: settings.efaturaPrefix,
       earsivPrefix: settings.earsivPrefix,
+      earsivInternetPrefix: settings.earsivInternetPrefix,
       edespatchPrefix: settings.edespatchPrefix,
       emmPrefix: settings.emmPrefix,
       esmmPrefix: settings.esmmPrefix,
@@ -63,6 +67,8 @@ export async function GET(request: NextRequest) {
       mailFlag: settings.mailFlag,
       onBehalfCustomer: settings.onBehalfCustomer,
       onBehalfChannel: settings.onBehalfChannel,
+      applicationName: settings.applicationName,
+      channelName: settings.channelName,
       updatedAt: settings.updatedAt,
     },
     connectionStatus,
@@ -96,11 +102,13 @@ export async function POST(request: NextRequest) {
       const saved = saveIzibizSettings({
         ...(body.environment !== undefined ? { environment: body.environment } : {}),
         ...(body.baseUrl !== undefined ? { baseUrl: String(body.baseUrl) } : {}),
+        ...(body.soapBaseUrl !== undefined ? { soapBaseUrl: String(body.soapBaseUrl) } : {}),
         ...(body.username !== undefined ? { username: String(body.username) } : {}),
         ...(body.password !== undefined ? { password: String(body.password) } : {}),
         ...(body.accessToken !== undefined ? { accessToken: String(body.accessToken) } : {}),
         ...(body.efaturaPrefix !== undefined ? { efaturaPrefix: String(body.efaturaPrefix) } : {}),
         ...(body.earsivPrefix !== undefined ? { earsivPrefix: String(body.earsivPrefix) } : {}),
+        ...(body.earsivInternetPrefix !== undefined ? { earsivInternetPrefix: String(body.earsivInternetPrefix) } : {}),
         ...(body.edespatchPrefix !== undefined ? { edespatchPrefix: String(body.edespatchPrefix) } : {}),
         ...(body.emmPrefix !== undefined ? { emmPrefix: String(body.emmPrefix) } : {}),
         ...(body.esmmPrefix !== undefined ? { esmmPrefix: String(body.esmmPrefix) } : {}),
@@ -111,6 +119,8 @@ export async function POST(request: NextRequest) {
         ...(body.mailFlag !== undefined ? { mailFlag: Boolean(body.mailFlag) } : {}),
         ...(body.onBehalfCustomer !== undefined ? { onBehalfCustomer: String(body.onBehalfCustomer) } : {}),
         ...(body.onBehalfChannel !== undefined ? { onBehalfChannel: String(body.onBehalfChannel) } : {}),
+        ...(body.applicationName !== undefined ? { applicationName: String(body.applicationName) } : {}),
+        ...(body.channelName !== undefined ? { channelName: String(body.channelName) } : {}),
       });
 
       if (body.activeProvider !== undefined) {
@@ -119,12 +129,14 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "İzibiz REST API entegrasyon ayarları kaydedildi.",
+        message: "İzibiz REST & SOAP entegrasyon ayarları kaydedildi.",
         configured: isIzibizConfigured(),
         activeProviderPreference: getConfiguredEfaturaProvider(),
         resolvedProvider: resolveActiveEfaturaProvider(),
         environment: saved.environment,
         baseUrl: saved.baseUrl,
+        soapBaseUrl: saved.soapBaseUrl,
+        earsivInternetPrefix: saved.earsivInternetPrefix,
         passwordMasked: maskIzibizSecret(saved.password),
         accessTokenMasked: maskIzibizSecret(saved.accessToken),
       });
@@ -144,7 +156,28 @@ export async function POST(request: NextRequest) {
         accessToken: tempToken,
       });
       const res = await client.testConnection();
-      return NextResponse.json({ success: true, ...res });
+
+      let soapConnected = false;
+      let soapError: string | undefined;
+      const soapUrlToTest = body.soapBaseUrl || getIzibizSettings().soapBaseUrl;
+      const effectiveUser = body.username || getIzibizSettings().username;
+      const effectivePass = tempPassword || getIzibizSettings().password;
+      if (soapUrlToTest && effectiveUser && effectivePass) {
+        try {
+          const soap = createIzibizSoapClient({
+            environment: body.environment,
+            soapBaseUrl: soapUrlToTest,
+            username: effectiveUser,
+            password: effectivePass,
+          });
+          await soap.login(true);
+          soapConnected = true;
+        } catch (se: any) {
+          soapError = se?.message || "SOAP login doğrulanamadı.";
+        }
+      }
+
+      return NextResponse.json({ success: true, ...res, soapConnected, soapError });
     }
 
     if (action === "refresh_token") {
@@ -154,13 +187,136 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "check_taxpayer") {
+      const identifier = body.identifier || body.vkn;
       const client = createIzibizClient();
-      const data = await client.queryTaxpayer(body.identifier || body.vkn, {
-        includeActivities: body.includeActivities ?? true,
-        enforceFromGib: body.enforceFromGib ?? true,
-        documentDate: body.documentDate,
+      const soap = createIzibizSoapClient();
+
+      const [restSettled, soapSettled] = await Promise.allSettled([
+        client.queryTaxpayer(identifier, {
+          includeActivities: body.includeActivities ?? true,
+          enforceFromGib: body.enforceFromGib ?? true,
+          documentDate: body.documentDate,
+        }),
+        soap.checkUser(identifier, body.documentType === "DESPATCHADVICE" ? "DESPATCHADVICE" : "INVOICE"),
+      ]);
+
+      const restData: any = restSettled.status === "fulfilled" ? restSettled.value : null;
+      const soapData = soapSettled.status === "fulfilled" ? soapSettled.value : null;
+
+      if (!restData && !soapData) {
+        const firstErr = restSettled.status === "rejected" ? restSettled.reason : (soapSettled as PromiseRejectedResult).reason;
+        throw firstErr;
+      }
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          ...(restData && typeof restData === "object" ? restData : {}),
+          title: soapData?.title || restData?.title || restData?.name,
+          isEInvoiceUser: Boolean(soapData?.isEInvoiceUser || restData?.isEInvoiceUser),
+          pkAliases: soapData?.pkAliases || [],
+          defaultPkAlias: soapData?.defaultPkAlias || null,
+          soapUsers: soapData?.users || [],
+        },
+      });
+    }
+
+    if (action === "soap_check_user") {
+      const soap = createIzibizSoapClient();
+      const data = await soap.checkUser(
+        body.identifier || body.vkn,
+        body.documentType === "DESPATCHADVICE" ? "DESPATCHADVICE" : "INVOICE"
+      );
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "get_invoice_status_soap") {
+      const soap = createIzibizSoapClient();
+      const uuids: string[] = Array.isArray(body.uuids) ? body.uuids : body.uuid ? [body.uuid] : [];
+      if (!uuids.length) {
+        return NextResponse.json({ success: false, error: "En az bir UUID zorunludur." }, { status: 400 });
+      }
+      const items = await soap.getInvoiceStatusAll(uuids);
+      const enriched = items.map((it) => ({
+        ...it,
+        statusLabel: describeIzibizStatus(it.status, it.direction === "IN" ? "inbox" : "outbox"),
+        gibStatusLabel: describeIzibizStatus(it.gibStatusCode, "outbox"),
+      }));
+      return NextResponse.json({ success: true, data: enriched });
+    }
+
+    if (action === "earchive_reports") {
+      const soap = createIzibizSoapClient();
+      const data = await soap.getEArchiveReport({
+        reportPeriod: body.reportPeriod,
+        reportStatusFlag: body.reportStatusFlag,
       });
       return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "read_earchive_report") {
+      const soap = createIzibizSoapClient();
+      if (!body.reportNo) {
+        return NextResponse.json({ success: false, error: "reportNo zorunludur." }, { status: 400 });
+      }
+      const data = await soap.readEArchiveReport(String(body.reportNo));
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "resend_earchive_email") {
+      const soap = createIzibizSoapClient();
+      const emails: string[] = Array.isArray(body.emails)
+        ? body.emails
+        : String(body.emails || body.email || "")
+            .split(",")
+            .map((e: string) => e.trim())
+            .filter(Boolean);
+      if (!body.uuid || emails.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "uuid ve en az bir e-posta adresi zorunludur." },
+          { status: 400 }
+        );
+      }
+      const data = await soap.resendEArchiveEmail(String(body.uuid), emails);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "earchive_count") {
+      const soap = createIzibizSoapClient();
+      const data = await soap.getEArchiveInvoiceCount({
+        issueDateStart: body.issueDateStart,
+        issueDateEnd: body.issueDateEnd,
+        cdateStart: body.cdateStart,
+        cdateEnd: body.cdateEnd,
+      });
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "cancel_earchive_soap") {
+      const soap = createIzibizSoapClient();
+      if (!body.uuid) {
+        return NextResponse.json({ success: false, error: "uuid zorunludur." }, { status: 400 });
+      }
+      const data = await soap.cancelEArchiveInvoiceSoap({
+        uuid: String(body.uuid),
+        invoiceId: body.invoiceId ? String(body.invoiceId) : undefined,
+        deleteFlag: body.deleteFlag === "Y" ? "Y" : body.deleteFlag === "N" ? "N" : undefined,
+        uploadFlag: body.uploadFlag === "Y" ? "Y" : body.uploadFlag === "N" ? "N" : undefined,
+        cancelEmails: Array.isArray(body.cancelEmails) ? body.cancelEmails : undefined,
+        cancelDate: body.cancelDate,
+        totalAmount: body.totalAmount !== undefined ? Number(body.totalAmount) : undefined,
+        cancelNote: body.cancelNote,
+      });
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "describe_status") {
+      const kind = body.kind === "inbox" ? "inbox" : body.kind === "earchive" ? "earchive" : "outbox";
+      return NextResponse.json({
+        success: true,
+        code: body.code,
+        label: describeIzibizStatus(body.code, kind),
+      });
     }
 
     if (action === "issue_order_invoice") {
@@ -278,7 +434,32 @@ export async function POST(request: NextRequest) {
 
     if (action === "einvoice_answer") {
       const answer = body.answer === "REJECT" || body.answer === "RED" ? "REJECT" : "ACCEPT";
-      const data = await client.respondIncomingEInvoice(body.id, answer, body.description || body.note);
+      const desc = String(body.description || body.note || "").trim();
+      if (String(body.profileId || "").toUpperCase() === "TEMELFATURA") {
+        return NextResponse.json(
+          { success: false, error: "TEMELFATURA profilindeki faturalara uygulama yanıtı (ACCEPT/REJECT) gönderilemez; yalnızca TICARIFATURA yanıtlanabilir." },
+          { status: 400 }
+        );
+      }
+      if (answer === "REJECT" && !desc) {
+        return NextResponse.json(
+          { success: false, error: "Ticari e-Fatura reddi (REJECT) için ret açıklaması (description) zorunludur." },
+          { status: 400 }
+        );
+      }
+      if (body.issueDate) {
+        const issuedMs = new Date(body.issueDate).getTime();
+        if (!Number.isNaN(issuedMs)) {
+          const diffDays = (Date.now() - issuedMs) / 86400000;
+          if (diffDays > 8) {
+            return NextResponse.json(
+              { success: false, error: "Ticari fatura uygulama yanıtı belge düzenleme tarihinden itibaren en geç 8 gün içinde gönderilebilir." },
+              { status: 400 }
+            );
+          }
+        }
+      }
+      const data = await client.respondIncomingEInvoice(body.id, answer, desc || undefined);
       return NextResponse.json({ success: true, data });
     }
 
@@ -344,8 +525,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: err?.message || "İzibiz REST API işlemi başarısız.",
-        code: err instanceof IzibizApiError ? err.code : undefined,
+        error: err?.message || "İzibiz REST/SOAP işlemi başarısız.",
+        code:
+          err instanceof IzibizApiError
+            ? err.code
+            : err instanceof IzibizSoapError
+              ? err.code
+              : undefined,
         details: err instanceof IzibizApiError ? err.details : undefined,
       },
       { status }

@@ -7,11 +7,13 @@ export type EfaturaActiveProvider = "auto" | "izibiz" | "nes";
 export interface IzibizIntegrationSettings {
   environment: IzibizEnvironment;
   baseUrl: string;
+  soapBaseUrl: string;
   username: string;
   password: string;
   accessToken: string;
   efaturaPrefix: string;
   earsivPrefix: string;
+  earsivInternetPrefix: string;
   edespatchPrefix: string;
   emmPrefix: string;
   esmmPrefix: string;
@@ -22,6 +24,8 @@ export interface IzibizIntegrationSettings {
   mailFlag: boolean;
   onBehalfCustomer: string;
   onBehalfChannel: string;
+  applicationName: string;
+  channelName: string;
   updatedAt?: string;
 }
 
@@ -29,15 +33,18 @@ const IZIBIZ_SETTINGS_PATH = path.join(process.cwd(), "data", "izibiz_settings.j
 const EFATURA_PROVIDER_PATH = path.join(process.cwd(), "data", "efatura_provider.json");
 
 export const IZIBIZ_TEST_BASE_URL = "https://apitest.izibiz.com.tr";
+export const IZIBIZ_TEST_SOAP_BASE_URL = "https://efaturatest.izibiz.com.tr";
 
 const DEFAULT_IZIBIZ_SETTINGS: IzibizIntegrationSettings = {
   environment: "test",
   baseUrl: IZIBIZ_TEST_BASE_URL,
+  soapBaseUrl: IZIBIZ_TEST_SOAP_BASE_URL,
   username: "",
   password: "",
   accessToken: "",
   efaturaPrefix: "GIB",
   earsivPrefix: "EAR",
+  earsivInternetPrefix: "INT",
   edespatchPrefix: "IRS",
   emmPrefix: "EMM",
   esmmPrefix: "SMM",
@@ -48,6 +55,8 @@ const DEFAULT_IZIBIZ_SETTINGS: IzibizIntegrationSettings = {
   mailFlag: true,
   onBehalfCustomer: "",
   onBehalfChannel: "",
+  applicationName: "PEKEFE_ERP",
+  channelName: "PEKEFE_WEB",
 };
 
 function readFileSettings(): Partial<IzibizIntegrationSettings> {
@@ -76,10 +85,14 @@ export function getIzibizSettings(): IzibizIntegrationSettings {
   const rawBaseUrl = (process.env.IZIBIZ_BASE_URL || fileCfg.baseUrl || "").trim();
   const baseUrl =
     rawBaseUrl || (environment === "test" ? IZIBIZ_TEST_BASE_URL : "");
+  const rawSoapUrl = (process.env.IZIBIZ_SOAP_BASE_URL || fileCfg.soapBaseUrl || "").trim();
+  const soapBaseUrl =
+    rawSoapUrl || (environment === "test" ? IZIBIZ_TEST_SOAP_BASE_URL : "");
 
   return {
     environment,
     baseUrl: baseUrl.replace(/\/+$/, ""),
+    soapBaseUrl: soapBaseUrl.replace(/\/+$/, ""),
     username: (process.env.IZIBIZ_USERNAME || fileCfg.username || "").trim(),
     password: (process.env.IZIBIZ_PASSWORD || fileCfg.password || "").trim(),
     accessToken: (process.env.IZIBIZ_ACCESS_TOKEN || fileCfg.accessToken || "").trim(),
@@ -99,6 +112,14 @@ export function getIzibizSettings(): IzibizIntegrationSettings {
       .replace(/[^A-Z0-9]/gi, "")
       .slice(0, 3)
       .toUpperCase() || "EAR",
+    earsivInternetPrefix: (
+      fileCfg.earsivInternetPrefix ||
+      process.env.IZIBIZ_EARSIV_INTERNET_PREFIX ||
+      DEFAULT_IZIBIZ_SETTINGS.earsivInternetPrefix
+    )
+      .replace(/[^A-Z0-9]/gi, "")
+      .slice(0, 3)
+      .toUpperCase() || "INT",
     edespatchPrefix: (
       fileCfg.edespatchPrefix ||
       process.env.IZIBIZ_EDESPATCH_PREFIX ||
@@ -146,6 +167,8 @@ export function getIzibizSettings(): IzibizIntegrationSettings {
           : true,
     onBehalfCustomer: (fileCfg.onBehalfCustomer || process.env.IZIBIZ_ON_BEHALF_CUSTOMER || "").trim(),
     onBehalfChannel: (fileCfg.onBehalfChannel || process.env.IZIBIZ_ON_BEHALF_CHANNEL || "").trim(),
+    applicationName: (fileCfg.applicationName || process.env.IZIBIZ_APP_NAME || DEFAULT_IZIBIZ_SETTINGS.applicationName).trim(),
+    channelName: (fileCfg.channelName || process.env.IZIBIZ_CHANNEL_NAME || DEFAULT_IZIBIZ_SETTINGS.channelName).trim(),
     updatedAt: fileCfg.updatedAt,
   };
 }
@@ -167,11 +190,30 @@ export function saveIzibizSettings(
     nextBaseUrl = IZIBIZ_TEST_BASE_URL;
   }
 
+  let nextSoapBaseUrl =
+    updates.soapBaseUrl !== undefined
+      ? String(updates.soapBaseUrl).trim().replace(/\/+$/, "")
+      : current.soapBaseUrl;
+  if (!nextSoapBaseUrl && nextEnv === "test") {
+    nextSoapBaseUrl = IZIBIZ_TEST_SOAP_BASE_URL;
+  }
+
+  const nextEarsivInternetPrefix = (
+    updates.earsivInternetPrefix !== undefined
+      ? String(updates.earsivInternetPrefix)
+      : current.earsivInternetPrefix
+  )
+    .replace(/[^A-Z0-9]/gi, "")
+    .slice(0, 3)
+    .toUpperCase() || "INT";
+
   const next: IzibizIntegrationSettings = {
     ...current,
     ...updates,
     environment: nextEnv,
     baseUrl: nextBaseUrl,
+    soapBaseUrl: nextSoapBaseUrl,
+    earsivInternetPrefix: nextEarsivInternetPrefix,
     username:
       updates.username !== undefined ? String(updates.username).trim() : current.username,
     password:
@@ -182,6 +224,14 @@ export function saveIzibizSettings(
       updates.accessToken !== undefined && !String(updates.accessToken).includes("••••")
         ? String(updates.accessToken).trim()
         : current.accessToken,
+    applicationName:
+      updates.applicationName !== undefined
+        ? String(updates.applicationName).trim() || DEFAULT_IZIBIZ_SETTINGS.applicationName
+        : current.applicationName,
+    channelName:
+      updates.channelName !== undefined
+        ? String(updates.channelName).trim() || DEFAULT_IZIBIZ_SETTINGS.channelName
+        : current.channelName,
     updatedAt: new Date().toISOString(),
   };
 
@@ -195,11 +245,13 @@ export function saveIzibizSettings(
 
   process.env.IZIBIZ_ENV = next.environment;
   process.env.IZIBIZ_BASE_URL = next.baseUrl;
+  process.env.IZIBIZ_SOAP_BASE_URL = next.soapBaseUrl;
   process.env.IZIBIZ_USERNAME = next.username;
   process.env.IZIBIZ_PASSWORD = next.password;
   process.env.IZIBIZ_ACCESS_TOKEN = next.accessToken;
   process.env.IZIBIZ_EFATURA_PREFIX = next.efaturaPrefix;
   process.env.IZIBIZ_EARSIV_PREFIX = next.earsivPrefix;
+  process.env.IZIBIZ_EARSIV_INTERNET_PREFIX = next.earsivInternetPrefix;
   process.env.IZIBIZ_EDESPATCH_PREFIX = next.edespatchPrefix;
   process.env.IZIBIZ_EMM_PREFIX = next.emmPrefix;
   process.env.IZIBIZ_ESMM_PREFIX = next.esmmPrefix;
@@ -208,6 +260,8 @@ export function saveIzibizSettings(
   process.env.IZIBIZ_DIRECT_SEND = String(next.isDirectSend);
   process.env.IZIBIZ_AUTO_INVOICE_ON_PAID = String(next.autoIssueOnPaid);
   process.env.IZIBIZ_MAIL_FLAG = String(next.mailFlag);
+  process.env.IZIBIZ_APP_NAME = next.applicationName;
+  process.env.IZIBIZ_CHANNEL_NAME = next.channelName;
 
   return next;
 }
@@ -218,6 +272,15 @@ export function getIzibizBaseUrl(env?: IzibizEnvironment, customBaseUrl?: string
   const candidate = (customBaseUrl !== undefined ? customBaseUrl : cfg.baseUrl).trim().replace(/\/+$/, "");
   if (candidate) return candidate;
   if (mode === "test") return IZIBIZ_TEST_BASE_URL;
+  return "";
+}
+
+export function getIzibizSoapBaseUrl(env?: IzibizEnvironment, customSoapUrl?: string): string {
+  const cfg = getIzibizSettings();
+  const mode = env || cfg.environment;
+  const candidate = (customSoapUrl !== undefined ? customSoapUrl : cfg.soapBaseUrl).trim().replace(/\/+$/, "");
+  if (candidate) return candidate;
+  if (mode === "test") return IZIBIZ_TEST_SOAP_BASE_URL;
   return "";
 }
 

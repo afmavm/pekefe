@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createNesClient } from "@/lib/nes/nesClient";
 import { isNesConfigured } from "@/lib/nes/nesConfig";
 import { createIzibizClient } from "@/lib/izibiz/izibizClient";
+import { createIzibizSoapClient } from "@/lib/izibiz/izibizSoapClient";
 import { resolveActiveEfaturaProvider } from "@/lib/efatura/efaturaDispatcher";
 
 /**
@@ -353,38 +354,60 @@ export async function POST(req: NextRequest) {
 
     const activeProvider = resolveActiveEfaturaProvider();
 
-    // Öncelik 1: Aktif entegratör İzibiz ise İzibiz /v2/taxpayers/{vkn} üzerinden Mükellef & NACE Sorgulama
+    // Öncelik 1: Aktif entegratör İzibiz ise AuthenticationWS.CheckUser (SOAP tekil PK/GB sorgu) + /v2/taxpayers/{vkn} (REST & NACE)
     if (activeProvider === "izibiz") {
       try {
         const izClient = createIzibizClient();
-        const tp = await izClient.queryTaxpayer(cleanVKN, {
-          includeActivities: true,
-          enforceFromGib: true,
-        });
-        const isEFatura =
-          Boolean(tp?.isEInvoiceUser) ||
-          Boolean(tp?.einvoiceUser) ||
-          (Array.isArray(tp?.aliases) && tp.aliases.length > 0) ||
-          String(tp?.profile || "").toUpperCase().includes("FATURA");
-        return NextResponse.json({
-          success: true,
-          source: "IZIBIZ_API",
-          efatura: isEFatura,
-          earsiv: !isEFatura,
-          firmaAdi: tp?.title || tp?.name || tp?.unvan || null,
-          vkn: cleanVKN,
-          aliases: tp?.aliases || [],
-          activities: tp?.activities || [],
-          vergiDairesi: tp?.taxOffice || tp?.taxOfficeName || null,
-          adres: tp?.address || null,
-          sehir: tp?.city || null,
-          ilce: tp?.district || null,
-          sorguTarihi: new Date().toISOString(),
-          durum: isEFatura ? "E_FATURA_MUKELLEF" : "E_ARSIV_MUKELLEF",
-          mesaj: isEFatura
-            ? `İzibiz GİB Kayıtlı e-Fatura Mükellefi.`
-            : "e-Fatura mükellefi değil veya NACE sorgusunda aktif GİB kaydı bulunamadı — e-Arşiv Fatura kesilmelidir.",
-        });
+        const izSoap = createIzibizSoapClient();
+        const [tpSettled, soapSettled] = await Promise.allSettled([
+          izClient.queryTaxpayer(cleanVKN, {
+            includeActivities: true,
+            enforceFromGib: true,
+          }),
+          izSoap.checkUser(cleanVKN, "INVOICE"),
+        ]);
+
+        const tp: any = tpSettled.status === "fulfilled" ? tpSettled.value : null;
+        const soapRes = soapSettled.status === "fulfilled" ? soapSettled.value : null;
+
+        if (tp || soapRes) {
+          const soapAliases = soapRes?.pkAliases || [];
+          const restAliases = Array.isArray(tp?.aliases) ? tp.aliases : [];
+          const mergedAliases = Array.from(
+            new Set([
+              ...soapAliases,
+              ...restAliases.map((a: any) => (typeof a === "string" ? a : a?.alias || a?.name)).filter(Boolean),
+            ])
+          );
+          const isEFatura =
+            Boolean(soapRes?.isEInvoiceUser) ||
+            Boolean(tp?.isEInvoiceUser) ||
+            Boolean(tp?.einvoiceUser) ||
+            mergedAliases.length > 0 ||
+            String(tp?.profile || "").toUpperCase().includes("FATURA");
+
+          return NextResponse.json({
+            success: true,
+            source: soapRes?.found ? "IZIBIZ_SOAP_REST" : "IZIBIZ_API",
+            efatura: isEFatura,
+            earsiv: !isEFatura,
+            firmaAdi: soapRes?.title || tp?.title || tp?.name || tp?.unvan || null,
+            vkn: cleanVKN,
+            aliases: restAliases.length > 0 ? restAliases : soapRes?.users || mergedAliases,
+            pkAliases: soapAliases,
+            defaultPkAlias: soapRes?.defaultPkAlias || soapAliases[0] || mergedAliases[0] || null,
+            activities: tp?.activities || [],
+            vergiDairesi: tp?.taxOffice || tp?.taxOfficeName || null,
+            adres: tp?.address || null,
+            sehir: tp?.city || null,
+            ilce: tp?.district || null,
+            sorguTarihi: new Date().toISOString(),
+            durum: isEFatura ? "E_FATURA_MUKELLEF" : "E_ARSIV_MUKELLEF",
+            mesaj: isEFatura
+              ? `İzibiz GİB Kayıtlı e-Fatura Mükellefi (${soapRes?.defaultPkAlias || mergedAliases[0] || "PK Aktif"}).`
+              : "e-Fatura mükellefi değil veya aktif GİB PK etiketi bulunamadı — e-Arşiv Fatura kesilmelidir.",
+          });
+        }
       } catch (izErr) {
         console.warn("[GIB SORGU IZIBIZ WARN]:", izErr);
       }

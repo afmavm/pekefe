@@ -184,6 +184,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [resolvedEfaturaProvider, setResolvedEfaturaProvider] = useState<string>("local");
   const [izibizEnv, setIzibizEnv] = useState<"test" | "live">("test");
   const [izibizBaseUrl, setIzibizBaseUrl] = useState<string>("https://apitest.izibiz.com.tr");
+  const [izibizSoapBaseUrl, setIzibizSoapBaseUrl] = useState<string>("https://efaturatest.izibiz.com.tr");
   const [izibizUsername, setIzibizUsername] = useState<string>("");
   const [izibizPassword, setIzibizPassword] = useState<string>("");
   const [izibizPasswordMasked, setIzibizPasswordMasked] = useState<string>("");
@@ -191,6 +192,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [izibizTokenMasked, setIzibizTokenMasked] = useState<string>("");
   const [izibizEfaturaPrefix, setIzibizEfaturaPrefix] = useState<string>("GIB");
   const [izibizEarsivPrefix, setIzibizEarsivPrefix] = useState<string>("EAR");
+  const [izibizEarsivInternetPrefix, setIzibizEarsivInternetPrefix] = useState<string>("INT");
   const [izibizEdespatchPrefix, setIzibizEdespatchPrefix] = useState<string>("IRS");
   const [izibizEmmPrefix, setIzibizEmmPrefix] = useState<string>("EMM");
   const [izibizEsmmPrefix, setIzibizEsmmPrefix] = useState<string>("SMM");
@@ -386,6 +388,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
           if (izData.settings) {
             setIzibizEnv(izData.settings.environment === "live" ? "live" : "test");
             setIzibizBaseUrl(izData.settings.baseUrl || "https://apitest.izibiz.com.tr");
+            setIzibizSoapBaseUrl(izData.settings.soapBaseUrl || "https://efaturatest.izibiz.com.tr");
             setIzibizUsername(izData.settings.username || "");
             setIzibizPassword(izData.settings.passwordMasked || "");
             setIzibizPasswordMasked(izData.settings.passwordMasked || "");
@@ -393,6 +396,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
             setIzibizTokenMasked(izData.settings.accessTokenMasked || "");
             setIzibizEfaturaPrefix(izData.settings.efaturaPrefix || "GIB");
             setIzibizEarsivPrefix(izData.settings.earsivPrefix || "EAR");
+            setIzibizEarsivInternetPrefix(izData.settings.earsivInternetPrefix || "INT");
             setIzibizEdespatchPrefix(izData.settings.edespatchPrefix || "IRS");
             setIzibizEmmPrefix(izData.settings.emmPrefix || "EMM");
             setIzibizEsmmPrefix(izData.settings.esmmPrefix || "SMM");
@@ -621,11 +625,13 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
               activeProvider: activeEfaturaProvider,
               environment: izibizEnv,
               baseUrl: izibizBaseUrl,
+              soapBaseUrl: izibizSoapBaseUrl,
               username: izibizUsername,
               password: izibizPassword,
               accessToken: izibizToken,
               efaturaPrefix: izibizEfaturaPrefix,
               earsivPrefix: izibizEarsivPrefix,
+              earsivInternetPrefix: izibizEarsivInternetPrefix,
               edespatchPrefix: izibizEdespatchPrefix,
               emmPrefix: izibizEmmPrefix,
               esmmPrefix: izibizEsmmPrefix,
@@ -2165,6 +2171,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                             action: "test_connection",
                             environment: izibizEnv,
                             baseUrl: izibizBaseUrl,
+                            soapBaseUrl: izibizSoapBaseUrl,
                             username: izibizUsername,
                             password: izibizPassword,
                             accessToken: izibizToken,
@@ -2201,11 +2208,13 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                             activeProvider: activeEfaturaProvider,
                             environment: izibizEnv,
                             baseUrl: izibizBaseUrl,
+                            soapBaseUrl: izibizSoapBaseUrl,
                             username: izibizUsername,
                             password: izibizPassword,
                             accessToken: izibizToken,
                             efaturaPrefix: izibizEfaturaPrefix,
                             earsivPrefix: izibizEarsivPrefix,
+                            earsivInternetPrefix: izibizEarsivInternetPrefix,
                             edespatchPrefix: izibizEdespatchPrefix,
                             emmPrefix: izibizEmmPrefix,
                             esmmPrefix: izibizEsmmPrefix,
@@ -2267,11 +2276,14 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                       if (nextEnv === "test" && !izibizBaseUrl) {
                         setIzibizBaseUrl("https://apitest.izibiz.com.tr");
                       }
+                      if (nextEnv === "test" && !izibizSoapBaseUrl) {
+                        setIzibizSoapBaseUrl("https://efaturatest.izibiz.com.tr");
+                      }
                     }}
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-bold bg-white text-slate-700"
                   >
                     <option value="test">Test Ortamı (https://apitest.izibiz.com.tr)</option>
-                    <option value="live">Canlı Ortam (Özel REST API Base URL)</option>
+                    <option value="live">Canlı Ortam (Özel REST + SOAP URL)</option>
                   </select>
                 </div>
 
@@ -2285,6 +2297,19 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                     onChange={(e) => setIzibizBaseUrl(e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
                     placeholder="https://apitest.izibiz.com.tr"
+                  />
+                </div>
+
+                <div className="space-y-1 md:col-span-2">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    İzibiz SOAP Web Servis Base URL (CheckUser &amp; e-Arşiv GİB Rapor)
+                  </label>
+                  <input
+                    type="url"
+                    value={izibizSoapBaseUrl}
+                    onChange={(e) => setIzibizSoapBaseUrl(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="https://efaturatest.izibiz.com.tr (Canlı ortamda İzibiz panelindeki üretim SOAP URL giriniz)"
                   />
                 </div>
 
@@ -2340,7 +2365,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                   />
                 </div>
 
-                <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-6 gap-2.5">
                   <div className="space-y-1">
                     <label className="block text-[10px] font-bold text-slate-500 uppercase">e-Fatura Seri</label>
                     <input
@@ -2359,6 +2384,17 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                       value={izibizEarsivPrefix}
                       onChange={(e) => setIzibizEarsivPrefix(e.target.value.toUpperCase())}
                       className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">İnternet e-Arşiv</label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={izibizEarsivInternetPrefix}
+                      onChange={(e) => setIzibizEarsivInternetPrefix(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white"
+                      placeholder="INT"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2449,6 +2485,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                   <div className="md:col-span-2 p-3 bg-white border border-emerald-200 rounded-xl text-xs space-y-1 text-emerald-950">
                     <div className="flex flex-wrap gap-4">
                       <span><b>Durum:</b> Bağlı ({izibizConnectionInfo.baseUrl})</span>
+                      <span><b>SOAP (CheckUser/Rapor):</b> {izibizConnectionInfo.soapConnected ? "Bağlı" : izibizConnectionInfo.soapError || "Test Edilmedi"}</span>
                       <span><b>Token Geçerlilik:</b> {izibizConnectionInfo.tokenValidity || "Aktif"}</span>
                       <span><b>Müşteri Tipi:</b> {izibizConnectionInfo.customerType || "-"}</span>
                     </div>
@@ -2488,7 +2525,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                   {izibizLookupResult && (
                     <span className="text-[11px] font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
                       {izibizLookupResult.success
-                        ? `${izibizLookupResult.data?.title || izibizLookupResult.data?.name || izibizLookupVkn} • Kayıtlı (${Array.isArray(izibizLookupResult.data?.activities) ? izibizLookupResult.data.activities.length : 0} NACE)`
+                        ? `${izibizLookupResult.data?.title || izibizLookupResult.data?.name || izibizLookupVkn} • ${izibizLookupResult.data?.isEInvoiceUser ? `e-Fatura (${izibizLookupResult.data?.defaultPkAlias || "PK Aktif"})` : "e-Arşiv Mükellefi"} • ${Array.isArray(izibizLookupResult.data?.activities) ? izibizLookupResult.data.activities.length : 0} NACE`
                         : izibizLookupResult.error}
                     </span>
                   )}

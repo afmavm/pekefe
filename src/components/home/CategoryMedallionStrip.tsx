@@ -26,7 +26,7 @@ interface IconTheme {
 function getCategoryTheme(rawName: string): IconTheme {
   const name = rawName.toLocaleLowerCase("tr-TR");
 
-  // 1. Tümü (Tüm Ürünler — PEKEFE Güneş & Hasat Mührü)
+  // 1. Tümü (Tüm Ürünler — İspir Kiler 2x2 Zanaat Vitrini & Pirinç Mühür)
   if (name === "tümü" || name === "tumu") {
     return {
       stroke: "#6B1D2F",
@@ -41,20 +41,17 @@ function getCategoryTheme(rawName: string): IconTheme {
               <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
             </linearGradient>
           </defs>
-          <circle cx="22" cy="22" r="16.2" stroke={`url(#${gradId})`} strokeWidth="1.25" strokeDasharray="2.2 2.4" opacity="0.7" className="pekefe-svg-ring" />
-          {/* Secondary 45deg rays */}
-          <path d="M13 13L16.5 16.5M31 13L27.5 16.5M13 31L16.5 27.5M31 31L27.5 27.5" stroke={`url(#${gradId})`} strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
-          {/* 4-point primary heritage crest */}
-          <path
-            d="M22 8.2L25.4 18.6L35.8 22L25.4 25.4L22 35.8L18.6 25.4L8.2 22L18.6 18.6L22 8.2Z"
-            fill={`url(#${gradId})`}
-            fillOpacity={isActive ? "0.9" : "0.52"}
-            stroke={s}
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-            className="pekefe-svg-primary"
-          />
-          <circle cx="22" cy="22" r="3.4" fill={isActive ? "#6B1D2F" : "#FFFDF8"} stroke={s} strokeWidth="1.4" />
+          <circle cx="22" cy="22" r="17" stroke={`url(#${gradId})`} strokeWidth="1.25" strokeDasharray="2.2 2.4" opacity="0.65" className="pekefe-svg-ring" />
+          {/* 2x2 Artisan Pantry Curated Tiles */}
+          <g className="pekefe-svg-primary">
+            <rect x="11.2" y="11.2" width="8.6" height="8.6" rx="2.6" fill={`url(#${gradId})`} fillOpacity={isActive ? "0.9" : "0.65"} stroke={s} strokeWidth="1.55" />
+            <rect x="24.2" y="11.2" width="8.6" height="8.6" rx="2.6" fill={accent} stroke={s} strokeWidth="1.55" />
+            <rect x="11.2" y="24.2" width="8.6" height="8.6" rx="2.6" fill={accent} stroke={s} strokeWidth="1.55" />
+            <rect x="24.2" y="24.2" width="8.6" height="8.6" rx="2.6" fill={`url(#${gradId})`} fillOpacity={isActive ? "0.9" : "0.65"} stroke={s} strokeWidth="1.55" />
+          </g>
+          {/* Central Heritage Seal */}
+          <circle cx="22" cy="22" r="3.4" fill={`url(#${gradId})`} stroke={s} strokeWidth="1.5" />
+          <circle cx="22" cy="22" r="1.2" fill={isActive ? "#6B1D2F" : "#FFFDF8"} />
         </svg>
       ),
     };

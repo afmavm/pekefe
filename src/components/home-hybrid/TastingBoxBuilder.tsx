@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Plus, RotateCcw, Search, Share2, ShoppingBag, Sparkles, X } from "lucide-react";
+import { Check, Plus, RotateCcw, Search, Share2, ShoppingBag, X } from "lucide-react";
+import { ArtisanTrayIcon } from "@/components/ui/PekefeArtisanIcons";
 import { parseNumericPrice } from "@/utils/productsStorage";
 import { getNormalizedVariantLabel, parseWeightGrams } from "@/lib/weight-utils";
 
@@ -375,7 +376,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
           <div className="space-y-2 max-w-xl">
             <span className="inline-flex items-center gap-2 text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#6B1D2F]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" />
+              <ArtisanTrayIcon className="w-4 h-4 text-[#C58B32] shrink-0" />
               Kişisel Seçki Tepsisi
             </span>
             <h2

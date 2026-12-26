@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ArrowLeft, ArrowRight, BookOpen, Gift, Layers, Pause, Play, ShieldCheck, Sparkles, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Gift, Layers, Pause, Play, ShieldCheck, Sun } from "lucide-react";
+import { MulberryHarvestSprigIcon } from "@/components/ui/PekefeArtisanIcons";
 import { slugifyTr } from "@/lib/category-utils";
 import { normalizeWeightLabel } from "@/lib/weight-utils";
 
@@ -1279,7 +1280,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
               <span className="absolute left-3 bottom-2 right-3 text-[10.5px] font-sans font-semibold tracking-wide text-white flex items-center gap-1.5 truncate">
-                <Sparkles className="w-3 h-3 shrink-0 text-amber-300" aria-hidden="true" />
+                <MulberryHarvestSprigIcon className="w-3.5 h-3.5 shrink-0 text-amber-300" />
                 <span className="truncate">{current.storyImgCaption}</span>
               </span>
             </div>

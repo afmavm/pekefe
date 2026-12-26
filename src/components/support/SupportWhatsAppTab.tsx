@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Package, Handshake, ShoppingBag, Truck, MessageSquarePlus, Sparkles } from "lucide-react";
+import { Send, Package, Handshake, ShoppingBag, Truck, MessageSquarePlus } from "lucide-react";
 
 interface SupportWhatsAppTabProps {
   whatsappBaseUrl: string;
@@ -66,7 +66,7 @@ export function SupportWhatsAppTab({ whatsappBaseUrl, onClose }: SupportWhatsApp
   return (
     <div className="p-4 space-y-3 overflow-y-auto max-h-[430px] custom-scrollbar bg-transparent">
       <div className="flex items-center gap-2 px-1">
-        <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+        <MessageSquarePlus className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
         <p className="text-[11px] font-bold text-on-surface-variant">
           Konu seçin veya mesajınızı düzenleyip gönderin:
         </p>

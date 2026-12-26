@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, ShieldCheck, CheckCircle2, Cpu, MapPin, Award, FileText, ExternalLink, Loader2, Sparkles } from "lucide-react";
+import { Search, ShieldCheck, CheckCircle2, Cpu, MapPin, Award, FileText, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProvenanceRecord } from "../types";
 

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Check } from "lucide-react";
 import { parseNumericPrice } from "@/utils/productsStorage";
-import { HarvestSparkleIcon, ProtectedShippingIcon } from "@/components/ui/PekefeArtisanIcons";
+import { HarvestCrestIcon, ProtectedShippingIcon } from "@/components/ui/PekefeArtisanIcons";
 
 const MEASURE_REGEX = /\b\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|lt|l|adet|paket|kavanoz)\b/i;
 
@@ -296,7 +296,7 @@ export function IspirBundlesSection({
               }
             >
               <span className="w-5 h-5 rounded-full bg-[#FBF0DF] flex items-center justify-center">
-                <HarvestSparkleIcon className="w-3.5 h-3.5" />
+                <HarvestCrestIcon className="w-3.5 h-3.5" />
               </span>
               <span>İspir&apos;den Hazır Sofralar</span>
             </span>

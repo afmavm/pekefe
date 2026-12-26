@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import {
   Navigation, Save, Check, Loader2, Plus, Trash2, GripVertical, ExternalLink,
-  Megaphone, Truck, ShieldCheck, Star, Package, Clock, Award, Tag, Zap, Sparkles, Eye, EyeOff,
+  Megaphone, Truck, ShieldCheck, Star, Package, Clock, Award, Tag, Zap, Eye, EyeOff,
   Phone, MessageCircle, Power, Info
 } from "lucide-react";
 import {
@@ -40,13 +40,12 @@ const ICON_OPTIONS = [
   { value: "award", label: "Ödül / Garanti", Icon: Award },
   { value: "tag", label: "Fiyat / Fırsat", Icon: Tag },
   { value: "zap", label: "Şimşek / Hızlı", Icon: Zap },
-  { value: "sparkles", label: "Parlama / Lezzet", Icon: Sparkles },
   { value: "phone", label: "Telefon", Icon: Phone },
 ];
 
 const ICON_MAP: Record<string, React.ElementType> = {
   truck: Truck, shield: ShieldCheck, star: Star, package: Package,
-  clock: Clock, award: Award, tag: Tag, zap: Zap, sparkles: Sparkles, phone: Phone,
+  clock: Clock, award: Award, tag: Tag, zap: Zap, sparkles: Award, phone: Phone,
 };
 
 // ─── Sortable NavLink Row ────────────────────────────────────────────────────
@@ -100,7 +99,7 @@ function SortableTopBarItem({ item, onUpdate, onDelete }: {
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
-  const IconComp = ICON_MAP[item.icon] || Sparkles;
+  const IconComp = ICON_MAP[item.icon] || Award;
 
   return (
     <div ref={setNodeRef} style={style}
@@ -339,7 +338,7 @@ export default function NavbarAdminPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Award className="w-3.5 h-3.5 text-amber-500" />
                 Canlı Görünüm Önizlemesi
               </span>
               <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${announcementActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
@@ -352,7 +351,7 @@ export default function NavbarAdminPage() {
                 {/* Left Badges */}
                 <div className="flex items-center gap-3 text-[11px] text-amber-200/90 shrink-0">
                   {topBarItems.filter(i => i.enabled).map((item, idx) => {
-                    const IconComp = ICON_MAP[item.icon] || Sparkles;
+                    const IconComp = ICON_MAP[item.icon] || Award;
                     return (
                       <span key={item.id} className={`flex items-center gap-1.5 ${idx === 0 ? "bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10" : ""}`}>
                         <IconComp className={`w-3.5 h-3.5 ${idx === 0 ? "text-amber-400" : "text-emerald-400"}`} />
@@ -365,7 +364,7 @@ export default function NavbarAdminPage() {
                 {/* Center Announcement */}
                 {(announcement1Enabled || announcement2Enabled) && (
                   <div className="flex-1 text-center font-bold text-white flex items-center justify-center gap-2 min-w-[200px]">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <Award className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     {announcement1Enabled && <span>{announcement || "(Duyuru metni girilmedi)"}</span>}
                     {announcement2Enabled && announcement2 && (
                       <span className="text-amber-200/80 font-normal">
@@ -475,7 +474,7 @@ export default function NavbarAdminPage() {
           <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
             <div className="border-b pb-3">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-amber-500" />
+                <Megaphone className="w-5 h-5 text-amber-500" />
                 Orta Kısım Duyuru Metinleri
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">Sitenin ortasında vurgulanan ana kampanya ve fabrika mesajlarını girin.</p>

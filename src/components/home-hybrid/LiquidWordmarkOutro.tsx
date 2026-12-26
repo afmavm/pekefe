@@ -3,7 +3,8 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, CheckCircle2, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { MulberryHarvestSprigIcon } from "@/components/ui/PekefeArtisanIcons";
 
 interface LiquidWordmarkOutroProps {
   onNotify?: (msg: string) => void;
@@ -143,7 +144,7 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
           <div className="lg:col-span-4 rounded-2xl bg-[#FAF6EE]/[0.06] border border-white/14 p-6 flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans font-bold uppercase tracking-[0.2em] text-[#E5BA6D]">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <MulberryHarvestSprigIcon className="w-3.5 h-3.5 shrink-0" />
                 Yeni Hasat Listesi
               </span>
               <p className="font-sans text-xs sm:text-[13px] text-[#FAF6EE]/82 leading-relaxed">

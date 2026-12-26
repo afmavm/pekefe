@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, ChevronDown, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown, ShieldCheck } from "lucide-react";
+import { ArtisanCraftSealIcon } from "@/components/ui/PekefeArtisanIcons";
 
 interface TransparencyPrinciple {
   id: string;
@@ -268,7 +269,7 @@ export function FormaCraftShowcase() {
                   className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Sparkles className="w-4 h-4 text-[#E5BA6D] shrink-0" aria-hidden="true" />
+                    <ArtisanCraftSealIcon className="w-4 h-4 text-[#E5BA6D] shrink-0" />
                     <span className="font-sans text-xs sm:text-[13px] font-semibold text-[#FFFDF8] truncate">
                       İspir Kültüründen Özel Not: Her Helva Tatlı Değildir — Horis Nedir?
                     </span>

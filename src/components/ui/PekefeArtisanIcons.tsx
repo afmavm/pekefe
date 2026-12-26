@@ -133,23 +133,115 @@ export function IspirOriginSunIcon({
   );
 }
 
-/** 4. İSPİR'DEN HAZIR SOFRALAR — Altın Hasat Yıldızı */
-export function HarvestSparkleIcon({
+/** 4. İSPİR'DEN HAZIR SOFRALAR — İspir Hasat Çelengi & Altın Güneş Arması */
+export function HarvestCrestIcon({
   className = "w-4 h-4",
   stroke = "#9A5B13",
   accent = "rgba(232, 152, 36, 0.30)",
 }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      {/* Dual botanical harvest wreath leaves */}
       <path
-        d="M12 2.5L14.3 9.7L21.5 12L14.3 14.3L12 21.5L9.7 14.3L2.5 12L9.7 9.7L12 2.5Z"
+        d="M5.2 14.5C4.5 11.2 5.8 7.8 8.2 6.2C9.1 8.9 8.1 12.1 5.2 14.5Z"
         fill={accent}
         stroke={stroke}
-        strokeWidth="1.6"
+        strokeWidth="1.45"
         strokeLinejoin="round"
-        className="pekefe-svg-primary"
       />
-      <circle cx="19" cy="5.5" r="1.3" fill={stroke} opacity="0.75" />
+      <path
+        d="M18.8 14.5C19.5 11.2 18.2 7.8 15.8 6.2C14.9 8.9 15.9 12.1 18.8 14.5Z"
+        fill={accent}
+        stroke={stroke}
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+      />
+      {/* Warm central harvest sun disc */}
+      <circle cx="12" cy="11.5" r="3.6" fill={accent} stroke={stroke} strokeWidth="1.55" />
+      <path
+        d="M12 4.2V6M8.5 17.5C9.5 18.4 10.7 19 12 19C13.3 19 14.5 18.4 15.5 17.5"
+        stroke={stroke}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** @deprecated Use HarvestCrestIcon */
+export const HarvestSparkleIcon = HarvestCrestIcon;
+
+/** 4b. İSPİR ZANAAT MÜHRÜ — Horis & Kültür Notu Mührü (Zero-AI Heritage Wax Seal) */
+export function ArtisanCraftSealIcon({
+  className = "w-4 h-4",
+  stroke = "currentColor",
+}: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      {/* Classic notched artisan seal ring */}
+      <path
+        d="M12 3.2L14.1 4.6L16.6 4.2L17.9 6.3L20.1 7.6L19.7 10.1L21 12L19.7 13.9L20.1 16.4L17.9 17.7L16.6 19.8L14.1 19.4L12 20.8L9.9 19.4L7.4 19.8L6.1 17.7L3.9 16.4L4.3 13.9L3 12L4.3 10.1L3.9 7.6L6.1 6.3L7.4 4.2L9.9 4.6L12 3.2Z"
+        stroke={stroke}
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
+      {/* Inner botanical mulberry leaf stem */}
+      <path
+        d="M12 16.2V8.2M12 10.5C9.9 10.5 8.8 9.2 8.8 7.5C10.5 7.5 11.7 8.6 12 10.5ZM12 13.4C14.1 13.4 15.2 12.1 15.2 10.4C13.5 10.4 12.3 11.5 12 13.4Z"
+        stroke={stroke}
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** 4c. KİŞİSEL SEÇKİ TEPSİSİ — Ahşap 4 Bölme Tadım Kutusu */
+export function ArtisanTrayIcon({
+  className = "w-4 h-4",
+  stroke = "currentColor",
+}: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke={stroke} strokeWidth="1.55" fill="currentColor" fillOpacity="0.12" />
+      <path d="M12 4.5V19.5M3.5 12H20.5" stroke={stroke} strokeWidth="1.4" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** 4d. İSPİR DUT DALI — Organik Hasat & Hikaye Rozeti */
+export function MulberryHarvestSprigIcon({
+  className = "w-4 h-4",
+  stroke = "currentColor",
+}: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      {/* Curved branch */}
+      <path d="M5 18.5C8.5 15 12.5 10.5 18.5 5.5" stroke={stroke} strokeWidth="1.55" strokeLinecap="round" />
+      {/* Paired highland leaves */}
+      <path
+        d="M11 12.5C8.2 11.8 6.8 9.2 7.5 6.8C10 6.8 11.5 9.2 11 12.5Z"
+        fill="currentColor"
+        fillOpacity="0.22"
+        stroke={stroke}
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.5 10.2C14.2 13 16.8 14.4 19.2 13.7C19.2 11.2 16.8 9.7 13.5 10.2Z"
+        fill="currentColor"
+        fillOpacity="0.22"
+        stroke={stroke}
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {/* Plump harvest mulberry fruit accents */}
+      <circle cx="17.8" cy="6.2" r="1.4" fill="currentColor" />
+      <circle cx="8.2" cy="15.8" r="1.25" fill="currentColor" opacity="0.85" />
     </svg>
   );
 }
@@ -318,15 +410,12 @@ export function CategoryMiniIcon({
     return (
       <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
         {renderGrad()}
-        <circle cx="12" cy="12" r="9" stroke={s} strokeWidth="1.35" strokeDasharray="2.2 2.2" opacity="0.5" />
-        <path
-          d="M12 3.2L14.3 9.7L20.8 12L14.3 14.3L12 20.8L9.7 14.3L3.2 12L9.7 9.7L12 3.2Z"
-          fill={`url(#${gradId})`}
-          stroke={s}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <circle cx="12" cy="12" r="2" fill={s} />
+        {/* Artisan 2x2 İspir Kiler Showcase Grid + Central Brass Seal */}
+        <rect x="4" y="4" width="6.8" height="6.8" rx="2" fill={`url(#${gradId})`} fillOpacity="0.82" stroke={s} strokeWidth="1.45" />
+        <rect x="13.2" y="4" width="6.8" height="6.8" rx="2" fill={softFill} stroke={s} strokeWidth="1.45" />
+        <rect x="4" y="13.2" width="6.8" height="6.8" rx="2" fill={softFill} stroke={s} strokeWidth="1.45" />
+        <rect x="13.2" y="13.2" width="6.8" height="6.8" rx="2" fill={`url(#${gradId})`} fillOpacity="0.82" stroke={s} strokeWidth="1.45" />
+        <circle cx="12" cy="12" r="2.1" fill={`url(#${gradId})`} stroke={s} strokeWidth="1.35" />
       </svg>
     );
   }

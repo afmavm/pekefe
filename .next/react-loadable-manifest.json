@@ -3,7 +3,7 @@
     "id": 3167,
     "files": [
       "static/chunks/bc98253f.ec375334cc792f81.js",
-      "static/chunks/5902.7b6175fbbab6b2ad.js"
+      "static/chunks/5902.b2f2fe6ab1cabca4.js"
     ]
   },
   "..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> dompurify": {
@@ -33,11 +33,11 @@
   "app\\admin\\AdminLayoutContent.tsx -> @/modules/cms/super-admin/superActions": {
     "id": 11,
     "files": [
-      "static/chunks/11.a410b4853aab4d3b.js"
+      "static/chunks/11.69e9077426ac7298.js"
     ]
   },
   "app\\admin\\orders\\[type]\\page.tsx -> @/modules/orders/components/OrderCommandCenter": {
-    "id": 26568,
+    "id": 86142,
     "files": [
       "static/chunks/164f4fb6-dceda2e8069fde66.js",
       "static/chunks/2f0b94e8-c640c86c6c16f5bc.js",
@@ -46,11 +46,11 @@
       "static/chunks/4233-1f7d7974cab0f763.js",
       "static/chunks/3280-444dab4169bac11f.js",
       "static/chunks/6661.7894098edd968c49.js",
-      "static/chunks/327.3e01ec9419e2637b.js"
+      "static/chunks/1158.94943144ee3ed3de.js"
     ]
   },
   "app\\admin\\orders\\page.tsx -> @/modules/orders/components/OrderCommandCenter": {
-    "id": 26568,
+    "id": 86142,
     "files": [
       "static/chunks/164f4fb6-dceda2e8069fde66.js",
       "static/chunks/2f0b94e8-c640c86c6c16f5bc.js",
@@ -59,7 +59,7 @@
       "static/chunks/4233-1f7d7974cab0f763.js",
       "static/chunks/3280-444dab4169bac11f.js",
       "static/chunks/6661.7894098edd968c49.js",
-      "static/chunks/327.3e01ec9419e2637b.js"
+      "static/chunks/1158.94943144ee3ed3de.js"
     ]
   },
   "app\\admin\\stock\\form\\page.tsx -> jspdf": {
@@ -90,7 +90,7 @@
   "modules\\cms\\builder\\workspace.tsx -> ./cmsBuilderActions": {
     "id": 46358,
     "files": [
-      "static/chunks/6358.f34e61fc68623f8d.js"
+      "static/chunks/6358.74aff21e64a5925f.js"
     ]
   },
   "utils\\cartStorage.js -> sonner": {

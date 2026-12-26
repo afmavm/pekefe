@@ -349,7 +349,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
         await navigator.share({
           title: "PEKEFE İspir Seçki Kutum",
           text: summary,
-          url: "https://www.pekefe.com/tasarim-onizleme",
+          url: "https://www.pekefe.com/#kutu-olustur",
         });
         return;
       }

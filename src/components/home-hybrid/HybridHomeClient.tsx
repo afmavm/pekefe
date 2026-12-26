@@ -438,13 +438,21 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
                         setActiveCategory(cat.name);
                         setShowAllProducts(false);
                       }}
-                      className={`group shrink-0 min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all duration-200 border cursor-pointer whitespace-nowrap ${
+                      className={`group shrink-0 min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all duration-200 border cursor-pointer whitespace-nowrap ${
                         isAct
-                          ? "bg-[#6B1D2F] text-[#FFFDF8] border-[#6B1D2F] shadow-xs"
+                          ? "bg-gradient-to-b from-[#731F33] to-[#591324] text-[#FFFDF8] border-[#6B1D2F] shadow-[0_3px_12px_rgba(107,29,47,0.18)]"
                           : "bg-transparent text-[#2A1F1B] border-transparent hover:bg-white hover:border-[#8B5E3C]/18 hover:text-[#6B1D2F]"
                       }`}
                     >
-                      <CategoryMiniIcon name={cat.name} isActive={isAct} className="w-3.5 h-3.5 shrink-0" />
+                      <span
+                        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 transition-all duration-200 border ${
+                          isAct
+                            ? "bg-white/12 border-[#E9C176]/45"
+                            : "bg-gradient-to-br from-[#FFFDF8] to-[#EFE1C6] border-[#C58B32]/28 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] group-hover:border-[#C58B32]/50 group-hover:scale-105"
+                        }`}
+                      >
+                        <CategoryMiniIcon name={cat.name} isActive={isAct} className="w-3.5 h-3.5 shrink-0" />
+                      </span>
                       <span>{shortLabel}</span>
                       <span
                         className={`text-[10.5px] font-sans font-bold tabular-nums px-1.5 py-0.5 rounded-full leading-none ${

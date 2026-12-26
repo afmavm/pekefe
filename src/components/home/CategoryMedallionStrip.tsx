@@ -20,71 +20,90 @@ interface IconTheme {
   accentFill: string;
   tagline: string;
   animClass: string;
-  renderSvg: (stroke: string, accent: string, isActive: boolean) => React.ReactNode;
+  renderSvg: (stroke: string, accent: string, isActive: boolean, gradId: string) => React.ReactNode;
 }
 
 function getCategoryTheme(rawName: string): IconTheme {
   const name = rawName.toLocaleLowerCase("tr-TR");
 
-  // 1. Tümü (Tüm Ürünler — PEKEFE Altın Hasat Mührü)
+  // 1. Tümü (Tüm Ürünler — PEKEFE Güneş & Hasat Mührü)
   if (name === "tümü" || name === "tumu") {
     return {
       stroke: "#6B1D2F",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      accentFill: "rgba(197, 139, 50, 0.24)",
       tagline: "Tüm İspir Seçkisi",
       animClass: "pekefe-medallion-seal",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Outer subtle seal ring */}
-          <circle cx="22" cy="22" r="15.5" stroke={s} strokeWidth="1.2" strokeDasharray="2.5 2.5" opacity="0.45" className="pekefe-svg-ring" />
-          {/* 4-petal artisanal compass/rosette */}
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="16.2" stroke={`url(#${gradId})`} strokeWidth="1.25" strokeDasharray="2.2 2.4" opacity="0.7" className="pekefe-svg-ring" />
+          {/* Secondary 45deg rays */}
+          <path d="M13 13L16.5 16.5M31 13L27.5 16.5M13 31L16.5 27.5M31 31L27.5 27.5" stroke={`url(#${gradId})`} strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
+          {/* 4-point primary heritage crest */}
           <path
-            d="M22 9.5L25.2 18.8L34.5 22L25.2 25.2L22 34.5L18.8 25.2L9.5 22L18.8 18.8L22 9.5Z"
-            fill={accent}
+            d="M22 8.2L25.4 18.6L35.8 22L25.4 25.4L22 35.8L18.6 25.4L8.2 22L18.6 18.6L22 8.2Z"
+            fill={`url(#${gradId})`}
+            fillOpacity={isActive ? "0.9" : "0.52"}
             stroke={s}
-            strokeWidth="1.75"
+            strokeWidth="1.6"
             strokeLinejoin="round"
             className="pekefe-svg-primary"
           />
-          <circle cx="22" cy="22" r="3" fill={s} opacity="0.85" />
+          <circle cx="22" cy="22" r="3.4" fill={isActive ? "#6B1D2F" : "#FFFDF8"} stroke={s} strokeWidth="1.4" />
         </svg>
       ),
     };
   }
 
-  // 2. Pekmez Çeşitleri (İspir Dut & Karadut Özü — Product Truth Uyumlu)
+  // 2. Pekmez Çeşitleri (İspir Dut & Karadut Özü — Güneş Kehribarı Cam Kavanoz)
   if (name.includes("pekmez")) {
     return {
-      stroke: "#7A4519",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.24)",
       tagline: "İlave Şekersiz Özüt",
       animClass: "pekefe-medallion-pekmez",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Tiny Ispir Sun Rays above lid */}
-          <g className="pekefe-svg-sun" opacity="0.85">
-            <path d="M22 4.5V7M15.2 6.8L16.7 8.5M28.8 6.8L27.3 8.5" stroke={s} strokeWidth="1.6" strokeLinecap="round" />
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#A66314"} />
+            </linearGradient>
+          </defs>
+          {/* Rising Ispir Sun Rays */}
+          <g className="pekefe-svg-sun">
+            <path d="M22 4V6.8M14.5 6.4L16.3 8.3M29.5 6.4L27.7 8.3" stroke={`url(#${gradId})`} strokeWidth="1.7" strokeLinecap="round" />
           </g>
-          {/* Jar Lid */}
-          <rect x="14.5" y="10.5" width="15" height="3.8" rx="1.6" fill={accent} stroke={s} strokeWidth="1.75" />
-          {/* Jar Body */}
+          {/* Ribbed Brass Cap */}
+          <rect x="14.5" y="10.2" width="15" height="3.8" rx="1.5" fill={`url(#${gradId})`} stroke={s} strokeWidth="1.55" />
+          {/* Beveled Apothecary Jar */}
           <path
-            d="M15.5 14.3H28.5L31 18.8V32C31 33.933 29.433 35.5 27.5 35.5H16.5C14.567 35.5 13 33.933 13 32V18.8L15.5 14.3Z"
+            d="M15.8 14H28.2L31.4 18.8V32.2C31.4 34.1 29.8 35.7 27.9 35.7H16.1C14.2 35.7 12.6 34.1 12.6 32.2V18.8L15.8 14Z"
+            fill={accent}
             stroke={s}
-            strokeWidth="1.75"
+            strokeWidth="1.65"
             strokeLinejoin="round"
           />
-          {/* Amber Molasses Liquid Fill */}
+          {/* Rich Amber Molasses Wave Fill */}
           <path
-            d="M13.8 25.5C16.2 24.3 19.2 26.6 22 25.5C24.8 24.4 27.8 26.5 30.2 25.5V32C30.2 33.5 29 34.7 27.5 34.7H16.5C15 34.7 13.8 33.5 13.8 32V25.5Z"
-            fill={accent}
+            d="M13.5 24.5C16.2 23.1 19.2 25.8 22 24.5C24.8 23.2 27.8 25.6 30.5 24.5V32.2C30.5 33.6 29.3 34.8 27.9 34.8H16.1C14.7 34.8 13.5 33.6 13.5 32.2V24.5Z"
+            fill={`url(#${gradId})`}
+            opacity={isActive ? "0.88" : "0.75"}
           />
-          {/* Golden Molasses Drop */}
+          {/* Specular Jar Gloss */}
+          <path d="M15.8 19.5V29.5" stroke="#FFFDF8" strokeWidth="1.4" strokeLinecap="round" opacity="0.65" />
+          {/* Sculpted Amber Drop */}
           <path
-            d="M22 18.5C22 18.5 18.3 23 18.3 25.6C18.3 27.643 19.957 29.3 22 29.3C24.043 29.3 25.7 27.643 25.7 25.6C25.7 23 22 18.5 22 18.5Z"
-            fill={accent}
+            d="M22 17.8C22 17.8 18.4 22.3 18.4 25C18.4 27 20 28.6 22 28.6C24 28.6 25.6 27 25.6 25C25.6 22.3 22 17.8 22 17.8Z"
+            fill={isActive ? "#6B1D2F" : "#FFFDF8"}
+            fillOpacity="0.9"
             stroke={s}
-            strokeWidth="1.7"
+            strokeWidth="1.5"
             strokeLinejoin="round"
             className="pekefe-svg-drop"
           />
@@ -93,35 +112,50 @@ function getCategoryTheme(rawName: string): IconTheme {
     };
   }
 
-  // 3. Pestil Çeşitleri (Keten Sergide Kurutulmuş Katlı İspir Dut Pestili)
+  // 3. Pestil Çeşitleri (Keten Sergide Kurutulmuş Yaprak & Sarma İspir Dut Pestili)
   if (name.includes("pestil")) {
     return {
-      stroke: "#72491D",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.22)",
       tagline: "Doğal Güneş Kurusu",
       animClass: "pekefe-medallion-pestil",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Rolled Pestil Body */}
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
+          {/* Back Leaf Pestil Sheet Arch */}
           <path
-            d="M14.5 13H29.5C32.5376 13 35 17.0294 35 22C35 26.9706 32.5376 31 29.5 31H14.5"
+            d="M9.5 24V13.8C9.5 11.4 11.4 9.5 13.8 9.5H31.5C33.4 9.5 35 11.1 35 13V22.5C35 24.4 33.4 26 31.5 26H16"
             fill={accent}
-            stroke={s}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            className="pekefe-svg-primary"
-          />
-          {/* Spiral Front Cut */}
-          <ellipse cx="14.5" cy="22" rx="5.5" ry="9" fill="#FFFDF8" fillOpacity="0.35" stroke={s} strokeWidth="1.75" />
-          <path
-            d="M14.5 16.2C16.4 16.2 17.6 18.7 17.6 22C17.6 25.3 16.4 27.8 14.5 27.8C12.8 27.8 11.8 25.6 11.8 22.8C11.8 20.5 12.8 18.8 14.3 18.8C15.3 18.8 15.8 20.1 15.8 21.8C15.8 23.2 15.2 24.3 14.4 24.3"
             stroke={s}
             strokeWidth="1.6"
             strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M14.5 14H30" stroke="#FFFDF8" strokeWidth="1.3" strokeLinecap="round" opacity="0.55" />
+          {/* Foreground Sarma Pestil Roll */}
+          <path
+            d="M14.2 19.5H30.2C33 19.5 35.2 22.8 35.2 26.8C35.2 30.8 33 34 30.2 34H14.2"
+            fill={`url(#${gradId})`}
+            fillOpacity={isActive ? "0.85" : "0.72"}
+            stroke={s}
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            className="pekefe-svg-primary"
+          />
+          {/* Cut Roll End Showing Spiral */}
+          <ellipse cx="14.2" cy="26.8" rx="5.2" ry="7.2" fill={isActive ? "#5A1223" : "#FFFDF8"} stroke={s} strokeWidth="1.65" />
+          <path
+            d="M14.2 22.2C15.9 22.2 17 24.2 17 26.8C17 29.4 15.9 31.3 14.2 31.3C12.7 31.3 11.8 29.6 11.8 27.4C11.8 25.5 12.7 24.2 14 24.2C14.8 24.2 15.3 25.2 15.3 26.6C15.3 27.7 14.8 28.6 14.1 28.6"
+            stroke={s}
+            strokeWidth="1.5"
+            strokeLinecap="round"
             className="pekefe-svg-spiral"
           />
-          {/* Artisan Texture Lines */}
-          <path d="M22.5 18H31M23.5 26H31" stroke={s} strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
         </svg>
       ),
     };
@@ -131,33 +165,41 @@ function getCategoryTheme(rawName: string): IconTheme {
   if (name.includes("köme") || name.includes("kome")) {
     return {
       stroke: "#6B1D2F",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      accentFill: "rgba(197, 139, 50, 0.24)",
       tagline: "İpe Dizili Yerli Ceviz",
       animClass: "pekefe-medallion-kome",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Hanging Loop & String */}
-          <path d="M22 6C20.5 6 19.5 7 19.5 8.2C19.5 9.4 20.5 10.2 22 10.2C23.5 10.2 24.5 9.4 24.5 8.2" stroke={s} strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M22 10.2V12.2" stroke={s} strokeWidth="1.75" strokeLinecap="round" />
-          {/* Dual-knotted Walnut Köme Silhouette */}
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
+          {/* Twined Hemp Loop */}
+          <path d="M22 5.2C20.2 5.2 19 6.4 19 7.8C19 9.1 20.2 10 22 10C23.8 10 25 9.1 25 7.8" stroke={`url(#${gradId})`} strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M22 10V12" stroke={s} strokeWidth="1.65" strokeLinecap="round" />
+          {/* Sculpted 3-Walnut Stranded Köme */}
           <g className="pekefe-svg-pendulum">
             <path
-              d="M22 12.2C18.8 12.2 17 14 17 16.4C17 18.3 18.4 19.6 18.4 21.8C18.4 24 16.8 25.4 16.8 27.8C16.8 30.8 19 33.4 22 35.2C25 33.4 27.2 30.8 27.2 27.8C27.2 25.4 25.6 24 25.6 21.8C25.6 19.6 27 18.3 27 16.4C27 14 25.2 12.2 22 12.2Z"
-              fill={accent}
+              d="M22 12C18.4 12 16.4 14 16.4 16.5C16.4 18.4 17.8 19.8 17.8 22C17.8 24.2 16.2 25.6 16.2 28C16.2 31.2 18.7 34 22 35.8C25.3 34 27.8 31.2 27.8 28C27.8 25.6 26.2 24.2 26.2 22C26.2 19.8 27.6 18.4 27.6 16.5C27.6 14 25.6 12 22 12Z"
+              fill={`url(#${gradId})`}
+              fillOpacity={isActive ? "0.86" : "0.72"}
               stroke={s}
-              strokeWidth="1.75"
+              strokeWidth="1.65"
               strokeLinejoin="round"
             />
-            {/* Walnut Bump Accents */}
-            <path d="M19.5 17.5H24.5M19.5 23.2H24.5M19.8 28.8H24.2" stroke={s} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
-            <path d="M22 35.2V37.8" stroke={s} strokeWidth="1.7" strokeLinecap="round" />
+            {/* Specular Highlight & Walnut Ridges */}
+            <path d="M19.2 16.5C19.2 15.2 20.3 14.3 21.5 14.2" stroke="#FFFDF8" strokeWidth="1.35" strokeLinecap="round" opacity="0.7" />
+            <path d="M19.4 18.2H24.6M19.3 23.6H24.7M19.6 29.2H24.4" stroke={s} strokeWidth="1.4" strokeLinecap="round" opacity="0.65" />
+            <path d="M22 35.8V38.5" stroke={s} strokeWidth="1.65" strokeLinecap="round" />
           </g>
         </svg>
       ),
     };
   }
 
-  // 5. Süt Ürünleri (İspir Yayla Peyniri & Tereyağı & Horis)
+  // 5. Süt Ürünleri (İspir Horis / Peynir Helvası & Kuru Kaymak Sahanı — Product Truth Uyumlu!)
   if (
     name.includes("süt") ||
     name.includes("sut") ||
@@ -166,59 +208,77 @@ function getCategoryTheme(rawName: string): IconTheme {
     name.includes("kaymak")
   ) {
     return {
-      stroke: "#6E521C",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.22)",
       tagline: "Yayla Sütü & Horis",
       animClass: "pekefe-medallion-pop",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Top Wedge Face */}
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
+          {/* Warmth Steam Wisps for Warm Horis Serving */}
+          <path d="M17.5 11.2C17 9.5 18.5 8.5 18 6.8M22 10.2C21.5 8.5 23 7.3 22.5 5.5M26.5 11.2C26 9.5 27.5 8.5 27 6.8" stroke={`url(#${gradId})`} strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
+          {/* Creamy Swirled Kaymak / Horis Mound */}
           <path
-            d="M8.5 19.5L25 10C30.8 11.7 34.4 15.2 35.5 19.5H8.5Z"
+            d="M10.5 22.5C11.4 17 16 14 22 14C28 14 32.6 17 33.5 22.5"
             fill={accent}
             stroke={s}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
+            strokeWidth="1.6"
+            strokeLinecap="round"
           />
-          {/* Front Cheese Block */}
+          <path d="M15.2 19.6C18.5 17.5 25.5 17.5 28.8 19.6" stroke={s} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
+          <path d="M18.2 17C20.5 15.8 23.5 15.8 25.8 17" stroke="#FFFDF8" strokeWidth="1.35" strokeLinecap="round" opacity="0.75" />
+          {/* Artisanal Sahan / Pedestal Bowl */}
           <path
-            d="M8.5 19.5H35.5V31C35.5 32.1046 34.6046 33 33.5 33H10.5C9.39543 33 8.5 32.1046 8.5 31V19.5Z"
+            d="M7.5 22.5H36.5C35.8 28.8 30.2 33.2 22 33.2C13.8 33.2 8.2 28.8 7.5 22.5Z"
+            fill={`url(#${gradId})`}
+            fillOpacity={isActive ? "0.86" : "0.7"}
             stroke={s}
-            strokeWidth="1.75"
+            strokeWidth="1.65"
             strokeLinejoin="round"
+            className="pekefe-svg-primary"
           />
-          {/* Artisan Holes */}
-          <circle cx="16" cy="26.5" r="2.5" fill={accent} stroke={s} strokeWidth="1.65" className="pekefe-svg-primary" />
-          <circle cx="27" cy="25.2" r="3" fill={accent} stroke={s} strokeWidth="1.65" className="pekefe-svg-primary" />
-          <circle cx="22" cy="29.5" r="1.2" fill={s} opacity="0.7" />
+          <path d="M14.5 36.2H29.5" stroke={s} strokeWidth="1.75" strokeLinecap="round" />
         </svg>
       ),
     };
   }
 
-  // 6. Bal & Polen (Yüksek Rakım Karakovan & Petek Balı)
+  // 6. Bal & Polen (Yüksek Rakım Petek Triad & Altın Damla)
   if (name.includes("bal") || name.includes("polen")) {
     return {
-      stroke: "#7A4B12",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.24)",
       tagline: "Yüksek Rakım Balı",
       animClass: "pekefe-medallion-pekmez",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Jar Cap */}
-          <rect x="13.5" y="8" width="17" height="4.5" rx="2" fill={accent} stroke={s} strokeWidth="1.75" />
-          {/* Jar Body */}
-          <rect x="11.5" y="12.5" width="21" height="23" rx="4.5" stroke={s} strokeWidth="1.75" />
-          {/* Honeycomb Emblem */}
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
+          {/* Top Golden Comb Cell */}
+          <path d="M22 7.5L28.5 11.2V18.8L22 22.5L15.5 18.8V11.2L22 7.5Z" fill={`url(#${gradId})`} fillOpacity={isActive ? "0.9" : "0.78"} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          {/* Left Comb Cell */}
+          <path d="M15.5 18.8L22 22.5V30.1L15.5 33.8L9 30.1V22.5L15.5 18.8Z" fill={accent} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          {/* Right Comb Cell */}
+          <path d="M28.5 18.8L35 22.5V30.1L28.5 33.8L22 30.1V22.5L28.5 18.8Z" fill={accent} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          {/* Inner Facet Highlight */}
+          <path d="M22 10.5L25.8 12.7V17.3L22 19.5L18.2 17.3V12.7L22 10.5Z" stroke="#FFFDF8" strokeWidth="1.2" opacity="0.6" />
+          {/* Hanging Nectar Drop */}
           <path
-            d="M22 18L26.8 20.8V26.4L22 29.2L17.2 26.4V20.8L22 18Z"
-            fill={accent}
+            d="M22 31.2C22 31.2 19.2 34.4 19.2 36.4C19.2 37.9 20.5 39.2 22 39.2C23.5 39.2 24.8 37.9 24.8 36.4C24.8 34.4 22 31.2 22 31.2Z"
+            fill={`url(#${gradId})`}
             stroke={s}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
+            strokeWidth="1.5"
             className="pekefe-svg-drop"
           />
-          <circle cx="22" cy="23.6" r="1.5" fill={s} opacity="0.75" />
         </svg>
       ),
     };
@@ -228,74 +288,95 @@ function getCategoryTheme(rawName: string): IconTheme {
   if (name.includes("et ") || name.startsWith("et") || name.includes("kavurma") || name.includes("sucuk")) {
     return {
       stroke: "#6B1D2F",
-      accentFill: "rgba(197, 139, 50, 0.16)",
+      accentFill: "rgba(197, 139, 50, 0.22)",
       tagline: "Geleneksel Kavurma",
       animClass: "pekefe-medallion-pestil",
-      renderSvg: (s, accent) => (
+      renderSvg: (s, accent, isActive, gradId) => (
         <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
           <path
             d="M13 13.5C13 11 15.5 9.5 18 10C20.2 10.5 21.5 12.4 21.5 14.5C21.5 20.2 24.5 23.5 29.5 26C32 27.2 33 29.5 31.8 32C30.6 34.4 27.3 35 24.5 33.5C17 29.5 13 22.8 13 13.5Z"
-            fill={accent}
-            stroke={s}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
-            className="pekefe-svg-primary"
-          />
-          <path d="M22 18L26.5 14.5M24.5 22.5L29.5 19.5" stroke={s} strokeWidth="1.65" strokeLinecap="round" />
-        </svg>
-      ),
-    };
-  }
-
-  // 8. Doğal Yöresel Ürünler (Coğrafi İşaretli İspir Şeker Fasulyesi & Yayla Yaprağı)
-  if (name.includes("yöresel") || name.includes("yoresel") || name.includes("fasulye") || name.includes("bakliyat")) {
-    return {
-      stroke: "#48522E",
-      accentFill: "rgba(197, 139, 50, 0.15)",
-      tagline: "Çoruh & Yayla Hasadı",
-      animClass: "pekefe-medallion-kome",
-      renderSvg: (s, accent) => (
-        <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-          {/* Primary Ispir Sugar Bean Silhouette */}
-          <path
-            d="M19.5 12.5C14.8 12.5 11.5 16.5 11.5 22C11.5 28 15 32.5 20.2 32.5C24.5 32.5 26.8 29.5 26.5 26.2C26.3 24.1 24.4 23.2 24.4 21.5C24.4 19.8 26.2 18.8 26.2 16.8C26.2 14.2 23.2 12.5 19.5 12.5Z"
-            fill={accent}
-            stroke={s}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
-            className="pekefe-svg-primary"
-          />
-          {/* Bean Eye Accent */}
-          <path d="M21 20.5C20.2 21.3 20.2 22.8 21 23.6" stroke={s} strokeWidth="1.6" strokeLinecap="round" />
-          {/* Fresh Highland Leaf */}
-          <path
-            d="M27.5 22C31.5 21.5 34 18 33.8 13.5C29.5 13.8 26.5 16.8 27.5 22Z"
-            fill={accent}
+            fill={`url(#${gradId})`}
+            fillOpacity={isActive ? "0.8" : "0.65"}
             stroke={s}
             strokeWidth="1.65"
             strokeLinejoin="round"
-            className="pekefe-svg-pendulum"
+            className="pekefe-svg-primary"
           />
+          <path d="M22 18L26.5 14.5M24.5 22.5L29.5 19.5" stroke={s} strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       ),
     };
   }
 
-  // 9. Varsayılan (İspir Lezzetleri — Altın Yayla Başağı & Aromatik Kiler)
+  // 8. Doğal Yöresel Ürünler (Coğrafi İşaretli İspir Şeker Fasulyesi Çifti & Çoruh Yaprağı)
+  if (name.includes("yöresel") || name.includes("yoresel") || name.includes("fasulye") || name.includes("bakliyat")) {
+    return {
+      stroke: "#6B1D2F",
+      accentFill: "rgba(197, 139, 50, 0.22)",
+      tagline: "Çoruh & Yayla Hasadı",
+      animClass: "pekefe-medallion-kome",
+      renderSvg: (s, accent, isActive, gradId) => (
+        <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+              <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+            </linearGradient>
+          </defs>
+          {/* Paired Ispir Sugar Bean Silhouette */}
+          <path
+            d="M18.8 11.5C13.8 11.5 10.2 15.8 10.2 21.8C10.2 28.2 14 33.2 19.6 33.2C24.2 33.2 26.8 30 26.5 26.4C26.3 24.1 24.2 23.1 24.2 21.2C24.2 19.3 26.2 18.2 26.2 16C26.2 13.3 22.8 11.5 18.8 11.5Z"
+            fill={`url(#${gradId})`}
+            fillOpacity={isActive ? "0.85" : "0.68"}
+            stroke={s}
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+            className="pekefe-svg-primary"
+          />
+          <path d="M14.5 17C13.5 18.5 13 20.5 13.2 22.5" stroke="#FFFDF8" strokeWidth="1.35" strokeLinecap="round" opacity="0.7" />
+          <path d="M20.4 19.8C19.5 20.7 19.5 22.4 20.4 23.3" stroke={s} strokeWidth="1.55" strokeLinecap="round" />
+          {/* Fresh Highland Leaf */}
+          <path
+            d="M27.2 22.8C32.2 22 35.2 17.8 34.8 12.2C29.6 12.6 25.8 16.5 27.2 22.8Z"
+            fill={accent}
+            stroke={s}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+            className="pekefe-svg-pendulum"
+          />
+          <path d="M27.6 21.8L32.2 15.8" stroke={s} strokeWidth="1.35" strokeLinecap="round" opacity="0.75" />
+        </svg>
+      ),
+    };
+  }
+
+  // 9. Varsayılan (İspir Lezzetleri — Dağ Reyhanı & Altın Yayla Başağı)
   return {
-    stroke: "#6A5021",
-    accentFill: "rgba(197, 139, 50, 0.16)",
+    stroke: "#6B1D2F",
+    accentFill: "rgba(197, 139, 50, 0.22)",
     tagline: "Çoruh Vadisi Kileri",
     animClass: "pekefe-medallion-kome",
-    renderSvg: (s, accent) => (
+    renderSvg: (s, accent, isActive, gradId) => (
       <svg viewBox="0 0 44 44" fill="none" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={isActive ? "#FFE6AA" : "#EAB865"} />
+            <stop offset="100%" stopColor={isActive ? "#C9892B" : "#9E6316"} />
+          </linearGradient>
+        </defs>
         <g className="pekefe-svg-pendulum">
-          <path d="M22 35V11" stroke={s} strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M22 17C17.2 17 14.5 14 14.5 11.2C18 11.2 21 13.2 22 17Z" fill={accent} stroke={s} strokeWidth="1.65" strokeLinejoin="round" />
-          <path d="M22 17C26.8 17 29.5 14 29.5 11.2C26 11.2 23 13.2 22 17Z" fill={accent} stroke={s} strokeWidth="1.65" strokeLinejoin="round" />
-          <path d="M22 25C16.8 25 13.8 21.8 13.8 18.8C17.6 18.8 20.8 21 22 25Z" fill={accent} stroke={s} strokeWidth="1.65" strokeLinejoin="round" />
-          <path d="M22 25C27.2 25 30.2 21.8 30.2 18.8C26.4 18.8 23.2 21 22 25Z" fill={accent} stroke={s} strokeWidth="1.65" strokeLinejoin="round" />
-          <circle cx="22" cy="9.5" r="1.4" fill={s} />
+          <path d="M22 36V10" stroke={s} strokeWidth="1.75" strokeLinecap="round" />
+          <path d="M22 17.5C17 17.5 14 14.3 14 11C17.8 11 20.8 13.3 22 17.5Z" fill={`url(#${gradId})`} fillOpacity={isActive ? "0.86" : "0.7"} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M22 17.5C27 17.5 30 14.3 30 11C26.2 11 23.2 13.3 22 17.5Z" fill={`url(#${gradId})`} fillOpacity={isActive ? "0.86" : "0.7"} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M22 26C16.2 26 12.8 22.4 12.8 19C17.1 19 20.5 21.5 22 26Z" fill={accent} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M22 26C27.8 26 31.2 22.4 31.2 19C26.9 19 23.5 21.5 22 26Z" fill={accent} stroke={s} strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="22" cy="8.5" r="2.2" fill={`url(#${gradId})`} stroke={s} strokeWidth="1.4" />
         </g>
       </svg>
     ),
@@ -317,6 +398,7 @@ export function CategoryMedallionStrip({
   fadeFromClass = "from-[#F2EDE3] via-[#F2EDE3]/75",
   ringBgHex = "#F2EDE3",
 }: CategoryMedallionStripProps) {
+  const stripUid = React.useId().replace(/:/g, "");
   const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   if (!categories || categories.length <= 1) return null;
@@ -347,7 +429,8 @@ export function CategoryMedallionStrip({
           const isActive = activeCategory === cat.name;
           const theme = getCategoryTheme(cat.name);
           const iconStroke = isActive ? "#FFFDF8" : theme.stroke;
-          const iconAccent = isActive ? "rgba(233, 193, 118, 0.32)" : theme.accentFill;
+          const iconAccent = isActive ? "rgba(255, 229, 168, 0.25)" : theme.accentFill;
+          const gradId = `pekefe-med-${stripUid}-${idx}`;
 
           return (
             <button
@@ -367,35 +450,35 @@ export function CategoryMedallionStrip({
             >
               {/* Unified Linen & Heritage Burgundy Medallion */}
               <div
-                className={`relative w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] rounded-full flex items-center justify-center transition-all duration-300 ease-out group-hover:-translate-y-1 group-active:scale-95 ${
+                className={`relative w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full flex items-center justify-center transition-all duration-300 ease-out group-hover:-translate-y-1 group-active:scale-95 ${
                   isActive
-                    ? "shadow-[0_10px_24px_rgba(107,29,47,0.18)]"
-                    : "shadow-[0_2px_10px_rgba(42,31,27,0.05)] group-hover:shadow-[0_8px_20px_rgba(107,29,47,0.10)]"
+                    ? "shadow-[0_10px_26px_rgba(107,29,47,0.22)]"
+                    : "shadow-[0_3px_12px_rgba(42,31,27,0.06)] group-hover:shadow-[0_8px_22px_rgba(107,29,47,0.12)]"
                 }`}
                 style={{
                   background: isActive
-                    ? "linear-gradient(145deg, #6B1D2F 0%, #4A0E1B 100%)"
-                    : "linear-gradient(155deg, #FDFBF7 0%, #EFE6D6 100%)",
+                    ? "radial-gradient(circle at 30% 25%, #842339 0%, #581122 58%, #3E0915 100%)"
+                    : "radial-gradient(circle at 30% 25%, #FFFFFF 0%, #FBF5EA 62%, #EFE2CD 100%)",
                   border: isActive
-                    ? "1.5px solid rgba(233, 193, 118, 0.55)"
-                    : "1px solid rgba(139, 94, 60, 0.20)",
+                    ? "1.5px solid rgba(233, 193, 118, 0.65)"
+                    : "1px solid rgba(197, 139, 50, 0.28)",
                   boxShadow: isActive
-                    ? `0 0 0 3px ${ringBgHex}, 0 0 0 4.5px rgba(107, 29, 47, 0.34), 0 10px 24px rgba(107, 29, 47, 0.18)`
-                    : undefined,
+                    ? `0 0 0 3px ${ringBgHex}, 0 0 0 4.5px rgba(107, 29, 47, 0.36), 0 10px 24px rgba(107, 29, 47, 0.20)`
+                    : "inset 0 1px 2px rgba(255,255,255,0.9), 0 3px 12px rgba(42,31,27,0.06)",
                 }}
               >
                 {/* Inner Craft Hairline Ring */}
                 <span
                   className={`pointer-events-none absolute inset-[4px] rounded-full border transition-opacity duration-300 ${
                     isActive
-                      ? "border-[#E9C176]/35 opacity-100"
-                      : "border-white/75 opacity-75 group-hover:opacity-100"
+                      ? "border-[#E9C176]/45 opacity-100"
+                      : "border-[#C58B32]/22 opacity-85 group-hover:opacity-100 group-hover:border-[#C58B32]/40"
                   }`}
                 />
 
                 {/* Duotone Bespoke SVG */}
                 <div className="relative z-10 pekefe-svg-wrap transition-transform duration-300 ease-out">
-                  {theme.renderSvg(iconStroke, iconAccent, isActive)}
+                  {theme.renderSvg(iconStroke, iconAccent, isActive, gradId)}
                 </div>
 
                 {/* Refined Count Pill */}

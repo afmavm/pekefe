@@ -335,13 +335,13 @@ export default function Header() {
 
   const getLinkClass = (path, isMenuOpen = false) => {
     const base =
-      "group relative inline-flex items-center gap-1 2xl:gap-2 whitespace-nowrap shrink-0 px-2 xl:px-2.5 2xl:px-3 py-2 rounded-xl text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-sans font-semibold tracking-[0.01em] transition-all duration-200 border after:content-[''] after:absolute after:bottom-1 after:left-2.5 after:right-2.5 2xl:after:left-4 2xl:after:right-4 after:h-[2px] after:rounded-full after:transition-transform after:duration-250 after:origin-center";
+      "group relative inline-flex items-center gap-1.5 xl:gap-2 whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-1.5 rounded-full text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-sans font-semibold tracking-[0.01em] transition-all duration-200 border";
     const active = isLinkActive(path, isMenuOpen);
 
     if (active) {
-      return `${base} bg-[#FAF2E5] text-[#6B1D2F] border-[#C58B32]/35 font-bold shadow-[0_2px_10px_rgba(107,29,47,0.06)] after:bg-[#6B1D2F] after:scale-x-100`;
+      return `${base} bg-gradient-to-b from-[#FAF3E6] to-[#F3E7D2] text-[#6B1D2F] border-[#C58B32]/42 font-bold shadow-[0_2px_10px_rgba(107,29,47,0.07)]`;
     }
-    return `${base} bg-transparent text-[#2A1F1B] border-transparent hover:bg-[#FAF4EA] hover:border-[#8B5E3C]/18 hover:text-[#6B1D2F] after:bg-[#C58B32] after:scale-x-0 hover:after:scale-x-100`;
+    return `${base} bg-transparent text-[#2A1F1B] border-transparent hover:bg-[#FAF4EA] hover:border-[#8B5E3C]/22 hover:text-[#6B1D2F]`;
   };
 
   const renderResponsiveLabel = (label) => {
@@ -427,13 +427,13 @@ export default function Header() {
             <li className="flex items-center shrink-0">
               <Link href="/" className={getLinkClass("/")}>
                 <span
-                  className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                  className={`hidden xl:flex w-[22px] h-[22px] 2xl:w-6 2xl:h-6 rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                     isLinkActive("/")
-                      ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
-                      : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                      ? "bg-gradient-to-br from-[#7A1E33] to-[#4A0D1B] border-[#E9C176]/60 shadow-[0_2px_8px_rgba(107,29,47,0.22)]"
+                      : "bg-gradient-to-br from-[#FFFDF8] to-[#EFE1C6] border-[#C58B32]/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_1px_3px_rgba(73,51,38,0.07)] group-hover:border-[#C58B32]/50"
                   }`}
                 >
-                  <HomeEstateIcon isActive={isLinkActive("/")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                  <HomeEstateIcon isActive={isLinkActive("/")} className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" />
                 </span>
                 <span>Ana Sayfa</span>
               </Link>
@@ -467,13 +467,13 @@ export default function Header() {
                   <li key={cat.id} className="flex items-center shrink-0">
                     <Link href={catHref} className={getLinkClass(catHref)}>
                       <span
-                        className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                        className={`hidden xl:flex w-[22px] h-[22px] 2xl:w-6 2xl:h-6 rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                           isCatActive
-                            ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
-                            : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                            ? "bg-gradient-to-br from-[#7A1E33] to-[#4A0D1B] border-[#E9C176]/60 shadow-[0_2px_8px_rgba(107,29,47,0.22)]"
+                            : "bg-gradient-to-br from-[#FFFDF8] to-[#EFE1C6] border-[#C58B32]/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_1px_3px_rgba(73,51,38,0.07)] group-hover:border-[#C58B32]/50"
                         }`}
                       >
-                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" />
                       </span>
                       <span>{renderResponsiveLabel(label)}</span>
                     </Link>
@@ -502,13 +502,13 @@ export default function Header() {
                       className="relative z-10 inline-flex items-center gap-1.5"
                     >
                       <span
-                        className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                        className={`hidden xl:flex w-[22px] h-[22px] 2xl:w-6 2xl:h-6 rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                           isCatActive
-                            ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
-                            : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                            ? "bg-gradient-to-br from-[#7A1E33] to-[#4A0D1B] border-[#E9C176]/60 shadow-[0_2px_8px_rgba(107,29,47,0.22)]"
+                            : "bg-gradient-to-br from-[#FFFDF8] to-[#EFE1C6] border-[#C58B32]/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_1px_3px_rgba(73,51,38,0.07)] group-hover:border-[#C58B32]/50"
                         }`}
                       >
-                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                        <CategoryMiniIcon name={label} isActive={isCatActive} className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" />
                       </span>
                       <span>{renderResponsiveLabel(label)}</span>
                     </Link>
@@ -765,13 +765,13 @@ export default function Header() {
             <li className="flex items-center shrink-0">
               <Link href="/hikayemiz" className={getLinkClass("/hikayemiz")}>
                 <span
-                  className={`hidden 2xl:flex w-[22px] h-[22px] rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
+                  className={`hidden xl:flex w-[22px] h-[22px] 2xl:w-6 2xl:h-6 rounded-full items-center justify-center transition-all duration-250 group-hover:scale-105 shrink-0 border ${
                     isLinkActive("/hikayemiz")
-                      ? "bg-[#6B1D2F] border-[#6B1D2F] shadow-xs"
-                      : "bg-[#F5EBD9] border-[#8B5E3C]/18 group-hover:bg-[#EFE0C9]"
+                      ? "bg-gradient-to-br from-[#7A1E33] to-[#4A0D1B] border-[#E9C176]/60 shadow-[0_2px_8px_rgba(107,29,47,0.22)]"
+                      : "bg-gradient-to-br from-[#FFFDF8] to-[#EFE1C6] border-[#C58B32]/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_1px_3px_rgba(73,51,38,0.07)] group-hover:border-[#C58B32]/50"
                   }`}
                 >
-                  <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
+                  <HeritageBookIcon isActive={isLinkActive("/hikayemiz")} className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" />
                 </span>
                 <span>Hikâyemiz</span>
               </Link>
@@ -1143,7 +1143,7 @@ export default function Header() {
                     : "text-on-surface hover:bg-[#FAF5EC]"
                 }`}
               >
-                <span className={`w-8 h-8 rounded-full flex items-center justify-center ${pathname.startsWith("/hikayemiz") ? "bg-[#6B1D2F]" : "bg-[#F5EBD9]"}`}>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center ${pathname.startsWith("/hikayemiz") ? "bg-gradient-to-br from-[#7A1422] to-[#520610]" : "bg-[#F6ECDD]"}`}>
                   <HeritageBookIcon isActive={pathname.startsWith("/hikayemiz")} className="w-4 h-4" />
                 </span>
                 <span>Hikâyemiz</span>

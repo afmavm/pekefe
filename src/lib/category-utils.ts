@@ -393,7 +393,7 @@ export const PEKEFE_DEFAULT_CATEGORIES: CategoryRecord[] = [
     metaTitle: "PEKEFE Hediye Setleri | Doğal Yöresel Hediye Paketleri",
     metaDescription:
       "İspir dut pestili, köme ve doğal pekmezlerden oluşan şık PEKEFE hediye setlerini keşfedin.",
-    image: "/ispir-paketleme-boutique.png",
+    image: "/premium-pekefe-kavanoz-tr.png",
     sortOrder: 1,
     isActive: true,
     attributes: [],

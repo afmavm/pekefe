@@ -35,7 +35,7 @@ export const DEFAULT_PRODUCTS = [
     sale_price: 450,
     cost: 200,
     image: "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
-    images: ["/pekefe-dut-pekmezi-kavanoz-tr.jpg", "/ispir-dut-hasadi.png", "/ispir-paketleme-boutique.png"],
+    images: ["/pekefe-dut-pekmezi-kavanoz-tr.jpg", "/ispir-dut-hasadi.png", "/premium-pekefe-kavanoz-tr.png"],
     meta: "Dut Gün Pekmezi · İspir Hasadı",
     desc: "Erzurum İspir'in 2000m rakımlı vadilerinde asırlık beyaz dut ağaçlarından 4 kişilik hasavan bezleriyle toplanan dutların, şırası ateşte yakılmadan İspir güneşinin doğal sıcaklığında sabırla yoğunlaştırılmasıyla üretilen geleneksel Gün Pekmezi. Sıfır ilave şeker, sıfır koruyucu.",
     shortDesc: "İspir vadisinde güneşin doğal sıcaklığında dinlendirilerek yoğunlaştırılmış, %100 saf ve katkısız geleneksel gün pekmezi.",

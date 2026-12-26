@@ -99,7 +99,7 @@ const MEGA_MENU_SUB_FALLBACK_IMAGES = {
   "geleneksel-kome": "/ispir-kome-gercek-hasat.jpg",
   "kuru-dut": "/ispir-meyve-kurutma.jpg",
   "diger-ispir-lezzetleri": "/ispir-dut-hasadi.png",
-  "pekefe-hediye-setleri": "/ispir-paketleme-boutique.png",
+  "pekefe-hediye-setleri": "/premium-pekefe-kavanoz-tr.png",
   "yoresel-lezzet-kutulari": "/ispir-pestil-kome-kompozisyon.png",
 };
 

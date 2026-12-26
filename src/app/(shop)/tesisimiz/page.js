@@ -267,14 +267,14 @@ export default function Tesisimiz() {
           {/* Photo 3 */}
           <div className="rounded-3xl overflow-hidden shadow-lg relative group border border-slate-200/80 dark:border-slate-800">
             <Image
-              src="/ispir-paketleme-boutique.png"
-              alt="PEKEFE Korumalı Ambalaj ve Cam Kavanoz Hazırlığı"
+              src="/pekefe-dut-pekmezi-kavanoz-tr.jpg"
+              alt="PEKEFE Cam Kavanoz ve Ürün Hazırlığı"
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6 z-10">
-              <span className="text-white font-serif text-base font-bold">Özenli Cam Kavanoz &amp; Korumalı Paketleme</span>
+              <span className="text-white font-serif text-base font-bold">Cam Kavanoz Dolum &amp; Koruma</span>
             </div>
           </div>
 

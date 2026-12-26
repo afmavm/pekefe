@@ -133,11 +133,9 @@ const REVIEWS = [
 
 const GALLERY = [
   { src: "/uploads/ispir-dut-bahcesi-hasat-baba-ogul.jpg", label: "İspir Dut Hasadı", span: "" },
-  { src: "/ispir-modern-tesis.png", label: "Üretim Tesisimiz", span: "row-span-2 aspect-[4/5] md:aspect-auto" },
+  { src: "/ispir-modern-tesis.png", label: "Üretim Tesisimiz", span: "" },
   { src: "/pekefe-dut-pekmezi-kavanoz-tr.jpg", label: "Cam Kavanoz Dolum", span: "" },
   { src: "/ispir-pestil-kurutma-gercek.png", label: "Keten Bez Serimi", span: "" },
-  { src: "/uploads/ispir-muska-kome-saray-tatlilari.webp", label: "Köme & Muska Seçkisi", span: "" },
-  { src: "/ispir-paketleme-boutique.png", label: "Özenli Korumalı Paketleme", span: "col-span-2 aspect-[2/1] md:aspect-auto" },
 ];
 
 export function HeritageFunnelShowcase() {

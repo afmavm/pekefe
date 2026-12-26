@@ -1138,7 +1138,7 @@ export default function HomeClient({ initialProducts = [] }) {
                 <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">İspir Dut Hasadı</span>
               </div>
             </div>
-            <div className="relative aspect-[4/5] md:aspect-auto rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group row-span-2">
+            <div className="relative aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
               <Image
                 src="/ispir-modern-tesis.png"
                 alt="Pekefe Hijyenik Üretim Tesisimiz"
@@ -1172,30 +1172,6 @@ export default function HomeClient({ initialProducts = [] }) {
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
                 <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Keten Bez Serimi</span>
-              </div>
-            </div>
-            <div className="relative aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
-              <Image
-                src="/uploads/ispir-muska-kome-saray-tatlilari.webp"
-                alt="Geleneksel Muska & Cevizli Köme"
-                fill
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Köme &amp; Muska Seçkisi</span>
-              </div>
-            </div>
-            <div className="relative aspect-[2/1] md:aspect-auto col-span-2 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
-              <Image
-                src="/ispir-paketleme-boutique.png"
-                alt="PEKEFE Özenli Korumalı Paketleme"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                <span className="text-white text-xs font-label-sm tracking-wider uppercase font-bold">Özenli Korumalı Paketleme</span>
               </div>
             </div>
           </div>

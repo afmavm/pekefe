@@ -9,6 +9,7 @@
 /coverage
 .next/cache/
 .next/dev/
+.next/server/route-cache/
 .next/**/*.map
 /backups/
 *.zip

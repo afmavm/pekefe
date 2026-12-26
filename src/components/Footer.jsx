@@ -46,6 +46,12 @@ export default function Footer() {
   const cleanAddress = formatStoreAddress(settings.address);
   const cleanMapsLink = formatMapsLink(settings.mapsLink);
   const whatsappHref = formatWhatsAppUrl(settings.whatsapp || settings.phone);
+  const etbisEnabled = settings.etbisEnabled !== false;
+  const rawEtbisUrl = String(settings.etbisVerificationUrl || "").trim();
+  const etbisUrl = /^https?:\/\//i.test(rawEtbisUrl) ? rawEtbisUrl : "https://etbis.ticaret.gov.tr/";
+  const etbisRecordNo = String(settings.etbisRecordNo || "").trim();
+  const etbisNote = String(settings.etbisBadgeNote || "").trim();
+  const footerCopyright = String(settings.footerText || "").trim() || "© 2026 Pekefe Geleneksel Ürünler. Tüm hakları saklıdır.";
 
   return (
     <footer className="bg-surface-container-lowest border-t border-outline-variant mt-auto" aria-label="Site Alt Bilgisi">
@@ -258,9 +264,80 @@ export default function Footer() {
         </address>
       </div>
 
+      {/* Ticaret Bakanlığı ETBİS Kayıt & Doğrulama Alanı */}
+      {etbisEnabled && (
+        <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-5">
+          <div className="rounded-2xl border border-[#8b5e3c]/25 bg-gradient-to-r from-[#faf6ee] via-white to-[#faf6ee] px-4 py-3.5 sm:px-6 sm:py-4 shadow-[0_2px_12px_rgba(73,51,38,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+              {/* Resmi ETBİS Mühür / Güvence Rozeti */}
+              <div
+                className="shrink-0 w-12 h-12 sm:w-13 sm:h-13 rounded-xl bg-[#610000] text-white flex flex-col items-center justify-center shadow-sm border border-[#775a19]/40 relative"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-[#fed488]" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" stroke="#6ee7b7" strokeWidth="2.2" />
+                </svg>
+                <span className="text-[8px] font-black tracking-[0.14em] leading-none mt-0.5 text-[#ffdea5]">
+                  ETBİS
+                </span>
+              </div>
+
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#610000]">
+                    T.C. Ticaret Bakanlığı · Elektronik Ticaret Bilgi Sistemi
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    ETBİS&apos;e Kayıtlıdır
+                  </span>
+                </div>
+                <p className="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed">
+                  {etbisNote || (
+                    <>
+                      <strong className="font-semibold text-on-surface">www.pekefe.com</strong>, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun kapsamında{" "}
+                      <strong className="font-semibold text-on-surface">ETBİS</strong> sistemine kayıtlı resmi e-ticaret sitesidir.
+                    </>
+                  )}
+                  {etbisRecordNo && (
+                    <span className="inline-flex items-center gap-1 ml-1.5 font-mono text-[11px] font-bold text-[#610000] bg-[#610000]/6 px-2 py-0.5 rounded-md border border-[#610000]/15">
+                      Kayıt No: {etbisRecordNo}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-outline-variant/40">
+              <span className="text-[10px] text-on-surface-variant/75 font-medium md:hidden">
+                Resmi kayıt doğrulaması
+              </span>
+              <a
+                href={etbisUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-[#610000] text-[#610000] hover:text-white border border-[#610000]/25 hover:border-[#610000] text-xs font-bold shadow-xs transition-all duration-200 whitespace-nowrap"
+                title="T.C. Ticaret Bakanlığı ETBİS Site Sorgulama Ekranında Doğrula"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <span>ETBİS Kaydını Sorgula</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="px-margin-mobile md:px-margin-desktop md:pr-24 pt-6 pb-32 md:py-8 border-t border-outline-variant/60 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 text-center md:text-left">
         <p className="text-[11px] sm:text-label-sm text-on-surface-variant/80 font-label-sm">
-          &copy; 2026 Pekefe Geleneksel Ürünler. Tüm hakları saklıdır.
+          {footerCopyright}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
           {/* Card Brands */}

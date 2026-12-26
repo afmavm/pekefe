@@ -13,6 +13,10 @@ export const DEFAULT_SETTINGS = {
   whatsapp: "https://wa.me/905374408570",
   facebook: "https://www.facebook.com/profile.php?id=61596982989457",
   youtube: "https://www.youtube.com/@pekefeispir",
+  etbisEnabled: true,
+  etbisRecordNo: "",
+  etbisVerificationUrl: "https://etbis.ticaret.gov.tr/",
+  etbisBadgeNote: "",
 };
 
 /** Normalizes any phone number, wa.me path, or URL into a valid https://wa.me/... link. */
@@ -109,6 +113,11 @@ export async function fetchLiveSettings() {
           whatsapp: data.socialWhatsapp || data.contactPhone || DEFAULT_SETTINGS.whatsapp,
           facebook: data.socialFacebook || DEFAULT_SETTINGS.facebook,
           youtube: data.socialYoutube || DEFAULT_SETTINGS.youtube,
+          footerText: data.footerText || "",
+          etbisEnabled: data.etbisEnabled !== undefined ? Boolean(data.etbisEnabled) : DEFAULT_SETTINGS.etbisEnabled,
+          etbisRecordNo: data.etbisRecordNo || "",
+          etbisVerificationUrl: data.etbisVerificationUrl || DEFAULT_SETTINGS.etbisVerificationUrl,
+          etbisBadgeNote: data.etbisBadgeNote || "",
         };
         saveSettings(liveSettings);
         return liveSettings;

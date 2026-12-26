@@ -518,6 +518,81 @@ html {
   100% { transform: scale(1); }
 }
 
+@keyframes pekefeCargoGlide {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(2.4px) translateY(-0.5px); }
+  75% { transform: translateX(-0.6px); }
+}
+
+@keyframes pekefeSpeedStreak {
+  0%, 100% { transform: translateX(0); opacity: 0.55; }
+  45% { transform: translateX(-2.2px); opacity: 1; }
+}
+
+@keyframes pekefeShieldFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.8px) scale(1.06); }
+}
+
+@keyframes pekefeSunRadiate {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.88; }
+  50% { transform: scale(1.12) rotate(8deg); opacity: 1; }
+}
+
+@keyframes pekefeTrustSheenCycle {
+  0%, 72% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  84% { opacity: 0.55; }
+  100% { transform: translateX(200%) skewX(-24deg); opacity: 0; }
+}
+
+.pekefe-trust-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 253, 248, 0.72) 50%, transparent 78%);
+  transform: translateX(-140%) skewX(-24deg);
+  opacity: 0;
+  animation: pekefeTrustSheenCycle 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.pekefe-trust-card-1 .pekefe-trust-sheen { animation-delay: 0.4s; }
+.pekefe-trust-card-2 .pekefe-trust-sheen { animation-delay: 2.5s; }
+.pekefe-trust-card-3 .pekefe-trust-sheen { animation-delay: 4.6s; }
+
+.pekefe-trust-card:hover .pekefe-trust-sheen {
+  animation: pekefeSheenSweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pekefe-trust-card .pekefe-svg-cargo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pekefeCargoGlide 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pekefe-trust-card .pekefe-svg-speed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pekefeSpeedStreak 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pekefe-trust-card .pekefe-svg-shield {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pekefeShieldFloat 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pekefe-trust-card .pekefe-svg-ispir-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pekefeSunRadiate 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pekefe-trust-card:hover .pekefe-svg-cargo,
+.pekefe-trust-card:hover .pekefe-svg-shield,
+.pekefe-trust-card:hover .pekefe-svg-ispir-sun {
+  animation-duration: 0.65s;
+}
+
 .pekefe-medallion-sheen {
   position: absolute;
   inset: 0;
@@ -592,7 +667,12 @@ html {
   .pekefe-medallion-kome:hover .pekefe-svg-pendulum,
   .pekefe-medallion-kome.is-active .pekefe-svg-pendulum,
   .pekefe-medallion-pop:hover .pekefe-svg-wrap,
-  .pekefe-medallion-pop.is-active .pekefe-svg-wrap {
+  .pekefe-medallion-pop.is-active .pekefe-svg-wrap,
+  .pekefe-trust-sheen,
+  .pekefe-trust-card .pekefe-svg-cargo,
+  .pekefe-trust-card .pekefe-svg-speed,
+  .pekefe-trust-card .pekefe-svg-shield,
+  .pekefe-trust-card .pekefe-svg-ispir-sun {
     animation: none !important;
   }
 }

@@ -11,25 +11,42 @@ interface IconProps {
 /** 1. Hafta İçi 15:00'e Kadar Aynı Gün Kargo */
 export function ExpressCargoIcon({
   className = "w-5 h-5",
-  stroke = "#8E5B12",
-  accent = "rgba(217, 132, 34, 0.24)",
+  stroke = "#6B1D2F",
+  accent = "rgba(197, 139, 50, 0.28)",
 }: IconProps) {
+  const uid = React.useId().replace(/:/g, "");
+  const gradId = `pekefe-cargo-${uid}`;
   return (
     <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      {/* Speed lines */}
-      <path d="M2.5 10.5H5.5M1.5 14H4.5" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" className="pekefe-svg-speed" />
-      {/* Cargo Box */}
-      <rect x="6" y="7.5" width="11.5" height="10.5" rx="2" fill={accent} stroke={stroke} strokeWidth="1.65" />
-      {/* Cabin */}
-      <path
-        d="M17.5 10.5H22.2C22.8 10.5 23.3 10.8 23.6 11.3L25.5 14.3V18H17.5V10.5Z"
-        stroke={stroke}
-        strokeWidth="1.65"
-        strokeLinejoin="round"
-      />
-      {/* Wheels */}
-      <circle cx="10.5" cy="19.5" r="2.2" fill="#FFFDF8" stroke={stroke} strokeWidth="1.65" />
-      <circle cx="21.5" cy="19.5" r="2.2" fill="#FFFDF8" stroke={stroke} strokeWidth="1.65" />
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F4CA7A" />
+          <stop offset="100%" stopColor="#B87720" />
+        </linearGradient>
+      </defs>
+      {/* Dynamic Speed Streaks */}
+      <g className="pekefe-svg-speed">
+        <path d="M1.8 10.2H5.2M1.2 13.8H4.6M2.8 17.2H5.2" stroke={`url(#${gradId})`} strokeWidth="1.65" strokeLinecap="round" />
+      </g>
+      <g className="pekefe-svg-cargo">
+        {/* Cargo Box */}
+        <rect x="6.2" y="7.2" width="11.6" height="10.8" rx="2.2" fill={`url(#${gradId})`} fillOpacity="0.72" stroke={stroke} strokeWidth="1.6" />
+        <path d="M8.8 10.5H14.6M8.8 13.5H12.4" stroke="#FFFDF8" strokeWidth="1.35" strokeLinecap="round" opacity="0.82" />
+        {/* Cabin */}
+        <path
+          d="M17.8 10.2H22.2C22.9 10.2 23.5 10.6 23.9 11.2L25.6 14.3V18H17.8V10.2Z"
+          fill={accent}
+          stroke={stroke}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <path d="M19.8 12.2H22.5L23.7 14.3H19.8V12.2Z" fill="#FFFDF8" fillOpacity="0.75" />
+        {/* Wheels */}
+        <circle cx="10.4" cy="19.6" r="2.3" fill="#FFFDF8" stroke={stroke} strokeWidth="1.65" />
+        <circle cx="10.4" cy="19.6" r="0.8" fill={stroke} />
+        <circle cx="21.6" cy="19.6" r="2.3" fill="#FFFDF8" stroke={stroke} strokeWidth="1.65" />
+        <circle cx="21.6" cy="19.6" r="0.8" fill={stroke} />
+      </g>
     </svg>
   );
 }
@@ -37,22 +54,41 @@ export function ExpressCargoIcon({
 /** 2. 5.000 TL Üzeri Ücretsiz & Korumalı Kargo */
 export function ProtectedShippingIcon({
   className = "w-5 h-5",
-  stroke = "#9A4E10",
-  accent = "rgba(217, 132, 34, 0.24)",
+  stroke = "#6B1D2F",
+  accent = "rgba(197, 139, 50, 0.28)",
 }: IconProps) {
+  const uid = React.useId().replace(/:/g, "");
+  const gradId = `pekefe-prot-${uid}`;
   return (
     <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F4CA7A" />
+          <stop offset="100%" stopColor="#B87720" />
+        </linearGradient>
+      </defs>
       {/* Box Isometric */}
       <path
-        d="M14 4.5L23.5 9.2V18.8L14 23.5L4.5 18.8V9.2L14 4.5Z"
-        fill={accent}
+        d="M13.5 4.2L22.8 8.8V18.2L13.5 22.8L4.2 18.2V8.8L13.5 4.2Z"
+        fill={`url(#${gradId})`}
+        fillOpacity="0.65"
         stroke={stroke}
-        strokeWidth="1.65"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M4.5 9.2L14 14L23.5 9.2M14 14V23.5" stroke={stroke} strokeWidth="1.55" strokeLinejoin="round" />
-      {/* Protective Seal Ribbon */}
-      <path d="M9.5 6.8L18.5 11.4" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" opacity="0.85" />
+      <path d="M4.2 8.8L13.5 13.4L22.8 8.8M13.5 13.4V22.8" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M8.8 6.5L18.1 11.1" stroke="#FFFDF8" strokeWidth="1.55" strokeLinecap="round" opacity="0.8" />
+      {/* Floating Security Shield Badge */}
+      <g className="pekefe-svg-shield">
+        <path
+          d="M21 15.2L25.5 17V20.2C25.5 22.8 23.6 24.8 21 25.7C18.4 24.8 16.5 22.8 16.5 20.2V17L21 15.2Z"
+          fill="#6B1D2F"
+          stroke="#FFFDF8"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path d="M19.2 20.4L20.5 21.7L23 19" stroke="#FFE5A8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </svg>
   );
 }
@@ -60,29 +96,39 @@ export function ProtectedShippingIcon({
 /** 3. Doğrudan Erzurum İspir Üreticisinden (İspir Dağları & Güneş) */
 export function IspirOriginSunIcon({
   className = "w-5 h-5",
-  stroke = "#8B1D2C",
-  accent = "rgba(217, 132, 34, 0.28)",
+  stroke = "#6B1D2F",
+  accent = "rgba(197, 139, 50, 0.30)",
 }: IconProps) {
+  const uid = React.useId().replace(/:/g, "");
+  const gradId = `pekefe-sun-${uid}`;
   return (
     <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      {/* Rising Ispir Sun */}
-      <g className="pekefe-svg-sun">
-        <circle cx="14" cy="10.5" r="3.2" fill={accent} stroke={stroke} strokeWidth="1.55" />
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFE094" />
+          <stop offset="100%" stopColor="#C58B32" />
+        </linearGradient>
+      </defs>
+      {/* Rising Animated Ispir Sun */}
+      <g className="pekefe-svg-ispir-sun">
+        <circle cx="14" cy="9.8" r="3.4" fill={`url(#${gradId})`} stroke={stroke} strokeWidth="1.5" />
         <path
-          d="M14 4.2V5.8M8.5 6.5L9.7 7.6M19.5 6.5L18.3 7.6M6.5 10.5H8.1M19.9 10.5H21.5"
-          stroke={stroke}
-          strokeWidth="1.45"
+          d="M14 3.2V5M8 5.6L9.3 6.9M20 5.6L18.7 6.9M5.8 9.8H7.6M20.4 9.8H22.2"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.65"
           strokeLinecap="round"
         />
       </g>
-      {/* Kaçkar Peaks */}
+      {/* Kaçkar / Çoruh Peaks */}
       <path
-        d="M3.5 22L10.2 13.5L14.5 18.5L17.8 14.8L24.5 22H3.5Z"
-        fill={accent}
+        d="M3 22.5L10 13L14.2 18.2L17.8 14L25 22.5H3Z"
+        fill={`url(#${gradId})`}
+        fillOpacity="0.72"
         stroke={stroke}
-        strokeWidth="1.65"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
+      <path d="M10 13L12.5 16.5L10.3 17.5L8.2 15.6" fill="#FFFDF8" fillOpacity="0.7" />
     </svg>
   );
 }

@@ -302,34 +302,61 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
         <section className="bg-[#F2EDE3] border-b border-[#8B5E3C]/16 relative z-20">
           <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-5 md:py-7 space-y-5">
             {/* Editoryal Lojistik Güvence Rayı + Direkt Koleksiyona İn */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-between gap-3 pb-4 border-b border-[#8B5E3C]/15 text-[11.5px] sm:text-xs font-sans font-semibold">
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-0 sm:divide-x sm:divide-[#8B5E3C]/18 rounded-2xl bg-[#FAF6EE]/95 border border-[#8B5E3C]/16 px-2.5 sm:px-3 py-1.5 shadow-[0_4px_16px_rgba(38,30,24,0.04)]">
-                <span className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1">
-                  <span className="w-6 h-6 rounded-full bg-[#EFE6D6] border border-[#8B5E3C]/18 flex items-center justify-center shrink-0">
-                    <ExpressCargoIcon className="w-3.5 h-3.5" stroke="#6B1D2F" />
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-5 border-b border-[#8B5E3C]/15">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 flex-1">
+                {/* 1. Aynı Gün Kargo */}
+                <div className="pekefe-trust-card pekefe-trust-card-1 group relative overflow-hidden flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF4E8] to-[#F3E9D7] border border-[#C58B32]/28 hover:border-[#6B1D2F]/35 px-3.5 py-2.5 shadow-[0_6px_18px_rgba(42,31,27,0.05)] hover:shadow-[0_12px_26px_rgba(107,29,47,0.10)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200">
+                  <span className="pekefe-trust-sheen" aria-hidden="true" />
+                  <span className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#FBF1DF] to-[#EAD7B7] border border-[#C58B32]/40 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_3px_10px_rgba(107,29,47,0.10)] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <ExpressCargoIcon className="w-5 h-5 sm:w-6 sm:h-6" stroke="#6B1D2F" />
                   </span>
-                  <span className="text-[#2A1F1B]">Hafta İçi 15:00&apos;e Kadar Aynı Gün Kargo</span>
-                </span>
+                  <div className="relative z-10 min-w-0 leading-tight">
+                    <span className="block text-[9.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#9A5B13]">
+                      Hafta İçi 15:00&apos;e Kadar
+                    </span>
+                    <span className="block text-[12px] sm:text-[12.5px] font-sans font-bold text-[#2A1F1B] mt-0.5 truncate">
+                      Aynı Gün Hızlı Kargo
+                    </span>
+                  </div>
+                </div>
 
-                <span className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1">
-                  <span className="w-6 h-6 rounded-full bg-[#EFE6D6] border border-[#8B5E3C]/18 flex items-center justify-center shrink-0">
-                    <ProtectedShippingIcon className="w-3.5 h-3.5" stroke="#6B1D2F" />
+                {/* 2. Ücretsiz & Korumalı Gönderim */}
+                <div className="pekefe-trust-card pekefe-trust-card-2 group relative overflow-hidden flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF4E8] to-[#F3E9D7] border border-[#C58B32]/28 hover:border-[#6B1D2F]/35 px-3.5 py-2.5 shadow-[0_6px_18px_rgba(42,31,27,0.05)] hover:shadow-[0_12px_26px_rgba(107,29,47,0.10)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200">
+                  <span className="pekefe-trust-sheen" aria-hidden="true" />
+                  <span className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#FBF1DF] to-[#EAD7B7] border border-[#C58B32]/40 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_3px_10px_rgba(107,29,47,0.10)] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <ProtectedShippingIcon className="w-5 h-5 sm:w-6 sm:h-6" stroke="#6B1D2F" />
                   </span>
-                  <span className="text-[#2A1F1B]">5.000 TL Üzeri Ücretsiz &amp; Korumalı Kargo</span>
-                </span>
+                  <div className="relative z-10 min-w-0 leading-tight">
+                    <span className="block text-[9.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#9A5B13]">
+                      5.000 TL Üzeri Ücretsiz
+                    </span>
+                    <span className="block text-[12px] sm:text-[12.5px] font-sans font-bold text-[#2A1F1B] mt-0.5 truncate">
+                      Çift Kat Korumalı Kargo
+                    </span>
+                  </div>
+                </div>
 
-                <span className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1">
-                  <span className="w-6 h-6 rounded-full bg-[#EFE6D6] border border-[#8B5E3C]/18 flex items-center justify-center shrink-0">
-                    <IspirOriginSunIcon className="w-3.5 h-3.5" stroke="#6B1D2F" />
+                {/* 3. Doğrudan İspir Üreticisinden */}
+                <div className="pekefe-trust-card pekefe-trust-card-3 group relative overflow-hidden flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF4E8] to-[#F3E9D7] border border-[#C58B32]/28 hover:border-[#6B1D2F]/35 px-3.5 py-2.5 shadow-[0_6px_18px_rgba(42,31,27,0.05)] hover:shadow-[0_12px_26px_rgba(107,29,47,0.10)] hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200">
+                  <span className="pekefe-trust-sheen" aria-hidden="true" />
+                  <span className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#FBF1DF] to-[#EAD7B7] border border-[#C58B32]/40 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_3px_10px_rgba(107,29,47,0.10)] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <IspirOriginSunIcon className="w-5 h-5 sm:w-6 sm:h-6" stroke="#6B1D2F" />
                   </span>
-                  <span className="text-[#2A1F1B]">Doğrudan Erzurum İspir Üreticisinden</span>
-                </span>
+                  <div className="relative z-10 min-w-0 leading-tight">
+                    <span className="block text-[9.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#9A5B13]">
+                      Erzurum · İspir · 2014
+                    </span>
+                    <span className="block text-[12px] sm:text-[12.5px] font-sans font-bold text-[#2A1F1B] mt-0.5 truncate">
+                      Doğrudan Üreticisinden
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => handleQuickCategoryJump("Tümü")}
-                className="hidden lg:inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#6B1D2F] text-[#FAF7F0] text-xs font-sans font-semibold tracking-wide hover:bg-[#521120] transition-all shadow-[0_6px_18px_rgba(107,29,47,0.16)] cursor-pointer active:scale-[0.98]"
+                className="hidden lg:inline-flex items-center gap-2.5 px-4.5 py-3 rounded-2xl bg-gradient-to-b from-[#731F33] to-[#591324] text-[#FAF7F0] text-xs font-sans font-semibold tracking-wide hover:brightness-110 transition-all shadow-[0_8px_20px_rgba(107,29,47,0.18)] cursor-pointer active:scale-[0.98] shrink-0"
               >
                 <span>Koleksiyona İnin</span>
                 <span className="px-2 py-0.5 rounded-full bg-[#E9C176] text-[#360C16] text-[10.5px] font-sans font-bold tabular-nums leading-none">

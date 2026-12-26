@@ -80,7 +80,6 @@ const CMS_BOOL_FIELDS = new Set([
   'preventZeroStockSale',
   'gtmEnabled',
   'gtmRequireConsent',
-  'etbisEnabled',
 ]);
 
 const CMS_NUM_FIELDS = new Set([
@@ -180,9 +179,6 @@ const CMS_STRING_FIELDS = new Set([
   'gtmId',
   'gaMeasurementId',
   'googleAdsConversionId',
-  'etbisRecordNo',
-  'etbisVerificationUrl',
-  'etbisBadgeNote',
 ]);
 
 function toBool(val: any, fallback = false): boolean {
@@ -224,11 +220,7 @@ async function ensureCMSDataColumnsExist() {
     "ALTER TABLE CMSData ADD COLUMN googleAdsConversionId VARCHAR(128) NOT NULL DEFAULT 'AW-18572163989/Jv8yCNSp6r4dEJX38pdF'",
     "UPDATE CMSData SET googleAdsConversionId = 'AW-18572163989/Jv8yCNSp6r4dEJX38pdF' WHERE id = 'singleton' AND (googleAdsConversionId IS NULL OR googleAdsConversionId = '')",
     "ALTER TABLE CMSData ADD COLUMN gtmEnabled TINYINT(1) NOT NULL DEFAULT 1",
-    "ALTER TABLE CMSData ADD COLUMN gtmRequireConsent TINYINT(1) NOT NULL DEFAULT 0",
-    "ALTER TABLE CMSData ADD COLUMN etbisEnabled TINYINT(1) NOT NULL DEFAULT 1",
-    "ALTER TABLE CMSData ADD COLUMN etbisRecordNo VARCHAR(128) NOT NULL DEFAULT ''",
-    "ALTER TABLE CMSData ADD COLUMN etbisVerificationUrl VARCHAR(512) NOT NULL DEFAULT 'https://etbis.ticaret.gov.tr/'",
-    "ALTER TABLE CMSData ADD COLUMN etbisBadgeNote VARCHAR(512) NOT NULL DEFAULT ''"
+    "ALTER TABLE CMSData ADD COLUMN gtmRequireConsent TINYINT(1) NOT NULL DEFAULT 0"
   ];
 
   try {
@@ -295,12 +287,6 @@ export async function GET() {
 
     if (diskData && diskData.announcementActive !== undefined && dbRow?.announcementActive === undefined) {
       merged.announcementActive = toBool(diskData.announcementActive, true);
-    }
-    if (merged.etbisEnabled === undefined || merged.etbisEnabled === null) {
-      merged.etbisEnabled = true;
-    }
-    if (!merged.etbisVerificationUrl) {
-      merged.etbisVerificationUrl = 'https://etbis.ticaret.gov.tr/';
     }
 
     merged.shippingCarriers = cleanMockCarriers(merged.shippingCarriers);

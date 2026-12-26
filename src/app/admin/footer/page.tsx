@@ -9,9 +9,7 @@ import {
   Phone, 
   Mail, 
   MapPin, 
-  MessageCircle,
-  ShieldCheck,
-  ExternalLink
+  MessageCircle 
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCMS } from "@/context/CMSContext";
@@ -30,10 +28,6 @@ export default function FooterAdminPage() {
   const [socialYoutube, setSocialYoutube] = useState("");
   const [socialWhatsapp, setSocialWhatsapp] = useState("");
   const [mapCoordinates, setMapCoordinates] = useState("");
-  const [etbisEnabled, setEtbisEnabled] = useState(true);
-  const [etbisRecordNo, setEtbisRecordNo] = useState("");
-  const [etbisVerificationUrl, setEtbisVerificationUrl] = useState("https://etbis.ticaret.gov.tr/");
-  const [etbisBadgeNote, setEtbisBadgeNote] = useState("");
   
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -50,10 +44,6 @@ export default function FooterAdminPage() {
       setSocialYoutube(cmsData.socialYoutube ?? "https://www.youtube.com/@pekefeispir");
       setSocialWhatsapp(cmsData.socialWhatsapp ?? "https://wa.me/904425110000");
       setMapCoordinates(cmsData.mapCoordinates ?? "");
-      setEtbisEnabled(cmsData.etbisEnabled !== undefined ? Boolean(cmsData.etbisEnabled) : true);
-      setEtbisRecordNo(cmsData.etbisRecordNo ?? "");
-      setEtbisVerificationUrl(cmsData.etbisVerificationUrl || "https://etbis.ticaret.gov.tr/");
-      setEtbisBadgeNote(cmsData.etbisBadgeNote ?? "");
     }
   }, [cmsData]);
 
@@ -78,10 +68,6 @@ export default function FooterAdminPage() {
       toast.error("Adres en az 10 karakter olmalıdır.");
       return;
     }
-    if (etbisVerificationUrl.trim() && !/^https?:\/\//i.test(etbisVerificationUrl.trim())) {
-      toast.error("ETBİS doğrulama bağlantısı https:// ile başlamalıdır.");
-      return;
-    }
 
     setSaving(true);
     try {
@@ -96,10 +82,6 @@ export default function FooterAdminPage() {
         socialYoutube,
         socialWhatsapp,
         mapCoordinates,
-        etbisEnabled,
-        etbisRecordNo: etbisRecordNo.trim(),
-        etbisVerificationUrl: etbisVerificationUrl.trim() || "https://etbis.ticaret.gov.tr/",
-        etbisBadgeNote: etbisBadgeNote.trim(),
       });
 
       saveSettings({
@@ -110,11 +92,6 @@ export default function FooterAdminPage() {
         whatsapp: socialWhatsapp,
         facebook: socialFacebook,
         youtube: socialYoutube,
-        footerText,
-        etbisEnabled,
-        etbisRecordNo: etbisRecordNo.trim(),
-        etbisVerificationUrl: etbisVerificationUrl.trim() || "https://etbis.ticaret.gov.tr/",
-        etbisBadgeNote: etbisBadgeNote.trim(),
         mapsLink: mapCoordinates ? `https://maps.google.com/?q=${encodeURIComponent(mapCoordinates)}` : `https://maps.google.com/?q=${encodeURIComponent(contactAddress)}`,
       });
 
@@ -317,87 +294,6 @@ export default function FooterAdminPage() {
               <p className="text-[11px] text-gray-400 mt-1">Örn: Ülke kodu ile birlikte boşluksuz yazın (örn: 905441494851)</p>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ETBİS Kayıt & Doğrulama Ayarları */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-gray-700 uppercase tracking-widest flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              ETBİS (Elektronik Ticaret Bilgi Sistemi) Kaydı
-            </h2>
-            <p className="text-xs text-gray-500 mt-1">
-              T.C. Ticaret Bakanlığı düzenlemeleri kapsamında sitenin alt (footer) alanında ETBİS kayıtlılık ve doğrulama şeridini yönetin.
-            </p>
-          </div>
-          <label className="inline-flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50">
-            <input
-              type="checkbox"
-              checked={etbisEnabled}
-              onChange={(e) => setEtbisEnabled(e.target.checked)}
-              className="w-4 h-4 accent-[#610000] rounded"
-            />
-            <span className="text-xs font-bold text-gray-700">
-              {etbisEnabled ? "Footer'da Aktif" : "Gizli"}
-            </span>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              ETBİS Doğrulama / Site Sorgulama Linki
-            </label>
-            <input
-              type="url"
-              value={etbisVerificationUrl}
-              onChange={(e) => setEtbisVerificationUrl(e.target.value)}
-              className={inputClass}
-              placeholder="https://etbis.ticaret.gov.tr/"
-            />
-            <p className="text-[11px] text-gray-400 mt-1">
-              Varsayılan resmi sorgulama bağlantısı: <code className="text-gray-600">https://etbis.ticaret.gov.tr/</code>
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              ETBİS Kayıt Numarası (Opsiyonel)
-            </label>
-            <input
-              type="text"
-              value={etbisRecordNo}
-              onChange={(e) => setEtbisRecordNo(e.target.value)}
-              className={`${inputClass} font-mono`}
-              placeholder="Örn: 34567890123456"
-            />
-            <p className="text-[11px] text-gray-400 mt-1">
-              ETBİS portalında sitenize tanımlı bir kayıt/doğrulama kodu varsa girebilirsiniz.
-            </p>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              Özel Bilgilendirme Metni (Opsiyonel)
-            </label>
-            <input
-              type="text"
-              value={etbisBadgeNote}
-              onChange={(e) => setEtbisBadgeNote(e.target.value)}
-              className={inputClass}
-              placeholder="Boş bırakılırsa standart yasal metin gösterilir: www.pekefe.com, 6563 sayılı Kanun kapsamında ETBİS sistemine kayıtlı resmi e-ticaret sitesidir."
-            />
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-amber-50/70 border border-amber-200/70 px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
-          <ExternalLink className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <span>
-            Ticaret Bakanlığı tarafından Ağustos 2025 itibarıyla eski karekod yönlendirme uygulaması kaldırılmış olup doğrulama işlemleri{" "}
-            <strong>etbis.ticaret.gov.tr</strong> Site Sorgulama ekranı üzerinden yapılmaktadır. Müşterileriniz footer üzerindeki buton ile doğrudan resmi sorgulama ekranına ulaşabilir.
-          </span>
         </div>
       </div>
     </div>

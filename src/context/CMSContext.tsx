@@ -47,10 +47,6 @@ interface CMSData {
   logoUrl?: string;
   footerSlogan?: string;
   footerText?: string;
-  etbisEnabled?: boolean;
-  etbisRecordNo?: string;
-  etbisVerificationUrl?: string;
-  etbisBadgeNote?: string;
   mapCoordinates?: string;
   logoFont?: string;
   logoSize?: number;
@@ -98,11 +94,6 @@ const defaultCMSData: CMSData = {
   siteName: "PEKEFE İspir Yöresel Ürünler",
   primaryColor: "#493326",
   footerSlogan: "İspir'in Doğal Lezzet Mirası",
-  footerText: "© 2026 Pekefe Geleneksel Ürünler. Tüm Hakları Saklıdır.",
-  etbisEnabled: true,
-  etbisRecordNo: "",
-  etbisVerificationUrl: "https://etbis.ticaret.gov.tr/",
-  etbisBadgeNote: "",
   siteDescription: "2014'ten bu yana Erzurum İspir yaylalarından sofranıza uzanan katkısız dut gün pekmezi, yaprak dut pestili, cevizli köme, Horis ve coğrafi işaretli İspir şeker fasulyesi.",
   categoryTitle: "Ürün gruplarını hızlıca keşfedin.",
   categorySubtitle: "İspir yaylalarından özenle seçilen geleneksel mahsullerimizi inceleyin.",

@@ -258,16 +258,17 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/sade-yag-1kg.webp",
-    cutoutAspectClass: "w-[224px] h-[212px] sm:w-[330px] sm:h-[312px] xl:w-[365px] xl:h-[345px] 2xl:w-[410px] 2xl:h-[388px]",
-    canvasBg: "linear-gradient(155deg, #F6EED9 0%, #E7D2A3 100%)",
-    floodHex: "#B57918",
-    waveHex: "#D19A2E",
-    inkHex: "#2A1E0E",
-    mutedHex: "rgba(42, 30, 14, 0.80)",
-    glassBg: "rgba(253, 249, 240, 0.94)",
-    glassBorder: "rgba(42, 30, 14, 0.14)",
-    ctaBgHex: "#610000",
-    ctaTextHex: "#FFFFFF",
+    cutoutAspectClass: "w-[238px] h-[231px] sm:w-[345px] sm:h-[335px] xl:w-[385px] xl:h-[374px] 2xl:w-[425px] 2xl:h-[412px]",
+    canvasBg: "linear-gradient(155deg, #251C14 0%, #140F0B 100%)",
+    floodHex: "#C98A28",
+    waveHex: "#C98A28",
+    inkHex: "#F7EFE0",
+    mutedHex: "rgba(247, 239, 224, 0.82)",
+    glassBg: "rgba(28, 22, 16, 0.90)",
+    glassBorder: "rgba(229, 186, 109, 0.24)",
+    ctaBgHex: "#F5ECD8",
+    ctaTextHex: "#1E160E",
+    isDark: true,
     storyImgSrc: "/uploads/sade-yag-yayla-hikaye.webp",
     storyImgCaption: "2000–2300 m İspir Yayla Sade Yağı",
     fallbackSpecs: [
@@ -1093,12 +1094,73 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </>
           )}
 
-          {/* Sade Yağ scene deliberately showcases clean 1 Kg cutout + wooden spoon without fruit props */}
+          {current.key === "sade-yag" && (
+            <>
+              {/* Sunlit Anatolian wheat stalks floating mid-left clear of the SADE YAĞ headline */}
+              <CloudDriftProp
+                src="/cutouts/prop-wheat-stalks.webp"
+                className="hidden sm:block absolute top-[18%] left-[1%] xl:left-[2%] w-20 sm:w-24 xl:w-28 aspect-[8/9] z-20"
+                sizes="128px"
+                shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.42))"
+                drift={{
+                  x: [0, 22, 10, -18, -10, 0],
+                  y: [0, -16, 12, 16, -12, 0],
+                  rotate: [-12, -4, 6, -8, -16, -12],
+                  duration: 11.2,
+                }}
+                cursorFactorX={0.62}
+                cursorFactorY={0.54}
+                cursorRotateFactor={0.08}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+
+              {/* Artisanal golden clarified butter curl floating lower-left */}
+              <CloudDriftProp
+                src="/cutouts/prop-sade-yag-curl.webp"
+                className="absolute bottom-[6%] left-[3%] sm:left-[5%] w-16 sm:w-22 xl:w-26 aspect-[6/5] z-30"
+                sizes="120px"
+                shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.45))"
+                drift={{
+                  x: [0, 26, -12, -22, 14, 0],
+                  y: [0, -18, -10, 14, -14, 0],
+                  rotate: [-10, 4, -6, 10, -14, -10],
+                  duration: 9.8,
+                  delay: 0.4,
+                }}
+                cursorFactorX={-0.68}
+                cursorFactorY={-0.56}
+                cursorRotateFactor={-0.09}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+
+              {/* Flaky pistachio baklava glistening with Sade Yağ floating lower-right */}
+              <CloudDriftProp
+                src="/cutouts/prop-baklava-piece.webp"
+                className="absolute bottom-[5%] right-[2%] sm:right-[4%] w-20 sm:w-28 xl:w-32 aspect-[4/3] z-30"
+                sizes="140px"
+                shadow="drop-shadow(0 20px 26px rgba(0,0,0,0.48))"
+                drift={{
+                  x: [0, -24, 14, 22, -12, 0],
+                  y: [0, -20, 10, 18, -12, 0],
+                  rotate: [8, 18, 4, -6, 12, 8],
+                  duration: 10.6,
+                  delay: 0.8,
+                }}
+                cursorFactorX={0.72}
+                cursorFactorY={-0.60}
+                cursorRotateFactor={0.10}
+                smoothX={smoothX}
+                smoothY={smoothY}
+              />
+            </>
+          )}
 
           {/* HD Floating Hero Cutout */}
           <div
             className={`relative z-20 flex items-center justify-center pointer-events-none ${
-              current.key === "sade-yag" ? "translate-y-6 sm:translate-y-8 xl:translate-y-9" : "translate-y-2 xl:translate-y-4"
+              current.key === "sade-yag" ? "translate-y-3 sm:translate-y-3 xl:translate-y-1" : "translate-y-2 xl:translate-y-4"
             }`}
           >
             <AnimatePresence mode="wait">

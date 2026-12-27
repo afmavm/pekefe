@@ -19,7 +19,7 @@ interface HarvestStage {
 
 interface FlavorScene {
   num: string;
-  key: "gun-pekmezi" | "karadut" | "kome" | "tahin-uyum";
+  key: "gun-pekmezi" | "karadut" | "kome" | "sade-yag";
   wordmark: string;
   eyebrow: string;
   titleTop: string;
@@ -45,6 +45,8 @@ interface FlavorScene {
   fallbackSpecs: { label: string; value: string }[];
   matchKeywords: string[];
   excludeKeywords?: string[];
+  fallbackHref?: string;
+  fallbackProduct?: any;
 }
 
 const AUTOPLAY_INTERVAL_MS = 9500;
@@ -224,59 +226,71 @@ const SCENES: FlavorScene[] = [
   },
   {
     num: "04",
-    key: "tahin-uyum",
-    wordmark: "HARMAN",
-    eyebrow: "SOFRA RİTÜELİ · NO. 04",
-    titleTop: "Saf Harman",
-    titleBottom: "Ritüeli",
-    italicTagline: "Bir kaşıkla yetinmeyenlerin sırrı alışkanlık değil, iki doğanın dengesidir.",
-    desc: "2014'ten beri Çamlıca'daki TKDK & AB uyumlu tesisimizde hazırlanan gün pekmezi ile taş değirmen tahinin uyumu; kahvaltıda seramik veya ahşap kaşıkla servis önerilir.",
-    chips: ["TKDK & AB Standartları", "Doğal Kahvaltı Eşleşmesi", "Katkısız"],
+    key: "sade-yag",
+    wordmark: "SADE YAĞ",
+    eyebrow: "YAYLA SÜT ÜRÜNÜ · NO. 04",
+    titleTop: "İspir Yayla",
+    titleBottom: "Sade Yağ",
+    italicTagline: "Sadece yağ değil; İspir yaylalarının ağır ateşte arındırılmış saf süt özüdür.",
+    desc: "İspir'in 2000–2300 m yaylalarından elde edilen doğal tereyağının ağır ateşte su ve süt tortusundan arındırılmasıyla üretilir; yüksek yanma noktasıyla baklava, pilav ve kahvaltıda eşsiz aroma sunar.",
+    chips: ["%100 Saf Süt Yağı", "1 Kg · İspir Yayla", "Tuzsuz & Katkısız"],
     harvestStages: [
       {
         id: 0,
-        code: "01 · Tesis",
-        shortTab: "01 · Güvence",
-        title: "2014 · Çamlıca İspir Tesisi",
-        detail: "TR-25-K-006126 işletme kaydıyla TKDK ve AB hijyen standartlarında izlenebilir üretim.",
+        code: "01 · Yayla",
+        shortTab: "01 · Yayla",
+        title: "2000–2300 m İspir Yaylaları",
+        detail: "Mayıs–Eylül döneminde zengin yayla florasıyla beslenen hayvanların saf sütünden elde edilir.",
       },
       {
         id: 1,
-        code: "02 · Harman",
-        shortTab: "02 · Denge",
-        title: "Güneş Pekmezi & Tahin",
-        detail: "Akışkan beyaz dut gün pekmezi ile taş baskı tahinin ilave şekersiz doğal dengesi.",
+        code: "02 · Arındırma",
+        shortTab: "02 · Saflık",
+        title: "Ağır Ateşte Süzme & Arındırma",
+        detail: "Doğal tereyağı ağır ateşte sabırla eritilip su, laktoz ve süt tortusundan tamamen arındırılır.",
       },
       {
         id: 2,
-        code: "03 · Muhafaza",
-        shortTab: "03 · Bakım",
-        title: "Doğal Saklama & Servis",
-        detail: "Doğrudan güneş görmeyen serin yerde korunur; ahşap kaşıkla dairesel harmanlanır.",
+        code: "03 · Mutfak",
+        shortTab: "03 · Kullanım",
+        title: "Yüksek Isıda Yanmayan Lezzet",
+        detail: "Baklava, künefe, pilav ve sahanda yumurtada yanmadan yoğun altın aroma ve çıtır doku verir.",
       },
     ],
-    cutoutSrc: "/cutouts/bowl-topdown.webp",
-    cutoutAspectClass: "w-[192px] h-[182px] sm:w-[285px] sm:h-[268px] xl:w-[315px] xl:h-[296px] 2xl:w-[355px] 2xl:h-[334px]",
-    canvasBg: "linear-gradient(155deg, #23211E 0%, #141311 100%)",
-    floodHex: "#C58B32",
-    waveHex: "#C58B32",
-    inkHex: "#F4EFE2",
-    mutedHex: "rgba(244, 239, 226, 0.82)",
-    glassBg: "rgba(26, 24, 21, 0.90)",
-    glassBorder: "rgba(244, 239, 226, 0.18)",
-    ctaBgHex: "#F4EFE2",
-    ctaTextHex: "#141311",
-    isDark: true,
-    storyImgSrc: "/uploads/tahini_pekmez_pair.jpg",
-    storyImgCaption: "Güneş Pekmezi & Taş Baskı Tahin",
+    cutoutSrc: "/cutouts/sade-yag-1kg.webp",
+    cutoutAspectClass: "w-[196px] h-[192px] sm:w-[300px] sm:h-[294px] xl:w-[330px] xl:h-[324px] 2xl:w-[375px] 2xl:h-[368px]",
+    canvasBg: "linear-gradient(155deg, #F6EED9 0%, #E7D2A3 100%)",
+    floodHex: "#B57918",
+    waveHex: "#D19A2E",
+    inkHex: "#2A1E0E",
+    mutedHex: "rgba(42, 30, 14, 0.80)",
+    glassBg: "rgba(253, 249, 240, 0.94)",
+    glassBorder: "rgba(42, 30, 14, 0.14)",
+    ctaBgHex: "#610000",
+    ctaTextHex: "#FFFFFF",
+    storyImgSrc: "/uploads/sade-yag-yayla-hikaye.webp",
+    storyImgCaption: "2000–2300 m İspir Yayla Sade Yağı",
     fallbackSpecs: [
-      { label: "Gelenek", value: "2014'ten Beri · İspir" },
-      { label: "Tesis", value: "TKDK & AB Standartları" },
-      { label: "Kayıt No", value: "TR-25-K-006126" },
-      { label: "Saflık", value: "İlave Şekersiz · Katkısız" },
+      { label: "Menşei", value: "İspir / Erzurum" },
+      { label: "Rakım", value: "2000 – 2300 Metre" },
+      { label: "İçindekiler", value: "%100 Yayla Süt Yağı" },
+      { label: "Gramaj", value: "1 Kg · Katkısız & Tuzsuz" },
     ],
-    matchKeywords: ["dut pekmezi", "gün pekmezi"],
-    excludeKeywords: ["karadut"],
+    matchKeywords: ["sade yağ", "sade yag", "sadeyağ"],
+    fallbackHref: "/urun/pekefe-geleneksel-sade-yag-1-kg",
+    fallbackProduct: {
+      id: "cmy53laai0000q12t0rsys7ze",
+      name: "PEKEFE Geleneksel Sade Yağ 1 Kg",
+      slug: "pekefe-geleneksel-sade-yag-1-kg",
+      sku: "PKF-337389",
+      category: "Süt Ürünleri",
+      price: 940,
+      oldPrice: 960,
+      stock: 1000,
+      image: "/cutouts/sade-yag-1kg.webp",
+      active: true,
+      isPublished: true,
+    },
   },
 ];
 
@@ -288,7 +302,7 @@ function formatCompactIngredient(raw: string): string {
 }
 
 function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: string; value: string }[] {
-  if (!product || scene.key === "tahin-uyum") {
+  if (!product || scene.key === "sade-yag") {
     return scene.fallbackSpecs;
   }
 
@@ -524,11 +538,14 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         });
         if (matched) break;
       }
+      const resolvedProduct = matched || scene.fallbackProduct || null;
       return {
         ...scene,
-        product: matched || null,
-        href: matched ? `/urun/${matched.slug || slugifyTr(matched.name) || matched.id}` : "/kategoriler",
-        specs: deriveProductSpecs(scene, matched || null),
+        product: resolvedProduct,
+        href: matched
+          ? `/urun/${matched.slug || slugifyTr(matched.name) || matched.id}`
+          : scene.fallbackHref || "/kategoriler",
+        specs: deriveProductSpecs(scene, resolvedProduct),
       };
     });
   }, [products]);
@@ -856,7 +873,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 aria-hidden="true"
                 className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
                 style={{
-                  fontSize: "clamp(2.45rem, 7.2vw, 6.4rem)",
+                  fontSize: current.wordmark.length > 7 ? "clamp(2.15rem, 6.2vw, 5.4rem)" : "clamp(2.45rem, 7.2vw, 6.4rem)",
                   color: current.inkHex,
                 }}
               >
@@ -1070,45 +1087,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </>
           )}
 
-          {current.key === "tahin-uyum" && (
-            <>
-              <CloudDriftProp
-                src="/cutouts/prop-mulberries.webp"
-                className="hidden sm:block absolute top-[6%] left-[8%] w-20 sm:w-26 xl:w-28 aspect-square z-20"
-                sizes="140px"
-                shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.35))"
-                drift={{
-                  x: [0, 30, 12, -24, -14, 0],
-                  y: [0, -20, 16, 18, -14, 0],
-                  rotate: [-10, 4, 12, -6, -16, -10],
-                  duration: 10.8,
-                }}
-                cursorFactorX={0.68}
-                cursorFactorY={0.58}
-                cursorRotateFactor={0.09}
-                smoothX={smoothX}
-                smoothY={smoothY}
-              />
-              <CloudDriftProp
-                src="/cutouts/prop-dut-single.webp"
-                className="hidden sm:block absolute bottom-[8%] right-[8%] w-14 xl:w-16 aspect-[2/3] z-20"
-                sizes="80px"
-                shadow="drop-shadow(0 18px 24px rgba(0,0,0,0.38))"
-                drift={{
-                  x: [0, -28, -10, 24, 14, 0],
-                  y: [0, 18, -16, -14, 20, 0],
-                  rotate: [14, 24, 6, -8, 18, 14],
-                  duration: 11.5,
-                  delay: 0.6,
-                }}
-                cursorFactorX={-0.64}
-                cursorFactorY={-0.56}
-                cursorRotateFactor={-0.09}
-                smoothX={smoothX}
-                smoothY={smoothY}
-              />
-            </>
-          )}
+          {/* Sade Yağ scene deliberately showcases clean 1 Kg cutout + wooden spoon without fruit props */}
 
           {/* HD Floating Hero Cutout */}
           <div className="relative z-20 translate-y-2 xl:translate-y-4 flex items-center justify-center pointer-events-none">

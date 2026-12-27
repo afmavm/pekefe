@@ -258,7 +258,7 @@ const SCENES: FlavorScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/sade-yag-1kg.webp",
-    cutoutAspectClass: "w-[196px] h-[192px] sm:w-[300px] sm:h-[294px] xl:w-[330px] xl:h-[324px] 2xl:w-[375px] 2xl:h-[368px]",
+    cutoutAspectClass: "w-[224px] h-[212px] sm:w-[330px] sm:h-[312px] xl:w-[365px] xl:h-[345px] 2xl:w-[410px] 2xl:h-[388px]",
     canvasBg: "linear-gradient(155deg, #F6EED9 0%, #E7D2A3 100%)",
     floodHex: "#B57918",
     waveHex: "#D19A2E",
@@ -862,7 +862,13 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
         {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
         <div className="order-1 xl:order-2 xl:col-span-5 relative flex-1 xl:flex-none flex items-center justify-center min-h-[212px] sm:min-h-[320px] xl:min-h-[470px]">
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
-          <div className="absolute inset-0 flex items-center justify-center -translate-y-4 sm:-translate-y-12 xl:-translate-y-10 pointer-events-none z-10 overflow-hidden px-2">
+          <div
+            className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-2 ${
+              current.key === "sade-yag"
+                ? "-translate-y-24 sm:-translate-y-40 xl:-translate-y-48"
+                : "-translate-y-4 sm:-translate-y-12 xl:-translate-y-10"
+            }`}
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={`wordmark-${current.key}`}
@@ -1090,7 +1096,11 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           {/* Sade Yağ scene deliberately showcases clean 1 Kg cutout + wooden spoon without fruit props */}
 
           {/* HD Floating Hero Cutout */}
-          <div className="relative z-20 translate-y-2 xl:translate-y-4 flex items-center justify-center pointer-events-none">
+          <div
+            className={`relative z-20 flex items-center justify-center pointer-events-none ${
+              current.key === "sade-yag" ? "translate-y-6 sm:translate-y-8 xl:translate-y-9" : "translate-y-2 xl:translate-y-4"
+            }`}
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={`cutout-${current.key}`}

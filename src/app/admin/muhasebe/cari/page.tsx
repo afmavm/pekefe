@@ -9,6 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/Input";
 import { TahsilatForm } from "./components/TahsilatForm";
+import { ErpDocumentWorkspace } from "@/components/admin/erp/ErpDocumentWorkspace";
 import { 
   Plus, Search, Edit2, Trash2, Filter, Eye, FileText, 
   TrendingUp, TrendingDown, CheckSquare, Square, CheckCircle, 
@@ -5667,9 +5668,41 @@ export default function CariPage() {
         )}
       </Modal>
 
-      {/* TAHSILAT / ÖDEME / DEVİR / ALIŞ / SATIŞ MODAL */}
+      {/* ÇOKLU ÜRÜN / GELİŞMİŞ ERP BELGE & FATURA KAYIT EKRANI (Alış / Satış / İş Alma) */}
+      <ErpDocumentWorkspace
+        open={
+          actionModal.open &&
+          (actionModal.type === "alis" || actionModal.type === "satis" || actionModal.type === "isAlma")
+        }
+        onClose={() => setActionModal({ open: false, type: null })}
+        initialDirection={actionModal.type === "alis" ? "ALIS" : "SATIS"}
+        initialBelgeTipi={
+          actionModal.belgeTipi ||
+          (actionModal.type === "alis" ? "Alış Fatura" : "Satış Fatura")
+        }
+        initialAccount={activeAccount}
+        accounts={accounts}
+        onSaved={(res) => {
+          if (activeAccount && typeof res.newBalance === "number" && Number.isFinite(res.newBalance)) {
+            const nextBal = Number(res.newBalance.toFixed(2));
+            setAccounts((prev) => prev.map((a) => (a.id === activeAccount.id ? { ...a, balance: nextBal } : a)));
+            setActiveAccount((prev) => (prev && prev.id === activeAccount.id ? { ...prev, balance: nextBal } : prev));
+            setOverallSummary((prev) => (prev && prev.accountId === activeAccount.id ? { ...prev, currentBalance: nextBal } : prev));
+          }
+          if (activeAccount) {
+            setEkstreType("ALL");
+            setEkstreFrom("");
+            setEkstreTo("");
+            fetchEkstre(activeAccount.id, "ALL", "", "");
+            fetchActiveDetails(activeAccount.id);
+          }
+          fetchAccounts();
+        }}
+      />
+
+      {/* DEVİR BAKİYE MODAL */}
       <Modal
-        isOpen={actionModal.open && actionModal.type !== "tahsilat" && actionModal.type !== "ödeme"}
+        isOpen={actionModal.open && actionModal.type === "devir"}
         onClose={() => { setActionModal({ open: false, type: null }); }}
         title={
           <div className="flex items-center gap-2 text-indigo-600 ">

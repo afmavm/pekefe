@@ -58,27 +58,42 @@ export async function POST(request: Request) {
     // Create Invoice and InvoiceItems inside a transaction
     const result = await prisma.$transaction(async (tx) => {
       // Safe mapping for incoming item fields to prevent Prisma crashes
-      const itemsPayload = (data.items ?? []).map((item: any) => {
-        const name = item.description || item.name || "Ürün/Hizmet";
+      const rawItems = Array.isArray(data.items) ? data.items : (data.items?.lines ?? []);
+      const itemsPayload = rawItems.map((item: any) => {
+        const name = item.name || item.description || "Ürün/Hizmet";
         const quantity = Number(item.quantity ?? 1);
-        const unitPrice = Number(item.unitPrice ?? 0);
+        const unitPrice = Number(item.unitPrice ?? item.unitPriceNet ?? 0);
         const defaultRate = /kargo|sevkiyat|teslimat/i.test(name) ? 20 : 1;
         const vatRate = Number(item.taxRate ?? item.vatRate ?? defaultRate);
         const totalAmount = Number(item.totalAmount ?? (quantity * unitPrice));
-        return { name, quantity, unitPrice, vatRate, totalAmount };
-      }, { maxWait: 10000, timeout: 30000 });
+        return {
+          productId: item.productId || undefined,
+          tip: item.tip || "S",
+          sku: item.sku || "",
+          barcode: item.barcode || "",
+          unit: item.unit || "Adet",
+          discountRate: Number(item.discountRate ?? 0),
+          name,
+          quantity,
+          unitPrice,
+          vatRate,
+          totalAmount,
+        };
+      });
 
       const inv = await tx.invoice.create({
         data: {
           currentAccount: { connect: { id: data.currentAccountId } },
           date: new Date(data.date),
-          dueDate: new Date(data.dueDate),
+          dueDate: new Date(data.dueDate || data.date),
           totalAmount: data.totalAmount,
-          taxAmount: data.taxAmount,
+          taxAmount: data.taxAmount ?? 0,
           status: data.status || "TASLAK",
           type: data.type || "SATIS",
+          externalLink: data.externalLink || data.belgeNo || undefined,
           notes: data.notes || "",
-          items: itemsPayload,
+          stockMovement: Boolean(data.updateStock),
+          items: data.documentMeta ? { lines: itemsPayload, meta: data.documentMeta } : itemsPayload,
           invoiceItems: {
             create: itemsPayload.map((item: any) => ({
               name: item.name,
@@ -91,8 +106,8 @@ export async function POST(request: Request) {
         }
       });
 
-      // Update CurrentAccount balance if the invoice is approved/sent/paid
-      const isApproved = inv.status !== "TASLAK" && inv.status !== "IPTAL";
+      // Update CurrentAccount balance if approved/sent/paid & affectBalance !== false
+      const isApproved = inv.status !== "TASLAK" && inv.status !== "IPTAL" && data.affectBalance !== false;
       if (isApproved) {
         const balanceChange = inv.type === "SATIS" ? Number(inv.totalAmount) : -Number(inv.totalAmount);
         await tx.currentAccount.update({
@@ -105,8 +120,22 @@ export async function POST(request: Request) {
         });
       }
 
+      if (data.updateStock) {
+        const mult = inv.type === "ALIS" ? 1 : -1;
+        for (const it of itemsPayload) {
+          if (it.productId && it.tip === "S" && it.quantity > 0) {
+            await tx.product
+              .update({
+                where: { id: it.productId },
+                data: { stock: { increment: it.quantity * mult } },
+              })
+              .catch(() => null);
+          }
+        }
+      }
+
       return inv;
-    });
+    }, { maxWait: 15000, timeout: 45000 });
     
     return NextResponse.json(result);
   } catch (error) {

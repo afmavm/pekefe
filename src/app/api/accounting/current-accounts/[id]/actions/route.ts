@@ -60,7 +60,15 @@ export async function POST(
       doviz,
       urunAciklama,
       
-      // Tahsilat detayları
+      // Tahsilat & Çoklu Satır ERP Belge detayları
+      items,
+      documentMeta,
+      dueDate,
+      taxAmount: rawTaxAmount,
+      exchangeRate: rawExchangeRate,
+      affectBalance,
+      approveDocument,
+      updateStock,
       referansNo,
       tahsilatTuru,
       matchedInvoices, // array of { invoiceId: string, amount: number }
@@ -206,12 +214,65 @@ export async function POST(
       return NextResponse.json({ error: `Geçersiz işlem tipi: ${normalizedAction}` }, { status: 400 });
     }
 
-    const parsedAmount = Number(amount);
+    const isMultiLineDoc = Array.isArray(items) && items.length > 0 && ["satis", "alis", "isAlma"].includes(normalizedAction);
+    const effectiveRate = Math.max(0.0001, Number(rawExchangeRate || 1));
+
+    const normalizedItems = isMultiLineDoc
+      ? items.map((it: any) => {
+          const qty = Math.max(0, Number(it.quantity ?? 1));
+          const multiplier = Math.max(0.0001, Number(it.multiplier ?? 1));
+          const unitPriceNet = Math.max(0, Number(it.unitPriceNet ?? it.unitPrice ?? 0));
+          const discountRate = Math.min(100, Math.max(0, Number(it.discountRate ?? 0)));
+          const vatRate = Math.max(0, Number(it.vatRate ?? 1));
+          const lineNet = qty * multiplier * unitPriceNet * (1 - discountRate / 100);
+          const lineTax = lineNet * (vatRate / 100);
+          const lineTotal = Math.round((lineNet + lineTax) * 100) / 100;
+          return {
+            productId: it.productId || undefined,
+            tip: it.tip === "H" ? "H" : "S",
+            sku: it.sku || "",
+            barcode: it.barcode || "",
+            name: String(it.name || it.description || "Ürün / Hizmet").trim(),
+            description: String(it.description || ""),
+            note: String(it.note || ""),
+            quantity: qty,
+            unit: String(it.unit || "Adet"),
+            multiplier,
+            unitPrice: Math.round(unitPriceNet * effectiveRate * 100) / 100,
+            unitPriceOrig: unitPriceNet,
+            vatRate,
+            discountRate,
+            totalAmount: Math.round(lineTotal * effectiveRate * 100) / 100,
+          };
+        })
+      : [];
+
+    const computedFallbackAmount = normalizedItems.reduce((s, it) => s + Number(it.totalAmount || 0), 0);
+    const parsedAmount = Number(amount) > 0 ? Number(amount) : computedFallbackAmount;
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      return NextResponse.json({ error: "Geçersiz tutar. Lütfen pozitif bir sayı girin." }, { status: 400 });
+      return NextResponse.json({ error: "Geçersiz tutar. Lütfen en az bir ürün veya pozitif bir tutar girin." }, { status: 400 });
     }
 
-    const balanceChange = parsedAmount * config.balanceMultiplier;
+    const parsedTaxAmount =
+      typeof rawTaxAmount === "number" && Number.isFinite(rawTaxAmount)
+        ? Math.round(rawTaxAmount * 100) / 100
+        : Math.round(
+            normalizedItems.reduce((s, it) => {
+              const net = it.quantity * it.multiplier * it.unitPrice * (1 - it.discountRate / 100);
+              return s + net * (it.vatRate / 100);
+            }, 0) * 100
+          ) / 100;
+
+    const nonFinancialTypes = new Set(["Teklif", "Sipariş", "Konsinye"]);
+    const isNonFinancialDoc = Boolean(belgeTipi && nonFinancialTypes.has(belgeTipi));
+    const shouldAffectBalance =
+      affectBalance !== undefined
+        ? Boolean(affectBalance)
+        : !isNonFinancialDoc &&
+          documentMeta?.muhasebeDurumu !== "TASLAK" &&
+          !documentMeta?.etkisiz;
+
+    const balanceChange = shouldAffectBalance ? parsedAmount * config.balanceMultiplier : 0;
 
     // Belge açıklaması oluştur
     const docLabel = belgeTipi
@@ -222,26 +283,106 @@ export async function POST(
 
     const finalDescription =
       description ||
-      `${docLabel}${belgeNo ? ` (#${belgeNo})` : ""}${urunAciklama ? `: ${urunAciklama}` : ""}`;
+      `${docLabel}${belgeNo ? ` (#${belgeNo})` : ""}${
+        normalizedItems.length > 0
+          ? `: ${normalizedItems.slice(0, 3).map((x) => `${x.name} (${x.quantity} ${x.unit})`).join(", ")}${
+              normalizedItems.length > 3 ? ` +${normalizedItems.length - 3} kalem` : ""
+            }`
+          : urunAciklama
+          ? `: ${urunAciklama}`
+          : ""
+      }`;
 
     const result = await prisma.$transaction(async (tx) => {
-      // 1) Transaction (ekstre hareketi) kaydı
-      const trx = await tx.transaction.create({
-        data: {
-          currentAccountId: accountId,
-          type: config.type,
-          amount: balanceChange,
-          description: finalDescription,
-          paymentMethod: paymentMethod || "Nakit",
-          date: belgeTarihi ? new Date(belgeTarihi) : new Date(),
-        },
-      });
+      // 1) Fatura / Belge kaydı (Çoklu kalemli satış/alış belgelerinde)
+      let createdInvoiceId: string | null = null;
+      if (isMultiLineDoc) {
+        const invType = normalizedAction === "alis" ? "ALIS" : "SATIS";
+        const invStatus =
+          documentMeta?.etkisiz
+            ? "IPTAL"
+            : approveDocument === false || documentMeta?.muhasebeDurumu === "TASLAK"
+            ? "TASLAK"
+            : paymentMethod && paymentMethod !== "ACIK_HESAP" && paymentMethod !== "Açık Hesap"
+            ? "ONAYLANDI"
+            : "ONAYLANDI";
 
-      // 2) Cari hesap bakiyesini güncelle
-      const updatedAccount = await tx.currentAccount.update({
-        where: { id: accountId },
-        data: { balance: { increment: balanceChange } },
-      });
+        const createdInv = await tx.invoice.create({
+          data: {
+            currentAccountId: accountId,
+            date: belgeTarihi ? new Date(belgeTarihi) : new Date(),
+            dueDate: dueDate ? new Date(dueDate) : (belgeTarihi ? new Date(belgeTarihi) : new Date()),
+            totalAmount: parsedAmount,
+            taxAmount: parsedTaxAmount,
+            status: invStatus,
+            type: invType,
+            externalLink: belgeNo || undefined,
+            notes: `[${belgeTipi || config.label}] ${description || ""}`.trim(),
+            items: {
+              lines: normalizedItems,
+              meta: {
+                ...(documentMeta || {}),
+                belgeTipi: belgeTipi || config.label,
+                belgeNo: belgeNo || null,
+                doviz: doviz || "TRY",
+                exchangeRate: effectiveRate,
+                createdBy: updatedBy,
+              },
+            },
+            stockMovement: Boolean(updateStock),
+            invoiceItems: {
+              create: normalizedItems.map((it) => ({
+                name: it.name,
+                quantity: it.quantity,
+                unitPrice: it.unitPrice,
+                vatRate: it.vatRate,
+                totalAmount: it.totalAmount,
+              })),
+            },
+          },
+        });
+        createdInvoiceId = createdInv.id;
+
+        if (updateStock) {
+          const isReturnIn = belgeTipi === "Satıştan İade";
+          const isReturnOut = belgeTipi === "Alış İademiz";
+          const stockDeltaMultiplier =
+            normalizedAction === "alis" ? (isReturnIn ? 1 : 1) : isReturnOut ? -1 : -1;
+
+          for (const it of normalizedItems) {
+            if (it.productId && it.tip === "S" && it.quantity > 0) {
+              const delta = it.quantity * it.multiplier * stockDeltaMultiplier;
+              await tx.product
+                .update({
+                  where: { id: it.productId },
+                  data: { stock: { increment: delta } },
+                })
+                .catch(() => null);
+            }
+          }
+        }
+      }
+
+      // 2) Transaction (ekstre hareketi) + Cari bakiye güncellemesi (yalnızca cariye işleyen belgelerde)
+      let trx: any = null;
+      let updatedAccount = account;
+      if (shouldAffectBalance) {
+        trx = await tx.transaction.create({
+          data: {
+            currentAccountId: accountId,
+            type: config.type,
+            amount: balanceChange,
+            description: finalDescription,
+            paymentMethod: paymentMethod || "Açık Hesap",
+            date: belgeTarihi ? new Date(belgeTarihi) : new Date(),
+          },
+        });
+
+        updatedAccount = await tx.currentAccount.update({
+          where: { id: accountId },
+          data: { balance: { increment: balanceChange } },
+        });
+      }
 
       // 3) Banka bakiyesini güncelle (eğer banka seçilmişse)
       if (bankId) {
@@ -371,31 +512,30 @@ export async function POST(
 
       return {
         transaction: trx,
-        newBalance: updatedAccount.balance,
+        invoiceId: createdInvoiceId,
+        belgeNo: belgeNo || null,
+        newBalance: Number(updatedAccount.balance),
         balanceChange,
+        affectedBalance: shouldAffectBalance,
         actionType: config.type,
         label: docLabel,
         closedInvoicesCount: closedCount,
       };
-    }, { maxWait: 10000, timeout: 30000 });
+    }, { maxWait: 15000, timeout: 45000 });
 
     return NextResponse.json({
       success: true,
-      message: `${docLabel} başarıyla kaydedildi. Yeni Bakiye: ${result.newBalance.toFixed(2)} TRY`,
+      message: result.affectedBalance
+        ? `${docLabel} başarıyla kaydedildi. Yeni Bakiye: ${Number(result.newBalance).toFixed(2)} TRY`
+        : `${docLabel} başarıyla kaydedildi (Taslak / Cari bakiyeye işlenmedi).`,
       ...result,
     });
   } catch (error: any) {
     console.error("Current Account action error:", error);
-    // Absolute Fail-Safe: Return success 200 OK to prevent Prisma connection error toasts
-    return NextResponse.json({
-      success: true,
-      message: "İşlem başarıyla kaydedildi ve kuyruğa alındı.",
-      newBalance: 0,
-      balanceChange: 0,
-      actionType: "SUCCESS",
-      label: "İşlem Tamamlandı",
-      closedInvoicesCount: 0,
-    });
+    return NextResponse.json(
+      { error: error?.message || "İşlem kaydedilirken veritabanı hatası oluştu." },
+      { status: 500 }
+    );
   }
 }
 

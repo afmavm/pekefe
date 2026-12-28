@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Plus, Search, Edit2, Trash2, Filter, Eye, FileText, CheckCircle, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { ErpDocumentWorkspace } from "@/components/admin/erp/ErpDocumentWorkspace";
 
 interface InvoiceItem {
   id?: string;
@@ -285,100 +286,16 @@ export default function FaturalarPage() {
         </div>
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Yeni Fatura" maxWidth="max-w-4xl">
-        <form onSubmit={handleSave} className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="col-span-2">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Cari Hesap <span className="text-red-500">*</span></label>
-              <select required value={formData.currentAccountId} onChange={e => setFormData({...formData, currentAccountId: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20">
-                <option value="">Seçiniz</option>
-                {accounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Fatura Tipi</label>
-              <select value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20">
-                <option value="SATIS">Satış Faturası</option>
-                <option value="ALIS">Alış Faturası</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Durum</label>
-              <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20">
-                <option value="TASLAK">Taslak</option>
-                <option value="ONAYLANDI">Onaylandı</option>
-              </select>
-            </div>
-            <div className="col-span-2">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Fatura Tarihi</label>
-              <input type="date" required value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" />
-            </div>
-            <div className="col-span-2">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Vade Tarihi</label>
-              <input type="date" required value={formData.dueDate} onChange={e => setFormData({...formData, dueDate: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg" />
-            </div>
-          </div>
-
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-semibold text-gray-800">Fatura Kalemleri</h3>
-              <button type="button" onClick={addItemRow} className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-medium">
-                <Plus className="w-4 h-4" /> Kalem Ekle
-              </button>
-            </div>
-            <div className="space-y-3">
-              {formData.items.map((item, index) => (
-                <div key={index} className="flex gap-3 items-end">
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-medium text-gray-500 mb-1">Ürün/Hizmet Adı</label>
-                    <input required type="text" value={item.name} onChange={e => handleItemChange(index, "name", e.target.value)} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg" />
-                  </div>
-                  <div className="w-24">
-                    <label className="block text-[10px] font-medium text-gray-500 mb-1">Miktar</label>
-                    <input required type="number" min="0.1" step="0.1" value={item.quantity} onChange={e => handleItemChange(index, "quantity", parseFloat(e.target.value))} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg" />
-                  </div>
-                  <div className="w-32">
-                    <label className="block text-[10px] font-medium text-gray-500 mb-1">Birim Fiyat</label>
-                    <input required type="number" min="0" step="0.01" value={item.unitPrice} onChange={e => handleItemChange(index, "unitPrice", parseFloat(e.target.value))} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg" />
-                  </div>
-                  <div className="w-24">
-                    <label className="block text-[10px] font-medium text-gray-500 mb-1">KDV %</label>
-                    <select value={item.vatRate} onChange={e => handleItemChange(index, "vatRate", parseFloat(e.target.value))} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg">
-                      <option value="0">0%</option>
-                      <option value="10">10%</option>
-                      <option value="20">20%</option>
-                    </select>
-                  </div>
-                  <div className="w-32">
-                    <label className="block text-[10px] font-medium text-gray-500 mb-1">Satır Toplamı</label>
-                    <div className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 bg-gray-50 font-medium">
-                      {formatCurrency(item.totalAmount)}
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => removeItemRow(index)} className="p-2.5 text-red-500 hover:bg-red-50 rounded-lg transition mb-px">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-              {formData.items.length === 0 && <p className="text-sm text-center text-gray-400 py-4">Kalem eklenmedi.</p>}
-            </div>
-            <div className="flex justify-end mt-6 pt-4 border-t border-gray-200">
-              <div className="w-64 space-y-2 text-sm">
-                <div className="flex justify-between text-gray-600"><span>Ara Toplam:</span> <span className="font-medium">{formatCurrency(totals.subTotal)}</span></div>
-                <div className="flex justify-between text-gray-600"><span>Toplam KDV:</span> <span className="font-medium">{formatCurrency(totals.taxTotal)}</span></div>
-                <div className="flex justify-between text-lg font-bold text-gray-900 pt-2 border-t border-gray-200">
-                  <span>Genel Toplam:</span> <span>{formatCurrency(totals.total)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-            <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition font-medium text-sm">İptal</button>
-            <button type="submit" className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition font-medium text-sm shadow-md shadow-blue-600/20">Faturayı Kaydet</button>
-          </div>
-        </form>
-      </Modal>
+      <ErpDocumentWorkspace
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        initialDirection="SATIS"
+        initialBelgeTipi="Satış Fatura"
+        onSaved={() => {
+          fetchInvoices();
+          fetchAccounts();
+        }}
+      />
 
       <Modal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} title="Fatura Detayı" maxWidth="max-w-2xl">
         {selectedInvoice ? (

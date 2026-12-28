@@ -2271,29 +2271,61 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                           if (d.vkn) setIzibizVkn(String(d.vkn));
                           if (d.aliasGb) setIzibizAliasGb(String(d.aliasGb));
                           if (d.aliasPk) setIzibizAliasPk(String(d.aliasPk));
-                          if (Array.isArray(d.einvoiceSeries) && d.einvoiceSeries.length > 0) {
-                            const masterInv =
-                              d.einvoiceSeries.find((s: any) => s?.master && s?.active !== false) ||
-                              d.einvoiceSeries.find((s: any) => s?.active !== false);
-                            if (masterInv?.prefix && (izibizEnv === "live" || !izibizEfaturaPrefix)) {
-                              setIzibizEfaturaPrefix(String(masterInv.prefix).toUpperCase());
-                            }
+
+                          const toSeriesList = (raw: any): any[] => {
+                            if (Array.isArray(raw)) return raw;
+                            if (Array.isArray(raw?.contents)) return raw.contents;
+                            if (Array.isArray(raw?.items)) return raw.items;
+                            if (Array.isArray(raw?.content)) return raw.content;
+                            if (Array.isArray(raw?.data)) return raw.data;
+                            return [];
+                          };
+                          const pickBestSeries = (list: any[], subMatcher?: (st: string) => boolean) => {
+                            const active = list.filter((s) => s && s.prefix && s.active !== false);
+                            const pool = active.length > 0 ? active : list.filter((s) => s && s.prefix);
+                            const filtered = subMatcher
+                              ? pool.filter((s) => subMatcher(String(s.subType || "").toUpperCase()))
+                              : pool;
+                            return (
+                              filtered.find((s) => s.master) ||
+                              filtered[0] ||
+                              null
+                            );
+                          };
+
+                          const invList = toSeriesList(d.einvoiceSeries);
+                          const arcList = toSeriesList(d.earchiveSeries);
+                          const emmList = toSeriesList(d.emmSeries);
+                          const esmmList = toSeriesList(d.esmmSeries);
+
+                          const invBest = pickBestSeries(invList);
+                          if (invBest?.prefix && (izibizEnv === "live" || !izibizEfaturaPrefix)) {
+                            setIzibizEfaturaPrefix(String(invBest.prefix).replace(/[^A-Z0-9]/gi, "").slice(0, 3).toUpperCase());
                           }
-                          if (Array.isArray(d.earchiveSeries) && d.earchiveSeries.length > 0) {
-                            const normArc =
-                              d.earchiveSeries.find((s: any) => s?.subType === "NORMAL" && s?.master && s?.active !== false) ||
-                              d.earchiveSeries.find((s: any) => s?.subType === "NORMAL" && s?.active !== false);
-                            const intArc =
-                              d.earchiveSeries.find((s: any) => s?.subType === "INTERNET" && s?.master && s?.active !== false) ||
-                              d.earchiveSeries.find((s: any) => s?.subType === "INTERNET" && s?.active !== false);
-                            if (normArc?.prefix && (izibizEnv === "live" || !izibizEarsivPrefix)) {
-                              setIzibizEarsivPrefix(String(normArc.prefix).toUpperCase());
-                            }
-                            if (intArc?.prefix && (izibizEnv === "live" || !izibizEarsivInternetPrefix)) {
-                              setIzibizEarsivInternetPrefix(String(intArc.prefix).toUpperCase());
-                            }
+
+                          const arcNorm =
+                            pickBestSeries(arcList, (st) => st === "NORMAL") ||
+                            pickBestSeries(arcList, (st) => st !== "INTERNET");
+                          const arcInt =
+                            pickBestSeries(arcList, (st) => st === "INTERNET") ||
+                            arcNorm;
+                          if (arcNorm?.prefix && (izibizEnv === "live" || !izibizEarsivPrefix || izibizEarsivPrefix === "TES")) {
+                            setIzibizEarsivPrefix(String(arcNorm.prefix).replace(/[^A-Z0-9]/gi, "").slice(0, 3).toUpperCase());
                           }
-                          toast.success(`İzibiz (${d.environment.toUpperCase()}) JWT token alındı ve hesap/seri bilgileri dolduruldu!`);
+                          if (arcInt?.prefix && (izibizEnv === "live" || !izibizEarsivInternetPrefix || izibizEarsivInternetPrefix === "TLI")) {
+                            setIzibizEarsivInternetPrefix(String(arcInt.prefix).replace(/[^A-Z0-9]/gi, "").slice(0, 3).toUpperCase());
+                          }
+
+                          const emmBest = pickBestSeries(emmList);
+                          if (emmBest?.prefix && (izibizEnv === "live" || !izibizEmmPrefix)) {
+                            setIzibizEmmPrefix(String(emmBest.prefix).replace(/[^A-Z0-9]/gi, "").slice(0, 3).toUpperCase());
+                          }
+                          const esmmBest = pickBestSeries(esmmList);
+                          if (esmmBest?.prefix && (izibizEnv === "live" || !izibizEsmmPrefix)) {
+                            setIzibizEsmmPrefix(String(esmmBest.prefix).replace(/[^A-Z0-9]/gi, "").slice(0, 3).toUpperCase());
+                          }
+
+                          toast.success(`İzibiz (${d.environment.toUpperCase()}) JWT token alındı ve hesap/seri bilgileri çekildi!`);
                         } else {
                           toast.error(d.error || "İzibiz bağlantı testi başarısız.");
                         }
@@ -2403,6 +2435,9 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                         if (izibizVkn === "4840847211") setIzibizVkn(companyTaxNo || "");
                         if (izibizAliasGb === "urn:mail:defaultgb@izibiz.com.tr") setIzibizAliasGb("");
                         if (izibizAliasPk === "urn:mail:defaultpk@izibiz.com.tr") setIzibizAliasPk("");
+                        if (izibizEfaturaPrefix === "EFA") setIzibizEfaturaPrefix("");
+                        if (izibizEarsivPrefix === "TES") setIzibizEarsivPrefix("");
+                        if (izibizEarsivInternetPrefix === "TLI") setIzibizEarsivInternetPrefix("");
                         if (izibizUsername === "izibiz-test2") {
                           setIzibizUsername("");
                           setIzibizPassword("");
@@ -2632,6 +2667,25 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                   </div>
                 </div>
 
+                {izibizEnv === "live" &&
+                  (["TES", "TLI", "EFA"].includes(izibizEarsivPrefix.toUpperCase()) ||
+                    ["TES", "TLI", "EFA"].includes(izibizEarsivInternetPrefix.toUpperCase()) ||
+                    izibizEfaturaPrefix.toUpperCase() === "EFA") && (
+                    <div className="md:col-span-2 p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-950 font-medium">
+                      ⚠️ <b>Dikkat (Canlı Seri Uyarısı):</b> Şu an canlı ortamdasınız ancak seri kutularında test serileri (
+                      <code className="font-mono font-bold">
+                        {[
+                          izibizEfaturaPrefix === "EFA" ? "e-Fatura: EFA" : "",
+                          izibizEarsivPrefix === "TES" ? "e-Arşiv: TES" : "",
+                          izibizEarsivInternetPrefix === "TLI" ? "İnternet e-Arşiv: TLI" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </code>
+                      ) seçili görünüyor. İzibiz canlı portalınızda (<b>portal.izibiz.com.tr &gt; Ayarlar &gt; Seri Tanımları</b>) tanımlı gerçek 3 haneli seri kodlarınızı yazın veya yukarıdan <b>JWT Test Et &amp; Hesap/Seri Çek</b> ile güncelleyin.
+                    </div>
+                  )}
+
                 <label className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2685,68 +2739,162 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                 </label>
 
                 {izibizConnectionInfo && (
-                  <div className="md:col-span-2 p-3 bg-white border border-emerald-200 rounded-xl text-xs space-y-1 text-emerald-950">
+                  <div className="md:col-span-2 p-3.5 bg-white border border-emerald-200 rounded-xl text-xs space-y-2 text-emerald-950">
                     <div className="flex flex-wrap gap-4">
                       <span><b>Durum:</b> Bağlı ({izibizConnectionInfo.baseUrl})</span>
                       <span><b>SOAP (CheckUser/Rapor):</b> {izibizConnectionInfo.soapConnected ? "Bağlı" : izibizConnectionInfo.soapError || "Test Edilmedi"}</span>
                       <span><b>Token Geçerlilik:</b> {izibizConnectionInfo.tokenValidity || "Aktif"}</span>
-                      <span><b>VKN:</b> {izibizConnectionInfo.vkn || izibizVkn || "-"}</span>
+                      <span><b>VKN/TCKN:</b> {izibizConnectionInfo.vkn || izibizVkn || "-"}</span>
                       <span><b>Müşteri Tipi:</b> {izibizConnectionInfo.customerType || "-"}</span>
                     </div>
                     {izibizConnectionInfo.accessTokenPreview && (
-                      <div className="font-mono text-[11px] text-emerald-800">
-                        <b>Bearer JWT:</b> {izibizConnectionInfo.accessTokenPreview} · <b>GB:</b> {izibizConnectionInfo.aliasGb || izibizAliasGb} · <b>PK:</b> {izibizConnectionInfo.aliasPk || izibizAliasPk}
+                      <div className="font-mono text-[11px] text-emerald-800 break-all">
+                        <b>Bearer JWT:</b> {izibizConnectionInfo.accessTokenPreview} · <b>GB:</b> {izibizConnectionInfo.aliasGb || izibizAliasGb || "-"} · <b>PK:</b> {izibizConnectionInfo.aliasPk || izibizAliasPk || "-"}
                       </div>
                     )}
-                    {izibizConnectionInfo.customer?.title && (
-                      <div><b>Ünvan:</b> {izibizConnectionInfo.customer.title}</div>
+                    {(izibizConnectionInfo.account?.commercialName ||
+                      izibizConnectionInfo.customer?.title ||
+                      izibizConnectionInfo.account?.taxOffice) && (
+                      <div className="flex flex-wrap gap-4 text-[11px] text-slate-700">
+                        <span>
+                          <b>Ünvan:</b>{" "}
+                          {izibizConnectionInfo.account?.commercialName ||
+                            [izibizConnectionInfo.account?.firstName, izibizConnectionInfo.account?.lastName]
+                              .filter(Boolean)
+                              .join(" ") ||
+                            izibizConnectionInfo.customer?.title ||
+                            "-"}
+                        </span>
+                        {izibizConnectionInfo.account?.taxOffice && (
+                          <span><b>Vergi Dairesi:</b> {izibizConnectionInfo.account.taxOffice}</span>
+                        )}
+                      </div>
                     )}
+                    {(() => {
+                      const asArr = (r: any): any[] =>
+                        Array.isArray(r) ? r : r?.contents || r?.items || r?.content || [];
+                      const invS = asArr(izibizConnectionInfo.einvoiceSeries);
+                      const arcS = asArr(izibizConnectionInfo.earchiveSeries);
+                      const emmS = asArr(izibizConnectionInfo.emmSeries);
+                      const esmmS = asArr(izibizConnectionInfo.esmmSeries);
+                      return (
+                        <div className="pt-2 border-t border-emerald-100 space-y-1.5 text-[11px]">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-slate-700">İzibiz Hesabındaki Tanımlı Seriler:</span>
+                            {invS.map((s: any, i: number) => (
+                              <button
+                                key={`inv-${i}`}
+                                type="button"
+                                onClick={() => s?.prefix && setIzibizEfaturaPrefix(String(s.prefix).toUpperCase())}
+                                className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 font-mono text-[10px] hover:bg-emerald-100 cursor-pointer"
+                                title="e-Fatura Serisi olarak seç"
+                              >
+                                e-Fatura: <b>{s.prefix}</b>{s.master ? " (Ana)" : ""}
+                              </button>
+                            ))}
+                            {arcS.map((s: any, i: number) => (
+                              <button
+                                key={`arc-${i}`}
+                                type="button"
+                                onClick={() => {
+                                  if (!s?.prefix) return;
+                                  const p = String(s.prefix).toUpperCase();
+                                  if (String(s.subType || "").toUpperCase() === "INTERNET") {
+                                    setIzibizEarsivInternetPrefix(p);
+                                  } else {
+                                    setIzibizEarsivPrefix(p);
+                                  }
+                                }}
+                                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-mono text-[10px] hover:bg-blue-100 cursor-pointer"
+                                title="e-Arşiv Serisi olarak seç"
+                              >
+                                e-Arşiv ({s.subType || "NORMAL"}): <b>{s.prefix}</b>{s.master ? " (Ana)" : ""}
+                              </button>
+                            ))}
+                            {arcS.length === 0 && (
+                              <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px]">
+                                e-Arşiv serisi API&apos;den boş döndü (portal.izibiz.com.tr &gt; Seri Tanımları&apos;ndan kontrol edin)
+                              </span>
+                            )}
+                            {emmS.map((s: any, i: number) => (
+                              <button
+                                key={`emm-${i}`}
+                                type="button"
+                                onClick={() => s?.prefix && setIzibizEmmPrefix(String(s.prefix).toUpperCase())}
+                                className="px-2 py-0.5 rounded bg-violet-50 border border-violet-200 font-mono text-[10px]"
+                              >
+                                e-MM: <b>{s.prefix}</b>
+                              </button>
+                            ))}
+                            {esmmS.map((s: any, i: number) => (
+                              <button
+                                key={`esmm-${i}`}
+                                type="button"
+                                onClick={() => s?.prefix && setIzibizEsmmPrefix(String(s.prefix).toUpperCase())}
+                                className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px]"
+                              >
+                                e-SMM: <b>{s.prefix}</b>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 
-                <div className="md:col-span-2 p-3 bg-white/90 border border-emerald-200/80 rounded-xl text-[11px] text-slate-600 space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-slate-800">İzibiz Test Ortamı Kuralları &amp; Uçtan Uca Senaryo Testi</span>
-                    <button
-                      type="button"
-                      disabled={izibizScenarioValidating}
-                      onClick={async () => {
-                        setIzibizScenarioValidating(true);
-                        try {
-                          const res = await fetch("/api/integrations/izibiz", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ action: "validate_test_scenario" }),
-                          });
-                          const d = await res.json();
-                          setIzibizScenarioResult(d);
-                          if (res.ok && d.success) {
-                            toast.success("TOKEN, 4840847211 e-Fatura mükellefiyeti ve e-Arşiv UBL şeması doğrulandı!");
-                          } else {
-                            toast.error(d.error || "Test senaryosu doğrulanamadı.");
-                          }
-                        } finally {
-                          setIzibizScenarioValidating(false);
-                        }
-                      }}
-                      className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50"
-                    >
-                      {izibizScenarioValidating ? "Doğrulanıyor..." : "TOKEN + e-Fatura / e-Arşiv Kural Testi Çalıştır"}
-                    </button>
+                {izibizEnv === "live" ? (
+                  <div className="md:col-span-2 p-3 bg-white/95 border border-emerald-200 rounded-xl text-[11px] text-slate-700 space-y-1">
+                    <div className="font-bold text-emerald-900">Canlı Ortam Doğrulama &amp; Güvenli Başlangıç Özeti</div>
+                    <p>
+                      • <b>Kimlik &amp; Bağlantı:</b> Canlı REST (<code className="bg-slate-100 px-1 rounded">{izibizBaseUrl}</code>) ve SOAP (<code className="bg-slate-100 px-1 rounded">{izibizSoapBaseUrl}</code>) hesapla eşleşti ({izibizVkn || "VKN/TCKN bekleniyor"}).<br />
+                      • <b>Taslak Güvenliği:</b> <i>Doğrudan GİB&apos;e Gönder</i> kapalıyken kesilen tüm belgeler İzibiz canlı portalına <b>Taslak / Numara Atandı</b> olarak düşer; onaylamadan GİB&apos;e iletilmez.<br />
+                      • <b>Alıcı Ayrımı:</b> Sistem fatura öncesi SOAP <code className="bg-slate-100 px-1 rounded">CheckUser</code> ile alıcının e-Fatura mükellefi olup olmadığını otomatik kontrol eder (Mükellef → e-Fatura <code className="bg-slate-100 px-1 rounded">{izibizEfaturaPrefix || "-"}</code>, Bireysel/Mükellef Değil → e-Arşiv <code className="bg-slate-100 px-1 rounded">{izibizEarsivInternetPrefix || izibizEarsivPrefix || "-"}</code>).
+                    </p>
                   </div>
-                  <p>
-                    • <b>Adım 1 (TOKEN):</b> Her REST isteği öncesi <code className="bg-slate-100 px-1 rounded">/v1/auth/token</code> ile JWT alınır.<br />
-                    • <b>e-Fatura Alıcısı:</b> Test ortamında e-Fatura mükellefi olmalıdır (ör. İzibiz <code className="bg-slate-100 px-1 rounded">4840847211</code> / <code className="bg-slate-100 px-1 rounded">urn:mail:defaultpk@izibiz.com.tr</code>).<br />
-                    • <b>e-Arşiv Alıcısı:</b> e-Fatura mükellefi olmayan kişi veya kuruma ait VKN/TCKN (ör. <code className="bg-slate-100 px-1 rounded">11111111111</code>) olmalıdır.
-                  </p>
-                  {izibizScenarioResult && (
-                    <div className="pt-1.5 border-t border-slate-100 font-mono text-[10px] text-emerald-900">
-                      {izibizScenarioResult.success
-                        ? `✓ TOKEN: Alındı (${izibizScenarioResult.tokenValidity || "Aktif"}) | ✓ e-Fatura (4840847211): SOAP=${izibizScenarioResult.eFaturaTestReceiver?.soapFound ? "Aktif" : "Yok"} (${izibizScenarioResult.eFaturaTestReceiver?.defaultPkAlias || "-"}) · Şema=${izibizScenarioResult.eFaturaValidation?.ok ? `Geçerli (${izibizScenarioResult.eFaturaValidation?.bytes} B)` : izibizScenarioResult.eFaturaValidation?.error || "-"} | ✓ e-Arşiv (11111111111): ${izibizScenarioResult.eArchiveValidation === true ? "UBL Şeması Geçerli" : izibizScenarioResult.eArchiveValidation?.error || "Tamam"}`
-                        : `✕ Hata: ${izibizScenarioResult.error}`}
+                ) : (
+                  <div className="md:col-span-2 p-3 bg-white/90 border border-emerald-200/80 rounded-xl text-[11px] text-slate-600 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-slate-800">İzibiz Test Ortamı Kuralları &amp; Uçtan Uca Senaryo Testi</span>
+                      <button
+                        type="button"
+                        disabled={izibizScenarioValidating}
+                        onClick={async () => {
+                          setIzibizScenarioValidating(true);
+                          try {
+                            const res = await fetch("/api/integrations/izibiz", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "validate_test_scenario" }),
+                            });
+                            const d = await res.json();
+                            setIzibizScenarioResult(d);
+                            if (res.ok && d.success) {
+                              toast.success("TOKEN, 4840847211 e-Fatura mükellefiyeti ve e-Arşiv UBL şeması doğrulandı!");
+                            } else {
+                              toast.error(d.error || "Test senaryosu doğrulanamadı.");
+                            }
+                          } finally {
+                            setIzibizScenarioValidating(false);
+                          }
+                        }}
+                        className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        {izibizScenarioValidating ? "Doğrulanıyor..." : "TOKEN + e-Fatura / e-Arşiv Kural Testi Çalıştır"}
+                      </button>
                     </div>
-                  )}
-                  {izibizEnv === "test" && (
+                    <p>
+                      • <b>Adım 1 (TOKEN):</b> Her REST isteği öncesi <code className="bg-slate-100 px-1 rounded">/v1/auth/token</code> ile JWT alınır.<br />
+                      • <b>e-Fatura Alıcısı:</b> Test ortamında e-Fatura mükellefi olmalıdır (ör. İzibiz <code className="bg-slate-100 px-1 rounded">4840847211</code> / <code className="bg-slate-100 px-1 rounded">urn:mail:defaultpk@izibiz.com.tr</code>).<br />
+                      • <b>e-Arşiv Alıcısı:</b> e-Fatura mükellefi olmayan kişi veya kuruma ait VKN/TCKN (ör. <code className="bg-slate-100 px-1 rounded">11111111111</code>) olmalıdır.
+                    </p>
+                    {izibizScenarioResult && (
+                      <div className="pt-1.5 border-t border-slate-100 font-mono text-[10px] text-emerald-900">
+                        {izibizScenarioResult.success
+                          ? `✓ TOKEN: Alındı (${izibizScenarioResult.tokenValidity || "Aktif"}) | ✓ e-Fatura (4840847211): SOAP=${izibizScenarioResult.eFaturaTestReceiver?.soapFound ? "Aktif" : "Yok"} (${izibizScenarioResult.eFaturaTestReceiver?.defaultPkAlias || "-"}) · Şema=${izibizScenarioResult.eFaturaValidation?.ok ? `Geçerli (${izibizScenarioResult.eFaturaValidation?.bytes} B)` : izibizScenarioResult.eFaturaValidation?.error || "-"} | ✓ e-Arşiv (11111111111): ${izibizScenarioResult.eArchiveValidation === true ? "UBL Şeması Geçerli" : izibizScenarioResult.eArchiveValidation?.error || "Tamam"}`
+                          : `✕ Hata: ${izibizScenarioResult.error}`}
+                      </div>
+                    )}
                     <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
@@ -2820,8 +2968,8 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                         </div>
                       )}
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 <div className="md:col-span-2 flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-200/70">
                   <input

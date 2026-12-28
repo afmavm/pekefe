@@ -54,6 +54,8 @@ export async function resolveCompanySupplierProfile(): Promise<
 
   return {
     name,
+    firstName: cms.companyOwnerName ? String(cms.companyOwnerName).trim() : undefined,
+    familyName: cms.companyOwnerSurname ? String(cms.companyOwnerSurname).trim() : undefined,
     taxId,
     taxOffice,
     address: String(cms.contactAddress || "Çamlıca Mah. No:00 25900 İspir/Erzurum").trim(),

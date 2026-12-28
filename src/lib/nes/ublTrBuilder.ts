@@ -2,6 +2,8 @@ import { create } from "xmlbuilder2";
 
 export interface UblTrParty {
   name: string;
+  firstName?: string;
+  familyName?: string;
   taxId: string;
   taxOffice?: string;
   address: string;
@@ -115,8 +117,8 @@ function appendPartyNode(parentEle: any, party: UblTrParty, defaultCity = "Erzur
 
   if (isPerson) {
     const parts = String(party.name || "Müşteri").trim().split(/\s+/);
-    const firstName = parts.slice(0, -1).join(" ") || parts[0] || "Müşteri";
-    const familyName = parts.length > 1 ? parts[parts.length - 1] : firstName;
+    const firstName = (party.firstName || "").trim() || parts.slice(0, -1).join(" ") || parts[0] || "Müşteri";
+    const familyName = (party.familyName || "").trim() || (parts.length > 1 ? parts[parts.length - 1] : firstName);
     parentEle
       .ele("cac:Person")
       .ele("cbc:FirstName")

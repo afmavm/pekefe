@@ -250,18 +250,19 @@ export async function issueLegalInvoiceToIzibiz(params: {
     const izSettings = getIzibizSettings();
     const izReady = isIzibizConfigured();
 
-    // Test ortamında (izibiz-test2) yetkili VKN (4840847211) ile gönderici kimliğini eşleştir
-    const effectiveSupplier =
-      izSettings.environment === "test" && (izSettings.vkn || IZIBIZ_TEST_VKN)
-        ? {
-            ...supplier,
-            taxId: izSettings.vkn || IZIBIZ_TEST_VKN,
-            taxOffice:
-              (izSettings.vkn || IZIBIZ_TEST_VKN) === IZIBIZ_TEST_VKN
-                ? "Küçükyalı Vergi Dairesi"
-                : supplier.taxOffice,
-          }
-        : supplier;
+    // Gönderici VKN/TCKN bilgisini yetkili İzibiz hesabı ile eşleştir (Test: 4840847211, Canlı: kayıtlı VKN/TCKN)
+    const configuredVkn =
+      izSettings.vkn || (izSettings.environment === "test" ? IZIBIZ_TEST_VKN : "");
+    const effectiveSupplier = configuredVkn
+      ? {
+          ...supplier,
+          taxId: configuredVkn,
+          taxOffice:
+            izSettings.environment === "test" && configuredVkn === IZIBIZ_TEST_VKN
+              ? "Küçükyalı Vergi Dairesi"
+              : supplier.taxOffice,
+        }
+      : supplier;
 
     // 1. Önce SOAP AuthenticationWS.CheckUser (tekil VKN -> kesin PK etiketi), ardından REST /v2/taxpayers/{vkn} ile mükellef kontrolü
     let verifiedEInvoiceUser = false;

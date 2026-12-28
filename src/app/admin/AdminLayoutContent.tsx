@@ -233,6 +233,7 @@ const navGroups: NavGroup[] = [
           { name: "Ödemeler & Tahsilat", href: "/admin/payments", icon: Banknote },
           { name: "Tedarikçi Ödemeleri", href: "/admin/muhasebe/tedarikci-odemeleri", icon: DollarSign, permission: "approve_invoice" },
           { name: "Banka Hesapları", href: "/admin/muhasebe/banka", icon: Store },
+          { name: "E-Fatura & Entegratör Ayarları", href: "/admin/efatura-banka", icon: Sliders },
         ],
       },
       {
@@ -290,6 +291,7 @@ const navGroups: NavGroup[] = [
         description: "Firma Bilgileri, Roller, Tema ve Yedekleme",
         subItems: [
           { name: "Firma Ayarları", href: "/admin/firma-ayarlari", icon: Building },
+          { name: "E-Fatura & İzibiz Ayarları", href: "/admin/efatura-banka", icon: Sliders },
           { name: "Kullanıcılar & Roller", href: "/admin/users", icon: Users },
           { name: "Tema Ayarları", href: "/admin/theme", icon: Palette },
           { name: "Veritabanı Yedekleme", href: "/admin/backup", icon: Database },

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { 
   Database, 
   Download, 
@@ -1216,6 +1217,30 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
             )}
           </div>
         </div>
+        {(activeTab === 'company' || activeTab === 'settings') && (
+          <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+            <Link
+              href="/admin/firma-ayarlari"
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                activeTab === 'company'
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Firma Bilgileri &amp; Vergi/Adres
+            </Link>
+            <Link
+              href="/admin/efatura-banka"
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                activeTab === 'settings'
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+              }`}
+            >
+              E-Fatura, İzibiz (Test / Canlı) &amp; Banka Ayarları
+            </Link>
+          </div>
+        )}
       </div>
 
       {activeTab === 'backup' ? (

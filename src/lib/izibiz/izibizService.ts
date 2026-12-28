@@ -398,6 +398,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         unitPriceNet: l.price,
         vatRate: l.taxRate ?? 1,
       })),
+      integrator: "izibiz",
       sendType: "ELEKTRONIK",
       isInternetSale,
       internetWebsite: isInternetSale ? supplier.website || "https://www.pekefe.com" : undefined,
@@ -452,156 +453,16 @@ export async function issueLegalInvoiceToIzibiz(params: {
           compressed: false,
           xsltName: izSettings.xsltName || undefined,
         });
-      } else if (directSend) {
-        apiRes = await izClient.sendEArchiveUbl(xmlContent, false);
       } else {
-        // e-Arşiv JSON taslak / doğrudan gönderim desteği (`documentNo` 802 hatasını önlemek için daima dolu)
-        const buyerParts = buyerName.trim().split(/\s+/);
-        const lineSubtotal = parsedLines.reduce(
-          (acc: number, l: any) => acc + Number(l.price || 0) * Number(l.quantity || 1),
-          0
-        );
-        const round2 = (n: number) => Math.round(n * 100) / 100;
-        const groupedTax = new Map<number, { taxable: number; tax: number }>();
-        for (const l of parsedLines) {
-          const rate = Number(l.taxRate ?? 1);
-          const taxable = round2(Number(l.price || 0) * Number(l.quantity || 1));
-          const tax = round2(taxable * (rate / 100));
-          const prev = groupedTax.get(rate) || { taxable: 0, tax: 0 };
-          groupedTax.set(rate, { taxable: round2(prev.taxable + taxable), tax: round2(prev.tax + tax) });
-        }
-        const taxSubTotals = Array.from(groupedTax.entries()).map(([rate, val], idx) => ({
-          taxCode: "0015",
-          calculationSequenceNumeric: idx + 1,
-          taxableAmount: val.taxable,
-          percent: rate,
-          taxAmount: val.tax,
-          taxScheme: { name: "KDV", typeCode: "0015" },
-        }));
-
-        apiRes = await izClient.sendEArchiveJson({
-          documentAction: "DRAFT",
+        apiRes = await izClient.sendEArchiveUbl({
+          xmlContent,
+          documentAction: directSend ? "SEND" : "DRAFT",
           assignNumber: izSettings.assignNumber,
           seriePrefix: activeEarsivPrefix,
-          ...(izSettings.xsltName ? { xsltName: izSettings.xsltName } : {}),
+          compressed: false,
+          xsltName: izSettings.xsltName || "DEFAULT",
           mailFlag: izSettings.mailFlag && Boolean(buyerEmail),
-          ...(buyerEmail ? { mailAdress: [buyerEmail] } : {}),
-          content: {
-            profile: "EARSIVFATURA",
-            documentTypeCode: params.invoiceTypeCode || "SATIS",
-            documentNo: serialCandidate,
-            uuid: documentUuid,
-            issueDate,
-            issueTime,
-            currencyCode: "TRY",
-            notes: [
-              targetOrderId ? `Sipariş No: #${targetOrderId}` : "",
-              `Ödeme Yöntemi: ${dbOrder?.method || localMatch?.method || "Online Ödeme"}`,
-              ...(isInternetSale
-                ? [`Bu satış ${supplier.website || "https://www.pekefe.com"} üzerinden internet satışı olarak yapılmıştır.`]
-                : []),
-            ].filter(Boolean),
-            supplierParty: {
-              schemeId: effectiveSupplier.taxId.length === 10 ? "VKN" : "TCKN",
-              identifier: effectiveSupplier.taxId,
-              name: effectiveSupplier.name,
-              taxOffice: effectiveSupplier.taxOffice || "İspir Vergi Dairesi",
-              address: {
-                streetName: effectiveSupplier.address,
-                district: effectiveSupplier.district || "İspir",
-                city: effectiveSupplier.city || "Erzurum",
-                country: "Türkiye",
-                email: effectiveSupplier.email,
-                telephone: effectiveSupplier.phone,
-              },
-            },
-            customerParty: {
-              schemeId: effectiveVkn.length === 10 ? "VKN" : "TCKN",
-              identifier: effectiveVkn,
-              name: buyerName,
-              firstName: buyerParts[0] || buyerName,
-              lastName: buyerParts.slice(1).join(" ") || buyerParts[0] || "Müşteri",
-              taxOffice: account?.taxOffice || (effectiveVkn.length === 10 ? "Vergi Dairesi" : "Bireysel"),
-              address: {
-                streetName: buyerAddress,
-                city: extractCityFromAddress(buyerAddress, "İstanbul"),
-                country: "Türkiye",
-                email: buyerEmail || undefined,
-                telephone: buyerPhone || undefined,
-              },
-            },
-            additionalReferences: [
-              { id: "ELEKTRONIK", documentTypeCode: "SendingType", issueDate },
-              {
-                id: isInternetSale ? "INTERNET" : "NORMAL",
-                documentTypeCode: "EArchiveType",
-                issueDate,
-              },
-              ...(isInternetSale
-                ? [
-                    {
-                      id: supplier.website || "https://www.pekefe.com",
-                      documentTypeCode: "WebAddress",
-                      issueDate,
-                    },
-                  ]
-                : []),
-            ],
-            ...(isInternetSale
-              ? {
-                  paymentMeans: {
-                    paymentCode: payInfo.code,
-                    paymentDueDate: orderDate,
-                    instructionNote:
-                      payInfo.agentName || dbOrder?.method || localMatch?.method || "Online Ödeme",
-                  },
-                  delivery: {
-                    actualDeliveryDate: issueDate,
-                    carrierParty: {
-                      name: dbOrder?.cargoCompany || "Yurtiçi Kargo A.Ş.",
-                    },
-                  },
-                }
-              : {}),
-            taxTotal: {
-              taxAmount: round2(totalTaxAmount),
-              taxSubTotal: taxSubTotals,
-            },
-            legalMonetaryTotal: {
-              lineExtensionAmount: round2(lineSubtotal),
-              taxExclusiveAmount: round2(lineSubtotal),
-              taxInclusiveAmount: round2(lineSubtotal + totalTaxAmount),
-              payableAmount: round2(lineSubtotal + totalTaxAmount),
-            },
-            lines: parsedLines.map((l: any, idx: number) => {
-              const qty = Math.max(1, Number(l.quantity || 1));
-              const unitNet = Number(l.price || 0);
-              const lineNet = round2(qty * unitNet);
-              const rate = Number(l.taxRate ?? 1);
-              const lineTax = round2(lineNet * (rate / 100));
-              return {
-                id: String(idx + 1),
-                quantity: qty,
-                unitCode: "C62",
-                lineExtensionAmount: lineNet,
-                itemName: l.name,
-                itemPrice: unitNet,
-                taxTotal: {
-                  taxAmount: lineTax,
-                  taxSubTotal: [
-                    {
-                      taxCode: "0015",
-                      calculationSequenceNumeric: 1,
-                      taxableAmount: lineNet,
-                      percent: rate,
-                      taxAmount: lineTax,
-                      taxScheme: { name: "KDV", typeCode: "0015" },
-                    },
-                  ],
-                },
-              };
-            }),
-          },
+          mailAdress: buyerEmail ? [buyerEmail] : undefined,
         });
       }
 

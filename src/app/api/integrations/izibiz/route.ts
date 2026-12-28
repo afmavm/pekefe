@@ -304,6 +304,7 @@ export async function POST(request: NextRequest) {
           country: "Türkiye",
         },
         items: [{ name: "İspir Dut Pekmezi 450 gr", quantity: 1, unitPriceNet: 450, vatRate: 1 }],
+        integrator: "izibiz",
         sendType: "ELEKTRONIK",
         isInternetSale: true,
         internetWebsite: "https://www.pekefe.com",
@@ -364,6 +365,137 @@ export async function POST(request: NextRequest) {
         },
         eArchiveValidation: earchiveValidate,
         eFaturaValidation: eFaturaPreview,
+      });
+    }
+
+    if (action === "send_test_draft") {
+      const settings = getIzibizSettings();
+      if (settings.environment !== "test") {
+        return NextResponse.json(
+          { success: false, error: "Örnek test taslağı yalnızca TEST ortamında çalıştırılabilir." },
+          { status: 400 }
+        );
+      }
+      const kind: "EFATURA" | "EARSIV" = body.documentKind === "EFATURA" ? "EFATURA" : "EARSIV";
+      const client = createIzibizClient();
+      const testVkn = settings.vkn || IZIBIZ_TEST_VKN;
+      const now = new Date();
+      const today = now.toISOString().split("T")[0];
+      const time = now.toTimeString().split(" ")[0];
+      const seq = String(Math.floor(100000000 + Math.random() * 900000000));
+      const docUuid = crypto.randomUUID();
+
+      if (kind === "EFATURA") {
+        const efPrefix = settings.efaturaPrefix || "EFA";
+        const xml = buildUblTrInvoiceXml({
+          id: `${efPrefix}${now.getFullYear()}${seq}`,
+          uuid: docUuid,
+          issueDate: today,
+          issueTime: time,
+          documentKind: "EFATURA",
+          profileId: "TEMELFATURA",
+          invoiceTypeCode: "SATIS",
+          currencyCode: "TRY",
+          notes: ["PEKEFE Test e-Fatura Taslak (Otomatik faturalandırmadan bağımsız)"],
+          supplier: {
+            name: "PEKEFE İSPİR YÖRESEL ÜRÜNLER",
+            taxId: testVkn,
+            taxOffice: "Küçükyalı Vergi Dairesi",
+            address: "Çamlıca Mah. İspir/Erzurum",
+            city: "Erzurum",
+            district: "İspir",
+            country: "Türkiye",
+            website: "https://www.pekefe.com",
+          },
+          customer: {
+            name: "İZİBİZ TEST ALICI A.Ş.",
+            taxId: testVkn,
+            taxOffice: "Küçükyalı Vergi Dairesi",
+            address: "Maltepe / İstanbul",
+            city: "İstanbul",
+            country: "Türkiye",
+          },
+          items: [{ name: "İspir Dut Pekmezi 450 gr (Test Kalem)", quantity: 1, unitPriceNet: 445.54, vatRate: 1 }],
+          integrator: "izibiz",
+        });
+
+        const res = await client.uploadEInvoiceV1Ubl({
+          xmlContent: xml,
+          documentAction: "DRAFT",
+          assignNumber: true,
+          seriePrefix: efPrefix,
+          compressed: false,
+          xsltName: settings.xsltName || "DEFAULT",
+        });
+        const item = Array.isArray(res) ? res[0] : res;
+        return NextResponse.json({
+          success: true,
+          documentKind: "EFATURA",
+          id: item?.id,
+          documentNo: item?.documentNo,
+          uuid: item?.uuid || docUuid,
+          status: item?.documentStatus?.label || item?.invoiceStatus || "Taslak",
+          portalUrl: settings.portalUrl || IZIBIZ_TEST_PORTAL_URL,
+        });
+      }
+
+      const eaPrefix = settings.earsivInternetPrefix || "TLI";
+      const xmlArc = buildUblTrInvoiceXml({
+        id: `${eaPrefix}${now.getFullYear()}${seq}`,
+        uuid: docUuid,
+        issueDate: today,
+        issueTime: time,
+        documentKind: "EARSIV",
+        profileId: "EARSIVFATURA",
+        invoiceTypeCode: "SATIS",
+        currencyCode: "TRY",
+        notes: ["PEKEFE Test e-Arşiv Taslak (İnternet Satışı)"],
+        supplier: {
+          name: "PEKEFE İSPİR YÖRESEL ÜRÜNLER",
+          taxId: testVkn,
+          taxOffice: "Küçükyalı Vergi Dairesi",
+          address: "Çamlıca Mah. İspir/Erzurum",
+          city: "Erzurum",
+          district: "İspir",
+          country: "Türkiye",
+          website: "https://www.pekefe.com",
+        },
+        customer: {
+          name: "Test Bireysel Tüketici",
+          taxId: "11111111111",
+          taxOffice: "Bireysel",
+          address: "Kadıköy / İstanbul",
+          city: "İstanbul",
+          country: "Türkiye",
+        },
+        items: [{ name: "İspir Dut Pekmezi 450 gr (Test Kalem)", quantity: 1, unitPriceNet: 445.54, vatRate: 1 }],
+        integrator: "izibiz",
+        sendType: "ELEKTRONIK",
+        isInternetSale: true,
+        internetWebsite: "https://www.pekefe.com",
+        internetPaymentMethod: "KREDIKARTI/BANKAKARTI",
+        internetPaymentDate: today,
+        carrierName: "Yurtiçi Kargo A.Ş.",
+      });
+
+      const resArc = await client.sendEArchiveUbl({
+        xmlContent: xmlArc,
+        documentAction: "DRAFT",
+        assignNumber: true,
+        seriePrefix: eaPrefix,
+        compressed: false,
+        xsltName: settings.xsltName || "DEFAULT",
+      });
+      const arcItem = Array.isArray(resArc) ? resArc[0] : resArc;
+      return NextResponse.json({
+        success: true,
+        documentKind: "EARSIV",
+        id: arcItem?.id,
+        documentNo: arcItem?.documentNo,
+        uuid: arcItem?.uuid || docUuid,
+        status: arcItem?.documentStatus?.label || "Taslak",
+        webKey: arcItem?.webKey || null,
+        portalUrl: settings.portalUrl || IZIBIZ_TEST_PORTAL_URL,
       });
     }
 

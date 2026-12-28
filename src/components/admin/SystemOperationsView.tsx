@@ -209,6 +209,8 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [izibizTesting, setIzibizTesting] = useState<boolean>(false);
   const [izibizScenarioValidating, setIzibizScenarioValidating] = useState<boolean>(false);
   const [izibizScenarioResult, setIzibizScenarioResult] = useState<any>(null);
+  const [izibizDraftSendingKind, setIzibizDraftSendingKind] = useState<"EARSIV" | "EFATURA" | null>(null);
+  const [izibizDraftResult, setIzibizDraftResult] = useState<any>(null);
   const [izibizSaving, setIzibizSaving] = useState<boolean>(false);
   const [izibizConnectionInfo, setIzibizConnectionInfo] = useState<any>(null);
   const [izibizLookupVkn, setIzibizLookupVkn] = useState<string>("");
@@ -2693,6 +2695,81 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                       {izibizScenarioResult.success
                         ? `✓ TOKEN: Alındı (${izibizScenarioResult.tokenValidity || "Aktif"}) | ✓ e-Fatura (4840847211): SOAP=${izibizScenarioResult.eFaturaTestReceiver?.soapFound ? "Aktif" : "Yok"} (${izibizScenarioResult.eFaturaTestReceiver?.defaultPkAlias || "-"}) · Şema=${izibizScenarioResult.eFaturaValidation?.ok ? `Geçerli (${izibizScenarioResult.eFaturaValidation?.bytes} B)` : izibizScenarioResult.eFaturaValidation?.error || "-"} | ✓ e-Arşiv (11111111111): ${izibizScenarioResult.eArchiveValidation === true ? "UBL Şeması Geçerli" : izibizScenarioResult.eArchiveValidation?.error || "Tamam"}`
                         : `✕ Hata: ${izibizScenarioResult.error}`}
+                    </div>
+                  )}
+                  {izibizEnv === "test" && (
+                    <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={izibizDraftSendingKind !== null}
+                        onClick={async () => {
+                          setIzibizDraftSendingKind("EARSIV");
+                          try {
+                            const res = await fetch("/api/integrations/izibiz", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "send_test_draft", documentKind: "EARSIV" }),
+                            });
+                            const d = await res.json();
+                            setIzibizDraftResult(d);
+                            if (res.ok && d.success) {
+                              toast.success(`Test e-Arşiv taslağı oluşturuldu: ${d.documentNo}`);
+                            } else {
+                              toast.error(d.error || "Test e-Arşiv taslağı gönderilemedi.");
+                            }
+                          } finally {
+                            setIzibizDraftSendingKind(null);
+                          }
+                        }}
+                        className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        {izibizDraftSendingKind === "EARSIV" ? "Gönderiliyor..." : "Test e-Arşiv Taslak Gönder (11111111111)"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={izibizDraftSendingKind !== null}
+                        onClick={async () => {
+                          setIzibizDraftSendingKind("EFATURA");
+                          try {
+                            const res = await fetch("/api/integrations/izibiz", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "send_test_draft", documentKind: "EFATURA" }),
+                            });
+                            const d = await res.json();
+                            setIzibizDraftResult(d);
+                            if (res.ok && d.success) {
+                              toast.success(`Test e-Fatura taslağı oluşturuldu: ${d.documentNo}`);
+                            } else {
+                              toast.error(d.error || "Test e-Fatura taslağı gönderilemedi.");
+                            }
+                          } finally {
+                            setIzibizDraftSendingKind(null);
+                          }
+                        }}
+                        className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        {izibizDraftSendingKind === "EFATURA" ? "Gönderiliyor..." : "Test e-Fatura Taslak Gönder (4840847211)"}
+                      </button>
+                      {izibizDraftResult && (
+                        <div className="w-full font-mono text-[10px] text-slate-800 bg-slate-50 p-2 rounded-lg border border-slate-200 flex flex-wrap items-center gap-3">
+                          {izibizDraftResult.success ? (
+                            <>
+                              <span>✓ <b>{izibizDraftResult.documentKind}</b> Taslağı Portalda Oluştu · No: <b>{izibizDraftResult.documentNo}</b> · UUID: {izibizDraftResult.uuid}</span>
+                              {izibizDraftResult.webKey && (
+                                <a href={izibizDraftResult.webKey} target="_blank" rel="noopener noreferrer" className="text-emerald-700 font-bold underline">
+                                  Test Belgesini Görüntüle ↗
+                                </a>
+                              )}
+                              <a href={izibizDraftResult.portalUrl || "https://portaltest.izibiz.com.tr"} target="_blank" rel="noopener noreferrer" className="text-blue-700 font-bold underline">
+                                Test Portalında Aç ↗
+                              </a>
+                            </>
+                          ) : (
+                            <span className="text-rose-700">✕ {izibizDraftResult.error}</span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

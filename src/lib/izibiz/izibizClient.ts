@@ -757,12 +757,36 @@ export class IzibizClient {
     });
   }
 
-  async sendEArchiveUbl(xmlContent: string, compressed = false) {
+  async sendEArchiveUbl(
+    xmlOrParams:
+      | string
+      | {
+          xmlContent: string;
+          documentAction?: "DRAFT" | "SEND";
+          assignNumber?: boolean;
+          seriePrefix?: string;
+          compressed?: boolean;
+          xsltName?: string;
+          mailFlag?: boolean;
+          mailAdress?: string[];
+        },
+    compressedArg = false
+  ) {
+    const params =
+      typeof xmlOrParams === "string"
+        ? { xmlContent: xmlOrParams, compressed: compressedArg }
+        : xmlOrParams;
     return this.request("/v1/earchives/ubl", {
       method: "POST",
       body: JSON.stringify({
-        compressed: String(compressed),
-        content: Buffer.from(xmlContent, "utf-8").toString("base64"),
+        assignNumber: String(params.assignNumber ?? true),
+        ...(params.seriePrefix ? { seriePrefix: params.seriePrefix } : {}),
+        compressed: String(Boolean(params.compressed)),
+        documentAction: params.documentAction || "DRAFT",
+        ...(params.xsltName ? { xsltName: params.xsltName } : {}),
+        ...(params.mailFlag !== undefined ? { mailFlag: String(Boolean(params.mailFlag)) } : {}),
+        ...(params.mailAdress && params.mailAdress.length > 0 ? { mailAdress: params.mailAdress } : {}),
+        content: Buffer.from(params.xmlContent, "utf-8").toString("base64"),
       }),
     });
   }

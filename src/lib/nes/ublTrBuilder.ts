@@ -37,7 +37,8 @@ export interface UblTrInvoiceInput {
   supplier: UblTrParty;
   customer: UblTrParty;
   items: UblTrInvoiceLine[];
-  // NES /docs/earchive kuralları için zorunlu & internet satış alanları
+  // NES / İzibiz /docs/earchive kuralları için zorunlu & internet satış alanları
+  integrator?: "nes" | "izibiz";
   sendType?: "ELEKTRONIK" | "KAGIT";
   isInternetSale?: boolean;
   internetWebsite?: string;
@@ -210,21 +211,19 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
       .up();
   }
 
-  // NES e-Arşiv zorunlu & E-Ticaret kuralları (/docs/earchive)
+  // NES & İzibiz e-Arşiv zorunlu & E-Ticaret kuralları
   if (input.documentKind === "EARSIV") {
     const sendType = input.sendType || "ELEKTRONIK";
-    root
-      .ele("cac:AdditionalDocumentReference")
-      .ele("cbc:ID")
-      .txt(sendType)
-      .up()
-      .ele("cbc:IssueDate")
-      .txt(input.issueDate)
-      .up()
-      .ele("cbc:DocumentTypeCode")
-      .txt("SEND_TYPE")
-      .up()
-      .up();
+    const sendRef = root.ele("cac:AdditionalDocumentReference");
+    sendRef.ele("cbc:ID").txt(sendType).up();
+    sendRef.ele("cbc:IssueDate").txt(input.issueDate).up();
+    if (input.integrator === "izibiz") {
+      sendRef.ele("cbc:DocumentTypeCode").txt("SendingType").up();
+      sendRef.ele("cbc:DocumentType").txt(sendType).up();
+    } else {
+      sendRef.ele("cbc:DocumentTypeCode").txt("SEND_TYPE").up();
+    }
+    sendRef.up();
 
     if (input.isInternetSale) {
       root

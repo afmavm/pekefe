@@ -2268,7 +2268,32 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                         const d = await res.json();
                         if (res.ok && d.success) {
                           setIzibizConnectionInfo(d);
-                          toast.success(`İzibiz (${d.environment.toUpperCase()}) JWT token alındı ve hesap doğrulandı!`);
+                          if (d.vkn) setIzibizVkn(String(d.vkn));
+                          if (d.aliasGb) setIzibizAliasGb(String(d.aliasGb));
+                          if (d.aliasPk) setIzibizAliasPk(String(d.aliasPk));
+                          if (Array.isArray(d.einvoiceSeries) && d.einvoiceSeries.length > 0) {
+                            const masterInv =
+                              d.einvoiceSeries.find((s: any) => s?.master && s?.active !== false) ||
+                              d.einvoiceSeries.find((s: any) => s?.active !== false);
+                            if (masterInv?.prefix && (izibizEnv === "live" || !izibizEfaturaPrefix)) {
+                              setIzibizEfaturaPrefix(String(masterInv.prefix).toUpperCase());
+                            }
+                          }
+                          if (Array.isArray(d.earchiveSeries) && d.earchiveSeries.length > 0) {
+                            const normArc =
+                              d.earchiveSeries.find((s: any) => s?.subType === "NORMAL" && s?.master && s?.active !== false) ||
+                              d.earchiveSeries.find((s: any) => s?.subType === "NORMAL" && s?.active !== false);
+                            const intArc =
+                              d.earchiveSeries.find((s: any) => s?.subType === "INTERNET" && s?.master && s?.active !== false) ||
+                              d.earchiveSeries.find((s: any) => s?.subType === "INTERNET" && s?.active !== false);
+                            if (normArc?.prefix && (izibizEnv === "live" || !izibizEarsivPrefix)) {
+                              setIzibizEarsivPrefix(String(normArc.prefix).toUpperCase());
+                            }
+                            if (intArc?.prefix && (izibizEnv === "live" || !izibizEarsivInternetPrefix)) {
+                              setIzibizEarsivInternetPrefix(String(intArc.prefix).toUpperCase());
+                            }
+                          }
+                          toast.success(`İzibiz (${d.environment.toUpperCase()}) JWT token alındı ve hesap/seri bilgileri dolduruldu!`);
                         } else {
                           toast.error(d.error || "İzibiz bağlantı testi başarısız.");
                         }
@@ -2365,11 +2390,35 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                     onChange={(e) => {
                       const nextEnv = e.target.value === "live" ? "live" : "test";
                       setIzibizEnv(nextEnv);
-                      if (nextEnv === "test" && !izibizBaseUrl) {
-                        setIzibizBaseUrl("https://apitest.izibiz.com.tr");
-                      }
-                      if (nextEnv === "test" && !izibizSoapBaseUrl) {
-                        setIzibizSoapBaseUrl("https://efaturatest.izibiz.com.tr");
+                      if (nextEnv === "live") {
+                        if (!izibizPortalUrl || izibizPortalUrl.includes("portaltest.izibiz.com.tr")) {
+                          setIzibizPortalUrl("https://portal.izibiz.com.tr");
+                        }
+                        if (!izibizBaseUrl || izibizBaseUrl.includes("apitest.izibiz.com.tr")) {
+                          setIzibizBaseUrl("https://api.izibiz.com.tr");
+                        }
+                        if (!izibizSoapBaseUrl || izibizSoapBaseUrl.includes("efaturatest.izibiz.com.tr")) {
+                          setIzibizSoapBaseUrl("https://efatura.izibiz.com.tr");
+                        }
+                        if (izibizVkn === "4840847211") setIzibizVkn(companyTaxNo || "");
+                        if (izibizAliasGb === "urn:mail:defaultgb@izibiz.com.tr") setIzibizAliasGb("");
+                        if (izibizAliasPk === "urn:mail:defaultpk@izibiz.com.tr") setIzibizAliasPk("");
+                        if (izibizUsername === "izibiz-test2") {
+                          setIzibizUsername("");
+                          setIzibizPassword("");
+                          setIzibizPasswordMasked("");
+                        }
+                        setIzibizDirectSend(false);
+                      } else {
+                        if (!izibizPortalUrl || izibizPortalUrl.includes("portal.izibiz.com.tr")) {
+                          setIzibizPortalUrl("https://portaltest.izibiz.com.tr");
+                        }
+                        if (!izibizBaseUrl || izibizBaseUrl.includes("api.izibiz.com.tr")) {
+                          setIzibizBaseUrl("https://apitest.izibiz.com.tr");
+                        }
+                        if (!izibizSoapBaseUrl || izibizSoapBaseUrl.includes("efatura.izibiz.com.tr")) {
+                          setIzibizSoapBaseUrl("https://efaturatest.izibiz.com.tr");
+                        }
                       }
                     }}
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-bold bg-white text-slate-700"

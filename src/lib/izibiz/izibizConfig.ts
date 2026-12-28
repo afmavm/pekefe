@@ -43,6 +43,10 @@ export const IZIBIZ_TEST_VKN = "4840847211";
 export const IZIBIZ_TEST_ALIAS_GB = "urn:mail:defaultgb@izibiz.com.tr";
 export const IZIBIZ_TEST_ALIAS_PK = "urn:mail:defaultpk@izibiz.com.tr";
 
+export const IZIBIZ_LIVE_PORTAL_URL = "https://portal.izibiz.com.tr";
+export const IZIBIZ_LIVE_BASE_URL = "https://api.izibiz.com.tr";
+export const IZIBIZ_LIVE_SOAP_BASE_URL = "https://efatura.izibiz.com.tr";
+
 const DEFAULT_IZIBIZ_SETTINGS: IzibizIntegrationSettings = {
   environment: "test",
   portalUrl: IZIBIZ_TEST_PORTAL_URL,
@@ -94,18 +98,18 @@ export function getIzibizSettings(): IzibizIntegrationSettings {
         : undefined;
 
   const environment = fileCfg.environment || envMode || DEFAULT_IZIBIZ_SETTINGS.environment;
-  const rawPortalUrl = (process.env.IZIBIZ_PORTAL_URL || fileCfg.portalUrl || "").trim();
+  const rawPortalUrl = (fileCfg.portalUrl ?? process.env.IZIBIZ_PORTAL_URL ?? "").trim();
   const portalUrl =
-    rawPortalUrl || (environment === "test" ? IZIBIZ_TEST_PORTAL_URL : "https://portal.izibiz.com.tr");
-  const rawBaseUrl = (process.env.IZIBIZ_BASE_URL || fileCfg.baseUrl || "").trim();
+    rawPortalUrl || (environment === "test" ? IZIBIZ_TEST_PORTAL_URL : IZIBIZ_LIVE_PORTAL_URL);
+  const rawBaseUrl = (fileCfg.baseUrl ?? process.env.IZIBIZ_BASE_URL ?? "").trim();
   const baseUrl =
-    rawBaseUrl || (environment === "test" ? IZIBIZ_TEST_BASE_URL : "");
-  const rawSoapUrl = (process.env.IZIBIZ_SOAP_BASE_URL || fileCfg.soapBaseUrl || "").trim();
+    rawBaseUrl || (environment === "test" ? IZIBIZ_TEST_BASE_URL : IZIBIZ_LIVE_BASE_URL);
+  const rawSoapUrl = (fileCfg.soapBaseUrl ?? process.env.IZIBIZ_SOAP_BASE_URL ?? "").trim();
   const soapBaseUrl =
-    rawSoapUrl || (environment === "test" ? IZIBIZ_TEST_SOAP_BASE_URL : "");
-  const vkn = (process.env.IZIBIZ_VKN || fileCfg.vkn || (environment === "test" ? IZIBIZ_TEST_VKN : "")).replace(/\D/g, "");
-  const aliasGb = (process.env.IZIBIZ_ALIAS_GB || fileCfg.aliasGb || (environment === "test" ? IZIBIZ_TEST_ALIAS_GB : "")).trim();
-  const aliasPk = (process.env.IZIBIZ_ALIAS_PK || fileCfg.aliasPk || (environment === "test" ? IZIBIZ_TEST_ALIAS_PK : "")).trim();
+    rawSoapUrl || (environment === "test" ? IZIBIZ_TEST_SOAP_BASE_URL : IZIBIZ_LIVE_SOAP_BASE_URL);
+  const vkn = (fileCfg.vkn ?? process.env.IZIBIZ_VKN ?? (environment === "test" ? IZIBIZ_TEST_VKN : "")).replace(/\D/g, "");
+  const aliasGb = (fileCfg.aliasGb ?? process.env.IZIBIZ_ALIAS_GB ?? (environment === "test" ? IZIBIZ_TEST_ALIAS_GB : "")).trim();
+  const aliasPk = (fileCfg.aliasPk ?? process.env.IZIBIZ_ALIAS_PK ?? (environment === "test" ? IZIBIZ_TEST_ALIAS_PK : "")).trim();
 
   return {
     environment,
@@ -115,9 +119,9 @@ export function getIzibizSettings(): IzibizIntegrationSettings {
     vkn,
     aliasGb,
     aliasPk,
-    username: (process.env.IZIBIZ_USERNAME || fileCfg.username || "").trim(),
-    password: (process.env.IZIBIZ_PASSWORD || fileCfg.password || "").trim(),
-    accessToken: (process.env.IZIBIZ_ACCESS_TOKEN || fileCfg.accessToken || "").trim(),
+    username: (fileCfg.username ?? process.env.IZIBIZ_USERNAME ?? "").trim(),
+    password: (fileCfg.password ?? process.env.IZIBIZ_PASSWORD ?? "").trim(),
+    accessToken: (fileCfg.accessToken ?? process.env.IZIBIZ_ACCESS_TOKEN ?? "").trim(),
     efaturaPrefix: (
       fileCfg.efaturaPrefix ||
       process.env.IZIBIZ_EFATURA_PREFIX ||
@@ -208,22 +212,22 @@ export function saveIzibizSettings(
 
   let nextPortalUrl =
     updates.portalUrl !== undefined ? String(updates.portalUrl).trim().replace(/\/+$/, "") : current.portalUrl;
-  if (!nextPortalUrl && nextEnv === "test") {
-    nextPortalUrl = IZIBIZ_TEST_PORTAL_URL;
+  if (!nextPortalUrl) {
+    nextPortalUrl = nextEnv === "test" ? IZIBIZ_TEST_PORTAL_URL : IZIBIZ_LIVE_PORTAL_URL;
   }
 
   let nextBaseUrl =
     updates.baseUrl !== undefined ? String(updates.baseUrl).trim().replace(/\/+$/, "") : current.baseUrl;
-  if (!nextBaseUrl && nextEnv === "test") {
-    nextBaseUrl = IZIBIZ_TEST_BASE_URL;
+  if (!nextBaseUrl) {
+    nextBaseUrl = nextEnv === "test" ? IZIBIZ_TEST_BASE_URL : IZIBIZ_LIVE_BASE_URL;
   }
 
   let nextSoapBaseUrl =
     updates.soapBaseUrl !== undefined
       ? String(updates.soapBaseUrl).trim().replace(/\/+$/, "")
       : current.soapBaseUrl;
-  if (!nextSoapBaseUrl && nextEnv === "test") {
-    nextSoapBaseUrl = IZIBIZ_TEST_SOAP_BASE_URL;
+  if (!nextSoapBaseUrl) {
+    nextSoapBaseUrl = nextEnv === "test" ? IZIBIZ_TEST_SOAP_BASE_URL : IZIBIZ_LIVE_SOAP_BASE_URL;
   }
 
   const nextVkn =

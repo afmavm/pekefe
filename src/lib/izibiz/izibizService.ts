@@ -14,7 +14,12 @@ import {
 } from "@/lib/nes/nesService";
 import { buildUblTrInvoiceXml } from "@/lib/nes/ublTrBuilder";
 import { createIzibizClient, type IzibizFormat } from "./izibizClient";
-import { getIzibizSettings, isIzibizConfigured } from "./izibizConfig";
+import {
+  getIzibizSettings,
+  isIzibizConfigured,
+  IZIBIZ_TEST_ALIAS_PK,
+  IZIBIZ_TEST_VKN,
+} from "./izibizConfig";
 import { createIzibizSoapClient } from "./izibizSoapClient";
 
 const inFlightIzibizInvoices = new Set<string>();
@@ -89,6 +94,8 @@ export async function issueLegalInvoiceToIzibiz(params: {
   orderId?: string;
   invoiceId?: string;
   forceDirectSend?: boolean;
+  forceDocumentKind?: "EFATURA" | "EARSIV";
+  receiverVknOverride?: string;
   invoiceTypeCode?: "SATIS" | "IADE";
   source?: string;
 }): Promise<IzibizIssueInvoiceResult> {
@@ -189,7 +196,10 @@ export async function issueLegalInvoiceToIzibiz(params: {
       localMatch?.email ||
       pendingMatch?.email ||
       "";
-    const rawVkn = String(account?.taxNo || account?.taxId || account?.tckn || localMatch?.taxId || "").replace(/\D/g, "");
+    const overrideVkn = String(params.receiverVknOverride || "").replace(/\D/g, "");
+    const rawVkn = String(
+      overrideVkn || account?.taxNo || account?.taxId || account?.tckn || localMatch?.taxId || ""
+    ).replace(/\D/g, "");
     const effectiveVkn = rawVkn.length === 10 || rawVkn.length === 11 ? rawVkn : "11111111111";
 
     const orderTotal = Number(existingInvoice?.totalAmount ?? dbOrder?.total ?? localMatch?.amount ?? 0);
@@ -240,7 +250,21 @@ export async function issueLegalInvoiceToIzibiz(params: {
     const izSettings = getIzibizSettings();
     const izReady = isIzibizConfigured();
 
+    // Test ortamında (izibiz-test2) yetkili VKN (4840847211) ile gönderici kimliğini eşleştir
+    const effectiveSupplier =
+      izSettings.environment === "test" && (izSettings.vkn || IZIBIZ_TEST_VKN)
+        ? {
+            ...supplier,
+            taxId: izSettings.vkn || IZIBIZ_TEST_VKN,
+            taxOffice:
+              (izSettings.vkn || IZIBIZ_TEST_VKN) === IZIBIZ_TEST_VKN
+                ? "Küçükyalı Vergi Dairesi"
+                : supplier.taxOffice,
+          }
+        : supplier;
+
     // 1. Önce SOAP AuthenticationWS.CheckUser (tekil VKN -> kesin PK etiketi), ardından REST /v2/taxpayers/{vkn} ile mükellef kontrolü
+    let verifiedEInvoiceUser = false;
     let isEFatura = Boolean(account?.eFaturaDurumu);
     let receiverPkAlias: string | undefined;
     if (izReady && effectiveVkn !== "11111111111") {
@@ -249,6 +273,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
           const soap = createIzibizSoapClient();
           const soapUser = await soap.checkUser(effectiveVkn, "INVOICE");
           if (soapUser?.found) {
+            verifiedEInvoiceUser = true;
             isEFatura = true;
             receiverPkAlias = soapUser.defaultPkAlias || soapUser.pkAliases?.[0];
           }
@@ -257,7 +282,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         console.warn("[IZIBIZ SOAP CHECKUSER WARN]:", soapLookupErr);
       }
 
-      if (!receiverPkAlias) {
+      if (!receiverPkAlias || !verifiedEInvoiceUser) {
         try {
           const izClient = createIzibizClient();
           const tp = await izClient.queryTaxpayer(effectiveVkn, {
@@ -276,12 +301,52 @@ export async function issueLegalInvoiceToIzibiz(params: {
               Boolean(tp.einvoiceUser) ||
               tpAliases.length > 0 ||
               String(tp.profile || "").toUpperCase().includes("FATURA");
-            if (hasEinvoiceRole) isEFatura = true;
+            if (hasEinvoiceRole) {
+              verifiedEInvoiceUser = true;
+              isEFatura = true;
+            }
           }
         } catch (lookupErr) {
           console.warn("[IZIBIZ TAXPAYER CHECK WARN]:", lookupErr);
         }
       }
+    } else if (effectiveVkn === "11111111111") {
+      isEFatura = false;
+      verifiedEInvoiceUser = false;
+    }
+
+    // İzibiz / GİB kuralları:
+    // - e-Fatura alıcısı kayıtlı e-Fatura mükellefi olmalıdır (test ortamında örn. 4840847211).
+    // - e-Arşiv alıcısı e-Fatura mükellefi olmayan kişi veya kuruma ait olmalıdır.
+    if (params.forceDocumentKind === "EFATURA") {
+      if (effectiveVkn === "11111111111" || (izReady && !verifiedEInvoiceUser)) {
+        return {
+          success: false,
+          provider: "IZIBIZ",
+          error:
+            `Alıcı VKN/TCKN (${effectiveVkn}) kayıtlı e-Fatura mükellefi değil. İzibiz kuralı gereği e-Fatura yalnızca e-Fatura mükellefine kesilebilir (Test için 4840847211 VKN kullanabilirsiniz).`,
+        };
+      }
+      isEFatura = true;
+    } else if (params.forceDocumentKind === "EARSIV") {
+      if (verifiedEInvoiceUser) {
+        return {
+          success: false,
+          provider: "IZIBIZ",
+          error:
+            `Alıcı VKN/TCKN (${effectiveVkn}) kayıtlı e-Fatura mükellefidir. İzibiz kuralı gereği e-Arşiv Fatura yalnızca e-Fatura mükellefi olmayan kişi veya kurumlara düzenlenebilir.`,
+        };
+      }
+      isEFatura = false;
+    }
+
+    if (
+      isEFatura &&
+      !receiverPkAlias &&
+      izSettings.environment === "test" &&
+      effectiveVkn === (izSettings.vkn || IZIBIZ_TEST_VKN)
+    ) {
+      receiverPkAlias = izSettings.aliasPk || IZIBIZ_TEST_ALIAS_PK;
     }
 
     const isInternetSale = Boolean(targetOrderId || localMatch);
@@ -315,7 +380,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         targetOrderId ? `Sipariş No: #${targetOrderId}` : "",
         `Ödeme Yöntemi: ${dbOrder?.method || localMatch?.method || "Online Ödeme"}`,
       ].filter(Boolean),
-      supplier,
+      supplier: effectiveSupplier,
       customer: {
         name: buyerName,
         taxId: effectiveVkn,
@@ -437,17 +502,17 @@ export async function issueLegalInvoiceToIzibiz(params: {
                 : []),
             ].filter(Boolean),
             supplierParty: {
-              schemeId: supplier.taxId.length === 10 ? "VKN" : "TCKN",
-              identifier: supplier.taxId,
-              name: supplier.name,
-              taxOffice: supplier.taxOffice || "İspir Vergi Dairesi",
+              schemeId: effectiveSupplier.taxId.length === 10 ? "VKN" : "TCKN",
+              identifier: effectiveSupplier.taxId,
+              name: effectiveSupplier.name,
+              taxOffice: effectiveSupplier.taxOffice || "İspir Vergi Dairesi",
               address: {
-                streetName: supplier.address,
-                district: supplier.district || "İspir",
-                city: supplier.city || "Erzurum",
+                streetName: effectiveSupplier.address,
+                district: effectiveSupplier.district || "İspir",
+                city: effectiveSupplier.city || "Erzurum",
                 country: "Türkiye",
-                email: supplier.email,
-                telephone: supplier.phone,
+                email: effectiveSupplier.email,
+                telephone: effectiveSupplier.phone,
               },
             },
             customerParty: {
@@ -553,6 +618,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         `[IZIBIZ_UUID: ${officialUuid}]`,
         `[IZIBIZ_DOC_NO: ${officialNo}]`,
         officialDocId ? `[IZIBIZ_ID: ${officialDocId}]` : "",
+        izSettings.aliasGb ? `[IZIBIZ_GB_ALIAS: ${izSettings.aliasGb}]` : "",
         receiverPkAlias ? `[IZIBIZ_PK_ALIAS: ${receiverPkAlias}]` : "",
         `[e-Fatura No: ${officialNo}]`,
         `[UUID: ${officialUuid}]`,
@@ -739,6 +805,10 @@ export async function issueVoucherToIzibiz(params: {
 
   const supplier = await resolveCompanySupplierProfile();
   const cfg = getIzibizSettings();
+  const effectiveSupplierTaxId =
+    cfg.environment === "test" && (cfg.vkn || IZIBIZ_TEST_VKN)
+      ? cfg.vkn || IZIBIZ_TEST_VKN
+      : supplier.taxId;
   const client = createIzibizClient();
   const docUuid = uuidv4();
   const docPrefix = params.moduleName === "emm" ? cfg.emmPrefix : cfg.esmmPrefix;
@@ -769,7 +839,7 @@ export async function issueVoucherToIzibiz(params: {
     .ele("cbc:DocumentCurrencyCode").txt("TRY").up()
     .ele("cac:AccountingSupplierParty")
       .ele("cac:Party")
-        .ele("cac:PartyIdentification").ele("cbc:ID", { schemeID: "VKN" }).txt(supplier.taxId).up().up()
+        .ele("cac:PartyIdentification").ele("cbc:ID", { schemeID: "VKN" }).txt(effectiveSupplierTaxId).up().up()
         .ele("cac:PartyName").ele("cbc:Name").txt(supplier.name).up().up()
       .up()
     .up()

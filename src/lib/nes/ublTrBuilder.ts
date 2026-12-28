@@ -284,6 +284,33 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
     }
   }
 
+  const supplierTaxId = cleanIdDigits(input.supplier.taxId);
+  const supplierScheme = supplierTaxId.length === 10 ? "VKN" : "TCKN";
+
+  // GİB UBL-TR 1.2 Şematron zorunlu İmza referans bloğu (AccountingSupplierParty öncesinde)
+  const sigEle = root.ele("cac:Signature");
+  sigEle.ele("cbc:ID", { schemeID: "VKN_TCKN" }).txt(supplierTaxId).up();
+  const sigParty = sigEle.ele("cac:SignatoryParty");
+  sigParty.ele("cac:PartyIdentification").ele("cbc:ID", { schemeID: supplierScheme }).txt(supplierTaxId).up().up();
+  const sigAddr = sigParty.ele("cac:PostalAddress");
+  sigAddr.ele("cbc:StreetName").txt(input.supplier.address || "Türkiye").up();
+  if (input.supplier.district) {
+    sigAddr.ele("cbc:CitySubdivisionName").txt(input.supplier.district).up();
+  }
+  sigAddr.ele("cbc:CityName").txt(input.supplier.city || "Erzurum").up();
+  sigAddr.ele("cac:Country").ele("cbc:Name").txt(input.supplier.country || "Türkiye").up().up();
+  sigAddr.up();
+  sigParty.up();
+  sigEle
+    .ele("cac:DigitalSignatureAttachment")
+    .ele("cac:ExternalReference")
+    .ele("cbc:URI")
+    .txt(`#Signature_${input.id}`)
+    .up()
+    .up()
+    .up();
+  sigEle.up();
+
   // Gönderici (PEKEFE)
   const supplierParty = root.ele("cac:AccountingSupplierParty").ele("cac:Party");
   appendPartyNode(supplierParty, input.supplier, "Erzurum");

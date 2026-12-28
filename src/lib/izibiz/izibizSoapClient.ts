@@ -284,6 +284,13 @@ export class IzibizSoapClient {
       .filter((u) => String(u.unit || "").toUpperCase() === "PK" || u.alias.toLowerCase().includes("pk"))
       .map((u) => u.alias);
 
+    const cfgPk = getIzibizSettings().aliasPk?.toLowerCase();
+    const preferredPk =
+      (cfgPk && pkAliases.find((a) => a.toLowerCase() === cfgPk)) ||
+      pkAliases.find((a) => a.toLowerCase().includes("defaultpk@")) ||
+      pkAliases[0] ||
+      users[0]?.alias;
+
     return {
       found: users.length > 0,
       isEInvoiceUser: users.length > 0,
@@ -291,7 +298,7 @@ export class IzibizSoapClient {
       title: users[0]?.title || undefined,
       users,
       pkAliases,
-      defaultPkAlias: pkAliases[0] || users[0]?.alias,
+      defaultPkAlias: preferredPk,
     };
   }
 

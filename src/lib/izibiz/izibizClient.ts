@@ -1,5 +1,6 @@
 import {
   getIzibizBaseUrl,
+  getIzibizPortalUrl,
   getIzibizSettings,
   type IzibizEnvironment,
 } from "./izibizConfig";
@@ -141,6 +142,13 @@ export class IzibizClient {
   }
 
   // ─── 1. AUTHENTICATION REST API (/v1/auth/token) ──────────────────────────
+
+  /**
+   * POST /v1/auth/token — Kullanıcı adı ve şifre ile JWT Access Token alır (İzibiz Adım 1).
+   */
+  async getToken(creds?: { username?: string; password?: string }): Promise<IzibizTokenPayload> {
+    return this.authenticate(creds);
+  }
 
   /**
    * POST /v1/auth/token — Kullanıcı adı ve şifre ile JWT Access Token alır.
@@ -1218,8 +1226,13 @@ export class IzibizClient {
   async testConnection(): Promise<{
     connected: boolean;
     environment: IzibizEnvironment;
+    portalUrl: string;
     baseUrl: string;
+    vkn?: string;
+    aliasGb?: string;
+    aliasPk?: string;
     tokenValidity?: string;
+    accessTokenPreview?: string;
     customerType?: string;
     privileges?: string[];
     customer?: any;
@@ -1229,7 +1242,8 @@ export class IzibizClient {
     emmSeries?: any;
     esmmSeries?: any;
   }> {
-    const { environment, baseUrl } = this.getContext();
+    const { cfg, environment, baseUrl } = this.getContext();
+    const portalUrl = getIzibizPortalUrl(environment, cfg.portalUrl);
     const auth = await this.authenticate();
 
     const [customer, account, einvoiceSeries, earchiveSeries, emmSeries, esmmSeries] = await Promise.all([
@@ -1241,11 +1255,19 @@ export class IzibizClient {
       this.getEsmmSeries().catch(() => null),
     ]);
 
+    const tok = String(auth.accessToken || "");
+    const accessTokenPreview = tok ? `${tok.slice(0, 12)}...${tok.slice(-6)}` : undefined;
+
     return {
       connected: true,
       environment,
+      portalUrl,
       baseUrl,
+      vkn: account?.vknTckno || account?.vkn || cfg.vkn || undefined,
+      aliasGb: account?.aliasGb || cfg.aliasGb || undefined,
+      aliasPk: account?.aliasPk || cfg.aliasPk || undefined,
       tokenValidity: auth.validity,
+      accessTokenPreview,
       customerType: auth.customerType,
       privileges: auth.privileges,
       customer,

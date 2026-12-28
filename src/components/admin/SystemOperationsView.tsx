@@ -183,16 +183,20 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [activeEfaturaProvider, setActiveEfaturaProvider] = useState<"auto" | "izibiz" | "nes">("auto");
   const [resolvedEfaturaProvider, setResolvedEfaturaProvider] = useState<string>("local");
   const [izibizEnv, setIzibizEnv] = useState<"test" | "live">("test");
+  const [izibizPortalUrl, setIzibizPortalUrl] = useState<string>("https://portaltest.izibiz.com.tr");
   const [izibizBaseUrl, setIzibizBaseUrl] = useState<string>("https://apitest.izibiz.com.tr");
   const [izibizSoapBaseUrl, setIzibizSoapBaseUrl] = useState<string>("https://efaturatest.izibiz.com.tr");
+  const [izibizVkn, setIzibizVkn] = useState<string>("4840847211");
+  const [izibizAliasGb, setIzibizAliasGb] = useState<string>("urn:mail:defaultgb@izibiz.com.tr");
+  const [izibizAliasPk, setIzibizAliasPk] = useState<string>("urn:mail:defaultpk@izibiz.com.tr");
   const [izibizUsername, setIzibizUsername] = useState<string>("");
   const [izibizPassword, setIzibizPassword] = useState<string>("");
   const [izibizPasswordMasked, setIzibizPasswordMasked] = useState<string>("");
   const [izibizToken, setIzibizToken] = useState<string>("");
   const [izibizTokenMasked, setIzibizTokenMasked] = useState<string>("");
-  const [izibizEfaturaPrefix, setIzibizEfaturaPrefix] = useState<string>("GIB");
-  const [izibizEarsivPrefix, setIzibizEarsivPrefix] = useState<string>("EAR");
-  const [izibizEarsivInternetPrefix, setIzibizEarsivInternetPrefix] = useState<string>("INT");
+  const [izibizEfaturaPrefix, setIzibizEfaturaPrefix] = useState<string>("EFA");
+  const [izibizEarsivPrefix, setIzibizEarsivPrefix] = useState<string>("TES");
+  const [izibizEarsivInternetPrefix, setIzibizEarsivInternetPrefix] = useState<string>("TLI");
   const [izibizEdespatchPrefix, setIzibizEdespatchPrefix] = useState<string>("IRS");
   const [izibizEmmPrefix, setIzibizEmmPrefix] = useState<string>("EMM");
   const [izibizEsmmPrefix, setIzibizEsmmPrefix] = useState<string>("SMM");
@@ -202,6 +206,8 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
   const [izibizAutoIssueOnPaid, setIzibizAutoIssueOnPaid] = useState<boolean>(false);
   const [izibizMailFlag, setIzibizMailFlag] = useState<boolean>(true);
   const [izibizTesting, setIzibizTesting] = useState<boolean>(false);
+  const [izibizScenarioValidating, setIzibizScenarioValidating] = useState<boolean>(false);
+  const [izibizScenarioResult, setIzibizScenarioResult] = useState<any>(null);
   const [izibizSaving, setIzibizSaving] = useState<boolean>(false);
   const [izibizConnectionInfo, setIzibizConnectionInfo] = useState<any>(null);
   const [izibizLookupVkn, setIzibizLookupVkn] = useState<string>("");
@@ -387,16 +393,20 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
           }
           if (izData.settings) {
             setIzibizEnv(izData.settings.environment === "live" ? "live" : "test");
+            setIzibizPortalUrl(izData.settings.portalUrl || "https://portaltest.izibiz.com.tr");
             setIzibizBaseUrl(izData.settings.baseUrl || "https://apitest.izibiz.com.tr");
             setIzibizSoapBaseUrl(izData.settings.soapBaseUrl || "https://efaturatest.izibiz.com.tr");
+            setIzibizVkn(izData.settings.vkn || "4840847211");
+            setIzibizAliasGb(izData.settings.aliasGb || "urn:mail:defaultgb@izibiz.com.tr");
+            setIzibizAliasPk(izData.settings.aliasPk || "urn:mail:defaultpk@izibiz.com.tr");
             setIzibizUsername(izData.settings.username || "");
             setIzibizPassword(izData.settings.passwordMasked || "");
             setIzibizPasswordMasked(izData.settings.passwordMasked || "");
             setIzibizToken(izData.settings.accessTokenMasked || "");
             setIzibizTokenMasked(izData.settings.accessTokenMasked || "");
-            setIzibizEfaturaPrefix(izData.settings.efaturaPrefix || "GIB");
-            setIzibizEarsivPrefix(izData.settings.earsivPrefix || "EAR");
-            setIzibizEarsivInternetPrefix(izData.settings.earsivInternetPrefix || "INT");
+            setIzibizEfaturaPrefix(izData.settings.efaturaPrefix || "EFA");
+            setIzibizEarsivPrefix(izData.settings.earsivPrefix || "TES");
+            setIzibizEarsivInternetPrefix(izData.settings.earsivInternetPrefix || "TLI");
             setIzibizEdespatchPrefix(izData.settings.edespatchPrefix || "IRS");
             setIzibizEmmPrefix(izData.settings.emmPrefix || "EMM");
             setIzibizEsmmPrefix(izData.settings.esmmPrefix || "SMM");
@@ -624,8 +634,12 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
               action: "save_settings",
               activeProvider: activeEfaturaProvider,
               environment: izibizEnv,
+              portalUrl: izibizPortalUrl,
               baseUrl: izibizBaseUrl,
               soapBaseUrl: izibizSoapBaseUrl,
+              vkn: izibizVkn,
+              aliasGb: izibizAliasGb,
+              aliasPk: izibizAliasPk,
               username: izibizUsername,
               password: izibizPassword,
               accessToken: izibizToken,
@@ -2160,6 +2174,49 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    disabled={izibizSaving}
+                    onClick={async () => {
+                      setIzibizSaving(true);
+                      try {
+                        const res = await fetch("/api/integrations/izibiz", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "apply_test_defaults",
+                            activeProvider: activeEfaturaProvider,
+                          }),
+                        });
+                        const d = await res.json();
+                        if (res.ok && d.success && d.settings) {
+                          setIzibizEnv("test");
+                          setIzibizPortalUrl(d.settings.portalUrl || "https://portaltest.izibiz.com.tr");
+                          setIzibizBaseUrl(d.settings.baseUrl || "https://apitest.izibiz.com.tr");
+                          setIzibizSoapBaseUrl(d.settings.soapBaseUrl || "https://efaturatest.izibiz.com.tr");
+                          setIzibizVkn(d.settings.vkn || "4840847211");
+                          setIzibizAliasGb(d.settings.aliasGb || "urn:mail:defaultgb@izibiz.com.tr");
+                          setIzibizAliasPk(d.settings.aliasPk || "urn:mail:defaultpk@izibiz.com.tr");
+                          setIzibizEfaturaPrefix(d.settings.efaturaPrefix || "EFA");
+                          setIzibizEarsivPrefix(d.settings.earsivPrefix || "TES");
+                          setIzibizEarsivInternetPrefix(d.settings.earsivInternetPrefix || "TLI");
+                          if (d.settings.username) setIzibizUsername(d.settings.username);
+                          if (d.settings.passwordMasked) {
+                            setIzibizPassword(d.settings.passwordMasked);
+                            setIzibizPasswordMasked(d.settings.passwordMasked);
+                          }
+                          toast.success(d.message || "İzibiz test parametreleri uygulandı.");
+                        } else {
+                          toast.error(d.error || "Test parametreleri uygulanamadı.");
+                        }
+                      } finally {
+                        setIzibizSaving(false);
+                      }
+                    }}
+                    className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    Test Sabitlerini Yükle
+                  </button>
+                  <button
+                    type="button"
                     disabled={izibizTesting}
                     onClick={async () => {
                       setIzibizTesting(true);
@@ -2170,8 +2227,12 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                           body: JSON.stringify({
                             action: "test_connection",
                             environment: izibizEnv,
+                            portalUrl: izibizPortalUrl,
                             baseUrl: izibizBaseUrl,
                             soapBaseUrl: izibizSoapBaseUrl,
+                            vkn: izibizVkn,
+                            aliasGb: izibizAliasGb,
+                            aliasPk: izibizAliasPk,
                             username: izibizUsername,
                             password: izibizPassword,
                             accessToken: izibizToken,
@@ -2207,8 +2268,12 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                             action: "save_settings",
                             activeProvider: activeEfaturaProvider,
                             environment: izibizEnv,
+                            portalUrl: izibizPortalUrl,
                             baseUrl: izibizBaseUrl,
                             soapBaseUrl: izibizSoapBaseUrl,
+                            vkn: izibizVkn,
+                            aliasGb: izibizAliasGb,
+                            aliasPk: izibizAliasPk,
                             username: izibizUsername,
                             password: izibizPassword,
                             accessToken: izibizToken,
@@ -2300,7 +2365,7 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                   />
                 </div>
 
-                <div className="space-y-1 md:col-span-2">
+                <div className="space-y-1">
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                     İzibiz SOAP Web Servis Base URL (CheckUser &amp; e-Arşiv GİB Rapor)
                   </label>
@@ -2310,6 +2375,68 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                     onChange={(e) => setIzibizSoapBaseUrl(e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
                     placeholder="https://efaturatest.izibiz.com.tr (Canlı ortamda İzibiz panelindeki üretim SOAP URL giriniz)"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    <span>İzibiz Portal URL</span>
+                    {izibizPortalUrl && (
+                      <a
+                        href={izibizPortalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-700 hover:underline normal-case font-semibold"
+                      >
+                        Portalda Aç ↗
+                      </a>
+                    )}
+                  </label>
+                  <input
+                    type="url"
+                    value={izibizPortalUrl}
+                    onChange={(e) => setIzibizPortalUrl(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="https://portaltest.izibiz.com.tr"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    Hesap / Test Gönderici VKN
+                  </label>
+                  <input
+                    type="text"
+                    value={izibizVkn}
+                    onChange={(e) => setIzibizVkn(e.target.value.replace(/\D/g, ""))}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="4840847211"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    Gönderici Birim (GB Etiketi)
+                  </label>
+                  <input
+                    type="text"
+                    value={izibizAliasGb}
+                    onChange={(e) => setIzibizAliasGb(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="urn:mail:defaultgb@izibiz.com.tr"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    Posta Kutusu (PK Etiketi)
+                  </label>
+                  <input
+                    type="text"
+                    value={izibizAliasPk}
+                    onChange={(e) => setIzibizAliasPk(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
+                    placeholder="urn:mail:defaultpk@izibiz.com.tr"
                   />
                 </div>
 
@@ -2487,13 +2614,63 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                       <span><b>Durum:</b> Bağlı ({izibizConnectionInfo.baseUrl})</span>
                       <span><b>SOAP (CheckUser/Rapor):</b> {izibizConnectionInfo.soapConnected ? "Bağlı" : izibizConnectionInfo.soapError || "Test Edilmedi"}</span>
                       <span><b>Token Geçerlilik:</b> {izibizConnectionInfo.tokenValidity || "Aktif"}</span>
+                      <span><b>VKN:</b> {izibizConnectionInfo.vkn || izibizVkn || "-"}</span>
                       <span><b>Müşteri Tipi:</b> {izibizConnectionInfo.customerType || "-"}</span>
                     </div>
+                    {izibizConnectionInfo.accessTokenPreview && (
+                      <div className="font-mono text-[11px] text-emerald-800">
+                        <b>Bearer JWT:</b> {izibizConnectionInfo.accessTokenPreview} · <b>GB:</b> {izibizConnectionInfo.aliasGb || izibizAliasGb} · <b>PK:</b> {izibizConnectionInfo.aliasPk || izibizAliasPk}
+                      </div>
+                    )}
                     {izibizConnectionInfo.customer?.title && (
                       <div><b>Ünvan:</b> {izibizConnectionInfo.customer.title}</div>
                     )}
                   </div>
                 )}
+
+                <div className="md:col-span-2 p-3 bg-white/90 border border-emerald-200/80 rounded-xl text-[11px] text-slate-600 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-slate-800">İzibiz Test Ortamı Kuralları &amp; Uçtan Uca Senaryo Testi</span>
+                    <button
+                      type="button"
+                      disabled={izibizScenarioValidating}
+                      onClick={async () => {
+                        setIzibizScenarioValidating(true);
+                        try {
+                          const res = await fetch("/api/integrations/izibiz", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "validate_test_scenario" }),
+                          });
+                          const d = await res.json();
+                          setIzibizScenarioResult(d);
+                          if (res.ok && d.success) {
+                            toast.success("TOKEN, 4840847211 e-Fatura mükellefiyeti ve e-Arşiv UBL şeması doğrulandı!");
+                          } else {
+                            toast.error(d.error || "Test senaryosu doğrulanamadı.");
+                          }
+                        } finally {
+                          setIzibizScenarioValidating(false);
+                        }
+                      }}
+                      className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {izibizScenarioValidating ? "Doğrulanıyor..." : "TOKEN + e-Fatura / e-Arşiv Kural Testi Çalıştır"}
+                    </button>
+                  </div>
+                  <p>
+                    • <b>Adım 1 (TOKEN):</b> Her REST isteği öncesi <code className="bg-slate-100 px-1 rounded">/v1/auth/token</code> ile JWT alınır.<br />
+                    • <b>e-Fatura Alıcısı:</b> Test ortamında e-Fatura mükellefi olmalıdır (ör. İzibiz <code className="bg-slate-100 px-1 rounded">4840847211</code> / <code className="bg-slate-100 px-1 rounded">urn:mail:defaultpk@izibiz.com.tr</code>).<br />
+                    • <b>e-Arşiv Alıcısı:</b> e-Fatura mükellefi olmayan kişi veya kuruma ait VKN/TCKN (ör. <code className="bg-slate-100 px-1 rounded">11111111111</code>) olmalıdır.
+                  </p>
+                  {izibizScenarioResult && (
+                    <div className="pt-1.5 border-t border-slate-100 font-mono text-[10px] text-emerald-900">
+                      {izibizScenarioResult.success
+                        ? `✓ TOKEN: Alındı (${izibizScenarioResult.tokenValidity || "Aktif"}) | ✓ e-Fatura (4840847211): SOAP=${izibizScenarioResult.eFaturaTestReceiver?.soapFound ? "Aktif" : "Yok"} (${izibizScenarioResult.eFaturaTestReceiver?.defaultPkAlias || "-"}) · Şema=${izibizScenarioResult.eFaturaValidation?.ok ? `Geçerli (${izibizScenarioResult.eFaturaValidation?.bytes} B)` : izibizScenarioResult.eFaturaValidation?.error || "-"} | ✓ e-Arşiv (11111111111): ${izibizScenarioResult.eArchiveValidation === true ? "UBL Şeması Geçerli" : izibizScenarioResult.eArchiveValidation?.error || "Tamam"}`
+                        : `✕ Hata: ${izibizScenarioResult.error}`}
+                    </div>
+                  )}
+                </div>
 
                 <div className="md:col-span-2 flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-200/70">
                   <input

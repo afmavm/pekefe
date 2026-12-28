@@ -7,10 +7,17 @@ import {
   getConfiguredEfaturaProvider,
   getIzibizSettings,
   isIzibizConfigured,
+  IZIBIZ_TEST_ALIAS_GB,
+  IZIBIZ_TEST_ALIAS_PK,
+  IZIBIZ_TEST_BASE_URL,
+  IZIBIZ_TEST_PORTAL_URL,
+  IZIBIZ_TEST_SOAP_BASE_URL,
+  IZIBIZ_TEST_VKN,
   maskIzibizSecret,
   saveConfiguredEfaturaProvider,
   saveIzibizSettings,
 } from "@/lib/izibiz/izibizConfig";
+import { buildUblTrInvoiceXml } from "@/lib/nes/ublTrBuilder";
 import {
   issueLegalDespatchToIzibiz,
   issueLegalInvoiceToIzibiz,
@@ -47,8 +54,12 @@ export async function GET(request: NextRequest) {
     resolvedProvider: resolveActiveEfaturaProvider(),
     settings: {
       environment: settings.environment,
+      portalUrl: settings.portalUrl,
       baseUrl: settings.baseUrl,
       soapBaseUrl: settings.soapBaseUrl,
+      vkn: settings.vkn,
+      aliasGb: settings.aliasGb,
+      aliasPk: settings.aliasPk,
       username: settings.username,
       hasPassword: Boolean(settings.password),
       passwordMasked: maskIzibizSecret(settings.password),
@@ -98,11 +109,49 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    if (action === "apply_test_defaults") {
+      const saved = saveIzibizSettings({
+        environment: "test",
+        portalUrl: IZIBIZ_TEST_PORTAL_URL,
+        baseUrl: IZIBIZ_TEST_BASE_URL,
+        soapBaseUrl: IZIBIZ_TEST_SOAP_BASE_URL,
+        vkn: IZIBIZ_TEST_VKN,
+        aliasGb: IZIBIZ_TEST_ALIAS_GB,
+        aliasPk: IZIBIZ_TEST_ALIAS_PK,
+        efaturaPrefix: "EFA",
+        earsivPrefix: "TES",
+        earsivInternetPrefix: "TLI",
+        ...(body.username ? { username: String(body.username) } : {}),
+        ...(body.password && !String(body.password).includes("••••") ? { password: String(body.password) } : {}),
+      });
+      if (body.activeProvider !== undefined) {
+        saveConfiguredEfaturaProvider(body.activeProvider);
+      }
+      return NextResponse.json({
+        success: true,
+        message: "İzibiz Test ortamı parametreleri (VKN 4840847211, GB/PK ve EFA/TES/TLI serileri) uygulandı.",
+        configured: isIzibizConfigured(),
+        activeProviderPreference: getConfiguredEfaturaProvider(),
+        resolvedProvider: resolveActiveEfaturaProvider(),
+        settings: {
+          ...saved,
+          password: undefined,
+          accessToken: undefined,
+          passwordMasked: maskIzibizSecret(saved.password),
+          accessTokenMasked: maskIzibizSecret(saved.accessToken),
+        },
+      });
+    }
+
     if (action === "save_settings") {
       const saved = saveIzibizSettings({
         ...(body.environment !== undefined ? { environment: body.environment } : {}),
+        ...(body.portalUrl !== undefined ? { portalUrl: String(body.portalUrl) } : {}),
         ...(body.baseUrl !== undefined ? { baseUrl: String(body.baseUrl) } : {}),
         ...(body.soapBaseUrl !== undefined ? { soapBaseUrl: String(body.soapBaseUrl) } : {}),
+        ...(body.vkn !== undefined ? { vkn: String(body.vkn) } : {}),
+        ...(body.aliasGb !== undefined ? { aliasGb: String(body.aliasGb) } : {}),
+        ...(body.aliasPk !== undefined ? { aliasPk: String(body.aliasPk) } : {}),
         ...(body.username !== undefined ? { username: String(body.username) } : {}),
         ...(body.password !== undefined ? { password: String(body.password) } : {}),
         ...(body.accessToken !== undefined ? { accessToken: String(body.accessToken) } : {}),
@@ -134,8 +183,14 @@ export async function POST(request: NextRequest) {
         activeProviderPreference: getConfiguredEfaturaProvider(),
         resolvedProvider: resolveActiveEfaturaProvider(),
         environment: saved.environment,
+        portalUrl: saved.portalUrl,
         baseUrl: saved.baseUrl,
         soapBaseUrl: saved.soapBaseUrl,
+        vkn: saved.vkn,
+        aliasGb: saved.aliasGb,
+        aliasPk: saved.aliasPk,
+        efaturaPrefix: saved.efaturaPrefix,
+        earsivPrefix: saved.earsivPrefix,
         earsivInternetPrefix: saved.earsivInternetPrefix,
         passwordMasked: maskIzibizSecret(saved.password),
         accessTokenMasked: maskIzibizSecret(saved.accessToken),
@@ -178,6 +233,138 @@ export async function POST(request: NextRequest) {
       }
 
       return NextResponse.json({ success: true, ...res, soapConnected, soapError });
+    }
+
+    if (action === "get_token") {
+      const tempPassword =
+        body.password && !String(body.password).includes("••••") ? String(body.password) : undefined;
+      const client = createIzibizClient({
+        environment: body.environment,
+        baseUrl: body.baseUrl,
+        username: body.username,
+        password: tempPassword,
+      });
+      const auth = await client.getToken();
+      const tok = String(auth.accessToken || "");
+      return NextResponse.json({
+        success: true,
+        data: {
+          accessTokenPreview: tok ? `${tok.slice(0, 12)}...${tok.slice(-6)}` : "",
+          validity: auth.validity,
+          customerType: auth.customerType,
+          privilegesCount: Array.isArray(auth.privileges) ? auth.privileges.length : 0,
+        },
+      });
+    }
+
+    if (action === "validate_test_scenario") {
+      const settings = getIzibizSettings();
+      const client = createIzibizClient();
+      const soap = createIzibizSoapClient();
+
+      // 1. Token Al
+      const auth = await client.getToken();
+
+      // 2. e-Fatura mükellef doğrulama (4840847211)
+      const testVkn = settings.vkn || IZIBIZ_TEST_VKN;
+      const [tp484, soap484] = await Promise.all([
+        client.queryTaxpayer(testVkn, { includeActivities: false, enforceFromGib: true }).catch(() => null),
+        soap.checkUser(testVkn, "INVOICE").catch(() => null),
+      ]);
+
+      // 3. e-Arşiv UBL Şema/İzibiz Doğrulama (Alıcı 11111111111 — e-Fatura mükellefi olmayan tüketici)
+      const now = new Date();
+      const today = now.toISOString().split("T")[0];
+      const time = now.toTimeString().split(" ")[0];
+      const sampleXml = buildUblTrInvoiceXml({
+        id: `${settings.earsivInternetPrefix || "TLI"}${now.getFullYear()}000000001`,
+        uuid: "11111111-2222-4333-8444-555555555555",
+        issueDate: today,
+        issueTime: time,
+        documentKind: "EARSIV",
+        profileId: "EARSIVFATURA",
+        invoiceTypeCode: "SATIS",
+        currencyCode: "TRY",
+        supplier: {
+          name: "PEKEFE İSPİR YÖRESEL ÜRÜNLER",
+          taxId: testVkn,
+          taxOffice: "Küçükyalı Vergi Dairesi",
+          address: "Çamlıca Mah. İspir/Erzurum",
+          city: "Erzurum",
+          district: "İspir",
+          country: "Türkiye",
+          website: "https://www.pekefe.com",
+        },
+        customer: {
+          name: "Test Bireysel Tüketici",
+          taxId: "11111111111",
+          taxOffice: "Bireysel",
+          address: "Test Mah. İstanbul",
+          city: "İstanbul",
+          country: "Türkiye",
+        },
+        items: [{ name: "İspir Dut Pekmezi 450 gr", quantity: 1, unitPriceNet: 450, vatRate: 1 }],
+        sendType: "ELEKTRONIK",
+        isInternetSale: true,
+        internetWebsite: "https://www.pekefe.com",
+        internetPaymentMethod: "KREDIKARTI/BANKAKARTI",
+        internetPaymentDate: today,
+        carrierName: "Yurtiçi Kargo A.Ş.",
+      });
+
+      const earchiveValidate = await client.validateEArchiveUbl(sampleXml, false).catch((e: any) => ({
+        error: e?.message || "Doğrulama hatası",
+      }));
+
+      // 4. e-Fatura UBL Şema & XSLT Önizleme Doğrulama (Alıcı 4840847211 — kayıtlı e-Fatura mükellefi)
+      const sampleEfaturaXml = buildUblTrInvoiceXml({
+        id: `${settings.efaturaPrefix || "EFA"}${now.getFullYear()}000000001`,
+        uuid: "22222222-3333-4444-8555-666666666666",
+        issueDate: today,
+        issueTime: time,
+        documentKind: "EFATURA",
+        profileId: "TEMELFATURA",
+        invoiceTypeCode: "SATIS",
+        currencyCode: "TRY",
+        supplier: {
+          name: "PEKEFE İSPİR YÖRESEL ÜRÜNLER",
+          taxId: testVkn,
+          taxOffice: "Küçükyalı Vergi Dairesi",
+          address: "Çamlıca Mah. İspir/Erzurum",
+          city: "Erzurum",
+          district: "İspir",
+          country: "Türkiye",
+          website: "https://www.pekefe.com",
+        },
+        customer: {
+          name: "İZİBİZ TEST ALICI",
+          taxId: testVkn,
+          taxOffice: "Küçükyalı Vergi Dairesi",
+          address: "Maltepe / İstanbul",
+          city: "İstanbul",
+          country: "Türkiye",
+        },
+        items: [{ name: "İspir Dut Pekmezi 450 gr", quantity: 1, unitPriceNet: 450, vatRate: 1 }],
+      });
+
+      const eFaturaPreview = await client
+        .previewUnsavedEInvoiceUbl("html", sampleEfaturaXml, settings.xsltName || "DEFAULT")
+        .then((r) => ({ ok: true, bytes: r.buffer.byteLength }))
+        .catch((e: any) => ({ ok: false, error: e?.message || "e-Fatura önizleme hatası" }));
+
+      return NextResponse.json({
+        success: true,
+        tokenObtained: Boolean(auth?.accessToken),
+        tokenValidity: auth?.validity,
+        eFaturaTestReceiver: {
+          vkn: testVkn,
+          soapFound: Boolean(soap484?.found),
+          defaultPkAlias: soap484?.defaultPkAlias || settings.aliasPk,
+          restFound: Boolean(tp484),
+        },
+        eArchiveValidation: earchiveValidate,
+        eFaturaValidation: eFaturaPreview,
+      });
     }
 
     if (action === "refresh_token") {
@@ -324,6 +511,11 @@ export async function POST(request: NextRequest) {
         orderId: body.orderId,
         invoiceId: body.invoiceId,
         forceDirectSend: body.forceDirectSend,
+        forceDocumentKind:
+          body.documentKind === "EFATURA" || body.documentKind === "EARSIV"
+            ? body.documentKind
+            : undefined,
+        receiverVknOverride: body.receiverVknOverride ? String(body.receiverVknOverride) : undefined,
         source: "ADMIN_IZIBIZ_MANUAL",
       });
       return NextResponse.json(res, { status: res.success ? 200 : 400 });

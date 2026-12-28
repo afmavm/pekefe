@@ -84,9 +84,10 @@ function appendPartyNode(parentEle: any, party: UblTrParty, defaultCity = "Erzur
 
   const postal = parentEle.ele("cac:PostalAddress");
   postal.ele("cbc:StreetName").txt(party.address || "Türkiye").up();
-  if (party.district) {
-    postal.ele("cbc:CitySubdivisionName").txt(party.district).up();
-  }
+  postal
+    .ele("cbc:CitySubdivisionName")
+    .txt((party.district || "").trim() || (party.city || defaultCity || "Merkez").trim())
+    .up();
   postal.ele("cbc:CityName").txt(party.city || defaultCity).up();
   postal
     .ele("cac:Country")
@@ -293,9 +294,10 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
   sigParty.ele("cac:PartyIdentification").ele("cbc:ID", { schemeID: supplierScheme }).txt(supplierTaxId).up().up();
   const sigAddr = sigParty.ele("cac:PostalAddress");
   sigAddr.ele("cbc:StreetName").txt(input.supplier.address || "Türkiye").up();
-  if (input.supplier.district) {
-    sigAddr.ele("cbc:CitySubdivisionName").txt(input.supplier.district).up();
-  }
+  sigAddr
+    .ele("cbc:CitySubdivisionName")
+    .txt((input.supplier.district || "").trim() || (input.supplier.city || "Erzurum").trim())
+    .up();
   sigAddr.ele("cbc:CityName").txt(input.supplier.city || "Erzurum").up();
   sigAddr.ele("cac:Country").ele("cbc:Name").txt(input.supplier.country || "Türkiye").up().up();
   sigAddr.up();

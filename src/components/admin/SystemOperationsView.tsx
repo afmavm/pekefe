@@ -2591,16 +2591,45 @@ export default function SystemOperationsView({ section = 'backup' }: { section?:
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    XSLT Şablon Adı
+                  <label className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    <span>XSLT Şablon Adı</span>
+                    <span className="flex items-center gap-1.5 normal-case font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => setIzibizXsltName("PEKEFE")}
+                        className="text-emerald-700 hover:underline cursor-pointer"
+                      >
+                        PEKEFE Şablonu Seç
+                      </button>
+                      <span className="text-slate-300">|</span>
+                      <button
+                        type="button"
+                        onClick={() => setIzibizXsltName("DEFAULT")}
+                        className="text-slate-500 hover:underline cursor-pointer"
+                      >
+                        DEFAULT
+                      </button>
+                    </span>
                   </label>
                   <input
                     type="text"
                     value={izibizXsltName}
                     onChange={(e) => setIzibizXsltName(e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none text-xs font-mono bg-white text-slate-700"
-                    placeholder="DEFAULT"
+                    placeholder="PEKEFE veya DEFAULT"
                   />
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-slate-600">
+                    <span className="font-semibold text-slate-500">Özel GİB XSLT İndir:</span>
+                    <a href="/templates/xslt/pekefe-efatura.xslt" download className="text-emerald-700 hover:underline font-bold">
+                      e-Fatura.xslt ↓
+                    </a>
+                    <a href="/templates/xslt/pekefe-earsiv.xslt" download className="text-emerald-700 hover:underline font-bold">
+                      e-Arşiv.xslt ↓
+                    </a>
+                    <a href="/templates/xslt/pekefe-eirsaliye.xslt" download className="text-emerald-700 hover:underline font-bold">
+                      e-İrsaliye.xslt ↓
+                    </a>
+                  </div>
                 </div>
 
                 <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-6 gap-2.5">

@@ -12,7 +12,7 @@ import {
   resolveCompanySupplierProfile,
   type IssueInvoiceResult,
 } from "@/lib/nes/nesService";
-import { buildUblTrInvoiceXml } from "@/lib/nes/ublTrBuilder";
+import { buildUblTrInvoiceXml, loadPekefeXsltBase64 } from "@/lib/nes/ublTrBuilder";
 import { createIzibizClient, type IzibizFormat } from "./izibizClient";
 import {
   getIzibizSettings,
@@ -365,6 +365,10 @@ export async function issueLegalInvoiceToIzibiz(params: {
     const orderDate = dbOrder?.date ? new Date(dbOrder.date).toISOString().split("T")[0] : issueDate;
     const payInfo = mapPaymentMethodToGibInternet(dbOrder?.method || localMatch?.method);
 
+    const usePekefeEmbeddedXslt = String(izSettings.xsltName || "").trim().toUpperCase() === "PEKEFE";
+    const embeddedXslt = usePekefeEmbeddedXslt ? loadPekefeXsltBase64(documentKind) : undefined;
+    const effectiveXsltName = usePekefeEmbeddedXslt && embeddedXslt ? undefined : (izSettings.xsltName || "DEFAULT");
+
     // 2. UBL-TR v2.1 XML oluştur
     const xmlContent = buildUblTrInvoiceXml({
       id: serialCandidate,
@@ -400,6 +404,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
         vatRate: l.taxRate ?? 1,
       })),
       integrator: "izibiz",
+      embeddedXslt,
       sendType: "ELEKTRONIK",
       isInternetSale,
       internetWebsite: isInternetSale ? supplier.website || "https://www.pekefe.com" : undefined,
@@ -452,7 +457,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
           assignNumber: izSettings.assignNumber,
           seriePrefix: izSettings.efaturaPrefix,
           compressed: false,
-          xsltName: izSettings.xsltName || undefined,
+          xsltName: effectiveXsltName,
         });
       } else {
         apiRes = await izClient.sendEArchiveUbl({
@@ -461,7 +466,7 @@ export async function issueLegalInvoiceToIzibiz(params: {
           assignNumber: izSettings.assignNumber,
           seriePrefix: activeEarsivPrefix,
           compressed: false,
-          xsltName: izSettings.xsltName || "DEFAULT",
+          xsltName: effectiveXsltName,
           mailFlag: izSettings.mailFlag && Boolean(buyerEmail),
           mailAdress: buyerEmail ? [buyerEmail] : undefined,
         });
@@ -601,8 +606,16 @@ export async function issueLegalDespatchToIzibiz(params: {
       return { success: false, provider: "IZIBIZ", error: "İrsaliye bulunamadı." };
     }
 
-    const xmlContent = await DespatchService.generateDespatchXML(params.despatchId);
+    let xmlContent = await DespatchService.generateDespatchXML(params.despatchId);
     const cfg = getIzibizSettings();
+    if (String(cfg.xsltName || "").trim().toUpperCase() === "PEKEFE") {
+      const embeddedDespatchXslt = loadPekefeXsltBase64("EIRSALIYE");
+      if (embeddedDespatchXslt?.contentBase64) {
+        const issueDate = new Date().toISOString().split("T")[0];
+        const xsltRef = `<cac:AdditionalDocumentReference>\n  <cbc:ID>1</cbc:ID>\n  <cbc:IssueDate>${issueDate}</cbc:IssueDate>\n  <cbc:DocumentTypeCode>XSLT</cbc:DocumentTypeCode>\n  <cbc:DocumentType>XSLT</cbc:DocumentType>\n  <cac:Attachment>\n    <cbc:EmbeddedDocumentBinaryObject characterSetCode="UTF-8" encodingCode="Base64" filename="${embeddedDespatchXslt.filename}" mimeCode="application/xml">${embeddedDespatchXslt.contentBase64}</cbc:EmbeddedDocumentBinaryObject>\n  </cac:Attachment>\n</cac:AdditionalDocumentReference>\n<cac:DespatchSupplierParty>`;
+        xmlContent = xmlContent.replace("<cac:DespatchSupplierParty>", xsltRef);
+      }
+    }
     const client = createIzibizClient();
     const directSend = params.forceDirectSend ?? cfg.isDirectSend;
 

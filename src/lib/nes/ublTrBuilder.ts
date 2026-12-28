@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { create } from "xmlbuilder2";
 
 export interface UblTrParty {
@@ -41,6 +43,7 @@ export interface UblTrInvoiceInput {
   items: UblTrInvoiceLine[];
   // NES / İzibiz /docs/earchive kuralları için zorunlu & internet satış alanları
   integrator?: "nes" | "izibiz";
+  embeddedXslt?: { filename: string; contentBase64: string };
   sendType?: "ELEKTRONIK" | "KAGIT";
   isInternetSale?: boolean;
   internetWebsite?: string;
@@ -286,6 +289,26 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
     }
   }
 
+  if (input.embeddedXslt?.contentBase64) {
+    const xsltRef = root.ele("cac:AdditionalDocumentReference");
+    xsltRef.ele("cbc:ID").txt("1").up();
+    xsltRef.ele("cbc:IssueDate").txt(input.issueDate).up();
+    xsltRef.ele("cbc:DocumentTypeCode").txt("XSLT").up();
+    xsltRef.ele("cbc:DocumentType").txt("XSLT").up();
+    xsltRef
+      .ele("cac:Attachment")
+      .ele("cbc:EmbeddedDocumentBinaryObject", {
+        characterSetCode: "UTF-8",
+        encodingCode: "Base64",
+        filename: input.embeddedXslt.filename,
+        mimeCode: "application/xml",
+      })
+      .txt(input.embeddedXslt.contentBase64)
+      .up()
+      .up();
+    xsltRef.up();
+  }
+
   const supplierTaxId = cleanIdDigits(input.supplier.taxId);
   const supplierScheme = supplierTaxId.length === 10 ? "VKN" : "TCKN";
 
@@ -395,4 +418,23 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
   });
 
   return root.end({ prettyPrint: true });
+}
+
+export function loadPekefeXsltBase64(kind: "EFATURA" | "EARSIV" | "EIRSALIYE"): {
+  filename: string;
+  contentBase64: string;
+} | undefined {
+  const filename =
+    kind === "EFATURA"
+      ? "pekefe-efatura.xslt"
+      : kind === "EARSIV"
+        ? "pekefe-earsiv.xslt"
+        : "pekefe-eirsaliye.xslt";
+  try {
+    const p = path.join(process.cwd(), "public", "templates", "xslt", filename);
+    if (!fs.existsSync(p)) return undefined;
+    return { filename, contentBase64: fs.readFileSync(p).toString("base64") };
+  } catch {
+    return undefined;
+  }
 }

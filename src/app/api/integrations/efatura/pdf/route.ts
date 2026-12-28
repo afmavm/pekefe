@@ -444,9 +444,11 @@ export async function GET(request: NextRequest) {
     .invoice-box {
       max-width: 800px;
       margin: auto;
-      border: 1px solid #ccc;
+      border: 1.5px solid #e6dccf;
+      border-top: 6px solid #6b1d2f;
       padding: 20px;
       position: relative;
+      background: #ffffff;
     }
     .header-table {
       width: 100%;
@@ -476,8 +478,9 @@ export async function GET(request: NextRequest) {
     .invoice-title {
       font-size: 18px;
       font-weight: bold;
-      color: #c0392b;
+      color: #6b1d2f;
       margin-bottom: 10px;
+      letter-spacing: 0.6px;
     }
     .info-table {
       width: 100%;
@@ -507,16 +510,18 @@ export async function GET(request: NextRequest) {
     .details-table td {
       vertical-align: top;
       width: 50%;
-      border: 1px solid #ddd;
+      border: 1px solid #e5dac9;
+      background: #fdfaf5;
       padding: 10px;
     }
     .details-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid #e5dac9;
       padding-bottom: 5px;
       margin-bottom: 8px;
-      color: #2c3e50;
+      color: #6b1d2f;
+      letter-spacing: 0.6px;
     }
     .items-table {
       width: 100%;
@@ -524,15 +529,17 @@ export async function GET(request: NextRequest) {
       margin-bottom: 20px;
     }
     .items-table th {
-      background-color: #f8f9fa;
-      border: 1px solid #ddd;
-      padding: 6px;
+      background-color: #6b1d2f;
+      color: #faf6ef;
+      border: 1px solid #591626;
+      border-bottom: 2px solid #c5a059;
+      padding: 7px 6px;
       font-weight: bold;
       text-align: left;
       font-size: 10px;
     }
     .items-table td {
-      border: 1px solid #ddd;
+      border: 1px solid #ede4d7;
       padding: 6px;
       font-size: 10px;
     }
@@ -559,8 +566,10 @@ export async function GET(request: NextRequest) {
     .totals-table tr.grand-total td {
       font-size: 12px;
       font-weight: bold;
-      color: #c0392b;
-      border-bottom: 2px double #c0392b;
+      color: #6b1d2f;
+      background: #faf6ef;
+      border-bottom: 2px solid #c5a059;
+      border-top: 1px solid #c5a059;
     }
     .footer-section {
       margin-top: 30px;
@@ -631,7 +640,7 @@ export async function GET(request: NextRequest) {
             </tr>
             <tr>
               <td class="lbl">Fatura No:</td>
-              <td class="val" style="color: #c0392b; font-size: 12px;">${resolvedInvoiceNo}</td>
+              <td class="val" style="color: #6b1d2f; font-size: 12px;">${resolvedInvoiceNo}</td>
             </tr>
             <tr>
               <td class="lbl">Fatura Tarihi:</td>

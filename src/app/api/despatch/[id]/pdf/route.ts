@@ -87,21 +87,24 @@ export async function GET(
     .page {
       max-width: 820px;
       margin: auto;
-      border: 2px solid #1a1a2e;
+      border: 1.5px solid #e6dccf;
+      border-top: 7px solid #6b1d2f;
       padding: 24px;
       position: relative;
+      background: #ffffff;
     }
     /* GIB Watermark (inline, never overlaps signature boxes) */
     .gib-stamp {
       display: inline-block;
-      border: 2.5px dashed #e67e22;
-      color: #e67e22;
+      border: 2px dashed #c5a059;
+      color: #6b1d2f;
+      background: #faf6ef;
       padding: 8px 14px;
-      transform: rotate(-4deg);
+      transform: rotate(-3deg);
       font-weight: 900;
       text-align: center;
       border-radius: 6px;
-      opacity: 0.8;
+      opacity: 0.9;
       font-size: 10px;
       letter-spacing: 1px;
     }
@@ -111,8 +114,10 @@ export async function GET(
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 3px solid #1a1a2e;
+      padding: 14px;
+      background: #faf6ef;
+      border: 1px solid #e8dfd1;
+      border-bottom: 2.5px solid #6b1d2f;
     }
     .company-logo img {
       max-height: 60px;
@@ -137,9 +142,9 @@ export async function GET(
       min-width: 220px;
     }
     .doc-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
-      color: #e67e22;
+      color: #6b1d2f;
       letter-spacing: 1px;
       margin-bottom: 6px;
       text-transform: uppercase;
@@ -186,8 +191,8 @@ export async function GET(
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 1.5px;
-      color: #e67e22;
-      border-bottom: 1px solid #eee;
+      color: #6b1d2f;
+      border-bottom: 1px solid #eadfd0;
       padding-bottom: 5px;
       margin-bottom: 8px;
     }
@@ -233,8 +238,9 @@ export async function GET(
       margin-bottom: 20px;
     }
     .items-table thead tr {
-      background: #1a1a2e;
-      color: #fff;
+      background: #6b1d2f;
+      color: #faf6ef;
+      border-bottom: 2px solid #c5a059;
     }
     .items-table th {
       padding: 7px 8px;
@@ -252,8 +258,9 @@ export async function GET(
     .items-table tbody tr:nth-child(even) { background: #f9f9f9; }
     .items-table tbody tr:last-child td { border-bottom: 2px solid #1a1a2e; }
     .qty-badge {
-      background: #e67e22;
-      color: #fff;
+      background: #faf6ef;
+      border: 1px solid #c5a059;
+      color: #6b1d2f;
       font-weight: 900;
       font-size: 12px;
       padding: 2px 10px;
@@ -267,14 +274,15 @@ export async function GET(
       margin-bottom: 20px;
     }
     .total-box {
-      border: 2px solid #1a1a2e;
+      border: 2px solid #6b1d2f;
+      background: #faf6ef;
       border-radius: 6px;
       padding: 8px 16px;
       font-size: 12px;
       font-weight: 900;
-      color: #1a1a2e;
+      color: #6b1d2f;
     }
-    .total-box span { color: #e67e22; font-size: 16px; }
+    .total-box span { color: #9b7634; font-size: 16px; }
     /* Legal note */
     .legal-note {
       font-size: 9px;

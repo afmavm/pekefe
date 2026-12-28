@@ -239,6 +239,28 @@ const faqData = [
     ]
   },
   {
+    category: "etbis",
+    categoryTitle: "ETBİS & Resmi Kayıt",
+    categoryIcon: "verified_user",
+    questions: [
+      {
+        id: "etbis-1",
+        q: "PEKEFE (www.pekefe.com) ETBİS'e kayıtlı mıdır?",
+        a: "Evet. www.pekefe.com alan adı, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun kapsamında T.C. Ticaret Bakanlığı Elektronik Ticaret Bilgi Sistemi (ETBİS) nezdinde resmi olarak 'İLHAN EFE' işletmesi adına (kayıt tarihi: 26.12.2026, KEP: ilhan.efe.25@hs01.kep.tr) kayıtlıdır."
+      },
+      {
+        id: "etbis-2",
+        q: "Karekod olmadan ETBİS kayıt durumunu nasıl sorgulayabilirim?",
+        a: "Karekod okutmanıza gerek kalmadan, bu sayfadaki 'ETBİS Resmi Doğrulama' panelinden veya tüm sayfaların alt kısmındaki (footer) kırmızı ETBİS rozetinden 'Sorgula' butonuna tek tıkla tıklayarak T.C. Ticaret Bakanlığı'nın resmi ETBİS platformu üzerinde sitemizin kayıt bilgilerini görüntüleyebilirsiniz."
+      },
+      {
+        id: "etbis-3",
+        q: "ETBİS kaydı tüketiciler açısından ne anlama gelir?",
+        a: "ETBİS kaydı, e-ticaret hizmeti sunan işletmenin ticaret unvanı/işletme adı, kayıtlı alan adı, vergi/MERSİS bilgileri, KEP adresi ve kabul edilen ödeme yöntemlerinin T.C. Ticaret Bakanlığı'na resmen bildirilmiş ve kayıt altına alınmış olduğunu gösterir."
+      }
+    ]
+  },
+  {
     category: "iade",
     categoryTitle: "İade & Değişim",
     categoryIcon: "assignment_return",
@@ -480,6 +502,21 @@ export default function SSS() {
                     <div className="text-[10px] text-blue-600 truncate max-w-[130px]">{email}</div>
                   </div>
                 </a>
+                <a
+                  href="https://etbis.ticaret.gov.tr/tr/SiteSorgulamaSonuc?siteId=7109353a-7874-415e-9cd8-dae91057fffb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100/80 transition-colors cursor-pointer"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 text-[#B81414] shrink-0">
+                    <path d="M12 2.8 19 5.8v5.7c0 4.8-3 8.4-7 9.7-4-1.3-7-4.9-7-9.7V5.8l7-3Z" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="m9.3 12.1 1.9 1.9 3.6-3.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-[#720B0B] dark:text-rose-200">ETBİS Kayıt</div>
+                    <div className="text-[10px] text-[#B81414] dark:text-rose-300">Resmi Sorgula ↗</div>
+                  </div>
+                </a>
               </div>
             </div>
           </aside>
@@ -532,6 +569,90 @@ export default function SSS() {
                     );
                   })}
                 </div>
+
+                {cat.category === "etbis" && (
+                  <div
+                    aria-label="ETBİS Resmi Kayıt Doğrulama Paneli"
+                    className="mt-5 rounded-2xl bg-[#FAF6EE] dark:bg-zinc-900/75 border border-[#8B5E3C]/22 dark:border-amber-500/25 p-5 sm:p-6 shadow-xs flex flex-col gap-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 112 72"
+                          fill="none"
+                          className="w-16 h-10 shrink-0"
+                        >
+                          <defs>
+                            <linearGradient id="sss-etbis-red-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#E51C1C" />
+                              <stop offset="55%" stopColor="#B81414" />
+                              <stop offset="100%" stopColor="#720B0B" />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            d="M27 17C35 8 49 4 70 4C91 4 102 10 102 18.5C102 27 90 33 69 33H27C16 33 8 34.5 3 36C7 29.5 14 25 27 25H69C77 25 82 22.5 82 18.5C82 14.5 76 12 66 12H45C36 12 31 14 27 17Z"
+                            fill="url(#sss-etbis-red-grad)"
+                          />
+                          <path
+                            d="M24 41H104C98 48 86 52.5 64 52.5C41 52.5 29 48 24 41Z"
+                            fill="url(#sss-etbis-red-grad)"
+                          />
+                          <circle cx="51" cy="61.5" r="4.6" fill="url(#sss-etbis-red-grad)" />
+                          <circle cx="67" cy="61.5" r="4.6" fill="url(#sss-etbis-red-grad)" />
+                        </svg>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-black uppercase tracking-wider text-[#360e17] dark:text-amber-100">
+                              ETBİS Resmi Doğrulama
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                              ETBİS&apos;e Kayıtlıdır
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                            <strong>www.pekefe.com</strong> · İşletme: <strong>İLHAN EFE</strong> · Kayıt Tarihi: <strong>26.12.2026</strong> · KEP: <span className="font-mono">ilhan.efe.25@hs01.kep.tr</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <a
+                        href="https://etbis.ticaret.gov.tr/tr/SiteSorgulamaSonuc?siteId=7109353a-7874-415e-9cd8-dae91057fffb"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-[#D81B1B] via-[#A91212] to-[#720A0A] hover:from-[#BD1515] hover:to-[#560707] text-white text-xs font-bold tracking-wide shadow-xs transition-all shrink-0 cursor-pointer"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="m20 20-3.5-3.5" />
+                        </svg>
+                        <span>Resmi Profilden Sorgula</span>
+                      </a>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#8B5E3C]/15 dark:border-zinc-700/70 flex flex-wrap items-center gap-2.5 text-xs">
+                      <a
+                        href="https://etbis.ticaret.gov.tr/tr/SSS"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold text-slate-700 dark:text-zinc-200 hover:border-[#b45309]/40 hover:text-[#b45309] transition-colors"
+                      >
+                        <span>ETBİS Resmi Sıkça Sorulan Sorular</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                      <a
+                        href="https://etbis.ticaret.gov.tr/tr/SiteSorgulama?url=www.pekefe.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold text-slate-700 dark:text-zinc-200 hover:border-[#b45309]/40 hover:text-[#b45309] transition-colors"
+                      >
+                        <span>ETBİS Kayıtlı Site Arama Ekranı</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
 

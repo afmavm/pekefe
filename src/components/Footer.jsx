@@ -258,73 +258,51 @@ export default function Footer() {
         </address>
       </div>
 
-      {/* ETBİS Resmi Kayıt & Tek Tık Doğrulama Mini Widget'ı (Karekod yerine resmi sorgulama & SSS) */}
-      <div className="px-margin-mobile md:px-margin-desktop pb-6 max-w-container-max mx-auto">
+      {/* ETBİS Kompakt Doğrulama Rozeti (Karekodsuz Tek Tık Resmi Sorgulama) */}
+      <div className="px-margin-mobile md:px-margin-desktop pb-6 max-w-container-max mx-auto flex justify-center sm:justify-start">
         <div
           aria-label="ETBİS Resmi E-Ticaret Kayıt Doğrulaması"
-          className="rounded-2xl bg-[#FAF6EE] dark:bg-zinc-900/75 border border-[#8B5E3C]/22 dark:border-amber-500/20 px-4 py-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-[0_2px_12px_rgba(97,0,0,0.04)]"
+          className="inline-flex items-center gap-3.5 rounded-2xl bg-white/80 dark:bg-zinc-900/75 border border-outline-variant/45 px-4 py-2.5 shadow-xs"
         >
-          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-[#610000] text-[#E5BA6D] flex flex-col items-center justify-center shrink-0 shadow-xs ring-2 ring-[#E5BA6D]/25">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M12 2.8 19 5.8v5.7c0 4.8-3 8.4-7 9.7-4-1.3-7-4.9-7-9.7V5.8l7-3Z" />
-                <path d="m9.3 12.1 1.9 1.9 3.6-3.8" />
-              </svg>
-              <span className="text-[7px] font-bold tracking-[0.14em] leading-none mt-0.5 text-[#FFFDF8]">
-                ETBİS
-              </span>
-            </div>
-
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-[#610000] dark:text-amber-300">
-                  T.C. Ticaret Bakanlığı · Elektronik Ticaret Bilgi Sistemi
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                  ETBİS&apos;e Kayıtlıdır
-                </span>
-              </div>
-              <p className="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed">
-                <strong className="text-on-surface font-semibold">www.pekefe.com</strong>, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun kapsamında resmi <strong className="text-on-surface font-semibold">ETBİS</strong> sistemine kayıtlı resmi e-ticaret sitesidir (<span className="font-medium text-on-surface">İLHAN EFE</span> · Kayıt: 26.12.2026).
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-            <a
-              href="https://etbis.ticaret.gov.tr/tr/SSS"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#8B5E3C]/22 dark:border-zinc-700 bg-white/85 dark:bg-zinc-800/80 text-[11.5px] font-semibold text-on-surface-variant hover:text-[#610000] dark:hover:text-amber-300 hover:border-[#610000]/35 transition-colors"
+            {/* Resmi ETBİS Alışveriş Sepeti / 'e' Amblemi */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 112 72"
+              fill="none"
+              className="w-16 h-10 shrink-0"
             >
-              <span>ETBİS Sıkça Sorulan Sorular</span>
-              <span aria-hidden="true" className="text-[11px] opacity-70">↗</span>
-            </a>
-            <a
-              href="https://etbis.ticaret.gov.tr/tr/SiteSorgulama?url=www.pekefe.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#8B5E3C]/22 dark:border-zinc-700 bg-white/85 dark:bg-zinc-800/80 text-[11.5px] font-semibold text-on-surface-variant hover:text-[#610000] dark:hover:text-amber-300 hover:border-[#610000]/35 transition-colors"
-            >
-              <span>Resmi Sorgulama Ekranı</span>
-              <span aria-hidden="true" className="text-[11px] opacity-70">↗</span>
-            </a>
+              <defs>
+                <linearGradient id="etbis-red-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#E51C1C" />
+                  <stop offset="55%" stopColor="#B81414" />
+                  <stop offset="100%" stopColor="#720B0B" />
+                </linearGradient>
+              </defs>
+              {/* Üst dinamik şerit & kavisli kol */}
+              <path
+                d="M27 17C35 8 49 4 70 4C91 4 102 10 102 18.5C102 27 90 33 69 33H27C16 33 8 34.5 3 36C7 29.5 14 25 27 25H69C77 25 82 22.5 82 18.5C82 14.5 76 12 66 12H45C36 12 31 14 27 17Z"
+                fill="url(#etbis-red-grad)"
+              />
+              {/* Alt kavisli sepet gövdesi */}
+              <path
+                d="M24 41H104C98 48 86 52.5 64 52.5C41 52.5 29 48 24 41Z"
+                fill="url(#etbis-red-grad)"
+              />
+              {/* Tekerlekler */}
+              <circle cx="51" cy="61.5" r="4.6" fill="url(#etbis-red-grad)" />
+              <circle cx="67" cy="61.5" r="4.6" fill="url(#etbis-red-grad)" />
+            </svg>
+
+          <div className="flex flex-col items-start gap-1.5">
+            <span className="text-[12.5px] font-bold tracking-tight text-slate-700 dark:text-zinc-200 leading-none">
+              ETBİS&apos;e Kayıtlıdır
+            </span>
             <a
               href="https://etbis.ticaret.gov.tr/tr/SiteSorgulamaSonuc?siteId=7109353a-7874-415e-9cd8-dae91057fffb"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="www.pekefe.com resmi ETBİS kayıt bilgilerini sorgula"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#610000] hover:bg-[#4A0000] text-[#FFFDF8] text-xs font-bold tracking-wide shadow-sm transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-md bg-gradient-to-r from-[#D81B1B] via-[#A91212] to-[#720A0A] hover:from-[#BD1515] hover:to-[#560707] text-white text-[12px] font-semibold tracking-wide shadow-xs transition-all cursor-pointer"
             >
               <svg
                 aria-hidden="true"
@@ -340,7 +318,6 @@ export default function Footer() {
                 <path d="m20 20-3.5-3.5" />
               </svg>
               <span>Sorgula</span>
-              <span aria-hidden="true" className="text-[11px] opacity-85">↗</span>
             </a>
           </div>
         </div>

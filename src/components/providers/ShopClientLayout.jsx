@@ -9,6 +9,7 @@ import SupportWidget from "@/components/SupportWidget";
 import HomePopup from "@/components/HomePopup";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import MobileGlassBottomNav from "@/components/layout/MobileGlassBottomNav";
+import GoogleStoreBadge from "@/components/seo/GoogleStoreBadge";
 
 export default function ShopClientLayout({ children }) {
   return (
@@ -23,6 +24,7 @@ export default function ShopClientLayout({ children }) {
           <SupportWidget />
           <HomePopup />
           <CookieConsentBanner />
+          <GoogleStoreBadge />
         </div>
       </MaintenanceGuard>
     </CMSProvider>

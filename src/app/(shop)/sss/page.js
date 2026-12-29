@@ -49,7 +49,7 @@ const faqData = [
       { 
         id: "siparis-6", 
         q: "Kapıda ürün bedeli ödeme seçeneği var mı?", 
-        a: "Ürün bedelleri için kapıda ödeme seçeneğimiz bulunmamaktadır. Alışverişinizi sipariş aşamasında 256-bit SSL korumalı altyapımız üzerinden kredi kartı, banka kartı veya indirimli Havale/EFT yöntemleriyle güvenle tamamlayabilirsiniz. Yalnızca kargo taşıma bedeli teslimat anında kuryeye ödenir." 
+        a: "Ürün bedelleri için kapıda ödeme seçeneğimiz bulunmamaktadır. Alışverişinizi sipariş aşamasında 256-bit SSL korumalı altyapımız üzerinden kredi kartı, banka kartı veya indirimli Havale/EFT yöntemleriyle güvenle tamamlayabilirsiniz. Kargo bedeli ise seçili kargo firması ve ücretsiz kargo limitine göre sepet özetinde şeffaf biçimde görüntülenir; yalnızca Alıcı Ödemeli seçilen gönderimlerde teslimat anında kuryeye ödenir." 
       },
       { 
         id: "siparis-7", 

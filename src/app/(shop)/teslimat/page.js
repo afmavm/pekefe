@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
+import { parseActiveShippingCarriers, calculateShippingSummary } from "@/lib/shipping-calculator";
 
 export default function TeslimatVeIade() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -25,6 +26,22 @@ export default function TeslimatVeIade() {
   const waNum = (settings.socialWhatsapp || settings.contactPhone || "905342709140").replace(/[^0-9]/g, "");
   const email = settings.contactEmail || settings.email || "info@pekefe.com";
   const phone = settings.contactPhone || settings.phone || "+90 534 270 91 40";
+
+  const activeCarriers = parseActiveShippingCarriers(settings?.shippingCarriers);
+  const primaryCarrier = activeCarriers[0] || null;
+  const shippingSummary = calculateShippingSummary({
+    carrier: primaryCarrier,
+    subtotal: 0,
+    cartItems: [],
+    siteSettings: settings,
+  });
+  const isReceiverPay = shippingSummary.isReceiverPay;
+  const shippingBaseFee = Number(shippingSummary.carrierBaseFee || 0);
+  const shippingThreshold = Number(shippingSummary.freeThreshold || 0);
+  const carrierNamesText =
+    activeCarriers.length > 0
+      ? activeCarriers.map((c) => c.name).filter(Boolean).join(" ve ")
+      : "Yurtiçi Kargo ve Sürat Kargo";
 
   return (
     <div className="w-full bg-background text-on-surface font-body-md antialiased pb-section-gap">
@@ -78,10 +95,37 @@ export default function TeslimatVeIade() {
               <span className="material-symbols-outlined text-2xl">local_shipping</span>
             </div>
             <h3 className="font-bold text-lg text-slate-900 dark:text-amber-100">
-              3. Hızlı Sevkiyat &amp; Alıcı Ödemeli Kargo
+              {isReceiverPay
+                ? "3. Hızlı Sevkiyat & Alıcı Ödemeli Kargo"
+                : "3. Hızlı Sevkiyat & Şeffaf Kargo Ücretlendirmesi"}
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Siparişleriniz anlaşmalı <strong>Yurtiçi Kargo ve Sürat Kargo</strong> güvencesiyle 1-2 iş gününde yola çıkar. Kargo ücreti sepetinize eklenmez; teslimat anında kapıda doğrudan kuryeye ödenir. Takip kodunuz SMS ve e-posta ile anında iletilir.
+              Siparişleriniz anlaşmalı <strong>{carrierNamesText}</strong> güvencesiyle 1-2 iş gününde yola çıkar.{" "}
+              {isReceiverPay ? (
+                "Kargo ücreti sepetinize eklenmez; teslimat anında kapıda doğrudan kuryeye ödenir."
+              ) : shippingBaseFee > 0 ? (
+                <>
+                  Standart kargo ücreti{" "}
+                  <strong>
+                    {shippingBaseFee.toLocaleString("tr-TR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    TL
+                  </strong>{" "}
+                  olup ödeme ekranında şeffaf biçimde sepet tutarınıza eklenir
+                  {shippingThreshold > 0 ? (
+                    <>
+                      ; <strong>{shippingThreshold.toLocaleString("tr-TR")} TL</strong> ve üzeri
+                      siparişlerde kargo tamamen ücretsizdir
+                    </>
+                  ) : null}
+                  .
+                </>
+              ) : (
+                "Kargo ücreti seçtiğiniz kargo firması ve sepet tutarınıza göre ödeme ekranında şeffaf biçimde görüntülenir."
+              )}{" "}
+              Takip kodunuz SMS ve e-posta ile anında iletilir.
             </p>
           </div>
 

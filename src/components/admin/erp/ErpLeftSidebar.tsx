@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import {
   FileText, Truck, Receipt, Mail, CreditCard, Plus, Trash2,
-  RefreshCw, Copy, Globe, ShieldCheck,
+  RefreshCw, Copy, Globe, ShieldCheck, Eye, FileCode,
 } from "lucide-react";
 import { turkeyLocations } from "@/data/turkey-locations";
 import type { CurrentAccount } from "@/modules/current-accounts/types";
@@ -87,6 +87,8 @@ interface ErpLeftSidebarProps {
   eInvoice: ErpEInvoiceFields;
   setEInvoice: React.Dispatch<React.SetStateAction<ErpEInvoiceFields>>;
   izibizSeriesOptions: string[];
+  onPreviewEInvoice?: (format: "html" | "xml") => void;
+  previewLoading?: boolean;
   // Kargo
   cargo: ErpCargoFields;
   setCargo: React.Dispatch<React.SetStateAction<ErpCargoFields>>;
@@ -1070,19 +1072,30 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                 </select>
               </div>
               <div>
-                <label className={LABEL_CLS}>Fatura Seri</label>
+                <label className={LABEL_CLS}>E-Arşiv Gönderim Tip</label>
                 <select
-                  value={props.eInvoice.seriesPrefix}
-                  onChange={(e) => props.setEInvoice((p) => ({ ...p, seriesPrefix: e.target.value }))}
+                  value={props.eInvoice.sendType || "ELEKTRONIK"}
+                  onChange={(e) => props.setEInvoice((p) => ({ ...p, sendType: e.target.value as any }))}
                   className={INPUT_CLS}
                 >
-                  {props.izibizSeriesOptions.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
+                  <option value="ELEKTRONIK">ELEKTRONİK (Normal/İnternet)</option>
+                  <option value="KAGIT">KAĞIT</option>
                 </select>
               </div>
+            </div>
+            <div>
+              <label className={LABEL_CLS}>Fatura Seri</label>
+              <select
+                value={props.eInvoice.seriesPrefix}
+                onChange={(e) => props.setEInvoice((p) => ({ ...p, seriesPrefix: e.target.value }))}
+                className={INPUT_CLS}
+              >
+                {props.izibizSeriesOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className={LABEL_CLS}>E-Fatura No (Boşsa İzibiz Atar)</label>
@@ -1111,6 +1124,29 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                   className="accent-emerald-600"
                 />
               </label>
+            )}
+
+            {props.onPreviewEInvoice && (
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  disabled={props.previewLoading}
+                  onClick={() => props.onPreviewEInvoice?.("html")}
+                  className="flex-1 py-2 px-3 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white rounded-lg text-[11px] font-extrabold tracking-wide flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  {props.previewLoading ? "ÖNİZLENİYOR..." : "E-FATURA ÖNİZLEME"}
+                </button>
+                <button
+                  type="button"
+                  disabled={props.previewLoading}
+                  onClick={() => props.onPreviewEInvoice?.("xml")}
+                  className="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                  title="UBL-TR XML Önizle / İndir"
+                >
+                  <FileCode className="w-3.5 h-3.5" /> XML
+                </button>
+              </div>
             )}
 
             <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">

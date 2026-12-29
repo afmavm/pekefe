@@ -62,6 +62,7 @@
   "/api/integrations/efatura/pdf/route": "app/api/integrations/efatura/pdf/route.js",
   "/api/integrations/efatura/route": "app/api/integrations/efatura/route.js",
   "/api/integrations/gib-sorgu/route": "app/api/integrations/gib-sorgu/route.js",
+  "/api/integrations/izibiz/preview/route": "app/api/integrations/izibiz/preview/route.js",
   "/api/integrations/logs/route": "app/api/integrations/logs/route.js",
   "/api/integrations/mernis-sorgu/route": "app/api/integrations/mernis-sorgu/route.js",
   "/api/integrations/sync/route": "app/api/integrations/sync/route.js",

@@ -5,12 +5,14 @@ import {
   X, Plus, Trash2, Search, Printer, Download, RefreshCw,
   CheckCircle2, ChevronDown, Layers, SlidersHorizontal,
   Send, ArrowLeft, PanelLeftClose, PanelLeftOpen, ListChecks,
+  Eye, FileCode, Truck, Combine,
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
 import type { CurrentAccount } from "@/modules/current-accounts/types";
 import { ErpLeftSidebar, type ErpBranchOption } from "./ErpLeftSidebar";
 import { ErpMultiProductPickerModal } from "./ErpMultiProductPickerModal";
+import { ErpGibPreviewModal } from "./ErpGibPreviewModal";
 import {
   type ErpDirection,
   type ErpLineItem,
@@ -21,6 +23,7 @@ import {
   type ErpEInvoiceFields,
   type ErpCargoFields,
   type ErpCommFields,
+  type ErpServicePreset,
   SATIS_BELGE_TIPLERI,
   ALIS_BELGE_TIPLERI,
   KDV_RATES,
@@ -32,6 +35,8 @@ import {
   buildEmptyLineItem,
   productToLineItem,
   defaultAddressFromAccount,
+  matchServicePresets,
+  buildServiceLineItem,
   round2,
   round4,
 } from "./erpDocumentTypes";
@@ -383,6 +388,23 @@ export function ErpDocumentWorkspace({
     }
   };
 
+  // GİB Ön İzleme Modal
+  const [gibPreviewOpen, setGibPreviewOpen] = useState(false);
+  const [gibPreviewLoading, setGibPreviewLoading] = useState(false);
+  const [gibPdfLoading, setGibPdfLoading] = useState(false);
+  const [gibPreviewTab, setGibPreviewTab] = useState<"preview" | "xml">("preview");
+  const [gibPreviewData, setGibPreviewData] = useState<{
+    source: "izibiz" | "local" | "ubl" | null;
+    documentKind?: "EFATURA" | "EARSIV";
+    docNo?: string;
+    uuid?: string;
+    html?: string;
+    xml?: string;
+  }>({ source: null });
+
+  // Arama eşleşen hizmet/masraf kalemleri (KARGO vb.)
+  const matchingServicePresets = useMemo(() => matchServicePresets(stockQuery), [stockQuery]);
+
   // Arama eşleşen katalog ürünleri
   const matchingCatalogProducts = useMemo(() => {
     const q = stockQuery.trim().toLocaleLowerCase("tr-TR");
@@ -397,6 +419,196 @@ export function ErpDocumentWorkspace({
       )
       .slice(0, 20);
   }, [products, stockQuery]);
+
+  // Hizmet / Kargo kalemi ekle (Tip: H/M)
+  const addServicePreset = (preset: ErpServicePreset) => {
+    const row = buildServiceLineItem(preset.name, {
+      sku: "",
+      barcode: preset.barcode,
+      vatRate: preset.vatRate,
+      unit: preset.unit,
+      currency,
+    });
+    setItems((prev) => [...prev, row]);
+    setStockQuery("");
+    setStockDropdownOpen(false);
+    toast.success(`${preset.name} (H/M) fatura satırına eklendi`, { duration: 1800 });
+  };
+
+  const addCustomServiceByName = (rawName: string) => {
+    const clean = rawName.trim();
+    if (!clean) return;
+    const isShipping = /kargo|nakliye|sevkiyat|teslimat|hizmet/i.test(clean);
+    const row = buildServiceLineItem(
+      isShipping && /^kargo$/i.test(clean) ? "Kargo Hizmet Bedeli" : clean,
+      {
+        barcode: /^kargo$/i.test(clean) ? "1712314999548" : "",
+        vatRate: isShipping ? 20 : 1,
+        unit: "Adet",
+        currency,
+      }
+    );
+    setItems((prev) => [...prev, row]);
+    setStockQuery("");
+    setStockDropdownOpen(false);
+    toast.success(`${row.name} (H/M) hizmet kalemi olarak eklendi`);
+  };
+
+  // Satırları birleştir (aynı SKU/isim + aynı fiyat + aynı KDV olanları toplar)
+  const handleMergeDuplicateRows = () => {
+    if (items.length < 2) {
+      toast.info("Birleştirilecek birden fazla satır yok.");
+      return;
+    }
+    const mergedMap = new Map<string, ErpLineItem>();
+    for (const r of items) {
+      const key = `${r.tip}|${r.sku || r.name.toLowerCase()}|${r.unit}|${r.unitPriceNet}|${r.vatRate}|${r.discountRate}`;
+      const existing = mergedMap.get(key);
+      if (existing) {
+        existing.quantity = round4(existing.quantity + r.quantity);
+      } else {
+        mergedMap.set(key, { ...r });
+      }
+    }
+    const next = Array.from(mergedMap.values());
+    const diff = items.length - next.length;
+    setItems(next);
+    if (diff > 0) toast.success(`${diff} adet benzer satır birleştirildi.`);
+    else toast.info("Birleştirilecek aynı özellikli satır bulunamadı.");
+  };
+
+  // Kataloğu yenile & satır fiyatlarını tazele
+  const handleRefreshCatalog = async () => {
+    setLoadingCatalog(true);
+    try {
+      const r = await fetch("/api/products");
+      const prodRes = r.ok ? await r.json() : [];
+      const pArr = Array.isArray(prodRes) ? prodRes : prodRes?.products || [];
+      setProducts(
+        pArr.map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          sku: p.sku || "",
+          barcode: p.barcode || p.attributes?.barcode || "",
+          category: p.category || "",
+          stock: Number(p.stock ?? p.stock_quantity ?? 0),
+          price: Number(p.price ?? 0),
+          sale_price: Number(p.sale_price ?? p.price ?? 0),
+          list_price: Number(p.list_price ?? p.price ?? 0),
+          cost: Number(p.cost ?? 0),
+          unit: p.unit || p.attributes?.unit || "Adet",
+          vatRate: p.vatRate,
+          image: p.image || null,
+          attributes: p.attributes || {},
+        }))
+      );
+      toast.success("Stok kataloğu yenilendi.");
+    } catch {
+      toast.error("Katalog yenilenemedi.");
+    } finally {
+      setLoadingCatalog(false);
+    }
+  };
+
+  // GİB'e göndermeden önce E-Fatura / E-Arşiv önizleme (HTML veya XML)
+  const handlePreviewGib = async (format: "html" | "pdf" | "xml") => {
+    const validRows = items.filter((it) => it.name.trim().length > 0 && Number(it.quantity) > 0);
+    if (validRows.length === 0) {
+      toast.error("GİB önizleme için en az 1 ürün veya hizmet satırı ekleyin.");
+      return;
+    }
+
+    if (format === "pdf") {
+      setGibPdfLoading(true);
+    } else {
+      setGibPreviewTab(format === "xml" ? "xml" : "preview");
+      setGibPreviewOpen(true);
+      setGibPreviewLoading(true);
+    }
+
+    try {
+      const res = await fetch("/api/integrations/izibiz/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          format,
+          belgeTipi,
+          docNo,
+          issueDate,
+          currency,
+          account: selectedAccount,
+          billingAddr,
+          eInvoice,
+          orderRefs,
+          despatchRefs,
+          invoiceDescription,
+          items: validRows,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        toast.error(data.error || "GİB önizlemesi hazırlanamadı.");
+        if (format !== "pdf") setGibPreviewOpen(false);
+        return;
+      }
+
+      if (format === "pdf") {
+        if (data.pdfBase64) {
+          const byteChars = atob(data.pdfBase64);
+          const bytes = new Uint8Array(byteChars.length);
+          for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+          const blob = new Blob([bytes], { type: "application/pdf" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${data.docNo || docNo || "efatura-onizleme"}.pdf`;
+          a.click();
+          URL.revokeObjectURL(url);
+          toast.success("Ön izleme PDF indirildi.");
+        } else {
+          toast.info("İzibiz PDF önizleme şu an yanıt vermedi; Yazdır düğmesiyle PDF olarak kaydedebilirsiniz.");
+        }
+        return;
+      }
+
+      setGibPreviewData({
+        source: data.source || "local",
+        documentKind: data.documentKind,
+        docNo: data.docNo,
+        uuid: data.uuid,
+        html: data.html,
+        xml: data.xml,
+      });
+    } catch (err: any) {
+      toast.error(err?.message || "Ön izleme bağlantısı başarısız.");
+      if (format !== "pdf") setGibPreviewOpen(false);
+    } finally {
+      setGibPreviewLoading(false);
+      setGibPdfLoading(false);
+    }
+  };
+
+  // Kargo Gönderim Etiketi Yazdır
+  const handlePrintCargoLabel = () => {
+    const win = window.open("", "_blank", "width=560,height=640");
+    if (!win) {
+      toast.error("Tarayıcı açılır pencereyi engelledi.");
+      return;
+    }
+    const esc = (s: string) =>
+      String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    win.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Kargo Etiketi - ${esc(docNo)}</title>
+      <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}.box{border:2px solid #0f172a;padding:18px;border-radius:8px}.row{margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed #cbd5e1}</style>
+      </head><body><div class="box">
+        <div class="row"><b>GÖNDERİCİ:</b> PEKEFE İspir Yöresel Ürünler · Çamlıca Mah. İspir / Erzurum</div>
+        <div class="row"><b>KARGO FİRMASI:</b> ${esc(cargo.company)} (${esc(cargo.payerType)}) · ${esc(cargo.packageSize)} · ${esc(cargo.desi)} Desi / ${esc(cargo.kg)} Kg</div>
+        <div class="row"><b>ALICI:</b> ${esc(shippingAddr.title || selectedAccount?.name || "-")}<br/>
+          <b>Tel:</b> ${esc(shippingAddr.mobile || selectedAccount?.phone || "-")}<br/>
+          <b>Adres:</b> ${esc(shippingAddr.address || selectedAccount?.address || "-")} (${esc(shippingAddr.district)} / ${esc(shippingAddr.city)})</div>
+        <div><b>Belge No:</b> ${esc(docNo)} · <b>Kalem:</b> ${items.length} Satır · <b>Kapıda Ödeme:</b> ${cargo.cashOnDelivery ? "EVET" : "HAYIR"}</div>
+      </div><script>window.onload=function(){window.print();}</script></body></html>`);
+    win.document.close();
+  };
 
   // Tablo içi satır filtresi
   const visibleItems = useMemo(() => {
@@ -870,11 +1082,22 @@ export function ErpDocumentWorkspace({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            disabled={gibPreviewLoading}
+            onClick={() => handlePreviewGib("html")}
+            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
+            title="Faturayı GİB / İzibiz sistemine göndermeden önce ön izle"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>{gibPreviewLoading ? "Hazırlanıyor..." : "E-Fatura Önizle"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handlePrintPreview}
             className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Yazdır / Önizle</span>
+            <span className="hidden md:inline">Yazdır</span>
           </button>
 
           <button
@@ -898,17 +1121,111 @@ export function ErpDocumentWorkspace({
               <ChevronDown className="w-3 h-3" />
             </button>
             {showActionsMenu && (
-              <div className="absolute right-0 top-full mt-1.5 z-50 w-56 bg-white text-slate-800 border border-slate-200 rounded-xl shadow-2xl py-1 text-xs font-semibold">
+              <div className="absolute right-0 top-full mt-1.5 z-50 w-64 bg-white text-slate-800 border border-slate-200 rounded-xl shadow-2xl py-1.5 text-xs font-semibold max-h-[80vh] overflow-y-auto">
+                <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Yazdır &amp; Şablonlar
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handlePrintPreview();
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5 text-slate-500" /> Fatura / İrsaliye Yazdır
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handlePrintCargoLabel();
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <Truck className="w-3.5 h-3.5 text-slate-500" /> Kargo Gönderim Etiketi Yazdır
+                </button>
+
+                <div className="my-1 border-t border-slate-100" />
+                <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  GİB &amp; Ön İzleme
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handlePreviewGib("html");
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-amber-50 text-amber-800 flex items-center gap-2 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5 text-amber-600" /> E-Fatura Önizleme (GİB)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handlePreviewGib("xml");
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <FileCode className="w-3.5 h-3.5 text-slate-500" /> UBL-TR XML İncele / İndir
+                </button>
+
+                <div className="my-1 border-t border-slate-100" />
+                <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Satır &amp; Fiyat Araçları
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    addCustomServiceByName("Kargo Hizmet Bedeli");
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-indigo-50 text-indigo-700 flex items-center gap-2 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Hızlı Hizmet Ekle (Kargo Bedeli)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handleChangePriceGroup(priceGroup);
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-slate-500" /> Birim Fiyatları Güncelle
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handleMergeDuplicateRows();
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <Combine className="w-3.5 h-3.5 text-slate-500" /> Satırları Birleştir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    handleFetchRate(currency);
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-slate-500" /> Kurları Güncelle (TCMB)
+                </button>
+
+                <div className="my-1 border-t border-slate-100" />
                 <button
                   type="button"
                   onClick={() => {
                     setShowActionsMenu(false);
                     handleSave(true, false);
                   }}
-                  className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
                 >
-                  <Layers className="w-3.5 h-3.5 text-slate-500" />
-                  Taslak Olarak Kaydet
+                  <Layers className="w-3.5 h-3.5 text-slate-500" /> Taslak Olarak Kaydet
                 </button>
                 {isSatis && (
                   <button
@@ -917,10 +1234,9 @@ export function ErpDocumentWorkspace({
                       setShowActionsMenu(false);
                       handleSave(false, true);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-700 flex items-center gap-2 cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-emerald-50 text-emerald-700 font-bold flex items-center gap-2 cursor-pointer"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    Kaydet &amp; İzibiz e-Belge Kes
+                    <Send className="w-3.5 h-3.5" /> Kaydet &amp; İzibiz Resmi Belge Kes
                   </button>
                 )}
                 <button
@@ -929,11 +1245,23 @@ export function ErpDocumentWorkspace({
                     setShowActionsMenu(false);
                     handleExportCsv();
                   }}
-                  className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  className="w-full text-left px-3.5 py-1.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-slate-500" />
-                  Satırları CSV / Excel İndir
+                  <Download className="w-3.5 h-3.5 text-slate-500" /> Satırları CSV / Excel İndir
                 </button>
+                {items.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowActionsMenu(false);
+                      setItems([]);
+                      toast.info("Tüm satırlar temizlendi.");
+                    }}
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-rose-50 text-rose-600 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Tüm Satırları Temizle
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -1012,6 +1340,8 @@ export function ErpDocumentWorkspace({
               eInvoice={eInvoice}
               setEInvoice={setEInvoice}
               izibizSeriesOptions={izibizSeries}
+              onPreviewEInvoice={(fmt) => handlePreviewGib(fmt)}
+              previewLoading={gibPreviewLoading}
               cargo={cargo}
               setCargo={setCargo}
               comm={comm}
@@ -1039,68 +1369,129 @@ export function ErpDocumentWorkspace({
                     setStockDropdownOpen(true);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && matchingCatalogProducts.length > 0) {
+                    if (e.key === "Enter") {
                       e.preventDefault();
-                      addCatalogProduct(matchingCatalogProducts[0], 1);
+                      const q = stockQuery.trim();
+                      if (!q) return;
+                      // KARGO / NAKLİYE / HİZMET aramasında öncelikle Hizmet Kalemi (H/M) ekle
+                      if (matchingServicePresets.length > 0) {
+                        addServicePreset(matchingServicePresets[0]);
+                      } else if (matchingCatalogProducts.length > 0) {
+                        addCatalogProduct(matchingCatalogProducts[0], 1);
+                      } else {
+                        addCustomServiceByName(q);
+                      }
                     }
                   }}
                   placeholder={
                     loadingCatalog
                       ? "Ürün kataloğu yükleniyor..."
-                      : `${products.length} Adet Stok İçinde Ara (Ad, SKU, Barkod — Enter ile ekle)`
+                      : `${products.length} Adet Stok veya "KARGO" / Hizmet İçinde Ara (Enter ile ekle)`
                   }
                   className="w-full pl-9 pr-3 py-1.5 bg-amber-50/70 border border-amber-200 rounded-lg text-xs font-semibold text-slate-800 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 focus:bg-white transition"
                 />
 
                 {stockDropdownOpen && (
                   <div className="absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-80 overflow-y-auto divide-y divide-slate-100">
-                    {matchingCatalogProducts.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-500">
-                        Eşleşen stok bulunamadı. Sağdaki &quot;+ Boş Satır&quot; ile serbest kalem ekleyebilirsiniz.
-                      </div>
-                    ) : (
-                      matchingCatalogProducts.map((p) => {
-                        const previewRow = productToLineItem(p, priceGroup, currency);
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => addCatalogProduct(p, 1)}
-                            className="w-full text-left px-3 py-2 hover:bg-emerald-50 flex items-center justify-between gap-2 transition cursor-pointer"
+                    {/* Hizmet / Masraf Eşleşmeleri (Örn: KARGO) */}
+                    {matchingServicePresets.map((sp) => (
+                      <button
+                        key={sp.code}
+                        type="button"
+                        onClick={() => addServicePreset(sp)}
+                        className="w-full text-left px-3 py-2 bg-indigo-50/60 hover:bg-indigo-100/80 flex items-center justify-between gap-2 transition cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-900 text-white font-mono text-[10px] font-extrabold shrink-0">
+                            H/M
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-indigo-950 truncate">{sp.name}</div>
+                            <div className="text-[10.5px] text-indigo-600 font-mono">
+                              Hizmet / Masraf Kalemi · Barkod: {sp.barcode}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold shrink-0">
+                          %{sp.vatRate} KDV
+                        </span>
+                      </button>
+                    ))}
+
+                    {/* Katalog Stok Eşleşmeleri */}
+                    {matchingCatalogProducts.map((p) => {
+                      const previewRow = productToLineItem(p, priceGroup, currency);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => addCatalogProduct(p, 1)}
+                          className="w-full text-left px-3 py-2 hover:bg-emerald-50 flex items-center justify-between gap-2 transition cursor-pointer"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-bold text-slate-900 truncate">{p.name}</div>
+                            <div className="text-[10.5px] text-slate-500 font-mono">
+                              {p.sku}
+                              {p.barcode ? ` · Barkod: ${p.barcode}` : ""}
+                            </div>
+                          </div>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                              p.stock > 5
+                                ? "bg-emerald-100 text-emerald-800"
+                                : p.stock > 0
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-rose-100 text-rose-700"
+                            }`}
                           >
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-bold text-slate-900 truncate">{p.name}</div>
-                              <div className="text-[10.5px] text-slate-500 font-mono">
-                                {p.sku}
-                                {p.barcode ? ` · Barkod: ${p.barcode}` : ""}
-                              </div>
+                            Stok: {p.stock}
+                          </span>
+                          <div className="text-right shrink-0">
+                            <div className="text-xs font-extrabold text-slate-900">
+                              {formatCurrency(previewRow.unitPriceVatIncluded)}
                             </div>
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
-                                p.stock > 5
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : p.stock > 0
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-rose-100 text-rose-700"
-                              }`}
-                            >
-                              Stok: {p.stock}
-                            </span>
-                            <div className="text-right shrink-0">
-                              <div className="text-xs font-extrabold text-slate-900">
-                                {formatCurrency(previewRow.unitPriceVatIncluded)}
-                              </div>
-                              <div className="text-[10px] text-slate-400">
-                                Net: {previewRow.unitPriceNet.toFixed(2)} (%{previewRow.vatRate})
-                              </div>
+                            <div className="text-[10px] text-slate-400">
+                              Net: {previewRow.unitPriceNet.toFixed(2)} (%{previewRow.vatRate})
                             </div>
-                          </button>
-                        );
-                      })
+                          </div>
+                        </button>
+                      );
+                    })}
+
+                    {/* Serbest Hizmet Satırı Ekleme Seçeneği */}
+                    {stockQuery.trim().length >= 2 && matchingServicePresets.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={() => addCustomServiceByName(stockQuery)}
+                        className="w-full text-left px-3 py-2.5 bg-slate-50 hover:bg-indigo-50 flex items-center justify-between gap-2 text-xs font-bold text-indigo-800 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-900 text-white text-[10px] font-extrabold">
+                            H/M
+                          </span>
+                          &quot;{stockQuery.trim()}&quot; hizmet / masraf kalemi olarak ekle
+                        </span>
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
+                    {matchingServicePresets.length === 0 && matchingCatalogProducts.length === 0 && stockQuery.trim().length < 2 && (
+                      <div className="p-4 text-center text-xs text-slate-500">
+                        Ürün, barkod veya hizmet adı (ör. &quot;KARGO&quot;) yazın.
+                      </div>
                     )}
                   </div>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={handleRefreshCatalog}
+                title="Stok Kataloğunu Yenile"
+                className="p-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg cursor-pointer transition shadow-2xs"
+              >
+                <RefreshCw className={`w-4 h-4 ${loadingCatalog ? "animate-spin" : ""}`} />
+              </button>
 
               <button
                 type="button"
@@ -1236,21 +1627,21 @@ export function ErpDocumentWorkspace({
                           <button
                             type="button"
                             onClick={() => updateRowField(row.id, "tip", row.tip === "S" ? "H" : "S")}
-                            className={`w-6 h-6 rounded text-[11px] font-extrabold cursor-pointer ${
+                            className={`px-1.5 h-6 rounded text-[10.5px] font-extrabold cursor-pointer ${
                               row.tip === "S"
                                 ? "bg-slate-900 text-white"
-                                : "bg-blue-100 text-blue-800"
+                                : "bg-indigo-100 text-indigo-900 border border-indigo-200"
                             }`}
-                            title={row.tip === "S" ? "Stoklu Ürün (tıkla değiştir)" : "Hizmet Kalemi"}
+                            title={row.tip === "S" ? "Stoklu Ürün (tıkla değiştir)" : "Hizmet / Masraf Kalemi"}
                           >
-                            {row.tip}
+                            {row.tip === "H" ? "H/M" : "S"}
                           </button>
                         </td>
                         <td className="px-1.5 py-1.5 text-right border-r border-slate-100">
                           <span
                             className={`inline-block px-2 py-0.5 rounded font-mono text-[11px] font-bold ${
                               row.tip === "H"
-                                ? "bg-slate-100 text-slate-500"
+                                ? "bg-slate-900 text-white"
                                 : row.stockBalance > 5
                                 ? "bg-emerald-500 text-white"
                                 : row.stockBalance > 0
@@ -1258,7 +1649,7 @@ export function ErpDocumentWorkspace({
                                 : "bg-rose-500 text-white"
                             }`}
                           >
-                            {row.tip === "H" ? "HİZ" : row.stockBalance}
+                            {row.tip === "H" ? "0" : row.stockBalance}
                           </span>
                         </td>
                         <td className="px-1.5 py-1.5 border-r border-slate-100">
@@ -1543,6 +1934,27 @@ export function ErpDocumentWorkspace({
         products={products}
         priceGroup={priceGroup}
         onAddMultiple={addMultipleCatalogProducts}
+      />
+
+      {/* GİB Ön İzleme Modalı */}
+      <ErpGibPreviewModal
+        open={gibPreviewOpen}
+        onClose={() => setGibPreviewOpen(false)}
+        loading={gibPreviewLoading}
+        source={gibPreviewData.source}
+        documentKind={gibPreviewData.documentKind}
+        docNo={gibPreviewData.docNo}
+        uuid={gibPreviewData.uuid}
+        html={gibPreviewData.html}
+        xml={gibPreviewData.xml}
+        initialTab={gibPreviewTab}
+        pdfLoading={gibPdfLoading}
+        onDownloadPdf={() => handlePreviewGib("pdf")}
+        canSendToIzibiz={isSatis && Boolean(selectedAccount?.id)}
+        onConfirmSaveAndSend={() => {
+          setGibPreviewOpen(false);
+          handleSave(false, true);
+        }}
       />
     </div>
   );

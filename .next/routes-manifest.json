@@ -1794,6 +1794,12 @@
       "namedRegex": "^/api/integrations/izibiz(?:/)?$"
     },
     {
+      "page": "/api/integrations/izibiz/preview",
+      "regex": "^/api/integrations/izibiz/preview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/integrations/izibiz/preview(?:/)?$"
+    },
+    {
       "page": "/api/integrations/logs",
       "regex": "^/api/integrations/logs(?:/)?$",
       "routeKeys": {},

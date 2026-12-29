@@ -33,10 +33,11 @@ export interface UblTrInvoiceInput {
   issueTime: string; // HH:mm:ss
   documentKind: "EFATURA" | "EARSIV";
   profileId?: "TEMELFATURA" | "TICARIFATURA" | "EARSIVFATURA";
-  invoiceTypeCode?: "SATIS" | "IADE" | "ISTISNA" | "TEVKIFAT";
+  invoiceTypeCode?: "SATIS" | "IADE" | "ISTISNA" | "TEVKIFAT" | "OZELMATRAH";
   currencyCode?: string;
   orderNumber?: string;
   orderDate?: string; // YYYY-MM-DD
+  despatchReferences?: Array<{ id: string; issueDate?: string }>;
   notes?: string[];
   supplier: UblTrParty;
   customer: UblTrParty;
@@ -148,13 +149,18 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
     const qty = Math.max(0.001, Number(it.quantity || 1));
     const unitNet = round2(it.unitPriceNet);
     const vatRate = Number.isFinite(it.vatRate) ? Number(it.vatRate) : 1;
-    const lineExt = round2(qty * unitNet);
+    const discountRate = Math.min(100, Math.max(0, Number(it.discountRate || 0)));
+    const grossExt = round2(qty * unitNet);
+    const discAmt = round2((grossExt * discountRate) / 100);
+    const lineExt = round2(grossExt - discAmt);
     const lineTax = round2((lineExt * vatRate) / 100);
     return {
       ...it,
       qty,
       unitNet,
       vatRate,
+      discountRate,
+      discAmt,
       lineExt,
       lineTax,
       unitCode: it.unitCode || "C62",
@@ -172,6 +178,7 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
   }
 
   const totalLineExtension = round2(normalizedLines.reduce((s, l) => s + l.lineExt, 0));
+  const totalAllowance = round2(normalizedLines.reduce((s, l) => s + l.discAmt, 0));
   const totalTaxAmount = round2(
     Array.from(taxGroupMap.values()).reduce((s, g) => s + g.tax, 0)
   );
@@ -215,6 +222,20 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
       .txt(input.orderDate || input.issueDate)
       .up()
       .up();
+  }
+
+  for (const dRef of input.despatchReferences || []) {
+    if (dRef?.id?.trim()) {
+      root
+        .ele("cac:DespatchDocumentReference")
+        .ele("cbc:ID")
+        .txt(dRef.id.trim())
+        .up()
+        .ele("cbc:IssueDate")
+        .txt(dRef.issueDate || input.issueDate)
+        .up()
+        .up();
+    }
   }
 
   // NES & İzibiz e-Arşiv zorunlu & E-Ticaret kuralları
@@ -370,12 +391,13 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
   }
   taxTotalEle.up();
 
-  // LegalMonetaryTotal
+  // LegalMonetaryTotal (GİB UBL-TR: LineExtensionAmount - AllowanceTotalAmount = TaxExclusiveAmount)
+  const totalGrossExtension = round2(totalLineExtension + totalAllowance);
   const lmt = root.ele("cac:LegalMonetaryTotal");
-  lmt.ele("cbc:LineExtensionAmount", { currencyID: currency }).txt(totalLineExtension.toFixed(2)).up();
+  lmt.ele("cbc:LineExtensionAmount", { currencyID: currency }).txt(totalGrossExtension.toFixed(2)).up();
   lmt.ele("cbc:TaxExclusiveAmount", { currencyID: currency }).txt(totalLineExtension.toFixed(2)).up();
   lmt.ele("cbc:TaxInclusiveAmount", { currencyID: currency }).txt(totalInclusive.toFixed(2)).up();
-  lmt.ele("cbc:AllowanceTotalAmount", { currencyID: currency }).txt("0.00").up();
+  lmt.ele("cbc:AllowanceTotalAmount", { currencyID: currency }).txt(totalAllowance.toFixed(2)).up();
   lmt.ele("cbc:PayableAmount", { currencyID: currency }).txt(totalInclusive.toFixed(2)).up();
   lmt.up();
 
@@ -385,6 +407,15 @@ export function buildUblTrInvoiceXml(input: UblTrInvoiceInput): string {
     lineEle.ele("cbc:ID").txt(String(idx + 1)).up();
     lineEle.ele("cbc:InvoicedQuantity", { unitCode: line.unitCode }).txt(String(line.qty)).up();
     lineEle.ele("cbc:LineExtensionAmount", { currencyID: currency }).txt(line.lineExt.toFixed(2)).up();
+
+    if (line.discAmt > 0) {
+      const ac = lineEle.ele("cac:AllowanceCharge");
+      ac.ele("cbc:ChargeIndicator").txt("false").up();
+      ac.ele("cbc:MultiplierFactorNumeric").txt((line.discountRate / 100).toFixed(4)).up();
+      ac.ele("cbc:Amount", { currencyID: currency }).txt(line.discAmt.toFixed(2)).up();
+      ac.ele("cbc:BaseAmount", { currencyID: currency }).txt((line.lineExt + line.discAmt).toFixed(2)).up();
+      ac.up();
+    }
 
     const lTax = lineEle.ele("cac:TaxTotal");
     lTax.ele("cbc:TaxAmount", { currencyID: currency }).txt(line.lineTax.toFixed(2)).up();

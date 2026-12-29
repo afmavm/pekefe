@@ -62,6 +62,7 @@
   "/api/integrations/efatura/pdf/route": "/api/integrations/efatura/pdf",
   "/api/integrations/efatura/route": "/api/integrations/efatura",
   "/api/integrations/gib-sorgu/route": "/api/integrations/gib-sorgu",
+  "/api/integrations/izibiz/preview/route": "/api/integrations/izibiz/preview",
   "/api/integrations/logs/route": "/api/integrations/logs",
   "/api/integrations/mernis-sorgu/route": "/api/integrations/mernis-sorgu",
   "/api/integrations/sync/route": "/api/integrations/sync",

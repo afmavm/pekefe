@@ -62,6 +62,77 @@ export const PRICE_GROUPS = [
   { value: "COST", label: "Maliyet / Alış Fiyatı" },
 ] as const;
 
+export interface ErpServicePreset {
+  code: string;
+  barcode: string;
+  name: string;
+  vatRate: number;
+  unit: string;
+  keywords: string[];
+}
+
+export const SERVICE_PRESETS: ErpServicePreset[] = [
+  {
+    code: "HIZ-KARGO",
+    barcode: "1712314999548",
+    name: "Kargo Hizmet Bedeli",
+    vatRate: 20,
+    unit: "Adet",
+    keywords: ["kargo", "kargo bedeli", "kargo hizmet", "sevkiyat", "teslimat", "cargo"],
+  },
+  {
+    code: "HIZ-NAKLIYE",
+    barcode: "1712314999549",
+    name: "Nakliye / Lojistik Hizmet Bedeli",
+    vatRate: 20,
+    unit: "Adet",
+    keywords: ["nakliye", "lojistik", "taşıma", "tasima", "ambar"],
+  },
+  {
+    code: "HIZ-PAKET",
+    barcode: "1712314999550",
+    name: "Paketleme & Özel Ambalaj Bedeli",
+    vatRate: 20,
+    unit: "Adet",
+    keywords: ["paket", "ambalaj", "koli", "kutu", "paketleme"],
+  },
+  {
+    code: "HIZ-KOMISYON",
+    barcode: "1712314999551",
+    name: "Hizmet / Vade Farkı / Komisyon Bedeli",
+    vatRate: 20,
+    unit: "Adet",
+    keywords: ["hizmet", "vade farkı", "vade farki", "komisyon", "servis", "kur farkı"],
+  },
+];
+
+export function matchServicePresets(query: string): ErpServicePreset[] {
+  const q = query.trim().toLocaleLowerCase("tr-TR");
+  if (!q) return [];
+  return SERVICE_PRESETS.filter(
+    (sp) =>
+      sp.name.toLocaleLowerCase("tr-TR").includes(q) ||
+      sp.code.toLocaleLowerCase("tr-TR").includes(q) ||
+      sp.keywords.some((kw) => kw.includes(q) || q.includes(kw))
+  );
+}
+
+export function buildServiceLineItem(
+  name: string,
+  opts?: { sku?: string; barcode?: string; vatRate?: number; unit?: string; currency?: string }
+): ErpLineItem {
+  return buildEmptyLineItem({
+    tip: "H",
+    stockBalance: 0,
+    sku: opts?.sku || "",
+    barcode: opts?.barcode || "",
+    name,
+    unit: opts?.unit || "Adet",
+    vatRate: opts?.vatRate ?? 20,
+    currency: opts?.currency || "TRY",
+  });
+}
+
 export const PAYMENT_METHOD_GIB = [
   { value: "KREDIKARTI/BANKAKARTI", label: "Kredi Kartı / Banka Kartı" },
   { value: "EFT/HAVALE", label: "Havale / EFT" },
@@ -135,6 +206,7 @@ export interface ErpDispatchFields {
 export interface ErpEInvoiceFields {
   scenario: string;
   invoiceType: string;
+  sendType?: "ELEKTRONIK" | "KAGIT";
   seriesPrefix: string;
   invoiceNo: string;
   sendToIzibiz: boolean;

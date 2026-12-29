@@ -195,6 +195,70 @@ function SepetOnayContent() {
         }).catch(() => {});
       }
     }
+
+    // Google Müşteri Yorumları (Customer Reviews) anket katılım modülü (Merchant ID: 5915162806)
+    if (emailVal && emailVal.includes("@") && typeof window !== "undefined") {
+      const gcrKey = `pekefe_gcr_optin_${completedOrder.orderId}`;
+      let gcrDone = false;
+      try {
+        gcrDone = sessionStorage.getItem(gcrKey) === "1";
+      } catch {}
+
+      if (!gcrDone) {
+        const isValidGs1Gtin = (raw) => {
+          const d = String(raw || "").replace(/\D/g, "");
+          if (![8, 12, 13, 14].includes(d.length)) return null;
+          const body = d.slice(0, -1);
+          const chk = Number(d[d.length - 1]);
+          let sum = 0;
+          for (let i = 0; i < body.length; i++) {
+            sum += (body.length - i) % 2 === 1 ? Number(body[i]) * 3 : Number(body[i]);
+          }
+          return (10 - (sum % 10)) % 10 === chk ? d : null;
+        };
+
+        const baseDate = completedOrder?.date ? new Date(completedOrder.date) : new Date();
+        const safeBaseMs = !isNaN(baseDate.getTime()) ? baseDate.getTime() : Date.now();
+        const estimatedDeliveryDate = new Date(safeBaseMs + 4 * 86400000)
+          .toISOString()
+          .slice(0, 10);
+
+        const validGtins = (Array.isArray(completedOrder.items) ? completedOrder.items : [])
+          .map((it) => isValidGs1Gtin(it?.gtin || it?.barcode))
+          .filter(Boolean)
+          .map((gtin) => ({ gtin }));
+
+        try {
+          sessionStorage.setItem(gcrKey, "1");
+        } catch {}
+
+        window.renderOptIn = function () {
+          if (!window.gapi || typeof window.gapi.load !== "function") return;
+          window.gapi.load("surveyoptin", function () {
+            if (!window.gapi?.surveyoptin?.render) return;
+            window.gapi.surveyoptin.render({
+              merchant_id: 5915162806,
+              order_id: String(completedOrder.orderId),
+              email: emailVal.trim(),
+              delivery_country: "TR",
+              estimated_delivery_date: estimatedDeliveryDate,
+              ...(validGtins.length > 0 ? { products: validGtins } : {}),
+            });
+          });
+        };
+
+        if (window.gapi && typeof window.gapi.load === "function") {
+          window.renderOptIn();
+        } else if (!document.getElementById("google-customer-reviews-platform")) {
+          const script = document.createElement("script");
+          script.id = "google-customer-reviews-platform";
+          script.src = "https://apis.google.com/js/platform.js?onload=renderOptIn";
+          script.async = true;
+          script.defer = true;
+          document.head.appendChild(script);
+        }
+      }
+    }
   }, [completedOrder, siteSettings]);
 
   const handleCopy = (text, key) => {

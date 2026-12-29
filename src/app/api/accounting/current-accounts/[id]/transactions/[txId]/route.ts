@@ -2,26 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
+import { computeAccountLedger } from "@/modules/accounting/server/cariLedger";
 
 export const dynamic = "force-dynamic";
-
-const CREDIT_KEYWORDS = [
-  "TAHSILAT",
-  "TAHSİLAT",
-  "ALIS",
-  "ALIŞ",
-  "IADE",
-  "İADE",
-  "IPTAL",
-  "İPTAL",
-  "ALACAK_DEVIR",
-  "ALACAK",
-];
-
-const normalizeOrdKey = (val: string) =>
-  String(val || "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
 
 async function recalcAndPersistAccountBalance(accountId: string) {
   const account = await prisma.currentAccount.findUnique({
@@ -33,52 +16,35 @@ async function recalcAndPersistAccountBalance(accountId: string) {
   const [txs, orders, invoices] = await Promise.all([
     prisma.transaction.findMany({
       where: { currentAccountId: accountId },
-      select: { type: true, amount: true, description: true },
+      select: { id: true, type: true, amount: true, description: true, date: true },
     }),
     prisma.order.findMany({
       where: { currentAccountId: accountId, isDeleted: false },
-      select: { id: true, total: true },
+      select: { id: true, total: true, status: true, date: true },
     }),
     prisma.invoice.findMany({
       where: { currentAccountId: accountId, isDeleted: false },
-      select: { type: true, totalAmount: true },
+      select: {
+        id: true,
+        orderId: true,
+        type: true,
+        status: true,
+        totalAmount: true,
+        notes: true,
+        externalLink: true,
+        items: true,
+        date: true,
+      },
     }),
   ]);
 
-  const processedOrderIds = new Set<string>();
-  let totalDebit = 0;
-  let totalCredit = 0;
-
-  for (const tx of txs) {
-    const tUp = String(tx.type || "").toUpperCase();
-    const isCredit = CREDIT_KEYWORDS.some((k) => tUp.includes(k));
-    const amt = Math.abs(Number(tx.amount || 0));
-    if (isCredit) {
-      totalCredit += amt;
-    } else {
-      totalDebit += amt;
-      const match = tx.description?.match(
-        /(PKF-?[A-Z0-9-]+|B2B-?[A-Z0-9-]+|ORD-?[A-Z0-9-]+)/i
-      );
-      if (match) processedOrderIds.add(normalizeOrdKey(match[1]));
-    }
-  }
-
-  for (const inv of invoices) {
-    const iUp = String(inv.type || "").toUpperCase();
-    const amt = Math.abs(Number(inv.totalAmount || 0));
-    if (iUp.includes("ALIS")) totalCredit += amt;
-    else totalDebit += amt;
-  }
-
-  for (const o of orders) {
-    if (processedOrderIds.has(normalizeOrdKey(o.id))) continue;
-    totalDebit += Number(o.total || 0);
-  }
-
-  const netBalance = Number(
-    (Number(account.openingBalance || 0) + totalDebit - totalCredit).toFixed(2)
-  );
+  const { netBalance } = computeAccountLedger({
+    openingBalance: account.openingBalance,
+    transactions: txs,
+    invoices,
+    orders,
+    deduplicateCrossSources: true,
+  });
 
   await prisma.currentAccount.update({
     where: { id: accountId },

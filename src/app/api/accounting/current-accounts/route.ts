@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { readLocalOrders } from "@/lib/jsonOrderDb";
 import { readLocalAccounts, saveLocalAccount } from "@/lib/jsonCurrentAccountsDb";
+import { computeAccountLedger } from "@/modules/accounting/server/cariLedger";
 
 export const dynamic = 'force-dynamic';
 
@@ -252,7 +253,7 @@ export async function GET(request: Request) {
         const [allTxs, allDbOrders, allDbInvoices] = await Promise.all([
           prisma.transaction.findMany({
             where: { currentAccountId: { in: accountIds } },
-            select: { currentAccountId: true, type: true, amount: true, description: true, date: true },
+            select: { id: true, currentAccountId: true, type: true, amount: true, description: true, date: true },
           }),
           prisma.order.findMany({
             where: { currentAccountId: { in: accountIds }, isDeleted: false },
@@ -260,12 +261,20 @@ export async function GET(request: Request) {
           }),
           prisma.invoice.findMany({
             where: { currentAccountId: { in: accountIds }, isDeleted: false },
-            select: { id: true, orderId: true, notes: true, status: true, currentAccountId: true, type: true, totalAmount: true, date: true },
+            select: {
+              id: true,
+              orderId: true,
+              notes: true,
+              status: true,
+              currentAccountId: true,
+              type: true,
+              totalAmount: true,
+              externalLink: true,
+              items: true,
+              date: true,
+            },
           }),
         ]);
-
-        const normalizeOrdKey = (val: string) => String(val || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-        const creditKeywords = ["TAHSILAT", "TAHSİLAT", "ALIS", "ALIŞ", "IADE", "İADE", "IPTAL", "İPTAL", "ALACAK_DEVIR", "ALACAK"];
 
         const txByAcc = new Map<string, typeof allTxs>();
         for (const tx of allTxs) {
@@ -289,56 +298,14 @@ export async function GET(request: Request) {
         }
 
         for (const acc of accounts) {
-          const accTxs = txByAcc.get(acc.id) || [];
-          const accOrds = ordByAcc.get(acc.id) || [];
-          const accInvs = invByAcc.get(acc.id) || [];
+          const { netBalance } = computeAccountLedger({
+            openingBalance: acc.openingBalance,
+            transactions: txByAcc.get(acc.id) || [],
+            invoices: invByAcc.get(acc.id) || [],
+            orders: ordByAcc.get(acc.id) || [],
+            deduplicateCrossSources: true,
+          });
 
-          const processedOrderIds = new Set<string>();
-          let totalDebit = 0;
-          let totalCredit = 0;
-
-          for (const tx of accTxs) {
-            const txTypeUpper = String(tx.type || "").toUpperCase();
-            const isCredit = creditKeywords.some(k => txTypeUpper.includes(k));
-            const amt = Math.abs(Number(tx.amount || 0));
-            if (isCredit) {
-              totalCredit += amt;
-            } else {
-              totalDebit += amt;
-              const match = tx.description?.match(/(PKF-?[A-Z0-9-]+|B2B-?[A-Z0-9-]+|ORD-?[A-Z0-9-]+)/i);
-              if (match) processedOrderIds.add(normalizeOrdKey(match[1]));
-            }
-          }
-
-          for (const inv of accInvs) {
-            const invStatusUpper = String(inv.status || "").toUpperCase();
-            if (invStatusUpper === "IPTAL" || invStatusUpper === "İPTAL") continue;
-
-            const invTypeUpper = String(inv.type || "").toUpperCase();
-            const amt = Math.abs(Number(inv.totalAmount || 0));
-            if (invTypeUpper.includes("ALIS") || invTypeUpper.includes("ALIŞ")) {
-              totalCredit += amt;
-            } else {
-              totalDebit += amt;
-              if (inv.orderId) {
-                processedOrderIds.add(normalizeOrdKey(inv.orderId));
-              }
-              const noteOrdMatch = String(inv.notes || "").match(/(PKF-?[A-Z0-9-]+|B2B-?[A-Z0-9-]+|ORD-?[A-Z0-9-]+)/i);
-              if (noteOrdMatch) {
-                processedOrderIds.add(normalizeOrdKey(noteOrdMatch[1]));
-              }
-            }
-          }
-
-          for (const o of accOrds) {
-            const ordKey = normalizeOrdKey(o.id);
-            if (processedOrderIds.has(ordKey)) continue;
-            const stLower = String(o.status || "").toLowerCase();
-            if (stLower.includes("iptal") || stLower.includes("iade")) continue;
-            totalDebit += Number(o.total || 0);
-          }
-
-          const netBalance = Number((Number(acc.openingBalance || 0) + totalDebit - totalCredit).toFixed(2));
           if (Math.abs(Number(acc.balance ?? 0) - netBalance) > 0.00001) {
             acc.balance = netBalance;
             prisma.currentAccount

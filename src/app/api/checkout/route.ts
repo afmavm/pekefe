@@ -396,13 +396,30 @@ export async function POST(request: NextRequest) {
         });
 
         // Finansal hareket
+        const paymentMethodLabel =
+          paymentMethod === "creditCard"
+            ? "Kredi Kartı"
+            : paymentMethod === "bankTransfer"
+            ? "Banka Havalesi"
+            : paymentMethod === "cashOnDelivery"
+            ? "Kapıda Ödeme"
+            : "Açık Hesap";
+        const checkoutTxDesc =
+          paymentMethod === "bankTransfer"
+            ? `Sipariş #${order.id} — Havale/EFT Sipariş Tutarı (Ödeme Bekliyor)`
+            : paymentMethod === "cashOnDelivery"
+            ? `Sipariş #${order.id} — Kapıda Ödeme Sipariş Tutarı`
+            : paymentMethod === "openAccount"
+            ? `Sipariş #${order.id} — Açık Hesap Sipariş Tutarı`
+            : `Sipariş #${order.id} — Sipariş Tutarı (${transactionId})`;
+
         await tx.transaction.create({
           data: {
             currentAccountId: account.id,
-            type: "Satış Faturası",
+            type: "SATIS",
             amount: verifiedTotal,
-            description: `${order.id} nolu sipariş ödemesi (${transactionId})`,
-            paymentMethod: paymentMethod === "creditCard" ? "Kredi Kartı" : paymentMethod === "bankTransfer" ? "Banka Havalesi" : "Açık Hesap"
+            description: checkoutTxDesc,
+            paymentMethod: paymentMethodLabel
           }
         });
 

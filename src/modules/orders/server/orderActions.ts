@@ -95,6 +95,45 @@ export async function updateOrderStatusAction(orderId: string, status: string, n
         data: { status },
         include: { currentAccount: true }
       });
+
+      // Durum menüsünden "Ödeme Onaylandı" seçilirse de mükerrer korumasız kalmadan TAHSILAT işle
+      const orderTotalAmt = Number(updated?.total || 0);
+      if (
+        /ödeme\s*onayland/i.test(String(status || "")) &&
+        updated?.currentAccountId &&
+        orderTotalAmt > 0
+      ) {
+        const existingCollection = await prisma.transaction.findFirst({
+          where: {
+            currentAccountId: updated.currentAccountId,
+            type: "TAHSILAT",
+            description: { contains: updated.id },
+          },
+        });
+        if (!existingCollection) {
+          const operatorLabel = actor.actorName || actor.actorEmail || "Yönetici";
+          await prisma.$transaction([
+            prisma.transaction.create({
+              data: {
+                currentAccountId: updated.currentAccountId,
+                type: "TAHSILAT",
+                amount: orderTotalAmt,
+                description: `Sipariş Ödeme Tahsilatı (#${updated.id}) [Onay: ${operatorLabel}]`,
+                paymentMethod: updated.method || "Banka Havalesi / EFT",
+                date: new Date(),
+              },
+            }),
+            prisma.currentAccount.update({
+              where: { id: updated.currentAccountId },
+              data: { balance: { decrement: orderTotalAmt } },
+            }),
+            prisma.invoice.updateMany({
+              where: { orderId: updated.id, isDeleted: false },
+              data: { status: "ODENDI" },
+            }),
+          ]);
+        }
+      }
     } catch (dbErr) {
       console.warn("Prisma order update fallback to local disk DB:", dbErr);
     }

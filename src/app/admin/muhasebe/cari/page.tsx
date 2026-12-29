@@ -97,10 +97,15 @@ export default function CariPage() {
   const [modalActiveTab, setModalActiveTab] = useState<string>("genel");
   const [isKodLocked, setIsKodLocked] = useState(true);
 
-  const [cariTipleri, setCariTipleri] = useState<string[]>([
-    "Alıcı / Satıcı", "Alıcı", "Satıcı", "Personel", "Sanal Pazar", 
-    "Kurum", "Ana Grup Şirketi", "İthalat", "ihracat", "ithalat/ihracat", 
-    "Müşteri", "Tedarikçi", "Servis Bayi"
+  const [cariTipleri, setCariTipleri] = useState<Array<{ value: string; label: string }>>([
+    { value: "MUSTERI", label: "Müşteri" },
+    { value: "BAYI", label: "Bayi / Kurumsal" },
+    { value: "TEDARIKCI", label: "Tedarikçi" },
+    { value: "B2C", label: "Bireysel (B2C)" },
+    { value: "ALICI_SATICI", label: "Alıcı / Satıcı" },
+    { value: "PERSONEL", label: "Personel" },
+    { value: "SANAL_PAZAR", label: "Sanal Pazar" },
+    { value: "KURUM", label: "Kurum" },
   ]);
   const [showNewTipInput, setShowNewTipInput] = useState(false);
   const [newTipText, setNewTipText] = useState("");
@@ -119,10 +124,13 @@ export default function CariPage() {
   // Modals
   const [isCariModalOpen, setIsCariModalOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [cariSaving, setCariSaving] = useState(false);
+  const [contractUploading, setContractUploading] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedOrderDetail, setSelectedOrderDetail] = useState<any | null>(null);
   const [isMergeModalOpen, setIsMergeModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const contractFileInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   
   // Slide-over drawer for Invoice Details
@@ -1011,14 +1019,70 @@ export default function CariPage() {
   };
 
   // Action methods
+  const formatDocDate = (raw?: string) => {
+    if (!raw) return "-";
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(raw.trim())) return raw.trim();
+    const d = new Date(raw);
+    return !isNaN(d.getTime()) ? d.toLocaleDateString("tr-TR") : raw;
+  };
+
+  const exportSubTableCsv = (filenamePrefix: string, headers: string[], rows: string[][]) => {
+    if (rows.length === 0) {
+      toast.info("Dışa aktarılacak kayıt bulunmuyor.");
+      return;
+    }
+    const escapeCell = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csvContent = "\uFEFF" + [
+      headers.map(escapeCell).join(";"),
+      ...rows.map((r) => r.map(escapeCell).join(";")),
+    ].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const code = (formData.cariKod || activeAccount?.cariKod || "cari").replace(/[^a-zA-Z0-9_-]/g, "_");
+    link.download = `${filenamePrefix}_${code}_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("CSV dosyası indirildi.");
+  };
+
   const handleSaveCari = (e: React.FormEvent) => {
     e.preventDefault();
+    if (cariSaving) return;
+
+    const resolvedName =
+      formData.name.trim() ||
+      (formData.cariTipi === "INDIVIDUAL"
+        ? [formData.ad, formData.soyad].filter(Boolean).join(" ").trim()
+        : "");
+
+    if (!resolvedName) {
+      setModalActiveTab("genel");
+      toast.error("Lütfen Cari Ünvan (veya Bireysel ise Ad Soyad) alanını doldurun.");
+      return;
+    }
+
+    const sanitizedAdresler = (formData.adresler || []).filter(
+      (a) => a.title?.trim() || a.fullAddress?.trim() || a.city?.trim()
+    );
+    const sanitizedYetkililer = (formData.yetkililer || []).filter(
+      (y) => y.gorev?.trim() || y.ad?.trim() || y.soyad?.trim() || y.telefon?.trim() || y.email?.trim()
+    );
+
     const isEdit = !!editId;
     const method = isEdit ? "PATCH" : "POST";
     const url = isEdit ? `/api/accounting/current-accounts/${editId}` : "/api/accounting/current-accounts";
 
-    const payload = {
-      ...formData,
+    const { balance: _ignoredLiveBalance, ...restFormData } = formData;
+    const payload: any = {
+      ...restFormData,
+      name: resolvedName,
+      adresler: sanitizedAdresler,
+      yetkililer: sanitizedYetkililer,
+      ...(!isEdit ? { balance: Number(formData.openingBalance) || 0 } : {}),
       tanimlar: {
         ...formData.tanimlar,
         kategori: formData.kategori
@@ -1032,23 +1096,26 @@ export default function CariPage() {
       }
     };
 
+    setCariSaving(true);
     fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     })
-      .then(res => res.json())
-      .then(resData => {
-        if (resData.error) {
-          toast.error(resData.error);
-        } else {
-          toast.success(isEdit ? "Cari kart başarıyla güncellendi." : "Yeni cari kart başarıyla oluşturuldu.");
-          setIsCariModalOpen(false);
-          fetchAccounts();
-          if (isEdit) fetchActiveDetails(editId);
+      .then(async res => {
+        const resData = await res.json().catch(() => ({}));
+        if (!res.ok || resData.error) {
+          toast.error(resData.error || "Cari kart kaydedilirken bir hata oluştu.");
+          return;
         }
+        toast.success(isEdit ? "Cari kart başarıyla güncellendi." : "Yeni cari kart başarıyla oluşturuldu.");
+        setIsCariModalOpen(false);
+        const savedId = resData?.id || editId || undefined;
+        fetchAccounts(savedId);
+        if (isEdit && editId) fetchActiveDetails(editId);
       })
-      .catch(() => toast.error("Cari kart kaydedilirken bir sunucu hatası oluştu."));
+      .catch(() => toast.error("Cari kart kaydedilirken bir sunucu hatası oluştu."))
+      .finally(() => setCariSaving(false));
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1181,6 +1248,15 @@ export default function CariPage() {
 
   const openAddModal = () => {
     setEditId(null);
+    setShowNewTipInput(false);
+    setNewTipText("");
+    setVknError("");
+    setTcknError("");
+    setGibResult(null);
+    setMernisResult(null);
+    setIsKodLocked(true);
+    setB2bSubTab("kullanici");
+    setShowPassword(false);
     setFormData({
       name: "", type: "MUSTERI", cariTipi: "CORPORATE",
       ad: "", soyad: "", tckn: "", dogumTarihi: "",
@@ -1384,6 +1460,15 @@ export default function CariPage() {
     });
 
     setEditId(activeAccount.id);
+    setShowNewTipInput(false);
+    setNewTipText("");
+    setVknError("");
+    setTcknError("");
+    setGibResult(null);
+    setMernisResult(null);
+    setIsKodLocked(true);
+    setB2bSubTab("kullanici");
+    setShowPassword(false);
     setModalActiveTab("genel");
     setIsCariModalOpen(true);
   };
@@ -3619,7 +3704,7 @@ export default function CariPage() {
                               </div>
                               <div className="min-w-0">
                                 <p className="font-extrabold text-slate-800 truncate" title={file.name}>{file.name}</p>
-                                <p className="text-[11px] text-slate-500 mt-0.5">{new Date(file.date).toLocaleDateString("tr-TR")}</p>
+                                <p className="text-[11px] text-slate-500 mt-0.5">{formatDocDate(file.date)}</p>
                               </div>
                             </div>
                             <a 
@@ -3740,31 +3825,37 @@ export default function CariPage() {
               >
                 Online Ekstre
               </button>
-              <a 
-                href={formData.phone ? `https://wa.me/${formData.phone.replace(/[^0-9]/g, '')}` : "#"} 
-                onClick={(e) => {
-                  if (!formData.phone) {
-                    e.preventDefault();
-                    toast.error("WhatsApp araması başlatmak için lütfen önce bir telefon numarası giriniz.");
-                  }
-                }}
-                target="_blank" 
-                rel="noreferrer" 
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition ${formData.phone ? 'hover:scale-110 hover:shadow-lg' : 'opacity-40 cursor-not-allowed'}`}
-                title="WhatsApp ile İletişim Kur"
-              >
-                {/* Official WhatsApp Logo */}
-                <svg viewBox="0 0 48 48" className="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <radialGradient id="wa_grad_cari" cx="50%" cy="96%" r="96%" fx="50%" fy="96%">
-                      <stop offset="0%" stopColor="#57D163"/>
-                      <stop offset="100%" stopColor="#23B33A"/>
-                    </radialGradient>
-                  </defs>
-                  <circle cx="24" cy="24" r="23" fill="url(#wa_grad_cari)" />
-                  <path fill="#ffffff" d="M24 11C16.82 11 11 16.82 11 24c0 2.55.73 4.93 2 6.95L11 37l6.24-1.96A13 13 0 0 0 24 37c7.18 0 13-5.82 13-13S31.18 11 24 11zm0 23.8a10.77 10.77 0 0 1-5.5-1.51l-.4-.23-4.1 1.28 1.3-3.99-.26-.42A10.79 10.79 0 0 1 13.2 24 10.8 10.8 0 0 1 24 13.2 10.8 10.8 0 0 1 34.8 24 10.8 10.8 0 0 1 24 34.8zm5.93-8.06c-.32-.16-1.91-.94-2.2-1.05-.3-.1-.51-.16-.73.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.5.14-.65.15-.15.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.57-.08-.16-.73-1.75-.99-2.4-.26-.63-.53-.54-.73-.55h-.62c-.21 0-.56.08-.86.4-.29.32-1.12 1.1-1.12 2.67 0 1.57 1.15 3.09 1.31 3.3.16.22 2.26 3.45 5.48 4.84.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.52.27-.75.27-1.39.19-1.52-.08-.13-.3-.21-.62-.38z"/>
-                </svg>
-              </a>
+              {(() => {
+                const digits = (formData.phone || "").replace(/[^0-9]/g, "");
+                const waDigits = digits.length >= 10 ? (digits.startsWith("90") ? digits : `90${digits.replace(/^0/, "")}`) : "";
+                return (
+                  <a 
+                    href={waDigits ? `https://wa.me/${waDigits}` : "#"} 
+                    onClick={(e) => {
+                      if (!waDigits) {
+                        e.preventDefault();
+                        toast.error("WhatsApp için lütfen en az 10 haneli geçerli bir telefon numarası giriniz.");
+                      }
+                    }}
+                    target={waDigits ? "_blank" : undefined} 
+                    rel={waDigits ? "noreferrer" : undefined} 
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition ${waDigits ? 'hover:scale-110 hover:shadow-lg' : 'opacity-40 cursor-not-allowed'}`}
+                    title="WhatsApp ile İletişim Kur"
+                  >
+                  {/* Official WhatsApp Logo */}
+                  <svg viewBox="0 0 48 48" className="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="wa_grad_cari" cx="50%" cy="96%" r="96%" fx="50%" fy="96%">
+                        <stop offset="0%" stopColor="#57D163"/>
+                        <stop offset="100%" stopColor="#23B33A"/>
+                      </radialGradient>
+                    </defs>
+                    <circle cx="24" cy="24" r="23" fill="url(#wa_grad_cari)" />
+                    <path fill="#ffffff" d="M24 11C16.82 11 11 16.82 11 24c0 2.55.73 4.93 2 6.95L11 37l6.24-1.96A13 13 0 0 0 24 37c7.18 0 13-5.82 13-13S31.18 11 24 11zm0 23.8a10.77 10.77 0 0 1-5.5-1.51l-.4-.23-4.1 1.28 1.3-3.99-.26-.42A10.79 10.79 0 0 1 13.2 24 10.8 10.8 0 0 1 24 13.2 10.8 10.8 0 0 1 34.8 24 10.8 10.8 0 0 1 24 34.8zm5.93-8.06c-.32-.16-1.91-.94-2.2-1.05-.3-.1-.51-.16-.73.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.5.14-.65.15-.15.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.57-.08-.16-.73-1.75-.99-2.4-.26-.63-.53-.54-.73-.55h-.62c-.21 0-.56.08-.86.4-.29.32-1.12 1.1-1.12 2.67 0 1.57 1.15 3.09 1.31 3.3.16.22 2.26 3.45 5.48 4.84.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.52.27-.75.27-1.39.19-1.52-.08-.13-.3-.21-.62-.38z"/>
+                  </svg>
+                </a>
+                );
+              })()}
             </div>
           </div>
         }
@@ -3816,8 +3907,11 @@ export default function CariPage() {
                         className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none bg-white text-slate-900 font-bold"
                       >
                         {cariTipleri.map(tip => (
-                          <option key={tip} value={tip}>{tip}</option>
+                          <option key={tip.value} value={tip.value}>{tip.label}</option>
                         ))}
+                        {formData.type && !cariTipleri.some(t => t.value === formData.type) && (
+                          <option value={formData.type}>{formData.type}</option>
+                        )}
                         <option value="NEW_ADD">+ Yeni Ekle...</option>
                       </select>
                       
@@ -3833,13 +3927,21 @@ export default function CariPage() {
                           <button
                             type="button"
                             onClick={() => {
-                              if (newTipText.trim() && !cariTipleri.includes(newTipText.trim())) {
-                                setCariTipleri(prev => [...prev, newTipText.trim()]);
-                                setFormData({ ...formData, type: newTipText.trim() });
+                              const trimmed = newTipText.trim();
+                              if (!trimmed) {
+                                toast.error("Lütfen yeni tip adını yazın.");
+                                return;
+                              }
+                              const exists = cariTipleri.some(
+                                t => t.value.toLowerCase() === trimmed.toLowerCase() || t.label.toLowerCase() === trimmed.toLowerCase()
+                              );
+                              if (!exists) {
+                                setCariTipleri(prev => [...prev, { value: trimmed, label: trimmed }]);
+                                setFormData({ ...formData, type: trimmed });
                                 setNewTipText("");
                                 setShowNewTipInput(false);
                                 toast.success("Yeni cari tip başarıyla eklendi.");
-                              } else if (cariTipleri.includes(newTipText.trim())) {
+                              } else {
                                 toast.error("Bu cari tip zaten listede mevcut.");
                               }
                             }}
@@ -3887,27 +3989,21 @@ export default function CariPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="font-extrabold text-slate-855 block">Kategori</label>
-                      <div className="flex gap-1.5">
-                        <select 
-                          value={formData.kategori} 
-                          onChange={e => setFormData({...formData, kategori: e.target.value})}
-                          className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none bg-white text-slate-900 font-bold"
-                        >
-                          <option value="">- Seçiniz -</option>
-                          <option value="VIP">VIP Bayi</option>
-                          <option value="Distributor">Distribütör</option>
-                          <option value="Pazaryeri">Pazaryeri Satıcısı</option>
-                          <option value="Perakende">Bireysel Müşteri</option>
-                        </select>
-                        <button 
-                          type="button" 
-                          onClick={() => toast.success("Kategoriler güncellendi")}
-                          className="p-2 border border-slate-300 rounded-xl hover:bg-slate-50 transition text-slate-500"
-                        >
-                          <RefreshCw className="w-4 h-4 animate-spin-hover" />
-                        </button>
-                      </div>
+                      <label className="font-extrabold text-slate-800 block">Kategori</label>
+                      <select 
+                        value={formData.kategori} 
+                        onChange={e => setFormData({...formData, kategori: e.target.value})}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none bg-white text-slate-900 font-bold"
+                      >
+                        <option value="">- Seçiniz -</option>
+                        <option value="VIP">VIP Bayi</option>
+                        <option value="Distributor">Distribütör</option>
+                        <option value="Pazaryeri">Pazaryeri Satıcısı</option>
+                        <option value="Perakende">Bireysel Müşteri</option>
+                        {formData.kategori && !["VIP", "Distributor", "Pazaryeri", "Perakende"].includes(formData.kategori) && (
+                          <option value={formData.kategori}>{formData.kategori}</option>
+                        )}
+                      </select>
                     </div>
                   </div>
 
@@ -4367,7 +4463,6 @@ export default function CariPage() {
                           <label className="font-bold text-slate-600 block">Adres Adı</label>
                           <input 
                             type="text" 
-                            required
                             placeholder="Ev Adresim, İş Adresim"
                             value={addr.title}
                             onChange={(e) => {
@@ -4478,7 +4573,6 @@ export default function CariPage() {
                         <label className="font-extrabold text-slate-800 block">Açık Adres</label>
                         <textarea 
                           rows={2}
-                          required
                           placeholder="Adalet mahallesi 100. Yıl bulvarı..."
                           value={addr.fullAddress}
                           onChange={(e) => {
@@ -4701,6 +4795,12 @@ export default function CariPage() {
                       <option value="Liste">Liste Fiyatı</option>
                       <option value="Özel İskonto">Özel İskonto</option>
                       <option value="Toptan Bayi">Toptan Bayi</option>
+                      <option value="Bayi-1">Bayi Özel Fiyatı 1</option>
+                      <option value="Bayi-2">Bayi Özel Fiyatı 2</option>
+                      <option value="Distributor">Distribütör Özel Fiyatı</option>
+                      {formData.priceGroup && !["Liste", "Özel İskonto", "Toptan Bayi", "Bayi-1", "Bayi-2", "Distributor"].includes(formData.priceGroup) && (
+                        <option value={formData.priceGroup}>{formData.priceGroup}</option>
+                      )}
                     </select>
                   </div>
                   <div className="space-y-1">
@@ -4856,9 +4956,27 @@ export default function CariPage() {
                       value={formData.openingBalance}
                       onChange={e => {
                         const val = parseFloat(e.target.value) || 0;
-                        setFormData({ ...formData, openingBalance: val, balance: val });
+                        setFormData(prev => ({
+                          ...prev,
+                          openingBalance: val,
+                          balance: editId ? prev.balance : val,
+                        }));
                       }}
                       placeholder="0.00"
+                      className="w-full px-2.5 py-1.5 border border-slate-200 bg-white rounded-xl outline-none font-bold text-slate-900"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-extrabold text-slate-800 block">Risk Limiti (TRY)</label>
+                    <input 
+                      type="number" 
+                      step="0.01"
+                      value={formData.riskLimit}
+                      onChange={e => {
+                        const val = parseFloat(e.target.value) || 0;
+                        setFormData(prev => ({ ...prev, riskLimit: val }));
+                      }}
+                      placeholder="0"
                       className="w-full px-2.5 py-1.5 border border-slate-200 bg-white rounded-xl outline-none font-bold text-slate-900"
                     />
                   </div>
@@ -5117,10 +5235,26 @@ export default function CariPage() {
                 >
                   + Banka Bilgisi Ekle
                 </button>
-                <div className="p-1.5 border border-slate-200 bg-white rounded-lg cursor-pointer hover:bg-slate-50 transition text-slate-500 text-xs font-bold flex items-center gap-1">
-                  <span>Dışa Aktar</span>
-                  <ChevronRight className="w-3.5 h-3.5 rotate-90" />
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportSubTableCsv(
+                      "cari_bankalar",
+                      ["IBAN", "Banka Adı", "Şube Adı", "Şube Kodu", "Hesap No"],
+                      (formData.bankalar || []).map((b) => [
+                        b.iban || "",
+                        b.bankaAdi || "",
+                        b.subeAdi || "",
+                        b.subeKodu || "",
+                        b.hesapNo || "",
+                      ])
+                    )
+                  }
+                  className="px-2.5 py-1.5 border border-slate-200 bg-white rounded-lg cursor-pointer hover:bg-slate-50 transition text-slate-700 text-xs font-bold flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>CSV Dışa Aktar</span>
+                </button>
               </div>
 
               <div className="border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
@@ -5307,10 +5441,27 @@ export default function CariPage() {
                 >
                   + Yetkili Ekle
                 </button>
-                <div className="p-1.5 border border-slate-200 bg-white rounded-lg cursor-pointer hover:bg-slate-50 transition text-slate-500 text-xs font-bold flex items-center gap-1">
-                  <span>Dışa Aktar</span>
-                  <ChevronRight className="w-3.5 h-3.5 rotate-90" />
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportSubTableCsv(
+                      "cari_yetkililer",
+                      ["Görev", "Ad", "Soyad", "Telefon", "E-Posta", "Not"],
+                      (formData.yetkililer || []).map((y) => [
+                        y.gorev || "",
+                        y.ad || "",
+                        y.soyad || "",
+                        y.telefon || "",
+                        y.email || "",
+                        y.not || "",
+                      ])
+                    )
+                  }
+                  className="px-2.5 py-1.5 border border-slate-200 bg-white rounded-lg cursor-pointer hover:bg-slate-50 transition text-slate-700 text-xs font-bold flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>CSV Dışa Aktar</span>
+                </button>
               </div>
 
               <div className="border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
@@ -5346,7 +5497,6 @@ export default function CariPage() {
                           <input 
                             type="text" 
                             placeholder="Satınalma, Muhasebe vb." 
-                            required
                             value={officer.gorev}
                             onChange={e => {
                               const updated = [...formData.yetkililer];
@@ -5360,7 +5510,6 @@ export default function CariPage() {
                           <input 
                             type="text" 
                             placeholder="Adı" 
-                            required
                             value={officer.ad}
                             onChange={e => {
                               const updated = [...formData.yetkililer];
@@ -5374,7 +5523,6 @@ export default function CariPage() {
                           <input 
                             type="text" 
                             placeholder="Soyadı" 
-                            required
                             value={officer.soyad}
                             onChange={e => {
                               const updated = [...formData.yetkililer];
@@ -5439,32 +5587,54 @@ export default function CariPage() {
           {/* TAB 7: Sözleşmeler */}
           {modalActiveTab === "sozlesmeler" && (
             <div className="space-y-4 animate-in fade-in duration-300">
-              <div className="bg-slate-50/50 p-6 border-2 border-dashed border-slate-300 rounded-2xl text-center space-y-3 hover:bg-slate-100/50 transition cursor-pointer relative"
-                   onClick={() => fileInputRef.current?.click()}>
+              <div
+                className={`bg-slate-50/50 p-6 border-2 border-dashed border-slate-300 rounded-2xl text-center space-y-3 hover:bg-slate-100/50 transition relative ${contractUploading ? "opacity-60 cursor-wait" : "cursor-pointer"}`}
+                onClick={() => !contractUploading && contractFileInputRef.current?.click()}
+              >
                 <input 
                   type="file" 
-                  ref={fileInputRef} 
+                  ref={contractFileInputRef} 
                   className="hidden" 
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) {
+                    e.target.value = "";
+                    if (!file) return;
+                    setContractUploading(true);
+                    const tid = toast.loading(`${file.name} yükleniyor...`);
+                    try {
+                      const fd = new FormData();
+                      fd.append("file", file);
+                      const upRes = await fetch("/api/upload", { method: "POST", body: fd });
+                      const upData = await upRes.json().catch(() => ({}));
+                      toast.dismiss(tid);
+                      if (!upRes.ok || !upData.url) {
+                        toast.error(upData.error || "Belge sunucuya yüklenemedi.");
+                        return;
+                      }
                       const newFile = {
                         name: file.name,
-                        url: `/uploads/${file.name}`,
-                        date: new Date().toLocaleDateString("tr-TR")
+                        url: upData.url,
+                        date: new Date().toISOString()
                       };
                       setFormData(prev => ({
                         ...prev,
                         dosyalar: [...prev.dosyalar, newFile]
                       }));
-                      toast.success(`${file.name} başarıyla sözleşmelere eklendi.`);
+                      toast.success(`${file.name} sunucuya yüklendi. Değişiklikleri kalıcı kılmak için 'Kaydet' butonuna basın.`);
+                    } catch {
+                      toast.dismiss(tid);
+                      toast.error("Belge yüklenirken bir bağlantı hatası oluştu.");
+                    } finally {
+                      setContractUploading(false);
                     }
                   }}
                 />
                 <Upload className="w-10 h-10 text-orange-500 mx-auto animate-bounce-slow" />
                 <div>
-                  <p className="font-black text-slate-800 text-sm">Sözleşme veya Evrak Seçin / Sürükleyin</p>
-                  <p className="text-xs text-slate-500 mt-1">PDF, Word, Excel, PNG veya JPEG (Maks. 10MB)</p>
+                  <p className="font-black text-slate-800 text-sm">
+                    {contractUploading ? "Belge Sunucuya Yükleniyor..." : "Sözleşme veya Evrak Seçin / Yükleyin"}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">PDF, Word, Excel, PNG veya JPEG (Maks. 5MB)</p>
                 </div>
               </div>
 
@@ -5488,7 +5658,7 @@ export default function CariPage() {
                           </div>
                           <div className="overflow-hidden">
                             <p className="font-bold text-slate-800 truncate text-xs">{file.name}</p>
-                            <p className="text-xs text-slate-400">{file.date}</p>
+                            <p className="text-xs text-slate-400">{formatDocDate(file.date)}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
@@ -5597,7 +5767,12 @@ export default function CariPage() {
                     </div>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-2 space-y-2">
+                    {!editId && (
+                      <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                        Yeni cari kart oluştururken önce alttaki <strong>Kaydet</strong> butonuna basıp kartı kaydedin; ardından portal kullanıcısını anında bağlayabilirsiniz.
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={async () => {
@@ -5605,11 +5780,14 @@ export default function CariPage() {
                         const nameVal  = b2bUserForm.adSoyad || formData.yetkiliKisi || formData.name;
                         const passVal  = b2bUserForm.password;
 
+                        if (!editId) {
+                          toast.error("Önce yeni cari kartı kaydedin, ardından B2B portal kullanıcısını oluşturun.");
+                          return;
+                        }
                         if (!emailVal) { toast.error("E-posta adresi zorunludur."); return; }
                         if (!passVal || passVal.length < 6) { toast.error("Şifre en az 6 karakter olmalıdır."); return; }
 
-                        const targetId = activeAccount?.id;
-                        if (!targetId) { toast.error("Önce bir cari kart seçin."); return; }
+                        const targetId = editId;
 
                         const tid = toast.loading("B2B kullanıcısı kaydediliyor...");
                         try {
@@ -5629,7 +5807,6 @@ export default function CariPage() {
                             toast.error(data.error || "Kullanıcı kaydedilemedi.");
                           } else {
                             toast.success(`👤 ${data.message}`);
-                            // Cari detaylarını yenile
                             fetchActiveDetails(targetId);
                           }
                         } catch {
@@ -5658,9 +5835,14 @@ export default function CariPage() {
                         className="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900"
                       >
                         <option value="Liste">Liste Fiyatı</option>
+                        <option value="Özel İskonto">Özel İskonto</option>
+                        <option value="Toptan Bayi">Toptan Bayi</option>
                         <option value="Bayi-1">Bayi Özel Fiyatı 1</option>
                         <option value="Bayi-2">Bayi Özel Fiyatı 2</option>
                         <option value="Distributor">Distribütör Özel Fiyatı</option>
+                        {formData.priceGroup && !["Liste", "Özel İskonto", "Toptan Bayi", "Bayi-1", "Bayi-2", "Distributor"].includes(formData.priceGroup) && (
+                          <option value={formData.priceGroup}>{formData.priceGroup}</option>
+                        )}
                       </select>
                     </div>
                     <div className="space-y-1">
@@ -5687,7 +5869,7 @@ export default function CariPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <label className="font-bold text-slate-800 block">Varsayılan İskonto Oranı (%)</label>
                       <input
@@ -5705,6 +5887,16 @@ export default function CariPage() {
                         placeholder="Miktar girin"
                         value={formData.creditLimit}
                         onChange={e => setFormData({ ...formData, creditLimit: Number(e.target.value) })}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 font-bold"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-bold text-slate-800 block">Risk Limiti (TRY)</label>
+                      <input
+                        type="number"
+                        placeholder="Miktar girin"
+                        value={formData.riskLimit}
+                        onChange={e => setFormData({ ...formData, riskLimit: Number(e.target.value) })}
                         className="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 font-bold"
                       />
                     </div>
@@ -5767,7 +5959,7 @@ export default function CariPage() {
           {/* Footer buttons */}
           <div className="flex justify-between items-center border-t border-slate-100 pt-4">
             <div>
-              {activeAccount && formData.name && (
+              {editId && (
                 <button 
                   type="button" 
                   onClick={() => {
@@ -5784,16 +5976,18 @@ export default function CariPage() {
             <div className="flex gap-2">
               <button 
                 type="button" 
+                disabled={cariSaving}
                 onClick={() => setIsCariModalOpen(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 rounded-xl font-bold transition"
               >
                 İptal
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition shadow-md"
+                disabled={cariSaving}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold transition shadow-md"
               >
-                Kaydet
+                {cariSaving ? "Kaydediliyor..." : "Kaydet"}
               </button>
             </div>
           </div>

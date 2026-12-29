@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/authOptions";
+import { requireERPRole } from "@/lib/auth-helpers";
 
 export async function POST(request: Request) {
+  const auth = await requireERPRole(request);
+  if (!auth.ok) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-    const updatedBy = session?.user?.name || session?.user?.email || "Yönetici";
+    const updatedBy = auth.session.user.name || auth.session.user.email || "Yönetici";
 
     const body = await request.json();
     const { primaryId, duplicateIds } = body as { primaryId: string; duplicateIds: string[] };

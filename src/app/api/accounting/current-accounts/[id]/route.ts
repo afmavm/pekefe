@@ -480,9 +480,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     cleanUpdateData.auditLogs = updatedLogs;
 
-    // Update in local fallback store
-    updateLocalAccount(resolvedParams.id, cleanUpdateData);
-
     let updatedAccount: any = { id: resolvedParams.id, ...(existing || {}), ...cleanUpdateData };
     if (existing) {
       try {
@@ -490,9 +487,24 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           where: { id: resolvedParams.id },
           data: cleanUpdateData
         });
-      } catch (dbErr) {
+        updateLocalAccount(resolvedParams.id, cleanUpdateData);
+      } catch (dbErr: any) {
+        if (dbErr?.code === "P2002") {
+          const targets = Array.isArray(dbErr?.meta?.target) ? dbErr.meta.target.join(",") : String(dbErr?.meta?.target || "");
+          const msg = targets.includes("email")
+            ? "Bu e-posta adresi başka bir cari kart tarafından kullanılıyor."
+            : targets.includes("tckn")
+            ? "Bu T.C. Kimlik Numarası başka bir cari karta kayıtlı."
+            : targets.includes("cariKod")
+            ? "Bu Cari Kod başka bir cari kart tarafından kullanılıyor."
+            : "Benzersiz alan çakışması (E-posta / TCKN / Cari Kod) nedeniyle güncellenemedi.";
+          return NextResponse.json({ error: msg }, { status: 409 });
+        }
         console.warn("[PATCH CURRENT ACCOUNT DB WARN] Database update failed, updated in local store:", dbErr);
+        updateLocalAccount(resolvedParams.id, cleanUpdateData);
       }
+    } else {
+      updateLocalAccount(resolvedParams.id, cleanUpdateData);
     }
 
     return NextResponse.json(updatedAccount, { headers: NO_CACHE_HEADERS });

@@ -402,14 +402,24 @@ export async function POST(request: Request) {
       tanimlar: tanimlarObj
     };
 
-    // Save to local fallback store
-    saveLocalAccount(newAccountData);
-
     try {
       const account = await prisma.currentAccount.create({ data: newAccountData });
+      saveLocalAccount(account);
       return NextResponse.json(account);
-    } catch (dbErr) {
+    } catch (dbErr: any) {
+      if (dbErr?.code === "P2002") {
+        const targets = Array.isArray(dbErr?.meta?.target) ? dbErr.meta.target.join(",") : String(dbErr?.meta?.target || "");
+        const msg = targets.includes("email")
+          ? "Bu e-posta adresiyle kayıtlı başka bir cari kart zaten mevcut."
+          : targets.includes("tckn")
+          ? "Bu T.C. Kimlik Numarası ile kayıtlı başka bir cari kart zaten mevcut."
+          : targets.includes("cariKod")
+          ? "Bu Cari Kod başka bir cari kart tarafından kullanılıyor."
+          : "Aynı benzersiz bilgilere (E-posta / TCKN / Cari Kod) sahip bir cari kart zaten mevcut.";
+        return NextResponse.json({ error: msg }, { status: 409 });
+      }
       console.warn("[POST CURRENT ACCOUNT DB WARN] Database create failed, using local store:", dbErr);
+      saveLocalAccount(newAccountData);
       return NextResponse.json(newAccountData);
     }
   } catch (error: any) {

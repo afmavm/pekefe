@@ -38,14 +38,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     // Calculate balance change based on status transitions
-    const wasApproved = invoice.status !== "TASLAK" && invoice.status !== "IPTAL";
-    const willBeApproved = data.status !== "TASLAK" && data.status !== "IPTAL";
+    const isInvActive = (st?: string | null) => {
+      const u = String(st || "").toUpperCase();
+      return !["TASLAK", "DRAFT", "IPTAL", "İPTAL", "VOID", "IZIBIZ_TASLAK"].includes(u);
+    };
+    const invTypeUp = String(invoice.type || "").toUpperCase();
+    const isWaybill = invTypeUp.includes("IRSALIYE") || invTypeUp.includes("İRSALİYE");
+    const isCreditInv = invTypeUp.includes("ALIS") || invTypeUp.includes("ALIŞ") || invTypeUp.includes("IADE") || invTypeUp.includes("İADE");
+    const wasApproved = !isWaybill && isInvActive(invoice.status);
+    const willBeApproved = !isWaybill && isInvActive(data.status);
 
     let balanceChange = 0;
     if (!wasApproved && willBeApproved) {
-      balanceChange = invoice.type === "SATIS" ? Number(invoice.totalAmount) : -Number(invoice.totalAmount);
+      balanceChange = isCreditInv ? -Number(invoice.totalAmount) : Number(invoice.totalAmount);
     } else if (wasApproved && !willBeApproved) {
-      balanceChange = invoice.type === "SATIS" ? -Number(invoice.totalAmount) : Number(invoice.totalAmount);
+      balanceChange = isCreditInv ? Number(invoice.totalAmount) : -Number(invoice.totalAmount);
     }
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -90,9 +97,13 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       return NextResponse.json({ error: "Onaylı fatura silinemez" }, { status: 400 });
     }
 
-    const wasApproved = invoice.status !== "TASLAK" && invoice.status !== "IPTAL";
+    const invStatusUp = String(invoice.status || "").toUpperCase();
+    const invTypeUp = String(invoice.type || "").toUpperCase();
+    const isWaybill = invTypeUp.includes("IRSALIYE") || invTypeUp.includes("İRSALİYE");
+    const isCreditInv = invTypeUp.includes("ALIS") || invTypeUp.includes("ALIŞ") || invTypeUp.includes("IADE") || invTypeUp.includes("İADE");
+    const wasApproved = !isWaybill && !["TASLAK", "DRAFT", "IPTAL", "İPTAL", "VOID", "IZIBIZ_TASLAK"].includes(invStatusUp);
     const balanceChange = wasApproved
-      ? (invoice.type === "SATIS" ? -Number(invoice.totalAmount) : Number(invoice.totalAmount))
+      ? (isCreditInv ? Number(invoice.totalAmount) : -Number(invoice.totalAmount))
       : 0;
 
     await prisma.$transaction(async (tx) => {

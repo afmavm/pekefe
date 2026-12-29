@@ -870,6 +870,24 @@ export async function processRmaReturnAction(payload: {
             where: { id: dbOrder.currentAccountId },
             data: { balance: { decrement: totalReturnGross } },
           });
+
+          // PayTR üzerinden kredi kartına para iadesi otomatik gönderildiyse, cariyi kapatacak ODEME satırını da işle
+          if (paytrRefundResult?.success) {
+            await tx.transaction.create({
+              data: {
+                currentAccountId: dbOrder.currentAccountId,
+                type: "ODEME",
+                amount: totalReturnGross,
+                description: `PayTR Kredi Kartı İadesi Gönderildi (#${dbOrder.id})`,
+                paymentMethod: "PayTR Sanal POS İade",
+                date: new Date(),
+              },
+            });
+            await tx.currentAccount.update({
+              where: { id: dbOrder.currentAccountId },
+              data: { balance: { increment: totalReturnGross } },
+            });
+          }
         }
 
         if (payload.issueCreditNote && dbOrder.currentAccountId && totalReturnGross > 0) {

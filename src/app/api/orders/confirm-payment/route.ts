@@ -57,6 +57,16 @@ export async function POST(request: NextRequest) {
       }
 
       if (existingOrder) {
+        if (/iptal|iade/i.test(String(existingOrder.status || ""))) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `Sipariş (${existingOrder.id}) "${existingOrder.status}" durumunda olduğu için tahsilat onaylanamaz.`,
+            },
+            { status: 400 }
+          );
+        }
+
         const dbId = existingOrder.id;
         const orderTotal = Number(existingOrder.total || 0);
 
@@ -72,7 +82,10 @@ export async function POST(request: NextRequest) {
             const existingTx = await tx.transaction.findFirst({
               where: {
                 type: "TAHSILAT",
-                description: { contains: dbId },
+                OR: [
+                  { description: { contains: dbId } },
+                  ...(rawId !== dbId ? [{ description: { contains: rawId } }] : []),
+                ],
               },
             });
 

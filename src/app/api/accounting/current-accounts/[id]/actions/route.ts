@@ -58,6 +58,8 @@ export async function POST(
       kdvOrani,
       iskonto,
       doviz,
+      dovizKuru: rawDovizKuru,
+      islemDurumu,
       urunAciklama,
       
       // Tahsilat & Çoklu Satır ERP Belge detayları
@@ -215,7 +217,7 @@ export async function POST(
     }
 
     const isMultiLineDoc = Array.isArray(items) && items.length > 0 && ["satis", "alis", "isAlma"].includes(normalizedAction);
-    const effectiveRate = Math.max(0.0001, Number(rawExchangeRate || 1));
+    const effectiveRate = Math.max(0.0001, Number(rawExchangeRate ?? rawDovizKuru ?? 1));
 
     const normalizedItems = isMultiLineDoc
       ? items.map((it: any) => {
@@ -248,7 +250,19 @@ export async function POST(
       : [];
 
     const computedFallbackAmount = normalizedItems.reduce((s, it) => s + Number(it.totalAmount || 0), 0);
-    const parsedAmount = Number(amount) > 0 ? Number(amount) : computedFallbackAmount;
+    const rawNumericAmount = Number(amount);
+    const accountCurrencyUpper = String(account.currency || "TRY").toUpperCase();
+    const enteredCurrencyUpper = String(doviz || "TRY").toUpperCase();
+    const needsRateConversion =
+      !isMultiLineDoc &&
+      accountCurrencyUpper === "TRY" &&
+      enteredCurrencyUpper !== "TRY" &&
+      effectiveRate > 0 &&
+      Math.abs(effectiveRate - 1) > 0.0001;
+    const parsedAmount =
+      rawNumericAmount > 0
+        ? (needsRateConversion ? Math.round(rawNumericAmount * effectiveRate * 100) / 100 : rawNumericAmount)
+        : computedFallbackAmount;
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
       return NextResponse.json({ error: "Geçersiz tutar. Lütfen en az bir ürün veya pozitif bir tutar girin." }, { status: 400 });
     }
@@ -265,10 +279,13 @@ export async function POST(
 
     const nonFinancialTypes = new Set(["Teklif", "Sipariş", "Konsinye"]);
     const isNonFinancialDoc = Boolean(belgeTipi && nonFinancialTypes.has(belgeTipi));
+    const isDraftCollectionOrPayment =
+      islemDurumu === "Müsvedde" || islemDurumu === "Onay Bekliyor";
     const shouldAffectBalance =
       affectBalance !== undefined
         ? Boolean(affectBalance)
         : !isNonFinancialDoc &&
+          !isDraftCollectionOrPayment &&
           documentMeta?.muhasebeDurumu !== "TASLAK" &&
           !documentMeta?.etkisiz;
 
@@ -384,8 +401,8 @@ export async function POST(
         });
       }
 
-      // 3) Banka bakiyesini güncelle (eğer banka seçilmişse)
-      if (bankId) {
+      // 3) Banka bakiyesini güncelle (sadece cari/kasa işleyen onaylı işlemlerde)
+      if (shouldAffectBalance && bankId) {
         try {
           await tx.bank.update({
             where: { id: bankId },
@@ -401,9 +418,9 @@ export async function POST(
         }
       }
 
-      // 3.5) Fatura kapatma işlemlerini gerçekleştir
+      // 3.5) Fatura kapatma işlemlerini gerçekleştir (sadece onaylı tahsilatlarda)
       let closedCount = 0;
-      if (action === "tahsilat" && Array.isArray(matchedInvoices) && matchedInvoices.length > 0) {
+      if (shouldAffectBalance && action === "tahsilat" && Array.isArray(matchedInvoices) && matchedInvoices.length > 0) {
         for (const match of matchedInvoices) {
           const invId = match.invoiceId;
           const matchAmt = Number(match.amount);
@@ -425,8 +442,8 @@ export async function POST(
         }
       }
 
-      // 3.6) Kasa/Banka Gelir Hareketi (Income) oluştur
-      if (action === "tahsilat") {
+      // 3.6) Kasa/Banka Gelir Hareketi (Income) oluştur (sadece onaylı tahsilatlarda)
+      if (shouldAffectBalance && action === "tahsilat") {
         let incomeMethod = "HAVALE";
         if (paymentMethod === "Nakit") {
           incomeMethod = "NAKIT";
@@ -448,8 +465,8 @@ export async function POST(
         });
       }
 
-      // 3.7) Kasa/Banka Gider Hareketi (Expense) oluştur
-      if (normalizedAction === "ödeme") {
+      // 3.7) Kasa/Banka Gider Hareketi (Expense) oluştur (sadece onaylı ödemelerde)
+      if (shouldAffectBalance && normalizedAction === "ödeme") {
         let expenseMethod = "HAVALE";
         if (paymentMethod === "Nakit") {
           expenseMethod = "NAKIT";

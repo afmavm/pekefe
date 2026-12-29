@@ -14,7 +14,7 @@ import {
   Plus, Search, Edit2, Trash2, Filter, Eye, FileText, 
   TrendingUp, TrendingDown, CheckSquare, Square, CheckCircle, 
   AlertTriangle, Upload, Globe, CreditCard, UserCheck, 
-  Trash, MessageCircle, Mail, Sparkles, X, Download, ShieldCheck,
+  Trash, MessageCircle, Mail, Landmark, X, Download, ShieldCheck,
   Building, ChevronRight, RefreshCw, Paperclip, Lock, Unlock,
   FileSearch, ShieldAlert, BadgeCheck, Loader2, Zap, Printer,
   Phone, User
@@ -40,10 +40,21 @@ export default function CariPage() {
 
   // Search & Filters
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [platformFilter, setPlatformFilter] = useState(
     view === "b2b" || view === "risk" ? "PEKEFE_B2B" : "ALL"
   );
+  const [balanceSegmentFilter, setBalanceSegmentFilter] = useState<"ALL" | "DEBTORS" | "CREDITORS" | "B2B" | "RISK">(
+    view === "b2b" ? "B2B" : view === "risk" ? "RISK" : "ALL"
+  );
+  const [accountSort, setAccountSort] = useState<"NAME" | "DEBT_DESC" | "CREDIT_FIRST">("NAME");
+  const activeAccountIdRef = useRef<string | null>(queryId || null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 220);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   // Selection
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -64,16 +75,20 @@ export default function CariPage() {
   useEffect(() => {
     if (view === "risk") {
       setPlatformFilter("PEKEFE_B2B");
+      setBalanceSegmentFilter("RISK");
       setActiveTab("commercial");
     } else if (view === "b2b") {
       setPlatformFilter("PEKEFE_B2B");
+      setBalanceSegmentFilter("B2B");
       setActiveTab("general");
     } else if (view === "general") {
       setPlatformFilter("ALL");
+      setBalanceSegmentFilter("ALL");
       setActiveTab("general");
     } else {
       // /muhasebe/cari — Muhasebe modunda Hareketler (ekstre) varsayılan sekme
       setPlatformFilter("ALL");
+      setBalanceSegmentFilter("ALL");
       setActiveTab("ledger");
     }
   }, [view]);
@@ -210,6 +225,9 @@ export default function CariPage() {
   const [ekstreType, setEkstreType] = useState<"ALL"|"TX"|"ORDER"|"INVOICE">("ALL");
   const [ekstreFrom, setEkstreFrom] = useState("");
   const [ekstreTo, setEkstreTo] = useState("");
+  const [ekstreSearch, setEkstreSearch] = useState("");
+  const [ordersStatusFilter, setOrdersStatusFilter] = useState<"ALL"|"ACTIVE"|"PENDING"|"CANCELLED">("ALL");
+  const [quickUpdatingField, setQuickUpdatingField] = useState<string | null>(null);
   const [ekstreSortField, setEkstreSortField] = useState<"date"|"type"|"description"|"debit"|"credit"|"runningBalance">("date");
   const [ekstreSortDir, setEkstreSortDir] = useState<"asc"|"desc">("desc");
   const [selectedEkstreIds, setSelectedEkstreIds] = useState<string[]>([]);
@@ -822,7 +840,8 @@ export default function CariPage() {
         toast.success("💬 WhatsApp bildirimi günlüğe kaydedildi ve yönlendiriliyor...");
         fetchActiveDetails(account.id);
         
-        const phone = account.phone?.replace(/[^0-9]/g, "");
+        const rawPhone = String(account.phone || "").replace(/[^0-9]/g, "");
+        const phone = rawPhone.startsWith("90") ? rawPhone : rawPhone.length >= 10 ? `90${rawPhone.replace(/^0/, "")}` : "";
         if (phone) {
           const receiptNo = getReceiptNo(data);
           const message = encodeURIComponent(
@@ -841,14 +860,16 @@ export default function CariPage() {
     }
   };
 
-  // Fetch accounts list
-  const fetchAccounts = () => {
+  // Fetch accounts list (preserves active selection / ?id= deep link)
+  const fetchAccounts = (preferredId?: string) => {
     setLoading(true);
     const params = new URLSearchParams();
-    if (search) params.append("search", search);
+    if (debouncedSearch) params.append("search", debouncedSearch);
     if (typeFilter !== "ALL") params.append("type", typeFilter);
     if (platformFilter !== "ALL") params.append("kaynakPlatform", platformFilter);
     if (view === "b2b") params.append("dealersOnly", "true");
+
+    const targetIdToKeep = preferredId || queryId || activeAccountIdRef.current;
 
     fetch("/api/accounting/current-accounts?" + params.toString(), { cache: "no-store" })
       .then(res => res.ok ? res.json() : [])
@@ -856,8 +877,13 @@ export default function CariPage() {
         const list = Array.isArray(data) ? data : [];
         setAccounts(list);
         if (list.length > 0) {
-          setActiveAccount(list[0]);
-          fetchActiveDetails(list[0].id, list[0]);
+          const matched = targetIdToKeep
+            ? list.find((a: any) => a.id === targetIdToKeep || a.cariKod === targetIdToKeep)
+            : null;
+          const nextAcc = matched || list[0];
+          activeAccountIdRef.current = nextAcc.id;
+          setActiveAccount(nextAcc);
+          fetchActiveDetails(nextAcc.id, nextAcc);
         } else {
           setActiveAccount(null);
         }
@@ -871,6 +897,7 @@ export default function CariPage() {
   };
 
   const fetchActiveDetails = (id: string, fallbackAcc?: any) => {
+    activeAccountIdRef.current = id;
     if (fallbackAcc) {
       setActiveAccount(fallbackAcc);
     }
@@ -887,17 +914,20 @@ export default function CariPage() {
       .catch(err => console.error("Cari detay yükleme hatası:", err));
   };
 
-  // Run search automatically
+  // Run search automatically (debounced)
   useEffect(() => {
     fetchAccounts();
-  }, [search, typeFilter, platformFilter, view]);
+  }, [debouncedSearch, typeFilter, platformFilter, view]);
 
   // Cari değiştiğinde filtreleri sıfırla ve genel ekstre özetini her zaman taze yükle
   useEffect(() => {
     if (activeAccount?.id) {
+      activeAccountIdRef.current = activeAccount.id;
       setEkstreType("ALL");
       setEkstreFrom("");
       setEkstreTo("");
+      setEkstreSearch("");
+      setOrdersStatusFilter("ALL");
       fetchEkstre(activeAccount.id, "ALL", "", "");
     }
   }, [activeAccount?.id]);
@@ -949,13 +979,21 @@ export default function CariPage() {
       : tryVal / exchangeRates[activeCurrencyView];
   };
 
-  // Overdue Debt calculation
+  // Overdue Debt calculation (excludes drafts, cancelled, return credit notes, and waybills)
   const getOverdueDebtAmount = () => {
     if (!activeAccount || !activeAccount.invoices) return 0;
-    const overdue = activeAccount.invoices.filter(
-      (inv: any) => inv.status !== "ODENDI" && inv.status !== "IPTAL" && inv.dueDate && new Date(inv.dueDate) < new Date()
-    );
-    return overdue.reduce((sum: number, inv: any) => sum + inv.totalAmount, 0);
+    const overdue = activeAccount.invoices.filter((inv: any) => {
+      const st = String(inv.status || "").toUpperCase();
+      const tp = String(inv.type || "").toUpperCase();
+      if (["ODENDI", "ÖDENDİ", "IPTAL", "İPTAL", "TASLAK", "DRAFT", "IADE", "IADE_EDILDI"].includes(st)) {
+        return false;
+      }
+      if (tp.includes("IADE") || tp.includes("İADE") || tp.includes("ALIS") || tp.includes("IRSALIYE") || tp.includes("İRSALİYE")) {
+        return false;
+      }
+      return Boolean(inv.dueDate && new Date(inv.dueDate) < new Date());
+    });
+    return overdue.reduce((sum: number, inv: any) => sum + Number(inv.totalAmount || 0), 0);
   };
 
   const overdueDebt = activeAccount ? getOverdueDebtAmount() : 0;
@@ -1704,54 +1742,134 @@ export default function CariPage() {
       .catch(() => toast.error("Adres silinemedi."));
   };
 
-  // Drag and drop mock file vault uploading handler
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Real file upload handler via /api/upload + persist to account dosyalar
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!activeAccount || !e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
-    const newFile = {
-      name: file.name,
-      url: `/uploads/${Date.now()}-${file.name}`,
-      date: new Date().toISOString()
-    };
-    
-    const updatedFiles = [...(activeAccount.dosyalar || []), newFile];
+    e.target.value = "";
 
-    fetch(`/api/accounting/current-accounts/${activeAccount.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dosyalar: updatedFiles })
-    })
-      .then(res => res.json())
-      .then(resData => {
-        if (resData.error) {
-          toast.error(resData.error);
-        } else {
-          toast.success("Dosya başarıyla yüklendi.");
-          fetchActiveDetails(activeAccount.id);
-        }
-      })
-      .catch(() => toast.error("Dosya yüklenemedi."));
+    const tid = toast.loading("Evrak yükleniyor...");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const upRes = await fetch("/api/upload", { method: "POST", body: fd });
+      const upData = await upRes.json().catch(() => ({}));
+      if (!upRes.ok || !upData.url) {
+        toast.dismiss(tid);
+        toast.error(upData.error || "Dosya sunucuya yüklenemedi.");
+        return;
+      }
+
+      const newFile = {
+        name: file.name,
+        url: upData.url,
+        date: new Date().toISOString(),
+      };
+      const updatedFiles = [...(activeAccount.dosyalar || []), newFile];
+      const patchRes = await fetch(`/api/accounting/current-accounts/${activeAccount.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dosyalar: updatedFiles }),
+      });
+      const resData = await patchRes.json();
+      toast.dismiss(tid);
+      if (!patchRes.ok || resData.error) {
+        toast.error(resData.error || "Dosya cari karta bağlanamadı.");
+      } else {
+        toast.success("Evrak sunucuya yüklendi ve cari karta eklendi.");
+        fetchActiveDetails(activeAccount.id);
+      }
+    } catch {
+      toast.dismiss(tid);
+      toast.error("Dosya yüklenemedi.");
+    }
   };
+
+  // Ticari & Risk sekmesinde 1-tıkla e-Fatura / Açık Hesap Blokaj güncelleme
+  const handleQuickToggleCommercialFlag = async (field: "blokeDurumu" | "eFaturaDurumu") => {
+    if (!activeAccount || quickUpdatingField) return;
+    const nextVal = !Boolean(activeAccount[field]);
+    setQuickUpdatingField(field);
+    try {
+      const res = await fetch(`/api/accounting/current-accounts/${activeAccount.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: nextVal }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        toast.error(data.error || "Ayar güncellenemedi.");
+      } else {
+        setActiveAccount(prev => (prev && prev.id === activeAccount.id ? { ...prev, [field]: nextVal } : prev));
+        setAccounts(prev => prev.map(a => (a.id === activeAccount.id ? { ...a, [field]: nextVal } : a)));
+        toast.success(
+          field === "blokeDurumu"
+            ? (nextVal ? "Açık hesap blokajı aktif edildi." : "Açık hesap blokajı kaldırıldı.")
+            : (nextVal ? "e-Fatura mükellefi olarak işaretlendi." : "e-Fatura mükellefi işareti kaldırıldı.")
+        );
+        fetchActiveDetails(activeAccount.id);
+      }
+    } catch {
+      toast.error("Bağlantı hatası: Güncelleme yapılamadı.");
+    } finally {
+      setQuickUpdatingField(null);
+    }
+  };
+
+  // Sol liste segment filtreleme + sıralama
+  const filteredSortedAccounts = (() => {
+    const filtered = accounts.filter((acc) => {
+      const bal = Number(acc.balance || 0);
+      const isB2B = acc.cariTipi === "CORPORATE" || acc.type === "BAYI" || acc.type === "B2B";
+      const isRisky = Boolean(acc.blokeDurumu) || (Number(acc.riskLimit || 0) > 0 && bal > Number(acc.riskLimit || 0) * 0.8);
+      if (balanceSegmentFilter === "DEBTORS") return bal > 0.005;
+      if (balanceSegmentFilter === "CREDITORS") return bal < -0.005;
+      if (balanceSegmentFilter === "B2B") return isB2B;
+      if (balanceSegmentFilter === "RISK") return isRisky;
+      return true;
+    });
+    if (accountSort === "DEBT_DESC") {
+      return [...filtered].sort((a, b) => Number(b.balance || 0) - Number(a.balance || 0));
+    }
+    if (accountSort === "CREDIT_FIRST") {
+      return [...filtered].sort((a, b) => Number(a.balance || 0) - Number(b.balance || 0));
+    }
+    return filtered;
+  })();
+
+  const portfolioStats = (() => {
+    const totalReceivables = accounts.reduce((s, a) => s + (Number(a.balance || 0) > 0.005 ? Number(a.balance || 0) : 0), 0);
+    const debtorsCount = accounts.filter((a) => Number(a.balance || 0) > 0.005).length;
+    const totalPayables = accounts.reduce((s, a) => s + (Number(a.balance || 0) < -0.005 ? Math.abs(Number(a.balance || 0)) : 0), 0);
+    const creditorsCount = accounts.filter((a) => Number(a.balance || 0) < -0.005).length;
+    const netPortfolio = accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+    const b2bCount = accounts.filter((a) => a.cariTipi === "CORPORATE" || a.type === "BAYI" || a.type === "B2B").length;
+    const riskyCount = accounts.filter((a) => Boolean(a.blokeDurumu) || (Number(a.riskLimit || 0) > 0 && Number(a.balance || 0) > Number(a.riskLimit || 0) * 0.8)).length;
+    return { totalReceivables, debtorsCount, totalPayables, creditorsCount, netPortfolio, b2bCount, riskyCount };
+  })();
 
   return (
     <div className="w-full max-w-[1680px] mx-auto space-y-4 pb-10 animate-in fade-in duration-300">
       {/* ── HEADER ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-xs">
-        <div>
-          <h1 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-orange-500 shrink-0" /> {
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center shrink-0">
+            <Landmark className="w-5 h-5 text-orange-600" />
+          </div>
+          <div>
+            <h1 className="text-lg font-extrabold text-slate-900 tracking-tight">{
               isMuhasebeMod ? "Cari Hesap Mizanı" :
               view === "risk" ? "Cari Risk Yönetimi" :
               view === "b2b" ? "Bayi (B2B) Yönetimi" :
               "Cari Hesaplar & Bayi Yönetimi"
-            }
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5 font-medium">{
-            isMuhasebeMod ? "Cari bakiyeler, hareket ekstreleri, borç/alacak mutabakat ve tahsilat/ödeme konsolu." :
-            view === "risk" ? "Cari risk limitleri, açık hesap kredileri ve vadesi geçen borç kontrolü." :
-            view === "b2b" ? "B2B bayilerin yetkileri, özel iskonto formülleri ve B2B fiyat grupları." :
-            "B2B, B2C ve ERP entegrasyonlu kurumsal cari kart ve risk takip konsolu."
-          }</p>
+            }</h1>
+            <p className="text-xs text-slate-500 mt-0.5 font-medium">{
+              isMuhasebeMod ? "Cari bakiyeler, hareket ekstreleri, borç/alacak mutabakat ve tahsilat/ödeme konsolu." :
+              view === "risk" ? "Cari risk limitleri, açık hesap kredileri ve vadesi geçen borç kontrolü." :
+              view === "b2b" ? "B2B bayilerin yetkileri, özel iskonto formülleri ve B2B fiyat grupları." :
+              "B2B, B2C ve ERP entegrasyonlu kurumsal cari kart ve risk takip konsolu."
+            }</p>
+          </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {!isMuhasebeMod && (
@@ -1781,77 +1899,80 @@ export default function CariPage() {
         </div>
       </div>
 
-      {/* MUHASEBE MODU: Mizan Özet Kartları */}
-      {isMuhasebeMod && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {/* Toplam Alacak */}
-          <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 text-emerald-600" />
-              </div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Toplam Alacak</span>
+      {/* PORTFÖY ÖZET KARTLARI (Tıklanabilir Hızlı Filtre — Tüm Modlarda Görünür) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {/* Müşteri Alacağımız (Borçlu Cariler) */}
+        <button
+          type="button"
+          onClick={() => setBalanceSegmentFilter(prev => prev === "DEBTORS" ? "ALL" : "DEBTORS")}
+          className={`text-left bg-white border rounded-2xl p-3.5 shadow-xs transition cursor-pointer ${
+            balanceSegmentFilter === "DEBTORS" ? "border-red-300 ring-2 ring-red-500/15" : "border-slate-200/80 hover:border-slate-300"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Borçlu Cariler</span>
+            <div className="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center">
+              <TrendingDown className="w-3.5 h-3.5 text-red-600" />
             </div>
-            <p className="text-xl font-black text-emerald-600">
-              {formatCurrency(accounts.reduce((s, a) => s + (a.balance < 0 ? Math.abs(a.balance) : 0), 0))}
-            </p>
-            <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-              {accounts.filter(a => a.balance < 0).length} cari
-            </p>
           </div>
+          <p className="text-lg font-black text-red-600 tabular-nums">{formatCurrency(portfolioStats.totalReceivables)}</p>
+          <p className="text-[11px] text-slate-400 font-semibold mt-0.5">{portfolioStats.debtorsCount} açık borçlu hesap</p>
+        </button>
 
-          {/* Toplam Borç */}
-          <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-xl bg-red-50 flex items-center justify-center">
-                <TrendingDown className="w-4 h-4 text-red-600" />
-              </div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Toplam Borç</span>
+        {/* Alacaklı Cariler (Eksi Bakiye / Avans / Tedarikçi) */}
+        <button
+          type="button"
+          onClick={() => setBalanceSegmentFilter(prev => prev === "CREDITORS" ? "ALL" : "CREDITORS")}
+          className={`text-left bg-white border rounded-2xl p-3.5 shadow-xs transition cursor-pointer ${
+            balanceSegmentFilter === "CREDITORS" ? "border-emerald-300 ring-2 ring-emerald-500/15" : "border-slate-200/80 hover:border-slate-300"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Alacaklı / Avans</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
             </div>
-            <p className="text-xl font-black text-red-500">
-              {formatCurrency(accounts.reduce((s, a) => s + (a.balance > 0 ? a.balance : 0), 0))}
-            </p>
-            <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-              {accounts.filter(a => a.balance > 0).length} cari
-            </p>
           </div>
+          <p className="text-lg font-black text-emerald-600 tabular-nums">{formatCurrency(portfolioStats.totalPayables)}</p>
+          <p className="text-[11px] text-slate-400 font-semibold mt-0.5">{portfolioStats.creditorsCount} alacaklı / iade bekleyen</p>
+        </button>
 
-          {/* Net Bakiye */}
-          <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center">
-                <CreditCard className="w-4 h-4 text-orange-500" />
-              </div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Net Bakiye</span>
+        {/* Net Portföy Bakiyesi */}
+        <button
+          type="button"
+          onClick={() => setBalanceSegmentFilter("ALL")}
+          className="text-left bg-white border border-slate-200/80 hover:border-slate-300 rounded-2xl p-3.5 shadow-xs transition cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Net Portföy</span>
+            <div className="w-7 h-7 rounded-lg bg-orange-50 flex items-center justify-center">
+              <CreditCard className="w-3.5 h-3.5 text-orange-600" />
             </div>
-            {(() => {
-              const net = accounts.reduce((s, a) => s + a.balance, 0);
-              return (
-                <p className={`text-xl font-black ${net >= 0 ? 'text-red-500' : 'text-emerald-600'}`}>
-                  {formatCurrency(Math.abs(net))}
-                </p>
-              );
-            })()}
-            <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-              {accounts.length} toplam cari
-            </p>
           </div>
+          <p className={`text-lg font-black tabular-nums ${portfolioStats.netPortfolio >= 0 ? "text-slate-900" : "text-emerald-600"}`}>
+            {formatCurrency(portfolioStats.netPortfolio)}
+          </p>
+          <p className="text-[11px] text-slate-400 font-semibold mt-0.5">{accounts.length} aktif cari · {portfolioStats.b2bCount} B2B bayi</p>
+        </button>
 
-          {/* Vadesi Geçen */}
-          <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
-              </div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Risk Limiti Aşan</span>
+        {/* Risk Limiti / Blokeli */}
+        <button
+          type="button"
+          onClick={() => setBalanceSegmentFilter(prev => prev === "RISK" ? "ALL" : "RISK")}
+          className={`text-left bg-white border rounded-2xl p-3.5 shadow-xs transition cursor-pointer ${
+            balanceSegmentFilter === "RISK" ? "border-amber-300 ring-2 ring-amber-500/15" : "border-slate-200/80 hover:border-slate-300"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Risk &amp; Blokaj</span>
+            <div className="w-7 h-7 rounded-lg bg-amber-50 flex items-center justify-center">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
             </div>
-            <p className="text-xl font-black text-amber-600">
-              {accounts.filter(a => a.riskLimit && a.balance > 0 && a.balance > a.riskLimit).length}
-            </p>
-            <p className="text-[10px] text-slate-400 font-semibold mt-0.5">cari limit aştı</p>
           </div>
-        </div>
-      )}
+          <p className="text-lg font-black text-amber-600 tabular-nums">{portfolioStats.riskyCount}</p>
+          <p className="text-[11px] text-slate-400 font-semibold mt-0.5">limit ≥%80 veya blokeli hesap</p>
+        </button>
+      </div>
 
       {/* Bulk actions floating bar */}
       {selectedIds.length > 0 && (
@@ -1888,37 +2009,82 @@ export default function CariPage() {
         {/* SOL PANEL - COMPACT LISTING */}
         <div className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs flex flex-col h-[460px] sm:h-[540px] lg:h-[calc(100vh-195px)] lg:min-h-[600px] lg:max-h-[820px]">
           {/* Filters Area */}
-          <div className="p-3.5 bg-slate-50/70 border-b border-slate-200/80 space-y-2.5 shrink-0">
+          <div className="p-3.5 bg-slate-50/70 border-b border-slate-200/80 space-y-2 shrink-0">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input 
                 type="text" 
                 placeholder="Unvan, VKN/TCKN, cari kod veya e-posta..." 
                 value={search} onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/15 focus:border-orange-500 transition text-xs font-medium"
+                className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/15 focus:border-orange-500 transition text-xs font-medium"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  title="Aramayı temizle"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
             
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               <select 
                 value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
+                className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
               >
-                <option value="ALL">Tüm Rol/Tipler</option>
+                <option value="ALL">Tüm Roller</option>
                 <option value="MUSTERI">Müşteriler</option>
                 <option value="TEDARIKCI">Tedarikçiler</option>
               </select>
 
               <select 
                 value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
+                className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
               >
-                <option value="ALL">Tüm Platformlar</option>
+                <option value="ALL">Platformlar</option>
                 <option value="PEKEFE_B2B">PEKEFE B2B</option>
                 <option value="Trendyol">Trendyol</option>
                 <option value="Hepsiburada">Hepsiburada</option>
                 <option value="Shopify">Shopify</option>
               </select>
+
+              <select
+                value={accountSort}
+                onChange={(e) => setAccountSort(e.target.value as any)}
+                className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg outline-none text-slate-700 text-[11px] font-semibold"
+                title="Cari listesini sırala"
+              >
+                <option value="NAME">Ad A–Z</option>
+                <option value="DEBT_DESC">Borç Yüksek</option>
+                <option value="CREDIT_FIRST">Alacaklı Önce</option>
+              </select>
+            </div>
+
+            {/* Segment Hızlı Filtre Hapları */}
+            <div className="flex items-center gap-1 overflow-x-auto pt-0.5 no-scrollbar">
+              {[
+                { id: "ALL", label: "Tümü" },
+                { id: "DEBTORS", label: "Borçlu" },
+                { id: "CREDITORS", label: "Alacaklı" },
+                { id: "B2B", label: "B2B Bayi" },
+                { id: "RISK", label: "Risk / Bloke" },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setBalanceSegmentFilter(pill.id as any)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition cursor-pointer ${
+                    balanceSegmentFilter === pill.id
+                      ? "bg-slate-900 text-white shadow-2xs"
+                      : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -1926,20 +2092,33 @@ export default function CariPage() {
           <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
             {loading ? (
               <div className="text-center py-12 text-slate-400 text-xs font-medium">Yükleniyor...</div>
-            ) : accounts.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-xs font-medium">Cari kart bulunamadı.</div>
+            ) : filteredSortedAccounts.length === 0 ? (
+              <div className="text-center py-12 text-slate-400 text-xs font-medium space-y-2">
+                <p>Seçili filtreye uyan cari kart bulunamadı.</p>
+                {balanceSegmentFilter !== "ALL" && (
+                  <button
+                    type="button"
+                    onClick={() => setBalanceSegmentFilter("ALL")}
+                    className="text-orange-600 hover:underline font-bold cursor-pointer"
+                  >
+                    Tümünü Göster
+                  </button>
+                )}
+              </div>
             ) : (
-              accounts.map((acc) => {
+              filteredSortedAccounts.map((acc) => {
                 const isActive = activeAccount?.id === acc.id;
                 const riskInfo = getRiskLevelColor(acc.balance, acc.riskLimit);
-                const debt = acc.balance > 0 ? acc.balance : 0;
+                const balVal = Number(acc.balance || 0);
+                const debt = balVal > 0 ? balVal : 0;
                 const debtPercentage = acc.riskLimit ? Math.min(100, Math.round((debt / acc.riskLimit) * 100)) : 0;
                 const isCorporate = acc.cariTipi !== "INDIVIDUAL";
+                const rawRole = String(acc.type || "").toUpperCase();
                 const roleLabel =
-                  acc.type === "MUSTERI" ? "Müşteri" :
-                  acc.type === "TEDARIKCI" ? "Tedarikçi" :
-                  acc.type === "B2C" ? "B2C" :
-                  acc.type || "Müşteri";
+                  rawRole === "TEDARIKCI" ? "Tedarikçi" :
+                  rawRole === "BAYI" ? "Bayi" :
+                  isCorporate ? "Kurumsal" : "Müşteri";
+                const channelTag = isCorporate ? "B2B" : "B2C";
                 const platformLabel =
                   acc.kaynakPlatform === "PEKEFE_B2C" ? "Web" :
                   acc.kaynakPlatform === "PEKEFE_B2B" ? (isCorporate ? "B2B Portal" : "Web") :
@@ -1982,8 +2161,10 @@ export default function CariPage() {
                         <h4 className={`font-bold text-[13px] truncate ${isActive ? 'text-slate-950' : 'text-slate-800'}`}>
                           {acc.name}
                         </h4>
-                        <span className={`text-xs font-extrabold shrink-0 tabular-nums ${acc.balance > 0.005 ? 'text-red-600' : 'text-emerald-600'}`}>
-                          {formatCurrency(acc.balance, acc.currency)}
+                        <span className={`text-xs font-extrabold shrink-0 tabular-nums ${
+                          balVal > 0.005 ? 'text-red-600' : balVal < -0.005 ? 'text-emerald-600' : 'text-slate-500'
+                        }`}>
+                          {formatCurrency(balVal, acc.currency)}
                         </span>
                       </div>
                       
@@ -1997,8 +2178,18 @@ export default function CariPage() {
                               ? "bg-amber-100/80 text-amber-800"
                               : "bg-sky-50 text-sky-700"
                           }`}>
-                            {isCorporate ? "B2B" : "B2C"} · {roleLabel}
+                            {channelTag} · {roleLabel}
                           </span>
+                          {balVal < -0.005 && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                              Alacaklı
+                            </span>
+                          )}
+                          {acc.blokeDurumu && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-rose-50 text-rose-700 border border-rose-200/70">
+                              Blokeli
+                            </span>
+                          )}
                           {platformLabel && platformLabel !== "Web" && (
                             <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-slate-100 text-slate-600">
                               {platformLabel}
@@ -2023,7 +2214,11 @@ export default function CariPage() {
           
           {/* Sabit Alt Bilgi (Kesilmez) */}
           <div className="shrink-0 px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-[11px] text-slate-500">
-            <span className="font-bold">{accounts.length} cari kart</span>
+            <span className="font-bold">
+              {filteredSortedAccounts.length === accounts.length
+                ? `${accounts.length} cari kart`
+                : `${filteredSortedAccounts.length} / ${accounts.length} cari kart`}
+            </span>
             <button 
               onClick={toggleSelectAll} 
               className="text-orange-600 hover:text-orange-700 font-bold transition cursor-pointer"
@@ -2397,6 +2592,53 @@ export default function CariPage() {
                 );
               })()}
 
+              {/* CONTEXTUAL ALERTS: Müşteri Alacaklı (Eksi Bakiye) veya Blokeli Uyarısı */}
+              {(() => {
+                const netVal = overallSummary && overallSummary.accountId === activeAccount.id
+                  ? overallSummary.currentBalance
+                  : Number(activeAccount.balance ?? 0);
+                return (
+                  <>
+                    {netVal < -0.005 && (
+                      <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="flex items-start gap-2.5">
+                          <TrendingUp className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                          <div className="text-xs text-emerald-950">
+                            <span className="font-extrabold">Müşteri Alacaklı Konumda ({formatCurrency(Math.abs(netVal), activeAccount.currency)}):</span>{" "}
+                            <span className="text-emerald-800">
+                              İptal/iade sonrası açık alacak, fazla tahsilat veya avans bakiyesi bulunuyor. İade ödeyecekseniz &ldquo;− Ödeme Yap&rdquo; kullanabilir veya hatalı tahsilatı ekstre üzerinden silebilirsiniz.
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActionModal({ open: true, type: "ödeme", belgeTipi: "Ödeme" })}
+                          className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer transition"
+                        >
+                          İade / Ödeme Yap
+                        </button>
+                      </div>
+                    )}
+                    {activeAccount.blokeDurumu && (
+                      <div className="bg-rose-50/80 border border-rose-200 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs text-rose-900">
+                          <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                          <span><strong className="font-extrabold">Açık Hesap Blokeli:</strong> Bu cari hesap yeni açık hesap siparişlerine kapalıdır.</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickToggleCommercialFlag("blokeDurumu")}
+                          disabled={quickUpdatingField === "blokeDurumu"}
+                          className="px-2.5 py-1 bg-white hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer transition"
+                        >
+                          Blokajı Kaldır
+                        </button>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
               {/* 3. DETAIL SEKMELERİ VE İÇERİK KONTEYNERİ */}
               <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
                 <div className="px-4 pt-3 border-b border-slate-200/80 bg-slate-50/50 flex flex-wrap gap-1">
@@ -2596,6 +2838,56 @@ export default function CariPage() {
                 {/* 2. TAB: COMMERCIAL & RISK SETTINGS */}
                 {activeTab === "commercial" && (
                   <div className="space-y-6 text-xs">
+                    {/* Risk Limiti İlerleme Çubuğu + B2B Portal Özeti */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-slate-800">Risk Limiti Kullanımı</span>
+                          <span className="font-black text-slate-900 tabular-nums">
+                            {activeAccount.riskLimit ? `%${getRiskLimitUsagePercentage()}` : "Limitsiz"}
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              getRiskLimitUsagePercentage() >= 80
+                                ? "bg-red-500"
+                                : getRiskLimitUsagePercentage() >= 40
+                                ? "bg-amber-500"
+                                : "bg-emerald-500"
+                            }`}
+                            style={{ width: `${activeAccount.riskLimit ? getRiskLimitUsagePercentage() : 0}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-[11px] text-slate-500 font-semibold">
+                          <span>Kullanılan: {formatCurrency(Math.max(0, Number(activeAccount.balance || 0)), activeAccount.currency)}</span>
+                          <span>Limit: {activeAccount.riskLimit ? formatCurrency(activeAccount.riskLimit, activeAccount.currency) : "Limitsiz"}</span>
+                        </div>
+                      </div>
+
+                      <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-2xl flex items-center justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <span className="font-extrabold text-slate-800 block">B2B Portal &amp; Sadakat Puanı</span>
+                          <p className="text-[11px] text-slate-500 truncate">
+                            Portal Girişi: <strong className="text-slate-700">{(activeAccount.entegrasyonHaritalama as any)?.b2bEmail || activeAccount.email || "Tanımlı değil"}</strong>
+                          </p>
+                          <p className="text-[11px] text-orange-700 font-bold">
+                            Sadakat Puanı: {Number((activeAccount as any).loyaltyPoints || 0).toLocaleString("tr-TR")} Puan
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            openEditModal();
+                            setModalActiveTab("b2b");
+                          }}
+                          className="px-3 py-1.5 bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 hover:border-orange-200 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer transition"
+                        >
+                          B2B Yetki Düzenle
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <span className="text-slate-500 text-xs font-bold uppercase tracking-wider block">Kredi Limiti</span>
@@ -2624,27 +2916,39 @@ export default function CariPage() {
                     </div>
 
                     <div className="border-t border-slate-100 pt-5 space-y-4">
-                      <h4 className="font-extrabold text-sm text-slate-800">Özel B2B & Risk Kuralları</h4>
+                      <h4 className="font-extrabold text-sm text-slate-800">Özel B2B & Risk Kuralları (Hızlı Yönetim)</h4>
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+                        <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-3">
                           <div>
                             <p className="font-bold text-slate-800">e-Fatura Mükellefi</p>
                             <p className="text-xs text-slate-500">Fatura işlemleri entegratör üzerinden dijital yürütülür.</p>
                           </div>
-                          <span className={`px-2.5 py-1 rounded-full font-bold uppercase text-[11px] ${activeAccount.eFaturaDurumu ? 'bg-orange-50 text-orange-600' : 'bg-slate-200 text-slate-500'}`}>
-                            {activeAccount.eFaturaDurumu ? "AKTİF" : "PASİF"}
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleQuickToggleCommercialFlag("eFaturaDurumu")}
+                            disabled={quickUpdatingField === "eFaturaDurumu"}
+                            className={`px-3 py-1.5 rounded-full font-bold uppercase text-[11px] shrink-0 transition cursor-pointer disabled:opacity-50 ${activeAccount.eFaturaDurumu ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}`}
+                            title="Tek tıkla değiştir"
+                          >
+                            {quickUpdatingField === "eFaturaDurumu" ? "..." : activeAccount.eFaturaDurumu ? "AKTİF" : "PASİF"}
+                          </button>
                         </div>
 
-                        <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+                        <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-3">
                           <div>
                             <p className="font-bold text-slate-800">Açık Hesap Otomatik Blokaj</p>
                             <p className="text-xs text-slate-500">Vadesi geçen borcu varsa açık hesap siparişi engellenir.</p>
                           </div>
-                          <span className={`px-2.5 py-1 rounded-full font-bold uppercase text-[11px] ${activeAccount.blokeDurumu ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                            {activeAccount.blokeDurumu ? "BLOKELİ" : "SERBEST"}
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleQuickToggleCommercialFlag("blokeDurumu")}
+                            disabled={quickUpdatingField === "blokeDurumu"}
+                            className={`px-3 py-1.5 rounded-full font-bold uppercase text-[11px] shrink-0 transition cursor-pointer disabled:opacity-50 ${activeAccount.blokeDurumu ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'}`}
+                            title="Tek tıkla blokajı aç / kapat"
+                          >
+                            {quickUpdatingField === "blokeDurumu" ? "..." : activeAccount.blokeDurumu ? "BLOKELİ" : "SERBEST"}
+                          </button>
                         </div>
                       </div>
 
@@ -2731,7 +3035,7 @@ export default function CariPage() {
                         </div>
                       </div>
 
-                      {/* Satır 2: Tarih Aralığı + Getir / Sıfırla (Sol) + Para Birimi (Sağ) */}
+                      {/* Satır 2: Tarih Aralığı + Getir / Sıfırla + Hızlı Arama (Sol) + Para Birimi (Sağ) */}
                       <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-200/70">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider shrink-0 mr-0.5">Tarih:</span>
@@ -2757,13 +3061,33 @@ export default function CariPage() {
                           >
                             Getir
                           </button>
-                          {(ekstreType !== "ALL" || ekstreFrom || ekstreTo) && (
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                              type="text"
+                              value={ekstreSearch}
+                              onChange={e => setEkstreSearch(e.target.value)}
+                              placeholder="Sipariş / Belge / #TSH ara..."
+                              className="h-8 text-xs pl-7 pr-6 bg-white border border-slate-200 rounded-xl outline-none focus:border-orange-400 font-medium text-slate-700 w-44 sm:w-52"
+                            />
+                            {ekstreSearch && (
+                              <button
+                                type="button"
+                                onClick={() => setEkstreSearch("")}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                          {(ekstreType !== "ALL" || ekstreFrom || ekstreTo || ekstreSearch) && (
                             <button
                               type="button"
                               onClick={() => {
                                 setEkstreType("ALL");
                                 setEkstreFrom("");
                                 setEkstreTo("");
+                                setEkstreSearch("");
                                 if (activeAccount) fetchEkstre(activeAccount.id, "ALL", "", "");
                               }}
                               className="h-8 px-3 bg-white hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 text-xs font-bold rounded-xl transition flex items-center gap-1 cursor-pointer"
@@ -2918,8 +3242,8 @@ export default function CariPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
-                            {/* Açılış bakiyesi (yalnızca filtresiz genel görünümde göster) */}
-                            {ekstreType === "ALL" && !ekstreFrom && !ekstreTo && (
+                            {/* Açılış bakiyesi: eskiden yeniye (asc) sıralamada ÜSTTE, en yeniden eskiye (desc) sıralamada ALTTA göster */}
+                            {ekstreType === "ALL" && !ekstreFrom && !ekstreTo && !ekstreSearch && ekstreSortField === "date" && ekstreSortDir === "asc" && (
                               <tr className="bg-slate-50/60">
                                 <td className="px-3 py-2.5 text-center text-slate-300">—</td>
                                 <td className="px-4 py-2.5 text-slate-400 whitespace-nowrap">
@@ -2935,7 +3259,15 @@ export default function CariPage() {
                               </tr>
                             )}
 
-                            {getSortedEkstreRows(ekstreData?.rows || []).map((row: any) => {
+                            {getSortedEkstreRows(ekstreData?.rows || []).filter((row: any) => {
+                              const q = ekstreSearch.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                String(row.description || "").toLowerCase().includes(q) ||
+                                String(row.type || "").toLowerCase().includes(q) ||
+                                String(row.paymentMethod || "").toLowerCase().includes(q)
+                              );
+                            }).map((row: any) => {
                               const typeColors: Record<string, string> = {
                                 SATIS: "bg-blue-100 text-blue-700",
                                 TAHSILAT: "bg-emerald-100 text-emerald-700",
@@ -3032,6 +3364,22 @@ export default function CariPage() {
                                 </tr>
                               );
                             })}
+
+                            {ekstreType === "ALL" && !ekstreFrom && !ekstreTo && !ekstreSearch && !(ekstreSortField === "date" && ekstreSortDir === "asc") && (
+                              <tr className="bg-slate-50/60">
+                                <td className="px-3 py-2.5 text-center text-slate-300">—</td>
+                                <td className="px-4 py-2.5 text-slate-400 whitespace-nowrap">
+                                  <div className="font-medium">{new Date(activeAccount.createdAt).toLocaleDateString("tr-TR")}</div>
+                                  <div className="text-[10px] text-slate-400">{new Date(activeAccount.createdAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</div>
+                                </td>
+                                <td className="px-4 py-2.5"><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600">Açılış</span></td>
+                                <td className="px-4 py-2.5 font-bold text-slate-600">Hesap Açılış Bakiyesi</td>
+                                <td className="px-4 py-2.5 text-right">—</td>
+                                <td className="px-4 py-2.5 text-right">—</td>
+                                <td className="px-4 py-2.5 text-right font-black text-slate-800">{formatCurrency(convertLedgerAmount(activeAccount.openingBalance, activeAccount.currency), activeCurrencyView)}</td>
+                                <td className="px-3 py-2.5 text-center text-slate-300">—</td>
+                              </tr>
+                            )}
 
                             {(!ekstreData?.rows || ekstreData.rows.length === 0) && (
                               <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">
@@ -3149,8 +3497,47 @@ export default function CariPage() {
                 )}
 
                 {/* 4. TAB: ORDERS HISTORY */}
-                {activeTab === "orders" && (
+                {activeTab === "orders" && (() => {
+                  const allOrd = Array.isArray(activeAccount.orders) ? activeAccount.orders : [];
+                  const isOrdCancel = (st?: string) => /iptal|iade/i.test(String(st || ""));
+                  const isOrdPending = (st?: string) => /bekliyor|bekleniyor|yeni/i.test(String(st || ""));
+                  const filteredOrds = allOrd.filter((o) => {
+                    if (ordersStatusFilter === "CANCELLED") return isOrdCancel(o.status);
+                    if (ordersStatusFilter === "PENDING") return isOrdPending(o.status) && !isOrdCancel(o.status);
+                    if (ordersStatusFilter === "ACTIVE") return !isOrdCancel(o.status);
+                    return true;
+                  });
+                  return (
                   <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/80">
+                      <div className="inline-flex items-center p-0.5 bg-white rounded-lg border border-slate-200 gap-0.5">
+                        {[
+                          { id: "ALL", label: `Tümü (${allOrd.length})` },
+                          { id: "ACTIVE", label: `Aktif (${allOrd.filter(o => !isOrdCancel(o.status)).length})` },
+                          { id: "PENDING", label: `Bekleyen (${allOrd.filter(o => isOrdPending(o.status) && !isOrdCancel(o.status)).length})` },
+                          { id: "CANCELLED", label: `İptal / İade (${allOrd.filter(o => isOrdCancel(o.status)).length})` },
+                        ].map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setOrdersStatusFilter(tab.id as any)}
+                            className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition cursor-pointer ${
+                              ordersStatusFilter === tab.id
+                                ? "bg-orange-500 text-white shadow-2xs"
+                                : "text-slate-600 hover:bg-slate-100"
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+                      <a
+                        href={`/admin/orders?search=${encodeURIComponent(activeAccount.email || activeAccount.name || "")}`}
+                        className="text-[11px] font-bold text-orange-600 hover:underline px-2"
+                      >
+                        Tüm Siparişleri Sipariş Yönetiminde Aç →
+                      </a>
+                    </div>
                     <div className="border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
                       <table className="w-full text-xs text-left min-w-[580px]">
                         <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase">
@@ -3164,8 +3551,8 @@ export default function CariPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {activeAccount.orders && activeAccount.orders.length > 0 ? (
-                            activeAccount.orders.map(order => (
+                          {filteredOrds.length > 0 ? (
+                            filteredOrds.map(order => (
                               <tr
                                 key={order.id}
                                 onClick={() => setSelectedOrderDetail(order)}
@@ -3195,14 +3582,15 @@ export default function CariPage() {
                             ))
                           ) : (
                             <tr>
-                              <td colSpan={6} className="px-4 py-6 text-center text-slate-400">Kayıtlı sipariş bulunamadı.</td>
+                              <td colSpan={6} className="px-4 py-6 text-center text-slate-400">Bu filtrede kayıtlı sipariş bulunamadı.</td>
                             </tr>
                           )}
                         </tbody>
                       </table>
                     </div>
                   </div>
-                )}
+                  );
+                })()}
 
 
                 {/* 6. TAB: FILE ATTACHMENTS */}

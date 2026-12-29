@@ -36,6 +36,26 @@ export function isCreditTransactionType(rawType: string | null | undefined): boo
   return CREDIT_TRANSACTION_KEYWORDS.some((k) => upper.includes(k));
 }
 
+export function isSaleOrderDebitType(rawType: string | null | undefined): boolean {
+  const upper = toAsciiUpper(rawType).trim();
+  if (!upper || isCreditTransactionType(rawType)) return false;
+  if (upper.includes("ODEME") || upper.includes("DEVIR") || upper.includes("FAIZ")) {
+    return false;
+  }
+  return (
+    upper === "SATIS" ||
+    upper.includes("SATIS") ||
+    upper.includes("FATURA") ||
+    upper === "IS_ALMA" ||
+    upper === "SIPARIS"
+  );
+}
+
+export function isCreditLedgerInvoice(inv: any): boolean {
+  const typeUpper = toAsciiUpper(inv?.type);
+  return typeUpper.includes("ALIS") || typeUpper.includes("IADE") || typeUpper.includes("ALACAK");
+}
+
 export function isNonFinancialLedgerInvoice(inv: any): boolean {
   const statusUpper = toAsciiUpper(inv?.status).trim();
   if (
@@ -154,11 +174,13 @@ export function computeAccountLedger(params: {
 
   const activeInvoices = invoices.filter((inv) => !isNonFinancialLedgerInvoice(inv));
 
-  // Track orders covered by an active financial Invoice
+  // Track orders covered by an active financial SALE Invoice
+  // (Return / IADE or ALIS invoices must NEVER supersede the original sale debit transaction)
   const invoicedOrderKeys = new Set<string>();
   const processedOrderKeys = new Set<string>();
 
   for (const inv of activeInvoices) {
+    if (isCreditLedgerInvoice(inv)) continue;
     if (inv.orderId) {
       const k = normalizeOrderLedgerKey(inv.orderId);
       if (k) invoicedOrderKeys.add(k);
@@ -174,18 +196,39 @@ export function computeAccountLedger(params: {
     processedOrderKeys.add(k);
   }
 
-  // Pair non-order manual ERP invoices (`actions/route.ts`) with their mirrored Transaction
+  // Pair mirrored Invoice <-> Transaction entries:
+  // 1) RMA IADE credit-note Invoice + IADE Transaction for the same order & amount
+  // 2) Non-order manual ERP multi-line Invoice + Transaction (`actions/route.ts`)
   const supersededTxIds = new Set<string>();
   if (deduplicateCrossSources) {
     const usedTxIds = new Set<string>();
 
     for (const inv of activeInvoices) {
-      const invOrderRef = inv.orderId || extractOrderRefFromText(inv.notes);
-      if (invOrderRef) continue; // Handled via invoicedOrderKeys
-
       const invTypeUpper = toAsciiUpper(inv.type);
-      const invIsCredit = invTypeUpper.includes("ALIS");
+      const invOrderRef = inv.orderId || extractOrderRefFromText(inv.notes);
+      const invOrderKey = normalizeOrderLedgerKey(invOrderRef);
       const invAmt = Math.abs(Number(inv.totalAmount || 0));
+
+      // Pair RMA return Invoice (`type: IADE`) with its paired `IADE` Transaction
+      if (invOrderKey && invTypeUpper.includes("IADE")) {
+        const pairedRmaTx = txs.find((tx) => {
+          if (!tx?.id || usedTxIds.has(tx.id)) return false;
+          if (!toAsciiUpper(tx.type).includes("IADE")) return false;
+          const txOrdKey = normalizeOrderLedgerKey(extractOrderRefFromText(tx.description));
+          if (txOrdKey !== invOrderKey) return false;
+          const txAmt = Math.abs(Number(tx.amount || 0));
+          return Math.abs(txAmt - invAmt) <= 0.01;
+        });
+        if (pairedRmaTx?.id) {
+          usedTxIds.add(pairedRmaTx.id);
+          supersededTxIds.add(pairedRmaTx.id);
+        }
+        continue;
+      }
+
+      if (invOrderRef) continue; // Sale-side order invoices are handled via invoicedOrderKeys
+
+      const invIsCredit = isCreditLedgerInvoice(inv);
       const invTime = inv.date ? new Date(inv.date).getTime() : NaN;
       const meta = inv?.items && typeof inv.items === "object" && !Array.isArray(inv.items)
         ? (inv.items as any).meta
@@ -250,9 +293,10 @@ export function computeAccountLedger(params: {
       if (tx.id && supersededTxIds.has(tx.id)) {
         continue;
       }
-      // If a debit Transaction was generated for an order that now has an active financial Invoice,
-      // keep the Invoice as the single authoritative debit row for that order.
-      if (!isCredit && txOrdKey && invoicedOrderKeys.has(txOrdKey)) {
+      // If a provisional sale debit Transaction was generated for an order that now has an
+      // active financial Invoice, keep the Invoice as the single authoritative sale debit row.
+      // Refund payouts (`ODEME`) or balance transfers (`BORC_DEVIR`) must NEVER be suppressed.
+      if (!isCredit && txOrdKey && invoicedOrderKeys.has(txOrdKey) && isSaleOrderDebitType(tx.type)) {
         continue;
       }
     }
@@ -277,14 +321,16 @@ export function computeAccountLedger(params: {
 
   for (const inv of activeInvoices) {
     const invTypeUpper = toAsciiUpper(inv.type);
-    const isCredit = invTypeUpper.includes("ALIS");
+    const isCredit = isCreditLedgerInvoice(inv);
     const amt = Math.abs(Number(inv.totalAmount || 0));
 
     const eInvoiceNoMatch = String(inv.notes || "").match(/e-Fatura No:\s*([A-Z0-9-]+)/i);
     const eInvoiceNo = eInvoiceNoMatch ? eInvoiceNoMatch[1] : null;
     const linkedOrdNo = inv.orderId || extractOrderRefFromText(inv.notes);
     const docTypeTitle =
-      inv.type === "e-Arşiv"
+      invTypeUpper.includes("IADE")
+        ? "İade Faturası / Alacak Dekontu"
+        : inv.type === "e-Arşiv"
         ? "e-Arşiv Fatura"
         : inv.type === "e-Fatura"
         ? "e-Fatura"

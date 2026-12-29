@@ -303,9 +303,22 @@ export function TahsilatForm({ isOpen, onClose, activeAccount, onSaveSuccess, is
     return watchParaBirimi === "TRY" ? watchTutar : watchTutar * watchDovizKuru;
   }, [watchTutar, watchParaBirimi, watchDovizKuru]);
 
+  const effectiveAmountInAccountCurrency = useMemo(() => {
+    const accCur = String(activeAccount.currency || "TRY").toUpperCase();
+    return accCur === "TRY" ? tutarTRY : watchTutar;
+  }, [activeAccount.currency, tutarTRY, watchTutar]);
+
   const postBalance = useMemo(() => {
-    return isOdeme ? currentBalance + watchTutar : currentBalance - watchTutar;
-  }, [currentBalance, watchTutar, isOdeme]);
+    return isOdeme
+      ? currentBalance + effectiveAmountInAccountCurrency
+      : currentBalance - effectiveAmountInAccountCurrency;
+  }, [currentBalance, effectiveAmountInAccountCurrency, isOdeme]);
+
+  const showOverCollectionWarning = useMemo(() => {
+    if (isOdeme || watchIslemDurumu !== "Onaylandı") return false;
+    if (currentBalance <= 0.005) return true;
+    return effectiveAmountInAccountCurrency > currentBalance + 0.01;
+  }, [isOdeme, watchIslemDurumu, currentBalance, effectiveAmountInAccountCurrency]);
 
   const availableLimit = useMemo(() => {
     const balanceToUse = postBalance > 0 ? postBalance : 0;
@@ -575,6 +588,25 @@ export function TahsilatForm({ isOpen, onClose, activeAccount, onSaveSuccess, is
           </div>
         )}
 
+        {/* FAZLA TAHSİLAT / AÇIK BORÇ YOK UYARISI */}
+        {showOverCollectionWarning && (
+          <div className="flex items-start gap-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl animate-in fade-in duration-200">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-extrabold text-amber-900 text-xs">
+                {currentBalance <= 0.005
+                  ? "Bu carinin açık borcu bulunmuyor"
+                  : "Tahsilat tutarı açık borcu aşıyor"}
+              </p>
+              <p className="text-[11px] text-amber-800 leading-relaxed">
+                {currentBalance <= 0.005
+                  ? `Mevcut bakiye ${formatCurrency(currentBalance, activeAccount.currency)}. İptal edilmiş bir sipariş veya kapalı hesap için tahsilat girerseniz cari Alacaklı (eksi bakiye / avans) görünür.`
+                  : `Açık borç ${formatCurrency(currentBalance, activeAccount.currency)}. Fazla tutar caride eksi (alacaklı) bakiye bırakacaktır.`}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* ÜST BİLGİ KARTI - Cari Durum Özeti */}
         <div className="bg-slate-50  p-4 border border-slate-200  rounded-2xl grid grid-cols-2 md:grid-cols-4 gap-4 shadow-sm">
           <div className="space-y-1">
@@ -746,7 +778,33 @@ export function TahsilatForm({ isOpen, onClose, activeAccount, onSaveSuccess, is
               
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="font-extrabold text-slate-700  block">{isOdeme ? "Ödeme Tutarı *" : "Tahsilat Tutarı *"}</label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="font-extrabold text-slate-700  block">{isOdeme ? "Ödeme Tutarı *" : "Tahsilat Tutarı *"}</label>
+                    {!isOdeme && currentBalance > 0.005 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setValue("paraBirimi", (activeAccount.currency as any) || "TRY");
+                          setValue("tutar", Number(currentBalance.toFixed(2)));
+                        }}
+                        className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md transition cursor-pointer"
+                      >
+                        Kalan Borcu Kapat ({formatCurrency(currentBalance, activeAccount.currency)})
+                      </button>
+                    )}
+                    {isOdeme && currentBalance < -0.005 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setValue("paraBirimi", (activeAccount.currency as any) || "TRY");
+                          setValue("tutar", Number(Math.abs(currentBalance).toFixed(2)));
+                        }}
+                        className="text-[11px] font-bold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-md transition cursor-pointer"
+                      >
+                        Alacağı Kapat ({formatCurrency(Math.abs(currentBalance), activeAccount.currency)})
+                      </button>
+                    )}
+                  </div>
                   <Input 
                     type="currency" 
                     required 
@@ -1503,14 +1561,15 @@ export function TahsilatForm({ isOpen, onClose, activeAccount, onSaveSuccess, is
             </button>
             <button 
               type="button"
+              disabled={isSubmitting}
               onClick={() => {
                 setValue("islemDurumu", "Müsvedde");
-                toast.info("Müsvedde olarak kaydedildi.");
+                void handleSubmit(onSubmit)();
               }}
-              className="flex-1 md:flex-none px-4 py-2 border border-slate-300  text-slate-600  hover:bg-slate-100  rounded-xl font-bold transition text-xs flex items-center gap-1.5"
+              className="flex-1 md:flex-none px-4 py-2 border border-slate-300  text-slate-600  hover:bg-slate-100  rounded-xl font-bold transition text-xs flex items-center gap-1.5 disabled:opacity-50"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              Müsvedde
+              Müsvedde Kaydet
             </button>
             <button 
               type="submit" 

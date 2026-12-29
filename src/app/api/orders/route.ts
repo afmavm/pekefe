@@ -563,6 +563,41 @@ export const PATCH = withAuth<any>(
         data: { status }
       });
 
+      // Durum "Ödeme Onaylandı" olduğunda idempotent TAHSILAT oluştur & faturaları kapat
+      const ordAmt = Number(updatedOrder?.total || 0);
+      if (/ödeme\s*onayland/i.test(String(status || "")) && updatedOrder?.currentAccountId && ordAmt > 0) {
+        const existingTx = await prisma.transaction.findFirst({
+          where: {
+            currentAccountId: updatedOrder.currentAccountId,
+            type: "TAHSILAT",
+            description: { contains: updatedOrder.id },
+          },
+        });
+        if (!existingTx) {
+          const operatorLabel = session?.user?.name || session?.user?.email || "Yönetici";
+          await prisma.$transaction([
+            prisma.transaction.create({
+              data: {
+                currentAccountId: updatedOrder.currentAccountId,
+                type: "TAHSILAT",
+                amount: ordAmt,
+                description: `Sipariş Ödeme Tahsilatı (#${updatedOrder.id}) [Onay: ${operatorLabel}]`,
+                paymentMethod: updatedOrder.method || "Banka Havalesi / EFT",
+                date: new Date(),
+              },
+            }),
+            prisma.currentAccount.update({
+              where: { id: updatedOrder.currentAccountId },
+              data: { balance: { decrement: ordAmt } },
+            }),
+            prisma.invoice.updateMany({
+              where: { orderId: updatedOrder.id, isDeleted: false },
+              data: { status: "ODENDI" },
+            }),
+          ]);
+        }
+      }
+
       // Always update local disk DB as well
       const { updateLocalOrderStatus } = await import('@/lib/jsonOrderDb');
       const localUpdated = updateLocalOrderStatus(orderId, { status });

@@ -107,9 +107,14 @@ export async function POST(request: Request) {
       });
 
       // Update CurrentAccount balance if approved/sent/paid & affectBalance !== false
-      const isApproved = inv.status !== "TASLAK" && inv.status !== "IPTAL" && data.affectBalance !== false;
+      const invStatusUp = String(inv.status || "").toUpperCase();
+      const invTypeUp = String(inv.type || "").toUpperCase();
+      const isDraftOrCancelled = ["TASLAK", "DRAFT", "IPTAL", "İPTAL", "VOID", "IZIBIZ_TASLAK"].includes(invStatusUp);
+      const isWaybill = invTypeUp.includes("IRSALIYE") || invTypeUp.includes("İRSALİYE");
+      const isApproved = !isDraftOrCancelled && !isWaybill && data.affectBalance !== false;
       if (isApproved) {
-        const balanceChange = inv.type === "SATIS" ? Number(inv.totalAmount) : -Number(inv.totalAmount);
+        const isCreditInv = invTypeUp.includes("ALIS") || invTypeUp.includes("ALIŞ") || invTypeUp.includes("IADE") || invTypeUp.includes("İADE");
+        const balanceChange = isCreditInv ? -Number(inv.totalAmount) : Number(inv.totalAmount);
         await tx.currentAccount.update({
           where: { id: data.currentAccountId },
           data: {

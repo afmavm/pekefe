@@ -318,6 +318,7 @@ export function calcDocumentSummary(params: {
   generalDiscountNet: number;
   extraExpense: number;
   extraCostAmount: number;
+  extraCostRate?: number;
   exchangeRate: number;
 }): ErpDocumentSummary {
   let grossSubTotal = 0;
@@ -360,7 +361,11 @@ export function calcDocumentSummary(params: {
     unitBuckets.set(unitKey, round4((unitBuckets.get(unitKey) || 0) + Number(item.quantity || 0)));
   }
 
-  const extraCostAmount = round2(Number(params.extraExpense || 0) + Number(params.extraCostAmount || 0));
+  const rateCostAmount =
+    params.extraCostRate && params.extraCostRate > 0
+      ? round2(Math.max(0, netAfterLineDiscount - generalDiscountAmount) * (params.extraCostRate / 100))
+      : 0;
+  const extraCostAmount = round2(Number(params.extraExpense || 0) + Number(params.extraCostAmount || 0) + rateCostAmount);
   const matrah = round2(netAfterLineDiscount - generalDiscountAmount + extraCostAmount);
   const vatBreakdown = Array.from(vatBuckets.entries())
     .sort((a, b) => a[0] - b[0])
@@ -384,6 +389,53 @@ export function calcDocumentSummary(params: {
     vatBreakdown,
     unitBreakdown,
   };
+}
+
+/**
+ * Genel iskonto ve ek masraf/maliyeti satır düzeyine eşit/uyumlu şekilde yansıtarak
+ * GİB ön izleme ve veritabanı fatura satırlarının belge genel toplamıyla tutarlı olmasını sağlar.
+ */
+export function buildReconciledDocumentLines(params: {
+  items: ErpLineItem[];
+  generalDiscountAmount: number;
+  netAfterLineDiscount: number;
+  extraCostAmount: number;
+  currency: string;
+}): ErpLineItem[] {
+  const discountRatio =
+    params.netAfterLineDiscount > 0 && params.generalDiscountAmount > 0
+      ? Math.max(0, (params.netAfterLineDiscount - params.generalDiscountAmount) / params.netAfterLineDiscount)
+      : 1;
+
+  const adjusted = params.items.map((it) => {
+    if (discountRatio >= 0.999999) return { ...it };
+    const effectiveDiscPct = round4(
+      Math.min(100, Math.max(0, (1 - (1 - (Number(it.discountRate || 0) / 100)) * discountRatio) * 100))
+    );
+    return {
+      ...it,
+      discountRate: effectiveDiscPct,
+    };
+  });
+
+  if (params.extraCostAmount > 0) {
+    adjusted.push(
+      buildEmptyLineItem({
+        tip: "H",
+        name: "Ek Masraf / Maliyet Bedeli",
+        quantity: 1,
+        multiplier: 1,
+        unit: "Adet",
+        unitPriceNet: round2(params.extraCostAmount),
+        unitPriceVatIncluded: round2(params.extraCostAmount),
+        vatRate: 0,
+        discountRate: 0,
+        currency: params.currency,
+      })
+    );
+  }
+
+  return adjusted;
 }
 
 export function generateDocumentNo(prefix: string): string {

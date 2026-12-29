@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search, X, Check, Package, Plus } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { ErpCatalogProduct } from "./erpDocumentTypes";
@@ -23,6 +23,14 @@ export function ErpMultiProductPickerModal({
   const [query, setQuery] = useState("");
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [selectedQtyMap, setSelectedQtyMap] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setOnlyInStock(false);
+      setSelectedQtyMap({});
+    }
+  }, [open]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr-TR");
@@ -169,9 +177,11 @@ export function ErpMultiProductPickerModal({
                   >
                     Stok: {stockNum}
                   </span>
-                  <div className="text-right w-24 shrink-0">
+                  <div className="text-right w-28 shrink-0">
                     <div className="text-xs font-extrabold text-slate-900">{formatCurrency(priceVal)}</div>
-                    <div className="text-[10px] text-slate-400">KDV Dahil</div>
+                    <div className="text-[10px] text-slate-400">
+                      {priceGroup === "COST" ? "Maliyet / Birim" : "KDV Dahil"}
+                    </div>
                   </div>
                   <div
                     onClick={(e) => e.stopPropagation()}

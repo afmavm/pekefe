@@ -234,7 +234,11 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                 <label className={LABEL_CLS}>Muhasebe Durumu</label>
                 <select
                   value={props.muhasebeDurumu}
-                  onChange={(e) => props.setMuhasebeDurumu(e.target.value as any)}
+                  onChange={(e) => {
+                    const next = e.target.value as "GENEL" | "TASLAK" | "ETKISIZ";
+                    props.setMuhasebeDurumu(next);
+                    props.setEtkisiz(next === "ETKISIZ");
+                  }}
                   className={INPUT_CLS}
                 >
                   <option value="GENEL">Genel (Cariye İşle)</option>
@@ -436,7 +440,11 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                 <input
                   type="checkbox"
                   checked={props.etkisiz}
-                  onChange={(e) => props.setEtkisiz(e.target.checked)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    props.setEtkisiz(checked);
+                    props.setMuhasebeDurumu(checked ? "ETKISIZ" : "GENEL");
+                  }}
                   className="accent-rose-600"
                 />
               </label>
@@ -1040,6 +1048,11 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
         {/* ═══ 3. E-FATURA SEKMESİ ═══ */}
         {mainTab === "efatura" && (
           <div className="space-y-2.5">
+            {["Teklif", "Sipariş", "Konsinye"].includes(props.belgeTipi) && (
+              <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-[10.5px] font-semibold text-amber-800">
+                Seçili belge türü (<b>{props.belgeTipi}</b>) resmi GİB e-Belgesi değildir; kaydettiğinizde cariye taslak/bilgi belgesi olarak kaydedilir.
+              </div>
+            )}
             <div>
               <label className={LABEL_CLS}>Senaryo</label>
               <select
@@ -1074,11 +1087,12 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
               <div>
                 <label className={LABEL_CLS}>E-Arşiv Gönderim Tip</label>
                 <select
+                  disabled={props.eInvoice.scenario !== "EARSIVFATURA"}
                   value={props.eInvoice.sendType || "ELEKTRONIK"}
                   onChange={(e) => props.setEInvoice((p) => ({ ...p, sendType: e.target.value as any }))}
-                  className={INPUT_CLS}
+                  className={`${INPUT_CLS} disabled:opacity-50`}
                 >
-                  <option value="ELEKTRONIK">ELEKTRONİK (Normal/İnternet)</option>
+                  <option value="ELEKTRONIK">ELEKTRONİK (Normal / İnternet)</option>
                   <option value="KAGIT">KAĞIT</option>
                 </select>
               </div>
@@ -1225,15 +1239,24 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                   />
                 </div>
               </div>
-              <div>
-                <label className={LABEL_CLS}>Satış Web Sitesi</label>
-                <input
-                  type="text"
-                  value={props.eInvoice.website}
-                  onChange={(e) => props.setEInvoice((p) => ({ ...p, website: e.target.value }))}
-                  className={INPUT_CLS}
-                />
-              </div>
+                <div>
+                  <label className={LABEL_CLS}>Gönderim Tarihi</label>
+                  <input
+                    type="date"
+                    value={props.eInvoice.sendDate}
+                    onChange={(e) => props.setEInvoice((p) => ({ ...p, sendDate: e.target.value }))}
+                    className={INPUT_CLS}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLS}>Satış Web Sitesi</label>
+                  <input
+                    type="text"
+                    value={props.eInvoice.website}
+                    onChange={(e) => props.setEInvoice((p) => ({ ...p, website: e.target.value }))}
+                    className={INPUT_CLS}
+                  />
+                </div>
             </div>
           </div>
         )}
@@ -1249,7 +1272,12 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                 <label className={LABEL_CLS}>Kargo Seçiniz</label>
                 <select
                   value={props.cargo.company}
-                  onChange={(e) => props.setCargo((p) => ({ ...p, company: e.target.value }))}
+                  onChange={(e) => {
+                    const nextCompany = e.target.value;
+                    props.setCargo((p) => ({ ...p, company: nextCompany }));
+                    props.setEInvoice((p) => ({ ...p, carrierName: nextCompany }));
+                    props.setDispatchInfo((p) => ({ ...p, cargoCompany: nextCompany }));
+                  }}
                   className={INPUT_CLS}
                 >
                   <option value="Sürat Kargo">Sürat Kargo</option>
@@ -1381,14 +1409,18 @@ export function ErpLeftSidebar(props: ErpLeftSidebarProps) {
                 onChange={(e) => props.setComm((p) => ({ ...p, smsText: e.target.value }))}
                 className={`${INPUT_CLS} resize-none`}
               />
-              <label className="flex items-center justify-between text-[11px] font-semibold text-slate-700 cursor-pointer">
-                <span>Kaydedince Otomatik SMS Gönder</span>
+              <label className="flex items-center justify-between text-[11px] font-semibold text-slate-500 cursor-not-allowed">
+                <span>Kaydedince Otomatik SMS Gönder (Pasif)</span>
                 <input
                   type="checkbox"
-                  checked={props.comm.autoSms}
-                  onChange={(e) => props.setComm((p) => ({ ...p, autoSms: e.target.checked }))}
+                  disabled
+                  checked={false}
+                  onChange={() => {}}
                 />
               </label>
+              <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                SMS sağlayıcı entegrasyonu henüz tanımlanmadı; bilgilendirme için aşağıdaki e-posta gönderimini kullanabilirsiniz.
+              </p>
             </div>
 
             <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">

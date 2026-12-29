@@ -53,6 +53,7 @@ export function isSaleOrderDebitType(rawType: string | null | undefined): boolea
 
 export function isCreditLedgerInvoice(inv: any): boolean {
   const typeUpper = toAsciiUpper(inv?.type);
+  if (typeUpper.includes("ALIS_IADEMIZ")) return false; // Tedarikçiye kesilen iade faturası borcumuzu düşürür (+balance)
   return typeUpper.includes("ALIS") || typeUpper.includes("IADE") || typeUpper.includes("ALACAK");
 }
 

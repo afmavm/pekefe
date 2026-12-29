@@ -147,6 +147,8 @@ export async function POST(request: Request) {
 
     const eInvoice = body.eInvoice || {};
     const scenarioRaw = String(eInvoice.scenario || "EARSIVFATURA").toUpperCase();
+    const isDespatchPreview =
+      scenarioRaw.includes("IRSALIYE") || String(body.belgeTipi || "").toLowerCase().includes("irsaliye");
     const documentKind: "EFATURA" | "EARSIV" =
       scenarioRaw.includes("EARSIV") || scenarioRaw.includes("ARŞİV") ? "EARSIV" : "EFATURA";
     const profileId: "TEMELFATURA" | "TICARIFATURA" | "EARSIVFATURA" =
@@ -165,7 +167,11 @@ export async function POST(request: Request) {
 
     const seriesPrefix =
       String(eInvoice.seriesPrefix || "").trim().toUpperCase() ||
-      (documentKind === "EFATURA" ? izSettings.efaturaPrefix || "PEF" : izSettings.earsivInternetPrefix || "PEA");
+      (isDespatchPreview
+        ? izSettings.edespatchPrefix || "IRS"
+        : documentKind === "EFATURA"
+        ? izSettings.efaturaPrefix || "PEF"
+        : izSettings.earsivInternetPrefix || "PEA");
 
     const gibNo = normalizeGibPreviewNo(seriesPrefix, eInvoice.invoiceNo || body.docNo);
     const uuid = uuidv4();
@@ -180,6 +186,52 @@ export async function POST(request: Request) {
     const custCity = String(addr.city || "İstanbul");
     const custDistrict = String(addr.district || custCity);
     const custAddress = String(addr.address || acct.address || "Türkiye");
+
+    if (isDespatchPreview) {
+      const html = buildLocalFallbackPreviewHtml({
+        docNo: gibNo,
+        uuid,
+        issueDate,
+        documentKind: "EFATURA",
+        profileId: "TEMELIRSALIYE",
+        invoiceTypeCode: "SEVK",
+        currency,
+        supplier: {
+          name: supplier.name,
+          taxId: effectiveVkn,
+          taxOffice: supplier.taxOffice || "İspir Vergi Dairesi",
+          address: supplier.address,
+          city: supplier.city,
+          district: supplier.district,
+        },
+        customer: {
+          name: custName,
+          taxId: custTaxId || "11111111111",
+          taxOffice: String(addr.taxOffice || acct.taxOffice || "Bireysel"),
+          address: custAddress,
+          city: custCity,
+          district: custDistrict,
+        },
+        items: validItems.map((it) => ({
+          name: String(it.name),
+          quantity: Number(it.quantity || 1) * Number(it.multiplier || 1),
+          unit: String(it.unit || "Adet"),
+          unitPriceNet: Number(it.unitPriceNet || 0),
+          vatRate: Number(it.vatRate ?? 1),
+          discountRate: Number(it.discountRate || 0),
+        })),
+        notes: body.invoiceDescription ? [String(body.invoiceDescription)] : [],
+      }).replace(">E-FATURA<", ">E-İRSALİYE ÖNİZLEME<");
+
+      return NextResponse.json({
+        success: true,
+        source: "local",
+        documentKind: "EFATURA",
+        docNo: gibNo,
+        uuid,
+        html,
+      });
+    }
 
     const usePekefeXslt = String(izSettings.xsltName || "PEKEFE").trim().toUpperCase() !== "DEFAULT";
     const embeddedXslt = loadPekefeXsltBase64(documentKind);

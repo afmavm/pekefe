@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Download, Copy, Printer, FileCode, Eye, Send, ShieldAlert, Check } from "lucide-react";
 import { toast } from "sonner";
 
@@ -39,6 +39,12 @@ export function ErpGibPreviewModal({
 }: ErpGibPreviewModalProps) {
   const [tab, setTab] = useState<"preview" | "xml">(initialTab);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setTab(initialTab);
+    }
+  }, [open, initialTab]);
 
   if (!open) return null;
 

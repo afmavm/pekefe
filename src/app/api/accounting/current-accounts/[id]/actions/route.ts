@@ -278,7 +278,17 @@ export async function POST(
           ) / 100;
 
     const nonFinancialTypes = new Set(["Teklif", "Sipariş", "Konsinye"]);
+    const physicalStockTypes = new Set([
+      "Satış Fatura", "Alış Fatura", "İrsaliye", "Sac İrsaliye", "Alış İademiz", "Satıştan İade"
+    ]);
     const isNonFinancialDoc = Boolean(belgeTipi && nonFinancialTypes.has(belgeTipi));
+    const isReturnIn = belgeTipi === "Satıştan İade";
+    const isReturnOut = belgeTipi === "Alış İademiz";
+    const isDraftOrVoid =
+      approveDocument === false ||
+      documentMeta?.muhasebeDurumu === "TASLAK" ||
+      documentMeta?.muhasebeDurumu === "ETKISIZ" ||
+      Boolean(documentMeta?.etkisiz);
     const isDraftCollectionOrPayment =
       islemDurumu === "Müsvedde" || islemDurumu === "Onay Bekliyor";
     const shouldAffectBalance =
@@ -286,9 +296,18 @@ export async function POST(
         ? Boolean(affectBalance)
         : !isNonFinancialDoc &&
           !isDraftCollectionOrPayment &&
-          documentMeta?.muhasebeDurumu !== "TASLAK" &&
-          !documentMeta?.etkisiz;
+          !isDraftOrVoid;
+    const shouldUpdateStock =
+      Boolean(updateStock) &&
+      !isNonFinancialDoc &&
+      !isDraftOrVoid &&
+      (!belgeTipi || physicalStockTypes.has(belgeTipi));
 
+    const effectiveTxType = isReturnIn
+      ? "IADE"
+      : isReturnOut
+      ? "ALIS_IADEMIZ"
+      : config.type;
     const balanceChange = shouldAffectBalance ? parsedAmount * config.balanceMultiplier : 0;
 
     // Belge açıklaması oluştur
@@ -314,9 +333,15 @@ export async function POST(
       // 1) Fatura / Belge kaydı (Çoklu kalemli satış/alış belgelerinde)
       let createdInvoiceId: string | null = null;
       if (isMultiLineDoc) {
-        const invType = normalizedAction === "alis" ? "ALIS" : "SATIS";
+        const invType = isReturnIn
+          ? "SATIS_IADE"
+          : isReturnOut
+          ? "ALIS_IADEMIZ"
+          : normalizedAction === "alis"
+          ? "ALIS"
+          : "SATIS";
         const invStatus =
-          documentMeta?.etkisiz
+          documentMeta?.etkisiz || documentMeta?.muhasebeDurumu === "ETKISIZ"
             ? "IPTAL"
             : approveDocument === false || documentMeta?.muhasebeDurumu === "TASLAK"
             ? "TASLAK"
@@ -346,7 +371,7 @@ export async function POST(
                 createdBy: updatedBy,
               },
             },
-            stockMovement: Boolean(updateStock),
+            stockMovement: Boolean(shouldUpdateStock),
             invoiceItems: {
               create: normalizedItems.map((it) => ({
                 name: it.name,
@@ -360,11 +385,9 @@ export async function POST(
         });
         createdInvoiceId = createdInv.id;
 
-        if (updateStock) {
-          const isReturnIn = belgeTipi === "Satıştan İade";
-          const isReturnOut = belgeTipi === "Alış İademiz";
+        if (shouldUpdateStock) {
           const stockDeltaMultiplier =
-            normalizedAction === "alis" ? (isReturnIn ? 1 : 1) : isReturnOut ? -1 : -1;
+            normalizedAction === "alis" ? 1 : -1;
 
           for (const it of normalizedItems) {
             if (it.productId && it.tip === "S" && it.quantity > 0) {
@@ -387,7 +410,7 @@ export async function POST(
         trx = await tx.transaction.create({
           data: {
             currentAccountId: accountId,
-            type: config.type,
+            type: effectiveTxType,
             amount: balanceChange,
             description: finalDescription,
             paymentMethod: paymentMethod || "Açık Hesap",
@@ -534,14 +557,44 @@ export async function POST(
         newBalance: Number(updatedAccount.balance),
         balanceChange,
         affectedBalance: shouldAffectBalance,
-        actionType: config.type,
+        actionType: effectiveTxType,
         label: docLabel,
         closedInvoicesCount: closedCount,
       };
     }, { maxWait: 15000, timeout: 45000 });
 
+    // Belge kaydı sonrası İletişim -> E-Posta bilgilendirme tetiklemesi
+    let emailSent = false;
+    const commCfg = documentMeta?.comm;
+    if (isMultiLineDoc && commCfg && (commCfg.sendNormalMail || commCfg.sendEArchiveMail)) {
+      const targetEmail = String(commCfg.emailAddress || account.email || "").trim();
+      if (targetEmail && targetEmail.includes("@")) {
+        try {
+          const customNote = String(commCfg.emailText || description || "").trim();
+          const emailRes = await emailNotificationService.sendCustomHtmlEmail(
+            targetEmail,
+            `PEKEFE Bilgilendirme — ${docLabel}${belgeNo ? ` (#${belgeNo})` : ""}`,
+            `
+              <div style="font-family:Arial,sans-serif;color:#1e293b;line-height:1.6;">
+                <p>Sayın <strong>${account.name}</strong>,</p>
+                <p>Tarafınıza ait <strong>${docLabel}</strong> (${belgeNo || "-"}) belgesi sistemimizde oluşturulmuştur.</p>
+                <p><strong>Toplam Tutar:</strong> ${parsedAmount.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ${doviz || "TRY"}</p>
+                ${customNote ? `<p><strong>Not:</strong> ${customNote}</p>` : ""}
+                <p style="font-size:12px;color:#64748b;margin-top:16px;">PEKEFE İspir Yöresel Ürünler</p>
+              </div>
+            `,
+            "DOCUMENT_NOTIFICATION"
+          );
+          emailSent = Boolean(emailRes?.success);
+        } catch (commErr) {
+          console.warn("[ACTIONS_DOCUMENT_EMAIL_WARN]:", commErr);
+        }
+      }
+    }
+
     return NextResponse.json({
       success: true,
+      emailSent,
       message: result.affectedBalance
         ? `${docLabel} başarıyla kaydedildi. Yeni Bakiye: ${Number(result.newBalance).toFixed(2)} TRY`
         : `${docLabel} başarıyla kaydedildi (Taslak / Cari bakiyeye işlenmedi).`,

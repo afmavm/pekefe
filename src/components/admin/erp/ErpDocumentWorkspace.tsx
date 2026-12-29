@@ -31,6 +31,7 @@ import {
   CURRENCIES,
   calcLineAmounts,
   calcDocumentSummary,
+  buildReconciledDocumentLines,
   generateDocumentNo,
   buildEmptyLineItem,
   productToLineItem,
@@ -86,6 +87,8 @@ export function ErpDocumentWorkspace({
   const [stockDropdownOpen, setStockDropdownOpen] = useState(false);
   const [rowSearchQuery, setRowSearchQuery] = useState("");
   const stockSearchRef = useRef<HTMLDivElement>(null);
+  const typeMenuRef = useRef<HTMLDivElement>(null);
+  const actionsMenuRef = useRef<HTMLDivElement>(null);
 
   // Document Genel State
   const today = new Date().toISOString().slice(0, 10);
@@ -195,6 +198,34 @@ export function ErpDocumentWorkspace({
     [allDocTypes, belgeTipi]
   );
 
+  const shouldDefaultUpdateStock = (docName: string) =>
+    ["Satış Fatura", "Alış Fatura", "İrsaliye", "Sac İrsaliye", "Alış İademiz", "Satıştan İade"].includes(docName);
+
+  const applyDocTypeSelection = (
+    nextDir: ErpDirection,
+    opt: { value: string; prefix: string; supportsEInvoice: boolean }
+  ) => {
+    setDirection(nextDir);
+    setBelgeTipi(opt.value);
+    setDocNo(generateDocumentNo(opt.prefix));
+    setUpdateStock(shouldDefaultUpdateStock(opt.value));
+    if (items.length === 0) {
+      setPriceGroup(nextDir === "ALIS" ? "COST" : "SALE");
+    }
+    setEInvoice((p) => ({
+      ...p,
+      scenario:
+        opt.value === "İrsaliye"
+          ? "TEMELIRSALIYE"
+          : selectedAccount?.eFaturaDurumu
+          ? "TEMELFATURA"
+          : "EARSIVFATURA",
+      invoiceType: opt.value.includes("İade") ? "IADE" : opt.value === "İrsaliye" ? "SEVK" : "SATIS",
+      sendToIzibiz: nextDir === "SATIS" && opt.supportsEInvoice ? p.sendToIzibiz : false,
+    }));
+    setShowTypeMenu(false);
+  };
+
   // Workspace açıldığında state'i sıfırla & kataloğu yükle
   useEffect(() => {
     if (!open) return;
@@ -212,7 +243,7 @@ export function ErpDocumentWorkspace({
     setDueDate(nowDate);
     setMuhasebeDurumu("GENEL");
     setEtkisiz(false);
-    setUpdateStock(true);
+    setUpdateStock(shouldDefaultUpdateStock(initialBelgeTipi));
     setPriceGroup(initialDirection === "ALIS" ? "COST" : "SALE");
     setInternalNote("");
     setInvoiceDescription("");
@@ -225,8 +256,12 @@ export function ErpDocumentWorkspace({
     setOrderRefs([]);
     setGeneralDiscountRate(0);
     setGeneralDiscountNet(0);
-    setCurrency(initialAccount?.currency || "TRY");
+    const initCurr = initialAccount?.currency || "TRY";
+    setCurrency(initCurr);
     setExchangeRate(1);
+    if (initCurr !== "TRY") {
+      handleFetchRate(initCurr);
+    }
     setItems([]);
     setStockQuery("");
     setRowSearchQuery("");
@@ -314,7 +349,7 @@ export function ErpDocumentWorkspace({
                 izCfg.efaturaPrefix,
                 izCfg.earsivInternetPrefix,
                 izCfg.earsivPrefix,
-                izCfg.despatchPrefix,
+                izCfg.edespatchPrefix || izCfg.despatchPrefix,
                 "PEF",
                 "PEA",
                 "IRS",
@@ -324,6 +359,18 @@ export function ErpDocumentWorkspace({
             )
           );
           if (seriesPool.length > 0) setIzibizSeries(seriesPool);
+          const preferredPrefix =
+            initialBelgeTipi === "İrsaliye"
+              ? izCfg.edespatchPrefix || izCfg.despatchPrefix || "IRS"
+              : initialAccount?.eFaturaDurumu
+              ? izCfg.efaturaPrefix || "PEF"
+              : izCfg.earsivInternetPrefix || izCfg.earsivPrefix || "PEA";
+          if (preferredPrefix) {
+            setEInvoice((p) => ({
+              ...p,
+              seriesPrefix: String(preferredPrefix).toUpperCase(),
+            }));
+          }
         }
       })
       .finally(() => {
@@ -335,22 +382,40 @@ export function ErpDocumentWorkspace({
     };
   }, [open, externalAccounts]);
 
-  // Outside click for product search dropdown
+  // Outside click / Escape for dropdowns
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (stockSearchRef.current && !stockSearchRef.current.contains(e.target as Node)) {
+      const t = e.target as Node;
+      if (stockSearchRef.current && !stockSearchRef.current.contains(t)) {
         setStockDropdownOpen(false);
+      }
+      if (typeMenuRef.current && !typeMenuRef.current.contains(t)) {
+        setShowTypeMenu(false);
+      }
+      if (actionsMenuRef.current && !actionsMenuRef.current.contains(t)) {
+        setShowActionsMenu(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setStockDropdownOpen(false);
+        setShowTypeMenu(false);
+        setShowActionsMenu(false);
       }
     };
     document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   // TCMB kur çek
-  const handleFetchRate = useCallback(async (curr: string) => {
+  const handleFetchRate = useCallback(async (curr: string): Promise<number> => {
     if (curr === "TRY") {
       setExchangeRate(1);
-      return;
+      return 1;
     }
     setLoadingRate(true);
     try {
@@ -360,13 +425,35 @@ export function ErpDocumentWorkspace({
       if (val > 0) {
         setExchangeRate(val);
         toast.success(`TCMB ${curr} kuru güncellendi: ${val.toFixed(4)} ₺`);
+        return val;
       }
     } catch {
       toast.error("Kur alınamadı, manuel girebilirsiniz.");
     } finally {
       setLoadingRate(false);
     }
-  }, []);
+    return exchangeRate;
+  }, [exchangeRate]);
+
+  const handleCurrencyChange = async (nextCurrency: string) => {
+    const prevRate = Math.max(0.0001, Number(exchangeRate || 1));
+    setCurrency(nextCurrency);
+    const nextRate = nextCurrency === "TRY" ? 1 : await handleFetchRate(nextCurrency);
+    if (nextCurrency === "TRY") setExchangeRate(1);
+
+    const ratio = prevRate / Math.max(0.0001, nextRate);
+    setItems((prev) =>
+      prev.map((it) => {
+        const convertedNet = round4(it.unitPriceNet * ratio);
+        return {
+          ...it,
+          currency: nextCurrency,
+          unitPriceNet: convertedNet,
+          unitPriceVatIncluded: round2(convertedNet * (1 + it.vatRate / 100)),
+        };
+      })
+    );
+  };
 
   const handleSelectAccountById = (accId: string) => {
     const found = accounts.find((a) => a.id === accId) || null;
@@ -527,6 +614,17 @@ export function ErpDocumentWorkspace({
     }
 
     try {
+      const effectiveBillingAddr = billingAddr.useCustom
+        ? billingAddr
+        : defaultAddressFromAccount(selectedAccount);
+      const reconciledPreviewItems = buildReconciledDocumentLines({
+        items: validRows,
+        generalDiscountAmount: summary.generalDiscountAmount,
+        netAfterLineDiscount: summary.netAfterLineDiscount,
+        extraCostAmount: summary.extraCostAmount,
+        currency,
+      });
+
       const res = await fetch("/api/integrations/izibiz/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -537,12 +635,12 @@ export function ErpDocumentWorkspace({
           issueDate,
           currency,
           account: selectedAccount,
-          billingAddr,
+          billingAddr: effectiveBillingAddr,
           eInvoice,
           orderRefs,
           despatchRefs,
           invoiceDescription,
-          items: validRows,
+          items: reconciledPreviewItems,
         }),
       });
       const data = await res.json();
@@ -632,9 +730,10 @@ export function ErpDocumentWorkspace({
         generalDiscountNet,
         extraExpense,
         extraCostAmount,
+        extraCostRate,
         exchangeRate,
       }),
-    [items, generalDiscountRate, generalDiscountNet, extraExpense, extraCostAmount, exchangeRate]
+    [items, generalDiscountRate, generalDiscountNet, extraExpense, extraCostAmount, extraCostRate, exchangeRate]
   );
 
   // Katalogdan satır ekle
@@ -805,7 +904,8 @@ export function ErpDocumentWorkspace({
       <table><thead><tr><th>#</th><th>Ürün / Hizmet</th><th style="text-align:right">Miktar</th><th style="text-align:right">Birim Fiyat (Net)</th><th style="text-align:center">KDV</th><th style="text-align:right">KDV Tutarı</th><th style="text-align:right">Toplam</th></tr></thead><tbody>${rowsHtml}</tbody></table>
       <table class="tot">
         <tr><td>Ara Toplam (Net)</td><td style="text-align:right">${summary.matrah.toFixed(2)} ${esc(currency)}</td></tr>
-        <tr><td>Toplam İskonto</td><td style="text-align:right">-${(summary.lineDiscountTotal + summary.generalDiscountAmount).toFixed(2)} ${esc(currency)}</td></tr>
+        ${summary.lineDiscountTotal + summary.generalDiscountAmount > 0 ? `<tr><td>Toplam İskonto</td><td style="text-align:right">-${(summary.lineDiscountTotal + summary.generalDiscountAmount).toFixed(2)} ${esc(currency)}</td></tr>` : ""}
+        ${summary.extraCostAmount > 0 ? `<tr><td>Ek Masraf / Maliyet</td><td style="text-align:right">+${summary.extraCostAmount.toFixed(2)} ${esc(currency)}</td></tr>` : ""}
         <tr><td>Toplam KDV</td><td style="text-align:right">${summary.totalVat.toFixed(2)} ${esc(currency)}</td></tr>
         <tr style="background:#0f172a;color:#fff;font-weight:bold"><td>Ödenecek Tutar</td><td style="text-align:right">${summary.payableTotal.toFixed(2)} ${esc(currency)}</td></tr>
       </table>
@@ -831,10 +931,21 @@ export function ErpDocumentWorkspace({
       return;
     }
 
-    const effectiveStatus = forceTaslak ? "TASLAK" : muhasebeDurumu;
+    const effectiveStatus = forceTaslak ? "TASLAK" : etkisiz ? "ETKISIZ" : muhasebeDurumu;
     const isNonFinancialDoc = !currentDocMeta.affectsBalanceByDefault;
+    const isPhysicalStockDoc = shouldDefaultUpdateStock(belgeTipi);
     const shouldAffectBalance =
       !forceTaslak && !etkisiz && effectiveStatus === "GENEL" && !isNonFinancialDoc;
+    const shouldMutateStock =
+      Boolean(updateStock) && !forceTaslak && effectiveStatus === "GENEL" && isPhysicalStockDoc;
+
+    const reconciledRows = buildReconciledDocumentLines({
+      items: validRows,
+      generalDiscountAmount: summary.generalDiscountAmount,
+      netAfterLineDiscount: summary.netAfterLineDiscount,
+      extraCostAmount: summary.extraCostAmount,
+      currency,
+    });
 
     setSaving(true);
     const toastId = toast.loading(`${belgeTipi} kaydediliyor (${validRows.length} kalem)...`);
@@ -852,10 +963,10 @@ export function ErpDocumentWorkspace({
         exchangeRate,
         paymentMethod,
         description: invoiceDescription,
-        approveDocument: !forceTaslak && effectiveStatus !== "TASLAK",
+        approveDocument: !forceTaslak && effectiveStatus === "GENEL",
         affectBalance: shouldAffectBalance,
-        updateStock: updateStock && !forceTaslak && effectiveStatus !== "ETKISIZ",
-        items: validRows.map((it) => ({
+        updateStock: shouldMutateStock,
+        items: reconciledRows.map((it) => ({
           productId: it.productId,
           tip: it.tip,
           sku: it.sku,
@@ -910,8 +1021,10 @@ export function ErpDocumentWorkspace({
         return;
       }
 
-      const sendToIzibizNow = Boolean(forceSendIzibiz || (eInvoice.sendToIzibiz && !forceTaslak));
-      if (sendToIzibizNow && direction === "SATIS" && data.invoiceId) {
+      const sendToIzibizNow = Boolean(
+        forceSendIzibiz || (eInvoice.sendToIzibiz && !forceTaslak && currentDocMeta.supportsEInvoice)
+      );
+      if (sendToIzibizNow && direction === "SATIS" && currentDocMeta.supportsEInvoice && data.invoiceId) {
         toast.loading("Belge kaydedildi, İzibiz e-Belge oluşturuluyor...", { id: toastId });
         const efRes = await fetch("/api/integrations/efatura", {
           method: "POST",
@@ -974,10 +1087,13 @@ export function ErpDocumentWorkspace({
           </button>
 
           {/* Yön & Belge Türü Seçici */}
-          <div className="relative">
+          <div ref={typeMenuRef} className="relative">
             <button
               type="button"
-              onClick={() => setShowTypeMenu((p) => !p)}
+              onClick={() => {
+                setShowTypeMenu((p) => !p);
+                setShowActionsMenu(false);
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
                 isSatis
                   ? "bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30"
@@ -998,12 +1114,7 @@ export function ErpDocumentWorkspace({
                   <button
                     key={`s-${opt.value}`}
                     type="button"
-                    onClick={() => {
-                      setDirection("SATIS");
-                      setBelgeTipi(opt.value);
-                      setDocNo(generateDocumentNo(opt.prefix));
-                      setShowTypeMenu(false);
-                    }}
+                    onClick={() => applyDocTypeSelection("SATIS", opt)}
                     className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between cursor-pointer ${
                       direction === "SATIS" && belgeTipi === opt.value
                         ? "bg-emerald-50 text-emerald-800 font-bold"
@@ -1021,12 +1132,7 @@ export function ErpDocumentWorkspace({
                   <button
                     key={`a-${opt.value}`}
                     type="button"
-                    onClick={() => {
-                      setDirection("ALIS");
-                      setBelgeTipi(opt.value);
-                      setDocNo(generateDocumentNo(opt.prefix));
-                      setShowTypeMenu(false);
-                    }}
+                    onClick={() => applyDocTypeSelection("ALIS", opt)}
                     className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between cursor-pointer ${
                       direction === "ALIS" && belgeTipi === opt.value
                         ? "bg-amber-50 text-amber-800 font-bold"
@@ -1042,13 +1148,33 @@ export function ErpDocumentWorkspace({
           </div>
 
           {/* Cari Hesap Rozeti / Seçici */}
-          {selectedAccount ? (
-            <div className="flex items-center gap-2 px-3 py-1 bg-slate-800 border border-slate-700 rounded-lg text-xs">
-              <span className="font-bold text-white truncate max-w-[200px] sm:max-w-[260px]">
+          <div className="flex items-center gap-2">
+            {accounts.length > 0 ? (
+              <select
+                value={selectedAccount?.id || ""}
+                onChange={(e) => handleSelectAccountById(e.target.value)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold max-w-[230px] sm:max-w-[280px] ${
+                  selectedAccount
+                    ? "bg-slate-800 border border-slate-700 text-white"
+                    : "bg-slate-800 border border-amber-500/60 text-amber-200"
+                }`}
+                title="Cari hesap seçin veya değiştirin"
+              >
+                <option value="">⚠ Cari Hesap Seçiniz...</option>
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} ({formatCurrency(Number(a.balance || 0))})
+                  </option>
+                ))}
+              </select>
+            ) : selectedAccount ? (
+              <span className="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white truncate max-w-[220px]">
                 {selectedAccount.name}
               </span>
+            ) : null}
+            {selectedAccount && (
               <span
-                className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                className={`px-2 py-1 rounded-lg text-[10.5px] font-bold hidden sm:inline-block ${
                   Number(selectedAccount.balance) > 0
                     ? "bg-rose-500/20 text-rose-300"
                     : "bg-emerald-500/20 text-emerald-300"
@@ -1056,39 +1182,30 @@ export function ErpDocumentWorkspace({
               >
                 Bakiye: {formatCurrency(Number(selectedAccount.balance || 0))}
               </span>
-              {selectedAccount.eFaturaDurumu && (
-                <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-bold hidden sm:inline">
-                  e-Fatura Mükellefi
-                </span>
-              )}
-            </div>
-          ) : (
-            <select
-              value=""
-              onChange={(e) => handleSelectAccountById(e.target.value)}
-              className="px-3 py-1.5 bg-slate-800 border border-amber-500/60 text-amber-200 rounded-lg text-xs font-bold"
-            >
-              <option value="">⚠ Cari Hesap Seçiniz...</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} ({formatCurrency(Number(a.balance || 0))})
-                </option>
-              ))}
-            </select>
-          )}
+            )}
+            {selectedAccount?.eFaturaDurumu && (
+              <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-bold hidden md:inline">
+                e-Fatura Mükellefi
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Sağ Aksiyon Butonları */}
         <div className="flex items-center gap-2">
           <button
             type="button"
-            disabled={gibPreviewLoading}
+            disabled={gibPreviewLoading || !currentDocMeta.supportsEInvoice}
             onClick={() => handlePreviewGib("html")}
-            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
-            title="Faturayı GİB / İzibiz sistemine göndermeden önce ön izle"
+            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 rounded-lg text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
+            title={
+              currentDocMeta.supportsEInvoice
+                ? "Faturayı GİB / İzibiz sistemine göndermeden önce ön izle"
+                : `${belgeTipi} belgesi GİB e-Fatura / e-Arşiv kapsamı dışındadır; yazdırmak için 'Yazdır' butonunu kullanın.`
+            }
           >
             <Eye className="w-3.5 h-3.5" />
-            <span>{gibPreviewLoading ? "Hazırlanıyor..." : "E-Fatura Önizle"}</span>
+            <span>{gibPreviewLoading ? "Hazırlanıyor..." : belgeTipi === "İrsaliye" ? "İrsaliye Önizle" : "E-Fatura Önizle"}</span>
           </button>
 
           <button
@@ -1110,10 +1227,13 @@ export function ErpDocumentWorkspace({
             {saving ? "Kaydediliyor..." : "Kaydet"}
           </button>
 
-          <div className="relative">
+          <div ref={actionsMenuRef} className="relative">
             <button
               type="button"
-              onClick={() => setShowActionsMenu((p) => !p)}
+              onClick={() => {
+                setShowActionsMenu((p) => !p);
+                setShowTypeMenu(false);
+              }}
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -1227,7 +1347,7 @@ export function ErpDocumentWorkspace({
                 >
                   <Layers className="w-3.5 h-3.5 text-slate-500" /> Taslak Olarak Kaydet
                 </button>
-                {isSatis && (
+                {isSatis && currentDocMeta.supportsEInvoice && (
                   <button
                     type="button"
                     onClick={() => {
@@ -1340,7 +1460,7 @@ export function ErpDocumentWorkspace({
               eInvoice={eInvoice}
               setEInvoice={setEInvoice}
               izibizSeriesOptions={izibizSeries}
-              onPreviewEInvoice={(fmt) => handlePreviewGib(fmt)}
+              onPreviewEInvoice={currentDocMeta.supportsEInvoice ? (fmt) => handlePreviewGib(fmt) : undefined}
               previewLoading={gibPreviewLoading}
               cargo={cargo}
               setCargo={setCargo}
@@ -1554,8 +1674,22 @@ export function ErpDocumentWorkspace({
           </div>
 
           {/* ═══ ÇOKLU SATIR TABLOSU ═══ */}
+          {rowSearchQuery.trim().length > 0 && visibleItems.length < items.length && (
+            <div className="px-4 py-1.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between text-[11px] text-amber-900 font-semibold shrink-0">
+              <span>
+                &quot;{rowSearchQuery}&quot; araması aktif — {items.length} satırdan {visibleItems.length} tanesi görüntüleniyor ({items.length - visibleItems.length} satır gizli; genel toplam tüm satırları kapsar).
+              </span>
+              <button
+                type="button"
+                onClick={() => setRowSearchQuery("")}
+                className="underline font-bold cursor-pointer"
+              >
+                Filtreyi Temizle
+              </button>
+            </div>
+          )}
           <div className="flex-1 overflow-auto bg-white">
-            <table className="w-full border-collapse text-xs min-w-[1160px]">
+            <table className="w-full border-collapse text-xs min-w-[1220px]">
               <thead className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-700">
                 <tr>
                   <th className="w-9 px-2 py-2 text-center border-r border-slate-200">Sil</th>
@@ -1567,6 +1701,7 @@ export function ErpDocumentWorkspace({
                   <th className="min-w-[230px] px-2 py-2 text-left border-r border-slate-200">Ad (Ürün / Hizmet)</th>
                   <th className="w-36 px-2 py-2 text-left border-r border-slate-200">Açıklama / Not</th>
                   <th className="w-24 px-2 py-2 text-right border-r border-slate-200">Miktar</th>
+                  <th className="w-20 px-2 py-2 text-right border-r border-slate-200">Çarpan</th>
                   <th className="w-24 px-2 py-2 text-left border-r border-slate-200">Birim</th>
                   <th className="w-28 px-2 py-2 text-right border-r border-slate-200">Fiyat (Net)</th>
                   <th className="w-28 px-2 py-2 text-right border-r border-slate-200">KDV&apos;li Fiyat</th>
@@ -1606,8 +1741,9 @@ export function ErpDocumentWorkspace({
                     </td>
                   </tr>
                 ) : (
-                  visibleItems.map((row, idx) => {
+                  visibleItems.map((row) => {
                     const lineCalc = calcLineAmounts(row);
+                    const originalIndex = items.findIndex((x) => x.id === row.id);
                     return (
                       <tr key={row.id} className="hover:bg-slate-50/80 transition">
                         <td className="px-1.5 py-1.5 text-center border-r border-slate-100">
@@ -1621,7 +1757,7 @@ export function ErpDocumentWorkspace({
                           </button>
                         </td>
                         <td className="px-2 py-1.5 text-center font-mono text-slate-500 border-r border-slate-100">
-                          {idx + 1}
+                          {originalIndex + 1}
                         </td>
                         <td className="px-1.5 py-1.5 text-center border-r border-slate-100">
                           <button
@@ -1641,7 +1777,7 @@ export function ErpDocumentWorkspace({
                           <span
                             className={`inline-block px-2 py-0.5 rounded font-mono text-[11px] font-bold ${
                               row.tip === "H"
-                                ? "bg-slate-900 text-white"
+                                ? "bg-slate-700 text-white"
                                 : row.stockBalance > 5
                                 ? "bg-emerald-500 text-white"
                                 : row.stockBalance > 0
@@ -1649,7 +1785,7 @@ export function ErpDocumentWorkspace({
                                 : "bg-rose-500 text-white"
                             }`}
                           >
-                            {row.tip === "H" ? "0" : row.stockBalance}
+                            {row.tip === "H" ? "H/M" : row.stockBalance}
                           </span>
                         </td>
                         <td className="px-1.5 py-1.5 border-r border-slate-100">
@@ -1696,6 +1832,16 @@ export function ErpDocumentWorkspace({
                             value={row.quantity}
                             onChange={(e) => updateRowField(row.id, "quantity", Math.max(0, Number(e.target.value) || 0))}
                             className="w-full px-1.5 py-1 text-right font-bold bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded outline-none"
+                          />
+                        </td>
+                        <td className="px-1.5 py-1.5 border-r border-slate-100">
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="any"
+                            value={row.multiplier}
+                            onChange={(e) => updateRowField(row.id, "multiplier", Math.max(0.0001, Number(e.target.value) || 1))}
+                            className="w-full px-1.5 py-1 text-right font-semibold bg-white border border-slate-200 focus:border-emerald-500 rounded outline-none"
                           />
                         </td>
                         <td className="px-1.5 py-1.5 border-r border-slate-100">
@@ -1781,12 +1927,7 @@ export function ErpDocumentWorkspace({
                   <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Cari Dövizi</label>
                   <select
                     value={currency}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setCurrency(next);
-                      setItems((prev) => prev.map((it) => ({ ...it, currency: next })));
-                      handleFetchRate(next);
-                    }}
+                    onChange={(e) => handleCurrencyChange(e.target.value)}
                     className="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold"
                   >
                     {CURRENCIES.map((c) => (
@@ -1950,7 +2091,7 @@ export function ErpDocumentWorkspace({
         initialTab={gibPreviewTab}
         pdfLoading={gibPdfLoading}
         onDownloadPdf={() => handlePreviewGib("pdf")}
-        canSendToIzibiz={isSatis && Boolean(selectedAccount?.id)}
+        canSendToIzibiz={isSatis && currentDocMeta.supportsEInvoice && Boolean(selectedAccount?.id)}
         onConfirmSaveAndSend={() => {
           setGibPreviewOpen(false);
           handleSave(false, true);

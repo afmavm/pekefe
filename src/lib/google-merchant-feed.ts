@@ -131,6 +131,14 @@ export async function buildGoogleMerchantItems(): Promise<MerchantFeedItem[]> {
     getShippingConfig(),
   ]);
 
+  let cleanImageRevisions: Record<string, number> = {};
+  try {
+    const revPath = path.join(process.cwd(), "public", "merchant-clean", "revisions.json");
+    if (fs.existsSync(revPath)) {
+      cleanImageRevisions = JSON.parse(fs.readFileSync(revPath, "utf-8")) || {};
+    }
+  } catch {}
+
   const items: MerchantFeedItem[] = [];
 
   for (const p of products) {
@@ -160,10 +168,15 @@ export async function buildGoogleMerchantItems(): Promise<MerchantFeedItem[]> {
         ? toAbsoluteUrl(p.attributes.merchantImageUrl)
         : null;
 
+    const rev = cleanImageRevisions[sku];
+    const cleanMerchantUrl = `${BASE_URL}/merchant-clean/${encodeURIComponent(sku)}.webp${
+      rev ? `?v=${encodeURIComponent(String(rev))}` : ""
+    }`;
+
     const mainImage = explicitMerchantImg
       ? explicitMerchantImg
       : hasCleanMerchantFile
-      ? `${BASE_URL}/merchant-clean/${encodeURIComponent(sku)}.webp`
+      ? cleanMerchantUrl
       : toAbsoluteUrl(p.image);
 
     // Not: Damgalı vitrin galeri fotoğrafları Google Merchant'ta "tanıtım amaçlı yer paylaşımı" reddi tetikleyebileceğinden

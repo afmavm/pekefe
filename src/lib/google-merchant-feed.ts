@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { prisma, withTimeout } from "@/lib/prisma";
 import {
   getAllCategoriesServer,
@@ -61,8 +63,26 @@ function mapGoogleProductCategory(product: any, mainSlug?: string | null): strin
 function isValidGtin(barcode: unknown): string | null {
   if (!barcode) return null;
   const digits = String(barcode).replace(/\D/g, "");
-  if ([8, 12, 13, 14].includes(digits.length)) return digits;
-  return null;
+  if (![8, 12, 13, 14].includes(digits.length)) return null;
+  const body = digits.slice(0, -1);
+  const checkDigit = Number(digits[digits.length - 1]);
+  let sum = 0;
+  for (let i = 0; i < body.length; i++) {
+    const posFromRight = body.length - i;
+    const n = Number(body[i]);
+    sum += posFromRight % 2 === 1 ? n * 3 : n;
+  }
+  const expected = (10 - (sum % 10)) % 10;
+  return expected === checkDigit ? digits : null;
+}
+
+function isValidImageUrl(url: unknown): boolean {
+  if (typeof url !== "string" || !url.trim()) return false;
+  const clean = url.trim().split("?")[0].toLowerCase();
+  if (/youtube\.com|youtu\.be|vimeo\.com|\.(mp4|m4v|mov|webm|ogg|avi)(\b|$)/i.test(url)) {
+    return false;
+  }
+  return /\.(webp|jpe?g|png|gif|avif)$/i.test(clean);
 }
 
 async function getShippingConfig(): Promise<{ threshold: number; fee: number }> {
@@ -130,15 +150,37 @@ export async function buildGoogleMerchantItems(): Promise<MerchantFeedItem[]> {
       : p.category || "Geleneksel Yöresel Ürünler";
 
     const slug = p.slug || slugifyTr(p.name) || p.id;
+    const sku = String(p.sku || p.id).slice(0, 50);
     const productUrl = `${BASE_URL}/urun/${slug}`;
-    const mainImage = toAbsoluteUrl(p.image);
-    const gallery: string[] = Array.isArray(p.images)
+
+    const cleanMerchantPath = path.join(process.cwd(), "public", "merchant-clean", `${sku}.webp`);
+    const hasCleanMerchantFile = fs.existsSync(cleanMerchantPath);
+    const explicitMerchantImg =
+      typeof p.attributes?.merchantImageUrl === "string" && isValidImageUrl(p.attributes.merchantImageUrl)
+        ? toAbsoluteUrl(p.attributes.merchantImageUrl)
+        : null;
+
+    const mainImage = explicitMerchantImg
+      ? explicitMerchantImg
+      : hasCleanMerchantFile
+      ? `${BASE_URL}/merchant-clean/${encodeURIComponent(sku)}.webp`
+      : toAbsoluteUrl(p.image);
+
+    // Not: Damgalı vitrin galeri fotoğrafları Google Merchant'ta "tanıtım amaçlı yer paylaşımı" reddi tetikleyebileceğinden
+    // temiz Merchant görseli aktifken yalnızca açıkça temiz tanımlanan ek görseller (ve asla video/YouTube URL'leri) eklenir.
+    const rawGallery: string[] = Array.isArray(p.attributes?.merchantExtraImages)
+      ? p.attributes.merchantExtraImages
+      : hasCleanMerchantFile || explicitMerchantImg
+      ? []
+      : Array.isArray(p.images)
       ? p.images
-          .filter((img: any) => typeof img === "string" && img.trim().length > 0)
-          .map((img: string) => toAbsoluteUrl(img))
-          .filter((img: string) => img !== mainImage)
-          .slice(0, 10)
       : [];
+
+    const gallery: string[] = rawGallery
+      .filter((img: any) => isValidImageUrl(img))
+      .map((img: string) => toAbsoluteUrl(img))
+      .filter((img: string) => img !== mainImage)
+      .slice(0, 10);
 
     const rawDesc = stripHtml(p.desc || p.shortDesc || "");
     const cleanDesc =
@@ -148,7 +190,6 @@ export async function buildGoogleMerchantItems(): Promise<MerchantFeedItem[]> {
 
     const barcode = p.barcode || p.attributes?.barcode || null;
     const validGtin = isValidGtin(barcode);
-    const sku = String(p.sku || p.id).slice(0, 50);
     const stockQty = Number(p.stock ?? p.stock_quantity ?? 0);
     const shippingCost = activePrice >= shipping.threshold ? 0 : shipping.fee;
 
@@ -194,10 +235,9 @@ export async function generateGoogleMerchantXml(): Promise<string> {
       <g:availability>${it.availability}</g:availability>
       <g:price>${it.price}</g:price>${it.salePrice ? `\n      <g:sale_price>${it.salePrice}</g:sale_price>` : ""}
       <g:brand>${escapeXml(it.brand)}</g:brand>
-      <g:condition>${it.condition}</g:condition>
-      <g:mpn>${escapeXml(it.mpn)}</g:mpn>${
+      <g:condition>${it.condition}</g:condition>${
         it.gtin
-          ? `\n      <g:gtin>${escapeXml(it.gtin)}</g:gtin>`
+          ? `\n      <g:mpn>${escapeXml(it.mpn)}</g:mpn>\n      <g:gtin>${escapeXml(it.gtin)}</g:gtin>`
           : `\n      <g:identifier_exists>no</g:identifier_exists>`
       }
       <g:google_product_category>${escapeXml(it.googleProductCategory)}</g:google_product_category>
@@ -259,7 +299,7 @@ export async function generateGoogleMerchantTsv(): Promise<string> {
       it.salePrice || "",
       it.brand,
       it.condition,
-      it.mpn,
+      it.gtin ? it.mpn : "",
       it.gtin || "",
       it.identifierExists,
       it.googleProductCategory,

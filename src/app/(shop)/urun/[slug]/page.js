@@ -107,7 +107,7 @@ export async function generateMetadata({ params }) {
 
 export default async function UrunDetayPage({ params }) {
   const resolvedParams = await params;
-  const [product, allCategories, approvedFeedbacks] = await Promise.all([
+  const [product, allCategories, approvedFeedbacks, cmsRows] = await Promise.all([
     findProductBySlugServer(resolvedParams?.slug),
     getAllCategoriesServer({ activeOnly: true }),
     withTimeout(
@@ -119,7 +119,15 @@ export default async function UrunDetayPage({ params }) {
       1200,
       []
     ).catch(() => []),
+    withTimeout(
+      prisma.$queryRawUnsafe(`SELECT shippingThreshold, shippingFee FROM CMSData WHERE id = 'singleton' LIMIT 1`),
+      1200,
+      null
+    ).catch(() => null),
   ]);
+  const cmsShipRow = Array.isArray(cmsRows) && cmsRows.length > 0 ? cmsRows[0] : null;
+  const shippingThreshold = Number(cmsShipRow?.shippingThreshold ?? 5000);
+  const shippingFee = Number(cmsShipRow?.shippingFee ?? 150);
 
   if (!product) {
     notFound();
@@ -254,7 +262,7 @@ export default async function UrunDetayPage({ params }) {
           "@type": "OfferShippingDetails",
           shippingRate: {
             "@type": "MonetaryAmount",
-            value: price >= 5000 ? "0.00" : "250.00",
+            value: price >= shippingThreshold ? "0.00" : shippingFee.toFixed(2),
             currency: "TRY",
           },
           shippingDestination: {

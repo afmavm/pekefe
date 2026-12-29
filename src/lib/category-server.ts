@@ -202,6 +202,7 @@ export async function getPublishedProductsServer(): Promise<any[]> {
         slug: p.slug ? String(p.slug) : slugifyTr(String(p.name || p.id || '')),
         name: String(p.name || ''),
         sku: String(p.sku || ''),
+        barcode: p.barcode ? String(p.barcode) : (attrs?.barcode ? String(attrs.barcode) : null),
         category: String(p.category || ''),
         subCategory: p.subCategory ? String(p.subCategory) : null,
         seoTitle: p.seoTitle ? String(p.seoTitle) : (attrs?.seoTitle ? String(attrs.seoTitle) : null),

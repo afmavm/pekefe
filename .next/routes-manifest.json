@@ -1962,6 +1962,12 @@
       "namedRegex": "^/api/settings(?:/)?$"
     },
     {
+      "page": "/api/showcase-scenes",
+      "regex": "^/api/showcase\\-scenes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/showcase\\-scenes(?:/)?$"
+    },
+    {
       "page": "/api/social-media/ai-visual",
       "regex": "^/api/social\\-media/ai\\-visual(?:/)?$",
       "routeKeys": {},

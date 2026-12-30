@@ -3310,6 +3310,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/showcase-scenes/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/showcase-scenes">> = Specific
+  const handler = {} as typeof import("../../src/app/api/showcase-scenes/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/social-media/ai-visual/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/social-media/ai-visual">> = Specific

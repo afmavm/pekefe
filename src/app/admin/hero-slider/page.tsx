@@ -6,6 +6,7 @@ import {
   Sliders, Plus, Edit, Trash2, ArrowUp, ArrowDown, Eye, EyeOff, Save, UploadCloud, RefreshCw, Layers, Check, Sparkles, AlertCircle
 } from "lucide-react";
 import { toast } from "sonner";
+import ShowcaseSceneManager from "@/components/admin/ShowcaseSceneManager";
 
 export interface HeroSlide {
   id: string;
@@ -96,6 +97,7 @@ const DEFAULT_SLIDES: HeroSlide[] = [
 ];
 
 export default function AdminHeroSliderPage() {
+  const [activeAdminTab, setActiveAdminTab] = useState<"showcase" | "legacy">("showcase");
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -304,6 +306,38 @@ export default function AdminHeroSliderPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
+      {/* Unified Tab Bar: Active Homepage Showcase vs Legacy Fullscreen Slides */}
+      <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200/80 rounded-2xl p-2 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setActiveAdminTab("showcase")}
+          className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 ${
+            activeAdminTab === "showcase"
+              ? "bg-[#6b1d2f] text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Ana Vitrin Sahneleri &amp; Görsel/Video Yönetimi (Aktif Vitrin)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveAdminTab("legacy")}
+          className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 ${
+            activeAdminTab === "legacy"
+              ? "bg-slate-900 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Klasik Tam Ekran Slaytlar (Arşiv)</span>
+        </button>
+      </div>
+
+      {activeAdminTab === "showcase" ? (
+        <ShowcaseSceneManager />
+      ) : (
+        <>
       {/* Header */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1.5">
@@ -833,6 +867,8 @@ export default function AdminHeroSliderPage() {
             </form>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

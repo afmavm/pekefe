@@ -1,55 +1,42 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ArrowLeft, ArrowRight, BookOpen, Gift, Layers, Pause, Play, ShieldCheck, Sun } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Film,
+  Gift,
+  Layers,
+  Maximize2,
+  Pause,
+  Play,
+  ShieldCheck,
+  Sun,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { MulberryHarvestSprigIcon } from "@/components/ui/PekefeArtisanIcons";
 import { slugifyTr } from "@/lib/category-utils";
 import { normalizeWeightLabel } from "@/lib/weight-utils";
+import {
+  DEFAULT_SHOWCASE_SCENES,
+  type ShowcaseMediaItem,
+  type ShowcasePropItem,
+  type ShowcaseScene,
+} from "@/lib/showcase-scenes";
 
-interface HarvestStage {
-  id: number;
-  code: string;
-  shortTab: string;
-  title: string;
-  detail: string;
-}
-
-interface FlavorScene {
-  num: string;
-  key: "gun-pekmezi" | "karadut" | "kome" | "sade-yag";
-  wordmark: string;
-  eyebrow: string;
-  titleTop: string;
-  titleBottom: string;
-  italicTagline: string;
-  desc: string;
-  chips: string[];
-  harvestStages: HarvestStage[];
-  cutoutSrc: string;
-  cutoutAspectClass: string;
-  canvasBg: string;
-  floodHex: string;
-  waveHex: string;
-  inkHex: string;
-  mutedHex: string;
-  glassBg: string;
-  glassBorder: string;
-  ctaBgHex: string;
-  ctaTextHex: string;
-  isDark?: boolean;
-  storyImgSrc: string;
-  storyImgCaption: string;
-  fallbackSpecs: { label: string; value: string }[];
-  matchKeywords: string[];
-  excludeKeywords?: string[];
-  fallbackHref?: string;
-  fallbackProduct?: any;
-}
+type FlavorScene = ShowcaseScene;
 
 const AUTOPLAY_INTERVAL_MS = 9500;
+const DEFAULT_CUTOUT_ASPECT_CLASS =
+  "w-[215px] h-[200px] sm:w-[320px] sm:h-[300px] xl:w-[360px] xl:h-[340px] 2xl:w-[400px] 2xl:h-[375px]";
 
 const HERO_NAV_LINKS = [
   { href: "#koleksiyon", label: "Koleksiyon", Icon: Layers },
@@ -60,241 +47,6 @@ const HERO_NAV_LINKS = [
 
 const STAGE_ARC_ANGLES = [-130, -90, -50];
 
-const SCENES: FlavorScene[] = [
-  {
-    num: "01",
-    key: "gun-pekmezi",
-    wordmark: "PEKMEZ",
-    eyebrow: "ÇORUH VADİSİ · NO. 01",
-    titleTop: "İspir Gün",
-    titleBottom: "Pekmezi",
-    italicTagline: "Gerçek dut pekmezi boğazı yakmaz; ateşi değil, İspir güneşini taşır.",
-    desc: "Hasavan bezine toplanan beyaz dutların saf şırası yüksek alevde kaynatılmadan İspir güneşinde sabırla yoğunlaşır; kahvaltı kaşığında kadifemsi bir akış bırakır.",
-    chips: ["Hasavan Hasadı", "%100 Beyaz Dut Şırası", "İlave Şekersiz"],
-    harvestStages: [
-      {
-        id: 0,
-        code: "01 · Hasavan",
-        shortTab: "01 · Hasat",
-        title: "Keten Beze Özenli Hasat",
-        detail: "İspir'in olgun beyaz dutları toprağa değmeden dokuma hasavan bezine silkelenir.",
-      },
-      {
-        id: 1,
-        code: "02 · Öz Şıra",
-        shortTab: "02 · Şıra",
-        title: "Aynı Gün Saf Şıra",
-        detail: "Taze beyaz dutlar bekletilmeden yıkanıp sıkılır; ilave şeker ve koruyucu içermez.",
-      },
-      {
-        id: 2,
-        code: "03 · Güneş",
-        shortTab: "03 · Kıvam",
-        title: "Güneşte Doğal Yoğunlaşma",
-        detail: "Yüksek alevde yakılmadan İspir güneşinin doğal sıcaklığında kehribar kıvamına gelir.",
-      },
-    ],
-    cutoutSrc: "/cutouts/pekmez-jar.webp",
-    cutoutAspectClass: "w-[116px] h-[218px] sm:w-[230px] sm:h-[450px] xl:w-[250px] xl:h-[485px] 2xl:w-[275px] 2xl:h-[530px]",
-    canvasBg: "linear-gradient(155deg, #EAE3D2 0%, #DDD3BC 100%)",
-    floodHex: "#A86622",
-    waveHex: "#C58B32",
-    inkHex: "#261E18",
-    mutedHex: "rgba(38, 30, 24, 0.80)",
-    glassBg: "rgba(252, 249, 243, 0.94)",
-    glassBorder: "rgba(38, 30, 24, 0.14)",
-    ctaBgHex: "#261E18",
-    ctaTextHex: "#FFFFFF",
-    storyImgSrc: "/uploads/ispir-saf-beyaz-dut-toplama.webp",
-    storyImgCaption: "2200m İspir Beyaz Dut Hasadı",
-    fallbackSpecs: [
-      { label: "Menşei", value: "İspir / Erzurum" },
-      { label: "Yöntem", value: "Güneşte Yoğunlaşma" },
-      { label: "İçindekiler", value: "%100 Beyaz Dut Şırası" },
-      { label: "Saflık", value: "İlave Şekersiz · Katkısız" },
-    ],
-    matchKeywords: ["dut pekmezi", "gün pekmezi"],
-    excludeKeywords: ["karadut"],
-  },
-  {
-    num: "02",
-    key: "karadut",
-    wordmark: "KARADUT",
-    eyebrow: "YABANİ KARADUT ÖZÜ · NO. 02",
-    titleTop: "İspir Karadut",
-    titleBottom: "Pekmezi",
-    italicTagline: "Rengini boyadan değil, İspir'in yabani dağ karadutunun özünden alır.",
-    desc: "Her koyu mor kavanoz gerçek karadut özü sunmaz; ilave şeker, glikoz ve renklendirici eklenmeden meyvenin derin yakut aroması şeffaf cam kavanozda korunur.",
-    chips: ["Yabani Karadut", "Cam Kavanoz", "%0 İlave Şeker"],
-    harvestStages: [
-      {
-        id: 0,
-        code: "01 · Bahçe",
-        shortTab: "01 · Bahçe",
-        title: "Temmuz–Ağustos Hasadı",
-        detail: "İspir dağ bahçelerinin tam olgunlaşmış yabani karadutları mevsiminde özenle toplanır.",
-      },
-      {
-        id: 1,
-        code: "02 · Özüt",
-        shortTab: "02 · Özüt",
-        title: "İlave Şekersiz Özüt",
-        detail: "Glikoz şurubu, kıvam artırıcı veya boya olmadan karadutun kendi doğal özü işlenir.",
-      },
-      {
-        id: 2,
-        code: "03 · Sunum",
-        shortTab: "03 · Sunum",
-        title: "Sofra & Ferah Eşleşme",
-        detail: "Kahvaltıda sade, süzme yoğurt üzerinde veya soğuk suyla karadut içeceği olarak sunulur.",
-      },
-    ],
-    cutoutSrc: "/cutouts/karadut-jar.webp",
-    cutoutAspectClass: "w-[136px] h-[206px] sm:w-[250px] sm:h-[380px] xl:w-[268px] xl:h-[408px] 2xl:w-[295px] 2xl:h-[450px]",
-    canvasBg: "linear-gradient(155deg, #EFE1E3 0%, #DEC3C8 100%)",
-    floodHex: "#6B1D2F",
-    waveHex: "#7A1D35",
-    inkHex: "#36121A",
-    mutedHex: "rgba(54, 18, 26, 0.80)",
-    glassBg: "rgba(253, 248, 249, 0.94)",
-    glassBorder: "rgba(54, 18, 26, 0.14)",
-    ctaBgHex: "#4A1220",
-    ctaTextHex: "#FFFFFF",
-    storyImgSrc: "/uploads/ispir_hikayemiz_ilhan_efe_karadut.jpg",
-    storyImgCaption: "Yabani İspir Karadut Bahçesi",
-    fallbackSpecs: [
-      { label: "Menşei", value: "İspir / Erzurum" },
-      { label: "Sezon", value: "Temmuz – Ağustos" },
-      { label: "İçindekiler", value: "Karadut Özü (Katkısız)" },
-      { label: "Saflık", value: "İlave Şekersiz · Cam Kavanoz" },
-    ],
-    matchKeywords: ["karadut pekmezi", "karadut"],
-  },
-  {
-    num: "03",
-    key: "kome",
-    wordmark: "KÖME",
-    eyebrow: "ZANAAT SERİSİ · NO. 03",
-    titleTop: "Çift Çekim",
-    titleBottom: "Cevizli Köme",
-    italicTagline: "Glikozla sertleşen sucukları unutun; pamuk ipte çift kat dut herlesi taşır.",
-    desc: "İnce kabuklu yerli İspir cevizleri pamuk ipe dizilir; beyaz dut şırası, süt ve un harcına iki kez daldırılıp dağ rüzgârında yumuşak ve dengeli kıvamına kavuşur.",
-    chips: ["Çift Çekim Kaplama", "Yerli İspir Cevizi", "İlave Şekersiz"],
-    harvestStages: [
-      {
-        id: 0,
-        code: "01 · İp & Ceviz",
-        shortTab: "01 · Ceviz",
-        title: "İpe Dizili İspir Cevizi",
-        detail: "Özenle kırılan tam yerli İspir cevizleri geleneksel yöntemle pamuk ipe tek tek dizilir.",
-      },
-      {
-        id: 1,
-        code: "02 · Çift Çekim",
-        shortTab: "02 · Kaplama",
-        title: "İki Kat Dut Herlesi",
-        detail: "Dut şırası, süt ve unla hazırlanan sıcak herleye iki kez çekilerek dolgun doku kazanır.",
-      },
-      {
-        id: 2,
-        code: "03 · Kurutma",
-        shortTab: "03 · Rüzgâr",
-        title: "Doğal Hava Kurutması",
-        detail: "Glikoz şurubu eklenmeden İspir'in nemsiz yayla rüzgârında asılarak dinlendirilir.",
-      },
-    ],
-    cutoutSrc: "/cutouts/kome-cift-cekim.webp",
-    cutoutAspectClass: "w-[268px] h-[130px] sm:w-[390px] sm:h-[182px] xl:w-[425px] xl:h-[198px] 2xl:w-[480px] 2xl:h-[224px]",
-    canvasBg: "linear-gradient(155deg, #EDE3D6 0%, #DAC7B2 100%)",
-    floodHex: "#5C3A24",
-    waveHex: "#734B30",
-    inkHex: "#2F1D12",
-    mutedHex: "rgba(47, 29, 18, 0.80)",
-    glassBg: "rgba(253, 250, 246, 0.94)",
-    glassBorder: "rgba(47, 29, 18, 0.15)",
-    ctaBgHex: "#3A2416",
-    ctaTextHex: "#FFFFFF",
-    storyImgSrc: "/uploads/1795895212428-1l7rrd0ue.webp",
-    storyImgCaption: "Çift Çekim Dut Kömesi & Ceviz",
-    fallbackSpecs: [
-      { label: "Menşei", value: "Yerli İspir Cevizi" },
-      { label: "Yöntem", value: "Çift Çekim · Doğal Kurutma" },
-      { label: "İçindekiler", value: "Dut Şırası · Süt · Un · Ceviz" },
-      { label: "Saflık", value: "Glikoz Şurubu İçermez" },
-    ],
-    matchKeywords: ["çift çekim", "dut kömesi", "köme"],
-  },
-  {
-    num: "04",
-    key: "sade-yag",
-    wordmark: "SADE YAĞ",
-    eyebrow: "YAYLA SÜT ÜRÜNÜ · NO. 04",
-    titleTop: "İspir Yayla",
-    titleBottom: "Sade Yağ",
-    italicTagline: "Sadece yağ değil; İspir yaylalarının ağır ateşte arındırılmış saf süt özüdür.",
-    desc: "İspir'in 2000–2300 m yaylalarından elde edilen doğal tereyağının ağır ateşte su ve süt tortusundan arındırılmasıyla üretilir; yüksek yanma noktasıyla baklava, pilav ve kahvaltıda eşsiz aroma sunar.",
-    chips: ["%100 Saf Süt Yağı", "1 Kg · İspir Yayla", "Tuzsuz & Katkısız"],
-    harvestStages: [
-      {
-        id: 0,
-        code: "01 · Yayla",
-        shortTab: "01 · Yayla",
-        title: "2000–2300 m İspir Yaylaları",
-        detail: "Mayıs–Eylül döneminde zengin yayla florasıyla beslenen hayvanların saf sütünden elde edilir.",
-      },
-      {
-        id: 1,
-        code: "02 · Arındırma",
-        shortTab: "02 · Saflık",
-        title: "Ağır Ateşte Süzme & Arındırma",
-        detail: "Doğal tereyağı ağır ateşte sabırla eritilip su, laktoz ve süt tortusundan tamamen arındırılır.",
-      },
-      {
-        id: 2,
-        code: "03 · Mutfak",
-        shortTab: "03 · Kullanım",
-        title: "Yüksek Isıda Yanmayan Lezzet",
-        detail: "Baklava, künefe, pilav ve sahanda yumurtada yanmadan yoğun altın aroma ve çıtır doku verir.",
-      },
-    ],
-    cutoutSrc: "/cutouts/sade-yag-1kg.webp",
-    cutoutAspectClass: "w-[238px] h-[231px] sm:w-[345px] sm:h-[335px] xl:w-[385px] xl:h-[374px] 2xl:w-[425px] 2xl:h-[412px]",
-    canvasBg: "linear-gradient(155deg, #251C14 0%, #140F0B 100%)",
-    floodHex: "#C98A28",
-    waveHex: "#C98A28",
-    inkHex: "#F7EFE0",
-    mutedHex: "rgba(247, 239, 224, 0.82)",
-    glassBg: "rgba(28, 22, 16, 0.90)",
-    glassBorder: "rgba(229, 186, 109, 0.24)",
-    ctaBgHex: "#F5ECD8",
-    ctaTextHex: "#1E160E",
-    isDark: true,
-    storyImgSrc: "/uploads/sade-yag-yayla-hikaye.webp",
-    storyImgCaption: "2000–2300 m İspir Yayla Sade Yağı",
-    fallbackSpecs: [
-      { label: "Menşei", value: "İspir / Erzurum" },
-      { label: "Rakım", value: "2000 – 2300 Metre" },
-      { label: "İçindekiler", value: "%100 Yayla Süt Yağı" },
-      { label: "Gramaj", value: "1 Kg · Katkısız & Tuzsuz" },
-    ],
-    matchKeywords: ["sade yağ", "sade yag", "sadeyağ"],
-    fallbackHref: "/urun/pekefe-geleneksel-sade-yag-1-kg",
-    fallbackProduct: {
-      id: "cmy53laai0000q12t0rsys7ze",
-      name: "PEKEFE Geleneksel Sade Yağ 1 Kg",
-      slug: "pekefe-geleneksel-sade-yag-1-kg",
-      sku: "PKF-337389",
-      category: "Süt Ürünleri",
-      price: 940,
-      oldPrice: 960,
-      stock: 1000,
-      image: "/cutouts/sade-yag-1kg.webp",
-      active: true,
-      isPublished: true,
-    },
-  },
-];
-
 function formatCompactIngredient(raw: string): string {
   const clean = String(raw || "").trim();
   if (!clean) return "";
@@ -303,8 +55,9 @@ function formatCompactIngredient(raw: string): string {
 }
 
 function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: string; value: string }[] {
-  if (!product || scene.key === "sade-yag") {
-    return scene.fallbackSpecs;
+  const baseSpecs = Array.isArray(scene.fallbackSpecs) ? scene.fallbackSpecs.filter(Boolean) : [];
+  if (!product || scene.key === "sade-yag" || scene.key === "kuru-kaymak") {
+    return baseSpecs;
   }
 
   const attrs = product.attributes && typeof product.attributes === "object" ? product.attributes : {};
@@ -312,8 +65,8 @@ function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: s
 
   if (attrs.specsMaterial) {
     specs.push({ label: "Menşei", value: String(attrs.specsMaterial) });
-  } else {
-    specs.push(scene.fallbackSpecs[0]);
+  } else if (baseSpecs[0]) {
+    specs.push(baseSpecs[0]);
   }
 
   if (scene.key !== "karadut" && attrs.altitude) {
@@ -322,8 +75,8 @@ function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: s
     specs.push({ label: "Sezon", value: String(attrs.harvestSeason) });
   } else if (attrs.specsBellows) {
     specs.push({ label: "Yöntem", value: formatCompactIngredient(String(attrs.specsBellows)) });
-  } else {
-    specs.push(scene.fallbackSpecs[1]);
+  } else if (baseSpecs[1]) {
+    specs.push(baseSpecs[1]);
   }
 
   if (scene.key === "kome") {
@@ -336,8 +89,8 @@ function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: s
   } else if (attrs.ingredients) {
     const shortIng = String(attrs.ingredients).split("(")[0].trim();
     specs.push({ label: "İçindekiler", value: formatCompactIngredient(shortIng) });
-  } else {
-    specs.push(scene.fallbackSpecs[2]);
+  } else if (baseSpecs[2]) {
+    specs.push(baseSpecs[2]);
   }
 
   const rawSizes: { label: string; grams: number }[] = Array.isArray(product.variants)
@@ -356,8 +109,8 @@ function deriveProductSpecs(scene: FlavorScene, product: any | null): { label: s
     specs.push({ label: "Gramaj", value: uniqueSortedSizes.slice(0, 3).join(" · ") });
   } else if (attrs.specsWeight) {
     specs.push({ label: "Saflık", value: formatCompactIngredient(String(attrs.specsWeight)) });
-  } else {
-    specs.push(scene.fallbackSpecs[3]);
+  } else if (baseSpecs[3]) {
+    specs.push(baseSpecs[3]);
   }
 
   return specs;
@@ -507,6 +260,107 @@ function JarBerryDrops({ variant }: { variant: "gun-pekmezi" | "karadut" }) {
   );
 }
 
+const BEAN_DROPS: JarDropSpec[] = [
+  { id: 0, startLeft: "28%", midLeft: "38%", endLeft: "44%", startTop: "-14%", midTop: "4%", impactTop: "23%", submergeTop: "29%", delay: 0, rot: -18 },
+  { id: 1, startLeft: "68%", midLeft: "58%", endLeft: "53%", startTop: "-16%", midTop: "3%", impactTop: "22%", submergeTop: "28%", delay: 0.95, rot: 22 },
+  { id: 2, startLeft: "46%", midLeft: "49%", endLeft: "50%", startTop: "-18%", midTop: "2%", impactTop: "24%", submergeTop: "30%", delay: 1.9, rot: -10 },
+];
+
+const PROP_SLOT_LAYOUTS: Record<
+  ShowcasePropItem["position"],
+  {
+    className: string;
+    sizes: string;
+    drift: CloudDriftConfig;
+    cursorFactorX: number;
+    cursorFactorY: number;
+    cursorRotateFactor: number;
+  }
+> = {
+  "top-left": {
+    className: "absolute top-[6%] left-[3%] sm:left-[6%] w-14 sm:w-20 xl:w-24 aspect-square z-30",
+    sizes: "110px",
+    drift: { x: [0, 22, 12, -18, -8, 0], y: [0, -16, 12, 16, -10, 0], rotate: [-12, -2, 8, -6, -14, -12], duration: 10.2 },
+    cursorFactorX: 0.62,
+    cursorFactorY: 0.54,
+    cursorRotateFactor: 0.08,
+  },
+  "top-right": {
+    className: "absolute top-[7%] right-[3%] sm:right-[5%] w-16 sm:w-24 xl:w-28 aspect-[4/3] z-30",
+    sizes: "130px",
+    drift: { x: [0, -24, -12, 20, 8, 0], y: [0, 14, -12, -16, 10, 0], rotate: [8, 18, 4, -8, 12, 8], duration: 11.0, delay: 0.4 },
+    cursorFactorX: -0.66,
+    cursorFactorY: 0.58,
+    cursorRotateFactor: -0.09,
+  },
+  "bottom-left": {
+    className: "hidden sm:block absolute bottom-[8%] left-[4%] xl:left-[7%] w-14 sm:w-20 xl:w-22 aspect-square z-30",
+    sizes: "100px",
+    drift: { x: [0, 20, -10, -18, 12, 0], y: [0, -14, -8, 14, -12, 0], rotate: [-10, 4, -6, 10, -14, -10], duration: 9.8, delay: 0.6 },
+    cursorFactorX: -0.58,
+    cursorFactorY: -0.52,
+    cursorRotateFactor: -0.08,
+  },
+  "bottom-right": {
+    className: "absolute bottom-[6%] right-[4%] xl:right-[7%] w-14 sm:w-20 xl:w-24 aspect-square z-30",
+    sizes: "110px",
+    drift: { x: [0, -20, 12, 22, -10, 0], y: [0, -16, 8, 14, -10, 0], rotate: [12, 22, 8, -4, 16, 12], duration: 10.6, delay: 0.8 },
+    cursorFactorX: 0.66,
+    cursorFactorY: -0.56,
+    cursorRotateFactor: 0.09,
+  },
+};
+
+function BowlBeanDrops() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 pointer-events-none z-20"
+      style={{ clipPath: "polygon(-120% -140%, 220% -140%, 220% 42%, 85% 44%, 50% 46%, 15% 44%, -120% 42%)" }}
+    >
+      {BEAN_DROPS.map((drop) => (
+        <motion.div
+          key={`bean-drop-${drop.id}`}
+          initial={{ left: drop.startLeft, top: drop.startTop, opacity: 0, scale: 0.88, rotate: drop.rot }}
+          animate={{
+            left: [drop.startLeft, drop.midLeft, drop.endLeft, drop.endLeft],
+            top: [drop.startTop, drop.midTop, drop.impactTop, drop.submergeTop],
+            scale: [0.88, 0.96, 0.84, 0.7],
+            opacity: [0, 1, 1, 0],
+            rotate: [drop.rot, drop.rot + 14, drop.rot + 26, drop.rot + 34],
+          }}
+          transition={{
+            duration: 3.1,
+            times: [0, 0.24, 0.74, 1],
+            delay: drop.delay,
+            repeat: Infinity,
+            repeatDelay: 0.4,
+            ease: [0.42, 0, 0.65, 1],
+          }}
+          className="absolute -translate-x-1/2 -translate-y-1/2 w-[11%] aspect-[4/3]"
+          style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.22))" }}
+        >
+          <Image src="/cutouts/prop-fasulye-single.webp" alt="" fill priority quality={92} sizes="64px" className="object-contain" />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function getSceneMediaList(scene: ShowcaseScene): ShowcaseMediaItem[] {
+  if (Array.isArray(scene.storyMedia) && scene.storyMedia.length > 0) {
+    return scene.storyMedia;
+  }
+  return [
+    {
+      id: `${scene.key}-default-img`,
+      type: "image",
+      url: scene.storyImgSrc || "/uploads/ispir-saf-beyaz-dut-toplama.webp",
+      caption: scene.storyImgCaption || `${scene.titleTop} ${scene.titleBottom}`,
+    },
+  ];
+}
+
 function formatPriceLabel(rawPrice: unknown): string {
   const s = String(rawPrice ?? "").trim();
   if (!s) return "";
@@ -515,60 +369,133 @@ function formatPriceLabel(rawPrice: unknown): string {
 
 interface HybridShowcaseHeroProps {
   products: any[];
+  initialScenes?: ShowcaseScene[];
   onQuickAdd: (product: any) => void;
 }
 
-export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroProps) {
+export function HybridShowcaseHero({
+  products,
+  initialScenes,
+  onQuickAdd,
+}: HybridShowcaseHeroProps) {
+  const [liveScenes, setLiveScenes] = useState<ShowcaseScene[]>(() =>
+    Array.isArray(initialScenes) && initialScenes.length > 0
+      ? initialScenes
+      : DEFAULT_SHOWCASE_SCENES
+  );
   const [activeIdx, setActiveIdx] = useState(0);
   const [harvestStageIdx, setHarvestStageIdx] = useState(0);
+  const [storyMediaIdx, setStoryMediaIdx] = useState(0);
+  const [lightboxMediaIdx, setLightboxMediaIdx] = useState<number | null>(null);
+  const [isStoryVideoMuted, setIsStoryVideoMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
+
+  const storyVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
   const smoothX = useSpring(cursorX, { stiffness: 55, damping: 16, mass: 1.05 });
   const smoothY = useSpring(cursorY, { stiffness: 55, damping: 16, mass: 1.05 });
 
+  useEffect(() => {
+    if (Array.isArray(initialScenes) && initialScenes.length > 0) {
+      setLiveScenes(initialScenes);
+    }
+  }, [initialScenes]);
+
+  useEffect(() => {
+    let mounted = true;
+    const syncScenes = () => {
+      fetch(`/api/showcase-scenes?t=${Date.now()}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!mounted || !data?.scenes || !Array.isArray(data.scenes) || data.scenes.length === 0) return;
+          setLiveScenes(data.scenes);
+        })
+        .catch(() => {});
+    };
+
+    window.addEventListener("pekefe_showcase_scenes_changed", syncScenes);
+    return () => {
+      mounted = false;
+      window.removeEventListener("pekefe_showcase_scenes_changed", syncScenes);
+    };
+  }, []);
+
   const enrichedScenes = useMemo(() => {
-    return SCENES.map((scene) => {
+    const activeBase = liveScenes.filter((s) => s.active !== false);
+    const list = activeBase.length > 0 ? activeBase : DEFAULT_SHOWCASE_SCENES;
+
+    return list.map((scene, idx) => {
       let matched: any = null;
-      for (const kw of scene.matchKeywords) {
-        matched = products.find((p) => {
-          const name = String(p?.name || "").toLocaleLowerCase("tr-TR");
-          const hasExcl = scene.excludeKeywords?.some((ek) => name.includes(ek));
-          return name.includes(kw) && !hasExcl;
-        });
-        if (matched) break;
+      if (scene.productId) {
+        matched = products.find((p) => String(p?.id) === String(scene.productId) || String(p?.sku) === String(scene.productId));
+      }
+      if (!matched) {
+        for (const kw of scene.matchKeywords || []) {
+          matched = products.find((p) => {
+            const name = String(p?.name || "").toLocaleLowerCase("tr-TR");
+            const hasExcl = scene.excludeKeywords?.some((ek) => name.includes(ek));
+            return name.includes(kw.toLocaleLowerCase("tr-TR")) && !hasExcl;
+          });
+          if (matched) break;
+        }
       }
       const resolvedProduct = matched || scene.fallbackProduct || null;
+      const mediaList = getSceneMediaList(scene);
       return {
         ...scene,
+        num: String(idx + 1).padStart(2, "0"),
+        cutoutAspectClass: scene.cutoutAspectClass || DEFAULT_CUTOUT_ASPECT_CLASS,
         product: resolvedProduct,
         href: matched
           ? `/urun/${matched.slug || slugifyTr(matched.name) || matched.id}`
           : scene.fallbackHref || "/kategoriler",
         specs: deriveProductSpecs(scene, resolvedProduct),
+        mediaList,
       };
     });
-  }, [products]);
+  }, [liveScenes, products]);
 
   const sceneCount = enrichedScenes.length;
 
   useEffect(() => {
-    if (isPaused || sceneCount <= 1) return;
+    if (activeIdx >= sceneCount) {
+      setActiveIdx(0);
+    }
+  }, [activeIdx, sceneCount]);
+
+  useEffect(() => {
+    if (isPaused || sceneCount <= 1 || lightboxMediaIdx !== null) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % sceneCount);
       setHarvestStageIdx(0);
+      setStoryMediaIdx(0);
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [isPaused, sceneCount]);
+  }, [isPaused, sceneCount, lightboxMediaIdx]);
 
   const current = enrichedScenes[activeIdx] || enrichedScenes[0];
   const sceneStages = current.harvestStages;
   const activeStage = sceneStages[harvestStageIdx] || sceneStages[0];
+  const sceneMedia = current.mediaList;
+  const safeMediaIdx = storyMediaIdx < sceneMedia.length ? storyMediaIdx : 0;
+  const activeStoryMedia = sceneMedia[safeMediaIdx] || sceneMedia[0];
+  const hasVideoInStory = sceneMedia.some((m) => m.type === "video");
+
+  const selectScene = (nextIdx: number) => {
+    setActiveIdx(nextIdx);
+    setHarvestStageIdx(0);
+    setStoryMediaIdx(0);
+  };
 
   const cycle = (delta: number) => {
-    setActiveIdx((prev) => (prev + delta + sceneCount) % sceneCount);
-    setHarvestStageIdx(0);
+    selectScene((activeIdx + delta + sceneCount) % sceneCount);
+  };
+
+  const cycleStoryMedia = (delta: number) => {
+    if (sceneMedia.length <= 1) return;
+    setStoryMediaIdx((prev) => (prev + delta + sceneMedia.length) % sceneMedia.length);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -580,9 +507,12 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
     cursorY.set(ny * 80);
   };
 
-  const isPekmezDrop = current.key === "gun-pekmezi";
-  const isKaradutDrop = current.key === "karadut";
-  const isKomeScene = current.key === "kome";
+  const hasCustomProps = Array.isArray(current.floatingProps) && current.floatingProps.length > 0;
+  const isPekmezDrop = current.key === "gun-pekmezi" && !hasCustomProps;
+  const isKaradutDrop = current.key === "karadut" && !hasCustomProps;
+  const isKomeScene = current.key === "kome" && !hasCustomProps;
+  const isSadeYagScene = current.key === "sade-yag" && !hasCustomProps;
+  const isFasulyeBowl = current.key === "ispir-fasulye";
 
   return (
     <section
@@ -789,15 +719,32 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
               className="hidden sm:flex xl:hidden mt-2 pt-2.5 border-t items-center gap-3"
               style={{ borderColor: current.isDark ? "rgba(244,239,226,0.12)" : "rgba(33,25,18,0.10)" }}
             >
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border" style={{ borderColor: current.glassBorder }}>
-                <Image src={current.storyImgSrc} alt={current.storyImgCaption} fill sizes="48px" className="object-cover" />
-              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxMediaIdx(safeMediaIdx)}
+                className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border cursor-pointer group"
+                style={{ borderColor: current.glassBorder }}
+                title="Görseli / Videoyu Büyüt"
+              >
+                <Image
+                  src={activeStoryMedia.type === "video" ? activeStoryMedia.poster || current.storyImgSrc : activeStoryMedia.url}
+                  alt={activeStoryMedia.caption || current.storyImgCaption}
+                  fill
+                  sizes="48px"
+                  className="object-cover"
+                />
+                {activeStoryMedia.type === "video" && (
+                  <span className="absolute inset-0 bg-black/35 flex items-center justify-center text-white">
+                    <Play className="w-4 h-4 fill-white" />
+                  </span>
+                )}
+              </button>
               <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="text-[11px] font-sans font-bold truncate" style={{ color: current.inkHex }}>
                   {current.specs.slice(0, 2).map((s) => s.value).join(" · ")}
                 </p>
                 <p className="text-[11px] font-sans truncate" style={{ color: current.mutedHex }}>
-                  {current.storyImgCaption} · {activeStage.title}
+                  {activeStoryMedia.caption || current.storyImgCaption} · {activeStage.title}
                 </p>
               </div>
             </div>
@@ -865,8 +812,10 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
           <div
             className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-2 ${
-              current.key === "sade-yag"
+              current.key === "sade-yag" || current.key === "kuru-kaymak"
                 ? "-translate-y-24 sm:-translate-y-40 xl:-translate-y-48"
+                : current.key === "ispir-fasulye"
+                ? "-translate-y-16 sm:-translate-y-32 xl:-translate-y-36"
                 : "-translate-y-4 sm:-translate-y-12 xl:-translate-y-10"
             }`}
           >
@@ -1094,7 +1043,7 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </>
           )}
 
-          {current.key === "sade-yag" && (
+          {isSadeYagScene && (
             <>
               {/* Sunlit Anatolian wheat stalks floating mid-left clear of the SADE YAĞ headline */}
               <CloudDriftProp
@@ -1157,10 +1106,32 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </>
           )}
 
+          {hasCustomProps &&
+            current.floatingProps?.map((prop, pIdx) => {
+              const slot = PROP_SLOT_LAYOUTS[prop.position || "top-left"] || PROP_SLOT_LAYOUTS["top-left"];
+              return (
+                <CloudDriftProp
+                  key={`${current.key}-prop-${prop.id || pIdx}`}
+                  src={prop.src}
+                  className={slot.className}
+                  sizes={slot.sizes}
+                  shadow={current.isDark ? "drop-shadow(0 18px 24px rgba(0,0,0,0.44))" : "drop-shadow(0 16px 22px rgba(0,0,0,0.22))"}
+                  drift={slot.drift}
+                  cursorFactorX={slot.cursorFactorX}
+                  cursorFactorY={slot.cursorFactorY}
+                  cursorRotateFactor={slot.cursorRotateFactor}
+                  smoothX={smoothX}
+                  smoothY={smoothY}
+                />
+              );
+            })}
+
           {/* HD Floating Hero Cutout */}
           <div
             className={`relative z-20 flex items-center justify-center pointer-events-none ${
-              current.key === "sade-yag" ? "translate-y-3 sm:translate-y-3 xl:translate-y-1" : "translate-y-2 xl:translate-y-4"
+              current.key === "sade-yag" || current.key === "ispir-fasulye" || current.key === "kuru-kaymak"
+                ? "translate-y-3 sm:translate-y-3 xl:translate-y-1"
+                : "translate-y-2 xl:translate-y-4"
             }`}
           >
             <AnimatePresence mode="wait">
@@ -1178,18 +1149,21 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                   className="relative w-full h-full"
                   style={{ filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.34))" }}
                 >
-                  <Image
-                    src={current.cutoutSrc}
-                    alt={current.product?.name || `${current.titleTop} ${current.titleBottom}`}
-                    fill
-                    priority
-                    quality={100}
-                    sizes="(max-width: 768px) 480px, 760px"
-                    className="object-contain brightness-[1.03] contrast-[1.06] saturate-[1.05]"
-                  />
+                  {(current.cutoutSrc || current.product?.image || current.storyImgSrc) && (
+                    <Image
+                      src={current.cutoutSrc || current.product?.image || current.storyImgSrc}
+                      alt={current.product?.name || `${current.titleTop} ${current.titleBottom}`}
+                      fill
+                      priority
+                      quality={100}
+                      sizes="(max-width: 768px) 480px, 760px"
+                      className="object-contain brightness-[1.03] contrast-[1.06] saturate-[1.05]"
+                    />
+                  )}
                   {(isPekmezDrop || isKaradutDrop) && (
                     <JarBerryDrops variant={isKaradutDrop ? "karadut" : "gun-pekmezi"} />
                   )}
+                  {isFasulyeBowl && <BowlBeanDrops />}
                 </motion.div>
               </motion.div>
             </AnimatePresence>
@@ -1208,14 +1182,32 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-sans font-bold text-sm tabular-nums leading-none shrink-0" style={{ color: current.inkHex }}>
                 {current.num}
-                <span className="text-[10px] font-mono font-normal opacity-65 ml-0.5">/ 0{sceneCount}</span>
+                <span className="text-[10px] font-mono font-normal opacity-65 ml-0.5">
+                  / {String(sceneCount).padStart(2, "0")}
+                </span>
               </span>
               <span className="text-[10.5px] sm:text-[11px] font-sans font-semibold truncate" style={{ color: current.mutedHex }}>
-                {current.storyImgCaption}
+                {activeStoryMedia.caption || current.storyImgCaption}
               </span>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              {sceneMedia.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxMediaIdx(safeMediaIdx)}
+                  aria-label="Ürün videosu veya görsel galerisini aç"
+                  className="h-7 sm:h-8 px-2 rounded-full border flex items-center gap-1 text-[10px] font-sans font-bold transition-opacity hover:opacity-85 cursor-pointer"
+                  style={{
+                    borderColor: current.isDark ? "rgba(229,186,109,0.5)" : `${current.floodHex}55`,
+                    backgroundColor: current.isDark ? "rgba(229,186,109,0.16)" : `${current.floodHex}14`,
+                    color: current.inkHex,
+                  }}
+                >
+                  <Film className="w-3 h-3" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} />
+                  <span className="hidden xs:inline">{hasVideoInStory ? "Video" : "Galeri"}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => cycle(-1)}
@@ -1255,17 +1247,14 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-1">
+          <div className={`grid gap-1 ${sceneCount > 4 ? "grid-cols-3" : "grid-cols-4"}`}>
             {enrichedScenes.map((s, idx) => {
               const isAct = idx === activeIdx;
               return (
                 <button
                   key={`mob-nav-${s.key}`}
                   type="button"
-                  onClick={() => {
-                    setActiveIdx(idx);
-                    setHarvestStageIdx(0);
-                  }}
+                  onClick={() => selectScene(idx)}
                   className="relative overflow-hidden min-h-[28px] sm:min-h-[32px] px-1 sm:px-2 py-1 rounded-xl text-[9.5px] sm:text-[10.5px] font-mono font-semibold tracking-[0.02em] sm:tracking-[0.06em] uppercase transition-all cursor-pointer border text-center truncate"
                   style={
                     isAct
@@ -1315,24 +1304,91 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                 <Sun className="w-3.5 h-3.5" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }} aria-hidden="true" />
                 ZANAAT GÜNLÜĞÜ
               </span>
-              <span className="text-[10.5px] font-sans font-bold tabular-nums" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}>
-                0{harvestStageIdx + 1} / 03
-              </span>
+              <div className="flex items-center gap-2">
+                {sceneMedia.length > 1 && (
+                  <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md border" style={{ color: current.inkHex, borderColor: current.glassBorder }}>
+                    {safeMediaIdx + 1}/{sceneMedia.length} Medya
+                  </span>
+                )}
+                <span className="text-[10.5px] font-sans font-bold tabular-nums" style={{ color: current.isDark ? "#E5BA6D" : current.floodHex }}>
+                  0{harvestStageIdx + 1} / 03
+                </span>
+              </div>
             </div>
 
-            <div className="relative h-24 w-full rounded-xl overflow-hidden mb-3 border group" style={{ borderColor: current.glassBorder }}>
-              <Image
-                src={current.storyImgSrc}
-                alt={current.storyImgCaption}
-                fill
-                quality={90}
-                sizes="296px"
-                className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-              <span className="absolute left-3 bottom-2 right-3 text-[10.5px] font-sans font-semibold tracking-wide text-white flex items-center gap-1.5 truncate">
+            <div className="relative h-28 w-full rounded-xl overflow-hidden mb-3 border group bg-black/90" style={{ borderColor: current.glassBorder }}>
+              {activeStoryMedia.type === "video" ? (
+                <video
+                  ref={storyVideoRef}
+                  key={activeStoryMedia.url}
+                  src={activeStoryMedia.url}
+                  poster={activeStoryMedia.poster || current.storyImgSrc}
+                  autoPlay
+                  loop
+                  muted={isStoryVideoMuted}
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <Image
+                  src={activeStoryMedia.url}
+                  alt={activeStoryMedia.caption || current.storyImgCaption}
+                  fill
+                  quality={90}
+                  sizes="296px"
+                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
+
+              {/* Top Controls: Mute (video), Expand Lightbox, Prev/Next Gallery */}
+              <div className="absolute top-2 right-2 flex items-center gap-1 z-10">
+                {activeStoryMedia.type === "video" && (
+                  <button
+                    type="button"
+                    onClick={() => setIsStoryVideoMuted((m) => !m)}
+                    aria-label={isStoryVideoMuted ? "Sesi aç" : "Sesi kapat"}
+                    className="w-6 h-6 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition cursor-pointer"
+                  >
+                    {isStoryVideoMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLightboxMediaIdx(safeMediaIdx)}
+                  aria-label="Görseli / Videoyu Tam Ekran İncele"
+                  title="Tam ekran incele"
+                  className="w-6 h-6 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition cursor-pointer"
+                >
+                  <Maximize2 className="w-3 h-3" />
+                </button>
+              </div>
+
+              {sceneMedia.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => cycleStoryMedia(-1)}
+                    aria-label="Önceki medya"
+                    className="absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition cursor-pointer z-10"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleStoryMedia(1)}
+                    aria-label="Sonraki medya"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition cursor-pointer z-10"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+
+              <span className="absolute left-3 bottom-2 right-3 text-[10.5px] font-sans font-semibold tracking-wide text-white flex items-center gap-1.5 truncate pointer-events-none">
                 <MulberryHarvestSprigIcon className="w-3.5 h-3.5 shrink-0 text-amber-300" />
-                <span className="truncate">{current.storyImgCaption}</span>
+                <span className="truncate">{activeStoryMedia.caption || current.storyImgCaption}</span>
               </span>
             </div>
 
@@ -1434,23 +1490,20 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
                   {current.num}
                 </span>
                 <span className="text-[11px] font-mono" style={{ color: current.mutedHex }}>
-                  / 0{sceneCount}
+                  / {String(sceneCount).padStart(2, "0")}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className={`grid gap-1.5 ${sceneCount > 4 ? "grid-cols-3" : "grid-cols-2"}`}>
               {enrichedScenes.map((s, idx) => {
                 const isAct = idx === activeIdx;
                 return (
                   <button
                     key={s.key}
                     type="button"
-                    onClick={() => {
-                      setActiveIdx(idx);
-                      setHarvestStageIdx(0);
-                    }}
-                    className="relative overflow-hidden min-h-[34px] px-2.5 py-1.5 rounded-xl text-[10.5px] font-mono tracking-[0.06em] uppercase transition-all cursor-pointer border text-center truncate"
+                    onClick={() => selectScene(idx)}
+                    className="relative overflow-hidden min-h-[34px] px-2 py-1.5 rounded-xl text-[10px] font-mono tracking-[0.04em] uppercase transition-all cursor-pointer border text-center truncate"
                     style={
                       isAct
                         ? {
@@ -1486,6 +1539,84 @@ export function HybridShowcaseHero({ products, onQuickAdd }: HybridShowcaseHeroP
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Media Lightbox Modal (Video + Multi-Image Gallery) */}
+      {lightboxMediaIdx !== null && sceneMedia[lightboxMediaIdx] && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setLightboxMediaIdx(null)}
+        >
+          <div
+            className="relative max-w-2xl w-full bg-[#1C1612] border border-white/15 rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 text-white">
+              <div className="min-w-0">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300 block">
+                  {current.titleTop} {current.titleBottom}
+                </span>
+                <p className="text-sm font-semibold truncate">
+                  {sceneMedia[lightboxMediaIdx].caption || current.storyImgCaption}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxMediaIdx(null)}
+                aria-label="Kapat"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative bg-black flex items-center justify-center aspect-[4/3] sm:aspect-[16/10] max-h-[70vh]">
+              {sceneMedia[lightboxMediaIdx].type === "video" ? (
+                <video
+                  key={`lb-${sceneMedia[lightboxMediaIdx].url}`}
+                  src={sceneMedia[lightboxMediaIdx].url}
+                  poster={sceneMedia[lightboxMediaIdx].poster || current.storyImgSrc}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : (
+                <img
+                  src={sceneMedia[lightboxMediaIdx].url}
+                  alt={sceneMedia[lightboxMediaIdx].caption || current.storyImgCaption}
+                  className="max-h-full max-w-full object-contain"
+                />
+              )}
+            </div>
+
+            {sceneMedia.length > 1 && (
+              <div className="flex items-center gap-2 p-3 bg-black/50 overflow-x-auto border-t border-white/10">
+                {sceneMedia.map((m, idx) => (
+                  <button
+                    key={m.id || idx}
+                    type="button"
+                    onClick={() => setLightboxMediaIdx(idx)}
+                    className={`relative w-16 h-12 rounded-lg overflow-hidden border-2 shrink-0 transition cursor-pointer ${
+                      idx === lightboxMediaIdx ? "border-amber-400 scale-105" : "border-white/20 opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={m.type === "video" ? m.poster || current.storyImgSrc : m.url}
+                      alt={m.caption || ""}
+                      className="w-full h-full object-cover"
+                    />
+                    {m.type === "video" && (
+                      <span className="absolute inset-0 bg-black/40 flex items-center justify-center text-white">
+                        <Play className="w-3.5 h-3.5 fill-white" />
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

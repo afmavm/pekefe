@@ -34,7 +34,13 @@ const CATEGORY_ORDER = [
 
 const INITIAL_VISIBLE_COUNT = 9;
 
-export default function HybridHomeClient({ initialProducts = [] }: { initialProducts?: any[] }) {
+export default function HybridHomeClient({
+  initialProducts = [],
+  initialScenes = [],
+}: {
+  initialProducts?: any[];
+  initialScenes?: any[];
+}) {
   const { cmsData } = useCMS();
   const [activeCategory, setActiveCategory] = useState("Tümü");
   const [showAllProducts, setShowAllProducts] = useState(false);
@@ -296,7 +302,11 @@ export default function HybridHomeClient({ initialProducts = [] }: { initialProd
     <MotionConfig reducedMotion="user">
       <div className="bg-[#F2EDE3] text-[#1D1A16] overflow-x-clip">
         {/* 1. AÇILIŞ VİTRİNİ (SHIZUKU + SPRIG + FIRST CRACK HERO) */}
-        <HybridShowcaseHero products={products} onQuickAdd={(p) => handleQuickAddSingle(p)} />
+        <HybridShowcaseHero
+          products={products}
+          initialScenes={initialScenes}
+          onQuickAdd={(p) => handleQuickAddSingle(p)}
+        />
 
         {/* 2. HIZLI HÜNİ ŞERİDİ (LOJİSTİK GÜVEN RAYI + KATEGORİ MADALYONLARI) */}
         <section className="bg-[#F2EDE3] border-b border-[#8B5E3C]/16 relative z-20">

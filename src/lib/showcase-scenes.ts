@@ -34,6 +34,8 @@ export interface ShowcaseScene {
   harvestStages: ShowcaseHarvestStage[];
   cutoutSrc: string;
   cutoutAspectClass?: string;
+  heroVideoSrc?: string;
+  heroVideoPoster?: string;
   canvasBg: string;
   floodHex: string;
   waveHex: string;
@@ -467,7 +469,9 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/ispir-fasulye-bowl.webp",
-    cutoutAspectClass: "w-[225px] h-[175px] sm:w-[340px] sm:h-[264px] xl:w-[380px] xl:h-[296px] 2xl:w-[415px] 2xl:h-[322px]",
+    cutoutAspectClass: "w-[172px] h-[296px] sm:w-[228px] sm:h-[395px] xl:w-[258px] xl:h-[448px] 2xl:w-[276px] 2xl:h-[478px]",
+    heroVideoSrc: "/uploads/ispir-fasulye-vitrin.mp4",
+    heroVideoPoster: "/uploads/ispir-fasulye-kase.webp",
     canvasBg: "linear-gradient(155deg, #ECE5D8 0%, #DDD2BE 100%)",
     floodHex: "#6E473B",
     waveHex: "#8C624A",
@@ -478,26 +482,26 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
     ctaBgHex: "#3B231A",
     ctaTextHex: "#FFFFFF",
     storyImgSrc: "/uploads/ispir-fasulye-kase.webp",
-    storyImgCaption: "Yeni Mahsul Hakiki İspir Fasulyesi",
+    storyImgCaption: "Porselen Kâsede İspir Şeker Fasulyesi",
     storyMedia: [
-      {
-        id: "fasulye-media-video",
-        type: "video",
-        url: "/uploads/ispir-fasulye-vitrin.mp4",
-        poster: "/uploads/ispir-fasulye-kase.webp",
-        caption: "İspir Şeker Fasulyesi Yakın Çekim",
-      },
       {
         id: "fasulye-media-bowl",
         type: "image",
         url: "/uploads/ispir-fasulye-kase.webp",
-        caption: "Kâsede Yeni Mahsul İspir Fasulyesi",
+        caption: "Porselen Kâsede Yeni Mahsul İspir Fasulyesi",
       },
       {
         id: "fasulye-media-tray",
         type: "image",
         url: "/uploads/ispir-fasulye-kalp-tepsi.webp",
         caption: "El Seçimi Benekli Ata Tohum Taneler",
+      },
+      {
+        id: "fasulye-media-video",
+        type: "video",
+        url: "/uploads/ispir-fasulye-vitrin.mp4",
+        poster: "/uploads/ispir-fasulye-kase.webp",
+        caption: "İspir Şeker Fasulyesi Tanıtım Videosu",
       },
     ],
     floatingProps: [

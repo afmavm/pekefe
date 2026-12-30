@@ -278,35 +278,35 @@ const PROP_SLOT_LAYOUTS: Record<
   }
 > = {
   "top-left": {
-    className: "absolute top-[6%] left-[3%] sm:left-[6%] w-14 sm:w-20 xl:w-24 aspect-square z-30",
-    sizes: "110px",
-    drift: { x: [0, 22, 12, -18, -8, 0], y: [0, -16, 12, 16, -10, 0], rotate: [-12, -2, 8, -6, -14, -12], duration: 10.2 },
-    cursorFactorX: 0.62,
-    cursorFactorY: 0.54,
+    className: "hidden sm:block absolute top-[14%] left-[0%] xl:left-[1%] w-16 sm:w-20 xl:w-22 aspect-square z-30",
+    sizes: "96px",
+    drift: { x: [0, 14, 6, -12, -6, 0], y: [0, -12, 8, 12, -8, 0], rotate: [-12, -2, 8, -6, -14, -12], duration: 10.2 },
+    cursorFactorX: 0.54,
+    cursorFactorY: 0.48,
     cursorRotateFactor: 0.08,
   },
   "top-right": {
-    className: "absolute top-[7%] right-[3%] sm:right-[5%] w-16 sm:w-24 xl:w-28 aspect-[4/3] z-30",
-    sizes: "130px",
-    drift: { x: [0, -24, -12, 20, 8, 0], y: [0, 14, -12, -16, 10, 0], rotate: [8, 18, 4, -8, 12, 8], duration: 11.0, delay: 0.4 },
-    cursorFactorX: -0.66,
-    cursorFactorY: 0.58,
+    className: "absolute top-[8%] right-[0%] sm:right-[1%] w-14 sm:w-20 xl:w-24 aspect-[4/3] z-30",
+    sizes: "110px",
+    drift: { x: [0, -16, -8, 14, 6, 0], y: [0, 12, -10, -12, 8, 0], rotate: [8, 18, 4, -8, 12, 8], duration: 11.0, delay: 0.4 },
+    cursorFactorX: -0.56,
+    cursorFactorY: 0.50,
     cursorRotateFactor: -0.09,
   },
   "bottom-left": {
-    className: "hidden sm:block absolute bottom-[8%] left-[4%] xl:left-[7%] w-14 sm:w-20 xl:w-22 aspect-square z-30",
-    sizes: "100px",
-    drift: { x: [0, 20, -10, -18, 12, 0], y: [0, -14, -8, 14, -12, 0], rotate: [-10, 4, -6, 10, -14, -10], duration: 9.8, delay: 0.6 },
-    cursorFactorX: -0.58,
-    cursorFactorY: -0.52,
+    className: "hidden sm:block absolute bottom-[4%] left-[1%] xl:left-[2%] w-14 sm:w-20 xl:w-22 aspect-square z-30",
+    sizes: "96px",
+    drift: { x: [0, 14, -8, -14, 8, 0], y: [0, -12, -6, 10, -10, 0], rotate: [-10, 4, -6, 10, -14, -10], duration: 9.8, delay: 0.6 },
+    cursorFactorX: -0.52,
+    cursorFactorY: -0.48,
     cursorRotateFactor: -0.08,
   },
   "bottom-right": {
-    className: "absolute bottom-[6%] right-[4%] xl:right-[7%] w-14 sm:w-20 xl:w-24 aspect-square z-30",
-    sizes: "110px",
-    drift: { x: [0, -20, 12, 22, -10, 0], y: [0, -16, 8, 14, -10, 0], rotate: [12, 22, 8, -4, 16, 12], duration: 10.6, delay: 0.8 },
-    cursorFactorX: 0.66,
-    cursorFactorY: -0.56,
+    className: "absolute bottom-[4%] right-[1%] xl:right-[2%] w-14 sm:w-20 xl:w-22 aspect-square z-30",
+    sizes: "96px",
+    drift: { x: [0, -14, 8, 16, -8, 0], y: [0, -12, 6, 10, -8, 0], rotate: [12, 22, 8, -4, 16, 12], duration: 10.6, delay: 0.8 },
+    cursorFactorX: 0.56,
+    cursorFactorY: -0.50,
     cursorRotateFactor: 0.09,
   },
 };
@@ -812,7 +812,9 @@ export function HybridShowcaseHero({
           {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
           <div
             className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-2 ${
-              current.key === "sade-yag" || current.key === "kuru-kaymak"
+              current.heroVideoSrc
+                ? "-translate-y-4 sm:-translate-y-10 xl:-translate-y-8"
+                : current.key === "sade-yag" || current.key === "kuru-kaymak"
                 ? "-translate-y-24 sm:-translate-y-40 xl:-translate-y-48"
                 : current.key === "ispir-fasulye"
                 ? "-translate-y-16 sm:-translate-y-32 xl:-translate-y-36"
@@ -1126,11 +1128,13 @@ export function HybridShowcaseHero({
               );
             })}
 
-          {/* HD Floating Hero Cutout */}
+          {/* HD Floating Hero Stage (Prominent Living Video Reel OR Studio Cutout) */}
           <div
-            className={`relative z-20 flex items-center justify-center pointer-events-none ${
+            className={`relative z-20 flex items-center justify-center ${
+              current.heroVideoSrc ? "pointer-events-auto" : "pointer-events-none"
+            } ${
               current.key === "sade-yag" || current.key === "ispir-fasulye" || current.key === "kuru-kaymak"
-                ? "translate-y-3 sm:translate-y-3 xl:translate-y-1"
+                ? "translate-y-2 sm:translate-y-3 xl:translate-y-1"
                 : "translate-y-2 xl:translate-y-4"
             }`}
           >
@@ -1143,28 +1147,110 @@ export function HybridShowcaseHero({
                 transition={{ duration: 0.65, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={`relative ${current.cutoutAspectClass}`}
               >
-                <motion.div
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
-                  className="relative w-full h-full"
-                  style={{ filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.34))" }}
-                >
-                  {(current.cutoutSrc || current.product?.image || current.storyImgSrc) && (
-                    <Image
-                      src={current.cutoutSrc || current.product?.image || current.storyImgSrc}
-                      alt={current.product?.name || `${current.titleTop} ${current.titleBottom}`}
-                      fill
-                      priority
-                      quality={100}
-                      sizes="(max-width: 768px) 480px, 760px"
-                      className="object-contain brightness-[1.03] contrast-[1.06] saturate-[1.05]"
-                    />
-                  )}
-                  {(isPekmezDrop || isKaradutDrop) && (
-                    <JarBerryDrops variant={isKaradutDrop ? "karadut" : "gun-pekmezi"} />
-                  )}
-                  {isFasulyeBowl && <BowlBeanDrops />}
-                </motion.div>
+                {current.heroVideoSrc ? (
+                  <div className="relative w-full h-full">
+                    <div
+                      className="relative w-full h-full rounded-[26px] sm:rounded-[30px] p-1.5 backdrop-blur-md border shadow-[0_28px_58px_rgba(24,18,12,0.30)] overflow-hidden"
+                      style={{
+                        backgroundColor: current.glassBg,
+                        borderColor: current.isDark ? "rgba(229,186,109,0.42)" : `${current.floodHex}45`,
+                      }}
+                    >
+                      <div className="relative w-full h-full rounded-[20px] sm:rounded-[24px] overflow-hidden bg-black">
+                        <video
+                          key={`hero-vid-${current.heroVideoSrc}`}
+                          src={current.heroVideoSrc}
+                          poster={current.heroVideoPoster || current.storyImgSrc}
+                          autoPlay
+                          loop
+                          muted={isStoryVideoMuted}
+                          playsInline
+                          preload="auto"
+                          className="w-full h-full object-cover object-center"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none" />
+
+                        {/* Live Video Badge */}
+                        <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[9.5px] font-mono font-bold tracking-wider uppercase flex items-center gap-1.5 pointer-events-none">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <span>ÜRÜN VİDEOSU</span>
+                        </div>
+
+                        {/* Top-Right Video Controls */}
+                        <div className="absolute top-2.5 right-2.5 flex items-center gap-1 z-20">
+                          <button
+                            type="button"
+                            onClick={() => setIsStoryVideoMuted((m) => !m)}
+                            aria-label={isStoryVideoMuted ? "Sesi aç" : "Sesi kapat"}
+                            className="w-7 h-7 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition cursor-pointer"
+                          >
+                            {isStoryVideoMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const vidIdx = sceneMedia.findIndex((m) => m.type === "video");
+                              setLightboxMediaIdx(vidIdx >= 0 ? vidIdx : 0);
+                            }}
+                            aria-label="Videoyu tam ekran izle"
+                            className="w-7 h-7 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition cursor-pointer"
+                          >
+                            <Maximize2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="hidden sm:flex absolute bottom-2.5 right-2.5 left-20 justify-end pointer-events-none">
+                          <span className="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white/95 text-[10px] font-sans font-semibold border border-white/15 truncate">
+                            {current.storyImgCaption}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Floating Porcelain Bowl Accent Peeking Bottom-Left */}
+                    {current.cutoutSrc && (
+                      <motion.div
+                        animate={{ y: [0, -5, 0] }}
+                        transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
+                        className="hidden sm:block absolute -bottom-5 -left-10 w-24 h-20 xl:w-28 xl:h-22 pointer-events-none z-30"
+                        style={{ filter: "drop-shadow(0 16px 24px rgba(0,0,0,0.34))" }}
+                      >
+                        <Image
+                          src={current.cutoutSrc}
+                          alt=""
+                          fill
+                          priority
+                          quality={95}
+                          sizes="120px"
+                          className="object-contain"
+                        />
+                      </motion.div>
+                    )}
+                  </div>
+                ) : (
+                  <motion.div
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative w-full h-full"
+                    style={{ filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.34))" }}
+                  >
+                    {(current.cutoutSrc || current.product?.image || current.storyImgSrc) && (
+                      <Image
+                        src={current.cutoutSrc || current.product?.image || current.storyImgSrc}
+                        alt={current.product?.name || `${current.titleTop} ${current.titleBottom}`}
+                        fill
+                        priority
+                        quality={100}
+                        sizes="(max-width: 768px) 480px, 760px"
+                        className="object-contain brightness-[1.03] contrast-[1.06] saturate-[1.05]"
+                      />
+                    )}
+                    {(isPekmezDrop || isKaradutDrop) && (
+                      <JarBerryDrops variant={isKaradutDrop ? "karadut" : "gun-pekmezi"} />
+                    )}
+                    {isFasulyeBowl && <BowlBeanDrops />}
+                  </motion.div>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

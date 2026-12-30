@@ -133,6 +133,7 @@ export default function ShowcaseSceneManager() {
   const [manualMediaType, setManualMediaType] = useState<"image" | "video">("image");
 
   const cutoutInputRef = useRef<HTMLInputElement>(null);
+  const heroVideoInputRef = useRef<HTMLInputElement>(null);
   const storyMediaInputRef = useRef<HTMLInputElement>(null);
   const propInputRef = useRef<HTMLInputElement>(null);
 
@@ -260,6 +261,24 @@ export default function ShowcaseSceneManager() {
       }
     } catch (err: any) {
       toast.error(err?.message || "Görsel yüklenemedi.");
+    } finally {
+      setUploadingField(null);
+      e.target.value = "";
+    }
+  };
+
+  const handleHeroVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !form) return;
+    setUploadingField("heroVideo");
+    try {
+      const url = await uploadFile(file);
+      if (url) {
+        setForm({ ...form, heroVideoSrc: url, heroVideoPoster: form.heroVideoPoster || form.storyImgSrc });
+        toast.success("Merkez vitrin videosu yüklendi.");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Video yüklenemedi.");
     } finally {
       setUploadingField(null);
       e.target.value = "";
@@ -855,6 +874,50 @@ export default function ShowcaseSceneManager() {
                       ))}
                     </div>
                   </div>
+                </div>
+
+                {/* Merkez Sahne Öne Çıkan Video (İsteğe Bağlı - Dolu ise merkezde video ön planda oynar) */}
+                <div className="pt-3 border-t border-amber-200/60 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                      <Film className="w-3.5 h-3.5 text-[#6b1d2f]" />
+                      Merkez Vitrin Videosu (Ön Planda Otomatik Oynat — Opsiyonel)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => heroVideoInputRef.current?.click()}
+                        disabled={uploadingField === "heroVideo"}
+                        className="px-3 py-1 bg-[#6b1d2f] hover:bg-[#521422] text-white rounded-lg font-bold text-[11px] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      >
+                        <UploadCloud className="w-3 h-3" />
+                        <span>{uploadingField === "heroVideo" ? "Yükleniyor..." : "MP4 Video Yükle"}</span>
+                      </button>
+                      {form.heroVideoSrc && (
+                        <button
+                          type="button"
+                          onClick={() => setForm({ ...form, heroVideoSrc: "" })}
+                          className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg font-bold text-[11px] cursor-pointer"
+                        >
+                          Videoyu Kaldır
+                        </button>
+                      )}
+                      <input
+                        ref={heroVideoInputRef}
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime"
+                        onChange={handleHeroVideoUpload}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={form.heroVideoSrc || ""}
+                    onChange={(e) => setForm({ ...form, heroVideoSrc: e.target.value })}
+                    placeholder="Örn: /uploads/ispir-fasulye-vitrin.mp4 (boş bırakılırsa cutout görsel ön planda durur)"
+                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl font-mono text-[11px]"
+                  />
                 </div>
               </div>
 

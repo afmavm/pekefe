@@ -350,16 +350,12 @@ function BowlBeanDrops() {
 function HeroStageVideo({
   src,
   poster,
-  accentColor,
-  borderColor,
-  surfaceBg,
+  fadeHex = "#E5DDD0",
   onExpand,
 }: {
   src: string;
   poster?: string;
-  accentColor: string;
-  borderColor: string;
-  surfaceBg: string;
+  fadeHex?: string;
   onExpand: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -377,55 +373,56 @@ function HeroStageVideo({
   }, [src]);
 
   return (
-    <div
-      className="relative w-full h-full rounded-t-[999px] rounded-b-[28px] p-[5px] border transition-shadow"
-      style={{
-        backgroundColor: surfaceBg,
-        borderColor,
-        boxShadow: "0 24px 52px rgba(32, 22, 14, 0.24)",
-      }}
-    >
+    <div className="relative w-full h-full overflow-hidden">
+      <video
+        ref={videoRef}
+        key={`hero-vid-${src}`}
+        src={src}
+        poster={poster}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        onLoadedData={(e) => {
+          const v = e.currentTarget;
+          v.muted = true;
+          if (v.paused) v.play().catch(() => {});
+        }}
+        className="w-full h-full object-cover object-[50%_58%]"
+      />
+      {/* Çerçevesiz sahne entegrasyonu: her 4 kenarı yumuşakça vitrin zeminine eritir */}
       <div
-        className="relative w-full h-full rounded-t-[999px] rounded-b-[22px] overflow-hidden bg-[#241A15]"
-        style={{ WebkitTransform: "translateZ(0)", transform: "translateZ(0)" }}
+        aria-hidden="true"
+        className="hidden sm:block absolute inset-y-0 left-0 w-16 pointer-events-none"
+        style={{ background: `linear-gradient(to right, ${fadeHex}, transparent)` }}
+      />
+      <div
+        aria-hidden="true"
+        className="hidden sm:block absolute inset-y-0 right-0 w-16 pointer-events-none"
+        style={{ background: `linear-gradient(to left, ${fadeHex}, transparent)` }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-14 pointer-events-none"
+        style={{ background: `linear-gradient(to bottom, #ECE5D8, transparent)` }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
+        style={{ background: `linear-gradient(to top, #DFD4C0, transparent)` }}
+      />
+
+      <button
+        type="button"
+        onClick={onExpand}
+        aria-label="Videoyu tam ekran izle"
+        title="Tam ekran izle"
+        className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white flex items-center justify-center transition cursor-pointer z-20"
       >
-        <video
-          ref={videoRef}
-          key={`hero-vid-${src}`}
-          src={src}
-          poster={poster}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          disablePictureInPicture
-          onCanPlay={(e) => {
-            const v = e.currentTarget;
-            v.muted = true;
-            if (v.paused) v.play().catch(() => {});
-          }}
-          className="w-full h-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent pointer-events-none"
-        />
-        <button
-          type="button"
-          onClick={onExpand}
-          aria-label="Videoyu tam ekran izle"
-          title="Tam ekran izle"
-          className="absolute bottom-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center border border-white/25 transition cursor-pointer z-20"
-        >
-          <Maximize2 className="w-3.5 h-3.5" style={{ color: "#FFFFFF" }} />
-        </button>
-        <span
-          aria-hidden="true"
-          className="absolute bottom-3 left-3 w-2 h-2 rounded-full pointer-events-none"
-          style={{ backgroundColor: accentColor }}
-        />
-      </div>
+        <Maximize2 className="w-3.5 h-3.5" style={{ color: "#FFFFFF" }} />
+      </button>
     </div>
   );
 }
@@ -1213,31 +1210,27 @@ export function HybridShowcaseHero({
               );
             })}
 
-          {/* HD Floating Hero Stage (Prominent Arched Video Window OR Studio Cutout) */}
-          <div
-            className={`relative z-20 flex items-center justify-center ${
-              current.heroVideoSrc ? "pointer-events-auto" : "pointer-events-none"
-            } ${
-              current.key === "sade-yag" || current.key === "ispir-fasulye" || current.key === "kuru-kaymak"
-                ? "translate-y-2 sm:translate-y-3 xl:translate-y-1"
-                : "translate-y-2 xl:translate-y-4"
-            }`}
-          >
-            {current.heroVideoSrc ? (
-              <div className={`relative ${current.cutoutAspectClass}`}>
-                <HeroStageVideo
-                  src={current.heroVideoSrc}
-                  poster={current.heroVideoPoster || current.storyImgSrc}
-                  accentColor={current.floodHex}
-                  borderColor={current.isDark ? "rgba(229,186,109,0.45)" : `${current.floodHex}55`}
-                  surfaceBg={current.isDark ? "#231B13" : "#F8F3E8"}
-                  onExpand={() => {
-                    const vidIdx = sceneMedia.findIndex((m) => m.type === "video");
-                    setLightboxMediaIdx(vidIdx >= 0 ? vidIdx : 0);
-                  }}
-                />
-              </div>
-            ) : (
+          {/* HD Floating Hero Stage (Frameless Full-Stage Living Video OR Studio Cutout) */}
+          {current.heroVideoSrc ? (
+            <div className="relative z-20 w-full h-[270px] sm:h-[400px] xl:h-[510px] pointer-events-auto">
+              <HeroStageVideo
+                src={current.heroVideoSrc}
+                poster={current.heroVideoPoster || current.storyImgSrc}
+                fadeHex={current.isDark ? "#1C150F" : "#E5DDD0"}
+                onExpand={() => {
+                  const vidIdx = sceneMedia.findIndex((m) => m.type === "video");
+                  setLightboxMediaIdx(vidIdx >= 0 ? vidIdx : 0);
+                }}
+              />
+            </div>
+          ) : (
+            <div
+              className={`relative z-20 flex items-center justify-center pointer-events-none ${
+                current.key === "sade-yag" || current.key === "ispir-fasulye" || current.key === "kuru-kaymak"
+                  ? "translate-y-2 sm:translate-y-3 xl:translate-y-1"
+                  : "translate-y-2 xl:translate-y-4"
+              }`}
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`cutout-${current.key}`}
@@ -1271,8 +1264,8 @@ export function HybridShowcaseHero({
                   </motion.div>
                 </motion.div>
               </AnimatePresence>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* MOBILE / TABLET ONLY (xl:hidden): Compact Above-The-Fold Slide Info & Switcher Dock */}

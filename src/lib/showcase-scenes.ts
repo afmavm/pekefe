@@ -469,8 +469,8 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/ispir-fasulye-bowl.webp",
-    cutoutAspectClass: "w-[172px] h-[296px] sm:w-[228px] sm:h-[395px] xl:w-[258px] xl:h-[448px] 2xl:w-[276px] 2xl:h-[478px]",
-    heroVideoSrc: "/uploads/ispir-fasulye-vitrin.mp4",
+    cutoutAspectClass: "w-[170px] h-[278px] sm:w-[225px] sm:h-[372px] xl:w-[252px] xl:h-[416px] 2xl:w-[272px] 2xl:h-[450px]",
+    heroVideoSrc: "/uploads/ispir-fasulye-loop.mp4",
     heroVideoPoster: "/uploads/ispir-fasulye-kase.webp",
     canvasBg: "linear-gradient(155deg, #ECE5D8 0%, #DDD2BE 100%)",
     floodHex: "#6E473B",
@@ -583,7 +583,7 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
       },
     ],
     cutoutSrc: "/cutouts/kuru-kaymak.webp",
-    cutoutAspectClass: "w-[218px] h-[218px] sm:w-[325px] sm:h-[325px] xl:w-[360px] xl:h-[360px] 2xl:w-[395px] 2xl:h-[395px]",
+    cutoutAspectClass: "w-[196px] h-[230px] sm:w-[290px] sm:h-[342px] xl:w-[325px] xl:h-[382px] 2xl:w-[355px] 2xl:h-[418px]",
     canvasBg: "linear-gradient(155deg, #F3EBDC 0%, #E4D4B7 100%)",
     floodHex: "#A8792A",
     waveHex: "#B88635",
@@ -594,13 +594,13 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
     ctaBgHex: "#332414",
     ctaTextHex: "#FFFFFF",
     storyImgSrc: "/uploads/ispir-kuru-kaymak-hikaye.webp",
-    storyImgCaption: "Geleneksel İspir Kuru Kaymağı",
+    storyImgCaption: "Süzme Ballı İspir Kuru Kaymağı",
     storyMedia: [
       {
         id: "kaymak-media-1",
         type: "image",
         url: "/uploads/ispir-kuru-kaymak-hikaye.webp",
-        caption: "Geleneksel İspir Kuru Kaymağı",
+        caption: "Tahta Kaşıktan Süzme Ballı İspir Kuru Kaymağı",
       },
     ],
     floatingProps: [
@@ -608,11 +608,6 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
         id: "kaymak-prop-1",
         src: "/cutouts/prop-thyme-sprig.webp",
         position: "top-left",
-      },
-      {
-        id: "kaymak-prop-2",
-        src: "/cutouts/prop-kaymak-piece.webp",
-        position: "top-right",
       },
       {
         id: "kaymak-prop-3",

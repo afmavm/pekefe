@@ -1,6 +1,6 @@
-:HL["/_next/static/css/12c58ab186a1b9d1.css","style"]
+:HL["/_next/static/css/4b5302efbdc7d581.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"sepet","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(shop)","h":64,"c":"$Q2"}]]
-0:{"b":"Wy2Yz0_un2qC6Zawt2tlK","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"5puk2qZjnjKitnwXRMgtG","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

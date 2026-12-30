@@ -470,7 +470,7 @@ export const DEFAULT_SHOWCASE_SCENES: ShowcaseScene[] = [
     ],
     cutoutSrc: "/cutouts/ispir-fasulye-bowl.webp",
     cutoutAspectClass: "w-[170px] h-[278px] sm:w-[225px] sm:h-[372px] xl:w-[252px] xl:h-[416px] 2xl:w-[272px] 2xl:h-[450px]",
-    heroVideoSrc: "/uploads/ispir-fasulye-loop.mp4",
+    heroVideoSrc: "/uploads/ispir-fasulye-loop.mp4?v=3",
     heroVideoPoster: "/uploads/ispir-fasulye-kase.webp",
     canvasBg: "linear-gradient(155deg, #ECE5D8 0%, #DDD2BE 100%)",
     floodHex: "#6E473B",

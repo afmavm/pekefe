@@ -350,13 +350,11 @@ function BowlBeanDrops() {
 function HeroStageVideo({
   src,
   poster,
-  fadeHex = "#E5DDD0",
-  onExpand,
+  objectClass = "w-full h-full object-cover object-[50%_48%]",
 }: {
   src: string;
   poster?: string;
-  fadeHex?: string;
-  onExpand: () => void;
+  objectClass?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -373,57 +371,24 @@ function HeroStageVideo({
   }, [src]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      <video
-        ref={videoRef}
-        key={`hero-vid-${src}`}
-        src={src}
-        poster={poster}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        onLoadedData={(e) => {
-          const v = e.currentTarget;
-          v.muted = true;
-          if (v.paused) v.play().catch(() => {});
-        }}
-        className="w-full h-full object-cover object-[50%_58%]"
-      />
-      {/* Çerçevesiz sahne entegrasyonu: her 4 kenarı yumuşakça vitrin zeminine eritir */}
-      <div
-        aria-hidden="true"
-        className="hidden sm:block absolute inset-y-0 left-0 w-16 pointer-events-none"
-        style={{ background: `linear-gradient(to right, ${fadeHex}, transparent)` }}
-      />
-      <div
-        aria-hidden="true"
-        className="hidden sm:block absolute inset-y-0 right-0 w-16 pointer-events-none"
-        style={{ background: `linear-gradient(to left, ${fadeHex}, transparent)` }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-14 pointer-events-none"
-        style={{ background: `linear-gradient(to bottom, #ECE5D8, transparent)` }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
-        style={{ background: `linear-gradient(to top, #DFD4C0, transparent)` }}
-      />
-
-      <button
-        type="button"
-        onClick={onExpand}
-        aria-label="Videoyu tam ekran izle"
-        title="Tam ekran izle"
-        className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white flex items-center justify-center transition cursor-pointer z-20"
-      >
-        <Maximize2 className="w-3.5 h-3.5" style={{ color: "#FFFFFF" }} />
-      </button>
-    </div>
+    <video
+      ref={videoRef}
+      key={`hero-vid-${src}`}
+      src={src}
+      poster={poster}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      onLoadedData={(e) => {
+        const v = e.currentTarget;
+        v.muted = true;
+        if (v.paused) v.play().catch(() => {});
+      }}
+      className={objectClass}
+    />
   );
 }
 
@@ -620,21 +585,50 @@ export function HybridShowcaseHero({
         />
       </AnimatePresence>
 
-      {/* SPRIG-Inspired Layered Liquid Wave Pool Along Lower Stage */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[24%] pointer-events-none z-10 overflow-hidden">
-        <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="w-full h-full">
-          <path
-            d="M0,128 C240,64 480,192 720,128 C960,64 1200,176 1440,112 L1440,320 L0,320 Z"
-            fill={current.waveHex}
-            fillOpacity={current.isDark ? "0.14" : "0.15"}
+      {/* Full-Stage Edge-to-Edge Living Video Backdrop (no frames, no borders) */}
+      {current.heroVideoSrc && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[355px] sm:h-[470px] xl:inset-0 xl:h-full z-10 pointer-events-none overflow-hidden"
+        >
+          <HeroStageVideo
+            src={current.heroVideoSrc}
+            poster={current.heroVideoPoster || current.storyImgSrc}
+            objectClass="w-full h-full object-cover object-[50%_48%]"
           />
-          <path
-            d="M0,176 C320,240 620,112 960,176 C1180,216 1320,152 1440,168 L1440,320 L0,320 Z"
-            fill={current.waveHex}
-            fillOpacity={current.isDark ? "0.18" : "0.20"}
+          <div
+            className="hidden xl:block absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(235,227,212,0.52) 0%, rgba(235,227,212,0.08) 28%, rgba(235,227,212,0) 50%, rgba(235,227,212,0.08) 72%, rgba(235,227,212,0.48) 100%)",
+            }}
           />
-        </svg>
-      </div>
+          <div
+            className="xl:hidden absolute inset-x-0 bottom-0 h-28"
+            style={{
+              background: "linear-gradient(to top, #DDD2BE 8%, rgba(221,210,190,0) 100%)",
+            }}
+          />
+        </div>
+      )}
+
+      {/* SPRIG-Inspired Layered Liquid Wave Pool Along Lower Stage (studio cutout scenes) */}
+      {!current.heroVideoSrc && (
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[24%] pointer-events-none z-10 overflow-hidden">
+          <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="w-full h-full">
+            <path
+              d="M0,128 C240,64 480,192 720,128 C960,64 1200,176 1440,112 L1440,320 L0,320 Z"
+              fill={current.waveHex}
+              fillOpacity={current.isDark ? "0.14" : "0.15"}
+            />
+            <path
+              d="M0,176 C320,240 620,112 960,176 C1180,216 1320,152 1440,168 L1440,320 L0,320 Z"
+              fill={current.waveHex}
+              fillOpacity={current.isDark ? "0.18" : "0.20"}
+            />
+          </svg>
+        </div>
+      )}
 
       {/* Quick Navigation Dock — Desktop only (hidden on mobile to keep the hero clean & above-the-fold) */}
       <div className="hidden lg:flex relative z-30 shrink-0 w-full max-w-[1440px] mx-auto px-6 xl:px-10 pt-3 pb-1 items-center justify-end">
@@ -887,47 +881,47 @@ export function HybridShowcaseHero({
           </div>
         </div>
 
-        {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Real Mulberries + HD Cutout */}
-        <div className="order-1 xl:order-2 xl:col-span-5 relative flex-1 xl:flex-none flex items-center justify-center min-h-[212px] sm:min-h-[320px] xl:min-h-[470px]">
-          {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
-          <div
-            className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-2 ${
-              current.heroVideoSrc
-                ? "-translate-y-4 sm:-translate-y-10 xl:-translate-y-8"
-                : current.key === "sade-yag"
-                ? "-translate-y-24 sm:-translate-y-40 xl:-translate-y-48"
-                : current.key === "kuru-kaymak"
-                ? "-translate-y-8 sm:-translate-y-16 xl:-translate-y-20"
-                : current.key === "ispir-fasulye"
-                ? "-translate-y-16 sm:-translate-y-32 xl:-translate-y-36"
-                : "-translate-y-4 sm:-translate-y-12 xl:-translate-y-10"
-            }`}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`wordmark-${current.key}`}
-                initial={{ opacity: 0, y: 16, scale: 0.92 }}
-                animate={{ opacity: 0.96, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -12, scale: 1.04 }}
-                transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-                aria-hidden="true"
-                className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
-                style={{
-                  fontSize: current.wordmark.length > 7 ? "clamp(2.15rem, 6.2vw, 5.4rem)" : "clamp(2.45rem, 7.2vw, 6.4rem)",
-                  color: current.inkHex,
-                }}
+        {/* CENTER COLUMN (xl:col-span-5): Wordmark + Orbital Arc + Props + HD Cutout (or open living stage for full-bleed video) */}
+        <div className="order-1 xl:order-2 xl:col-span-5 relative flex-1 xl:flex-none flex items-center justify-center min-h-[250px] sm:min-h-[340px] xl:min-h-[500px]">
+          {!current.heroVideoSrc && (
+            <>
+              {/* Giant Display Wordmark ENTERS FIRST cleanly behind product */}
+              <div
+                className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 overflow-hidden px-2 ${
+                  current.key === "sade-yag"
+                    ? "-translate-y-24 sm:-translate-y-40 xl:-translate-y-48"
+                    : current.key === "kuru-kaymak"
+                    ? "-translate-y-8 sm:-translate-y-16 xl:-translate-y-20"
+                    : current.key === "ispir-fasulye"
+                    ? "-translate-y-16 sm:-translate-y-32 xl:-translate-y-36"
+                    : "-translate-y-4 sm:-translate-y-12 xl:-translate-y-10"
+                }`}
               >
-                {current.wordmark}
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`wordmark-${current.key}`}
+                    initial={{ opacity: 0, y: 16, scale: 0.92 }}
+                    animate={{ opacity: 0.96, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, scale: 1.04 }}
+                    transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                    aria-hidden="true"
+                    className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"
+                    style={{
+                      fontSize: current.wordmark.length > 7 ? "clamp(2.15rem, 6.2vw, 5.4rem)" : "clamp(2.45rem, 7.2vw, 6.4rem)",
+                      color: current.inkHex,
+                    }}
+                  >
+                    {current.wordmark}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-          {/* FIRST CRACK Circular Orbital Harvest Arc */}
-          <div
-            aria-hidden="true"
-            className="hidden lg:flex absolute inset-0 items-center justify-center pointer-events-none z-10"
-          >
-            <svg viewBox="0 0 540 540" className="w-[340px] h-[340px] xl:w-[410px] xl:h-[410px] opacity-80">
+              {/* FIRST CRACK Circular Orbital Harvest Arc */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:flex absolute inset-0 items-center justify-center pointer-events-none z-10"
+              >
+                <svg viewBox="0 0 540 540" className="w-[340px] h-[340px] xl:w-[410px] xl:h-[410px] opacity-80">
               <circle
                 cx="270"
                 cy="270"
@@ -967,6 +961,8 @@ export function HybridShowcaseHero({
               })}
             </svg>
           </div>
+            </>
+          )}
 
           {/* SURROUNDING REAL MULBERRY PROPS (Zero Walnuts + Natural Berry Ratios) */}
           {(isPekmezDrop || isKaradutDrop) && (
@@ -1190,7 +1186,7 @@ export function HybridShowcaseHero({
             </>
           )}
 
-          {hasCustomProps &&
+          {!current.heroVideoSrc && hasCustomProps &&
             current.floatingProps?.map((prop, pIdx) => {
               const slot = PROP_SLOT_LAYOUTS[prop.position || "top-left"] || PROP_SLOT_LAYOUTS["top-left"];
               return (
@@ -1210,18 +1206,26 @@ export function HybridShowcaseHero({
               );
             })}
 
-          {/* HD Floating Hero Stage (Frameless Full-Stage Living Video OR Studio Cutout) */}
+          {/* Center Stage: Open Living Video Window OR Floating Studio Cutout */}
           {current.heroVideoSrc ? (
-            <div className="relative z-20 w-full h-[270px] sm:h-[400px] xl:h-[510px] pointer-events-auto">
-              <HeroStageVideo
-                src={current.heroVideoSrc}
-                poster={current.heroVideoPoster || current.storyImgSrc}
-                fadeHex={current.isDark ? "#1C150F" : "#E5DDD0"}
-                onExpand={() => {
+            <div className="relative z-20 w-full h-[250px] sm:h-[340px] xl:h-[500px] flex items-end justify-center pb-2 xl:pb-3 pointer-events-none">
+              <button
+                type="button"
+                onClick={() => {
                   const vidIdx = sceneMedia.findIndex((m) => m.type === "video");
                   setLightboxMediaIdx(vidIdx >= 0 ? vidIdx : 0);
                 }}
-              />
+                aria-label="Videoyu tam ekran izle"
+                className="hidden xl:inline-flex pointer-events-auto items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-sans font-semibold border backdrop-blur-md shadow-[0_6px_18px_rgba(20,16,12,0.10)] transition hover:scale-[1.03] cursor-pointer"
+                style={{
+                  backgroundColor: current.glassBg,
+                  borderColor: current.glassBorder,
+                  color: current.inkHex,
+                }}
+              >
+                <Maximize2 className="w-3 h-3" style={{ color: current.floodHex }} aria-hidden="true" />
+                <span>Tam Ekran İzle</span>
+              </button>
             </div>
           ) : (
             <div

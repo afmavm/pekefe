@@ -114,14 +114,14 @@ export function ProductGallery({
         ) : (
           <>
             <Image
-              className="object-contain p-4 sm:p-7 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              className="object-contain p-4 sm:p-7 mix-blend-multiply dark:mix-blend-normal transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               src={activeItem?.url || mainImage || "/premium-pekefe-kavanoz.png"}
               alt={product?.name || "Ürün Görseli"}
               fill
               sizes="(max-width: 1024px) 100vw, 55vw"
               priority
             />
-            <div className="hidden sm:flex absolute bottom-4 right-4 z-10 pointer-events-none items-center gap-1.5 rounded-full bg-[#F2EBDD]/90 dark:bg-[#2C1D15]/90 border border-[#B69A76]/45 px-3.5 py-1.5 text-[11px] font-bold text-[#493326] dark:text-[#F2EBDD] shadow-sm opacity-85 group-hover:opacity-100 transition-opacity">
+            <div className="hidden sm:flex absolute bottom-4 left-4 z-10 pointer-events-none items-center gap-1.5 rounded-full bg-[#F2EBDD]/90 dark:bg-[#2C1D15]/90 border border-[#B69A76]/45 px-3.5 py-1.5 text-[11px] font-bold text-[#493326] dark:text-[#F2EBDD] shadow-sm opacity-85 group-hover:opacity-100 transition-opacity">
               <ZoomIn className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" />
               <span>Detaylı İncele</span>
             </div>
@@ -202,7 +202,7 @@ export function ProductGallery({
                 </div>
               ) : (
                 <Image
-                  className="object-contain p-1.5"
+                  className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal"
                   src={item.url}
                   alt={`${product?.name || "Ürün"} görsel ${index + 1}`}
                   fill

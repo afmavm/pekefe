@@ -33,17 +33,17 @@ export function ProductTabs({
 }) {
   /** Shared header banner layout used by each tab */
   const TabHeader = ({ icon, label, subtitle, badge }) => (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-outline-variant/15 pb-6">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#B69A76]/25 pb-6">
       <div className="flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20 shrink-0">
-          <span className="material-symbols-outlined text-2xl">{icon}</span>
+        <div className="w-12 h-12 rounded-2xl bg-[#493326] text-[#F2EBDD] border border-[#C58B32]/35 flex items-center justify-center shadow-md shrink-0">
+          <span className="material-symbols-outlined text-2xl text-[#C58B32]">{icon}</span>
         </div>
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-secondary block">{label}</span>
-          <h3 className="font-display-lg text-primary text-2xl md:text-3xl font-bold tracking-tight">{subtitle}</h3>
+          <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#C58B32] block">{label}</span>
+          <h3 className="font-display text-[#493326] dark:text-[#F2EBDD] text-2xl md:text-3xl font-bold tracking-tight">{subtitle}</h3>
         </div>
       </div>
-      <div className="flex items-center gap-2 bg-secondary/5 text-secondary px-3.5 py-1.5 rounded-full border border-secondary-container text-xs font-bold font-mono">
+      <div className="flex items-center gap-2 bg-[#F2EBDD] dark:bg-[#2C1D15] text-[#493326] dark:text-[#E9DECA] px-3.5 py-1.5 rounded-full border border-[#B69A76]/45 text-xs font-bold">
         {badge}
       </div>
     </div>
@@ -84,35 +84,35 @@ export function ProductTabs({
       <div className="py-4 min-h-[350px]">
         {/* ── TAB 1: ÜRÜN AÇIKLAMASI ── */}
         {activeTab === "urun_aciklamasi" && (
-          <div className="bg-surface dark:bg-on-surface border-2 border-primary/20 rounded-3xl p-6 md:p-10 shadow-2xl space-y-8 animate-in fade-in duration-300">
+          <div className="bg-[#FDFAF5] dark:bg-[#1E1611] border border-[#B69A76]/35 rounded-3xl p-6 md:p-10 shadow-xs space-y-8 animate-in fade-in duration-300">
             <TabHeader
               icon="description"
               label="PEKEFE ÖZEL REÇETE VE AÇIKLAMA"
               subtitle={`${product?.name} Hakkında Detaylı Açıklama`}
-              badge={<><span className="material-symbols-outlined text-base text-secondary">{detailProfile.descBadge.icon}</span><span>{detailProfile.descBadge.label}</span></>}
+              badge={<><span className="material-symbols-outlined text-base text-[#C58B32]">{detailProfile.descBadge.icon}</span><span>{detailProfile.descBadge.label}</span></>}
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               {/* Left: Rich Description */}
               <div className="lg:col-span-8 space-y-8">
                 {fullDescriptionText && /\<[a-z][\s\S]*>/i.test(fullDescriptionText) ? (
                   <div
-                    className="pekefe-rich-content w-full text-slate-800 dark:text-slate-100 font-sans leading-relaxed text-base md:text-[16.5px]"
+                    className="pekefe-rich-content w-full text-[#292A28] dark:text-[#E9DECA] font-sans leading-relaxed text-base md:text-[16.5px] [&_h1]:text-[#493326] [&_h2]:text-[#493326] [&_h3]:text-[#493326] [&_strong]:text-[#493326] dark:[&_h1]:text-[#F2EBDD] dark:[&_h2]:text-[#F2EBDD] dark:[&_h3]:text-[#F2EBDD] dark:[&_strong]:text-[#F2EBDD]"
                     dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(fullDescriptionText) }}
                   />
                 ) : (
-                  <div className="text-slate-700 dark:text-slate-200 font-sans leading-relaxed text-base md:text-[16.5px] whitespace-pre-line space-y-4">
+                  <div className="text-[#292A28] dark:text-[#E9DECA] font-sans leading-relaxed text-base md:text-[16.5px] whitespace-pre-line space-y-4">
                     {fullDescriptionText}
                   </div>
                 )}
 
                 {/* Pillar Badges (Ürüne ve kategoriye göre dinamik) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-outline-variant/15">
-                  {detailProfile.pillars.map(({ icon, title, desc, color }) => (
-                    <div key={title} className="p-5 bg-surface-container-low border border-outline-variant/15 rounded-2xl flex items-start gap-3 shadow-xs hover:border-primary/30 transition-colors">
-                      <span className={`material-symbols-outlined ${color || "text-primary"} text-2xl shrink-0`}>{icon}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#B69A76]/25">
+                  {detailProfile.pillars.map(({ icon, title, desc }) => (
+                    <div key={title} className="p-5 bg-[#F7F1E5]/85 dark:bg-[#241B15] border border-[#B69A76]/30 rounded-2xl flex items-start gap-3 shadow-xs hover:border-[#C58B32]/50 transition-colors">
+                      <span className="material-symbols-outlined text-[#C58B32] text-2xl shrink-0">{icon}</span>
                       <div>
-                        <h4 className="text-xs font-extrabold text-primary uppercase tracking-wider">{title}</h4>
-                        <p className="text-xs text-on-surface-variant font-medium mt-0.5 leading-relaxed">{desc}</p>
+                        <h4 className="text-xs font-extrabold text-[#493326] dark:text-[#F2EBDD] uppercase tracking-wider">{title}</h4>
+                        <p className="text-xs text-[#292A28]/75 dark:text-[#E9DECA]/80 font-medium mt-1 leading-relaxed">{desc}</p>
                       </div>
                     </div>
                   ))}
@@ -120,14 +120,14 @@ export function ProductTabs({
               </div>
 
               {/* Right: Attribute Summary */}
-              <div className="lg:col-span-4 space-y-6 bg-surface-container-low/80 p-7 rounded-3xl border border-outline-variant/25 shadow-sm">
-                <div className="flex items-center gap-3 border-b border-outline-variant/15 pb-4">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <div className="lg:col-span-4 space-y-6 bg-[#F7F1E5]/85 dark:bg-[#241B15] p-7 rounded-3xl border border-[#B69A76]/35 shadow-xs">
+                <div className="flex items-center gap-3 border-b border-[#B69A76]/25 pb-4">
+                  <div className="w-9 h-9 rounded-xl bg-[#493326]/10 dark:bg-[#C58B32]/15 text-[#493326] dark:text-[#C58B32] flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-xl">info</span>
                   </div>
                   <div>
-                    <h4 className="font-display-lg text-primary text-base font-bold">Ürün Özet Nitelikleri</h4>
-                    <p className="text-xs text-on-surface-variant font-medium">Öne çıkan temel teknik bilgiler</p>
+                    <h4 className="font-display text-[#493326] dark:text-[#F2EBDD] text-base font-bold">Ürün Özet Nitelikleri</h4>
+                    <p className="text-xs text-[#493326]/65 dark:text-[#E9DECA]/70 font-medium">Öne çıkan temel teknik bilgiler</p>
                   </div>
                 </div>
                 <div className="space-y-3.5">
@@ -139,14 +139,14 @@ export function ProductTabs({
                     ["Yayla Yüksekliği / Rakım", product?.attributes?.altitude || product?.altitude || "2200 Metre"],
                     ["Hasat Sezonu", product?.attributes?.harvestSeason || product?.harvestSeason || "Temmuz - Ağustos"],
                   ].map(([key, val]) => (
-                    <div key={key} className="flex justify-between items-start gap-3 border-b border-outline-variant/10 pb-2.5">
-                      <span className="text-xs text-on-surface-variant font-bold shrink-0">{key}</span>
-                      <span className="text-xs text-primary font-black font-mono text-right break-words">{val}</span>
+                    <div key={key} className="flex justify-between items-start gap-3 border-b border-[#B69A76]/20 pb-2.5">
+                      <span className="text-xs text-[#493326]/70 dark:text-[#E9DECA]/75 font-bold shrink-0">{key}</span>
+                      <span className="text-xs text-[#493326] dark:text-[#F2EBDD] font-bold font-mono text-right break-words">{val}</span>
                     </div>
                   ))}
-                  <div className="flex justify-between items-center border-b border-outline-variant/10 pb-2.5">
-                    <span className="text-xs text-on-surface-variant font-bold">Stok Durumu</span>
-                    <span className="text-xs text-emerald-700 font-extrabold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 font-mono">
+                  <div className="flex justify-between items-center border-b border-[#B69A76]/20 pb-2.5">
+                    <span className="text-xs text-[#493326]/70 dark:text-[#E9DECA]/75 font-bold">Stok Durumu</span>
+                    <span className="text-xs text-[#234232] dark:text-emerald-300 font-extrabold bg-[#234232]/10 dark:bg-[#234232]/35 px-3 py-1 rounded-full border border-[#234232]/25 font-mono">
                       {product?.status || "Stokta Var"}
                     </span>
                   </div>
@@ -158,50 +158,50 @@ export function ProductTabs({
 
         {/* ── TAB 2: MAHSUL HİKAYESİ ── */}
         {activeTab === "aciklama" && (
-          <div className="bg-surface dark:bg-on-surface border-2 border-primary/20 rounded-3xl p-6 md:p-10 shadow-2xl space-y-8 animate-in fade-in duration-300">
+          <div className="bg-[#FDFAF5] dark:bg-[#1E1611] border border-[#B69A76]/35 rounded-3xl p-6 md:p-10 shadow-xs space-y-8 animate-in fade-in duration-300">
             <TabHeader
               icon="auto_stories"
               label="PEKEFE ZANAATKARLIK VE YAVAŞ ÜRETİM"
               subtitle="Asırlık Zanaatkarlık ve Yavaş Üretim"
-              badge={<><span className={`material-symbols-outlined text-base ${detailProfile.storyBadge.colorClass}`}>{detailProfile.storyBadge.icon}</span><span>{detailProfile.storyBadge.label}</span></>}
+              badge={<><span className="material-symbols-outlined text-base text-[#C58B32]">{detailProfile.storyBadge.icon}</span><span>{detailProfile.storyBadge.label}</span></>}
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-7 space-y-6">
                 {typeof harvestStoryText === "string" && /\<[a-z][\s\S]*>/i.test(harvestStoryText) ? (
                   <div
-                    className="w-full text-slate-800 dark:text-slate-100 font-sans leading-relaxed text-base md:text-[16.5px] prose max-w-none dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-200 prose-p:leading-relaxed prose-p:mb-4 prose-strong:text-slate-900 dark:prose-strong:text-white prose-strong:font-bold prose-headings:text-primary dark:prose-headings:text-amber-400"
+                    className="w-full text-[#292A28] dark:text-[#E9DECA] font-sans leading-relaxed text-base md:text-[16.5px] prose max-w-none dark:prose-invert prose-p:text-[#292A28] dark:prose-p:text-[#E9DECA] prose-p:leading-relaxed prose-p:mb-4 prose-strong:text-[#493326] dark:prose-strong:text-[#F2EBDD] prose-strong:font-bold prose-headings:text-[#493326] dark:prose-headings:text-[#C58B32]"
                     dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(harvestStoryText) }}
                   />
                 ) : (
-                  <div className="text-slate-700 dark:text-slate-200 font-sans leading-relaxed text-base md:text-[16.5px] whitespace-pre-line space-y-4">
+                  <div className="text-[#292A28] dark:text-[#E9DECA] font-sans leading-relaxed text-base md:text-[16.5px] whitespace-pre-line space-y-4">
                     {harvestStoryText}
                   </div>
                 )}
-                <div className="p-6 bg-surface-container-low/80 border border-outline-variant/20 rounded-3xl space-y-2.5 shadow-xs">
+                <div className="p-6 bg-[#F7F1E5]/85 dark:bg-[#241B15] border border-[#B69A76]/30 rounded-3xl space-y-2.5 shadow-xs">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-secondary text-lg">eco</span>
-                    <span className="text-[11px] text-secondary font-black uppercase tracking-widest block">Doğal İçindekiler &amp; Katkısız Reçete</span>
+                    <span className="material-symbols-outlined text-[#C58B32] text-lg">eco</span>
+                    <span className="text-[11px] text-[#C58B32] font-black uppercase tracking-widest block">Doğal İçindekiler &amp; Katkısız Reçete</span>
                   </div>
-                  <p className="text-base font-bold text-primary">{ingredientsText}</p>
-                  <p className="text-xs text-on-surface-variant font-medium leading-relaxed">Renklendirici, koruyucu, nişasta bazlı glikoz şurubu veya yapay aroma verici içermez.</p>
+                  <p className="text-base font-bold text-[#493326] dark:text-[#F2EBDD]">{ingredientsText}</p>
+                  <p className="text-xs text-[#292A28]/75 dark:text-[#E9DECA]/80 font-medium leading-relaxed">Renklendirici, koruyucu, nişasta bazlı glikoz şurubu veya yapay aroma verici içermez.</p>
                 </div>
               </div>
 
-              <div className="lg:col-span-5 space-y-6 bg-surface-container-low/80 p-7 rounded-3xl border border-outline-variant/25 shadow-sm">
-                <div className="flex items-center gap-3 border-b border-outline-variant/15 pb-4">
-                  <div className="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+              <div className="lg:col-span-5 space-y-6 bg-[#F7F1E5]/85 dark:bg-[#241B15] p-7 rounded-3xl border border-[#B69A76]/35 shadow-xs">
+                <div className="flex items-center gap-3 border-b border-[#B69A76]/25 pb-4">
+                  <div className="w-9 h-9 rounded-xl bg-[#C58B32]/15 text-[#C58B32] flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-xl">tune</span>
                   </div>
                   <div>
-                    <h4 className="font-display-lg text-primary text-base font-bold">Teknik Spesifikasyonlar</h4>
-                    <p className="text-xs text-on-surface-variant font-medium">Laboratuvar &amp; ambalaj detayları</p>
+                    <h4 className="font-display text-[#493326] dark:text-[#F2EBDD] text-base font-bold">Teknik Spesifikasyonlar</h4>
+                    <p className="text-xs text-[#493326]/65 dark:text-[#E9DECA]/70 font-medium">Laboratuvar &amp; ambalaj detayları</p>
                   </div>
                 </div>
                 <div className="space-y-3.5">
                   {specificationsList.map((spec, i) => (
-                    <div key={i} className="flex justify-between items-start gap-3 border-b border-outline-variant/10 pb-2.5">
-                      <span className="text-xs text-on-surface-variant font-bold shrink-0">{spec.key}</span>
-                      <span className="text-xs text-primary font-black font-mono text-right break-words">{spec.value}</span>
+                    <div key={i} className="flex justify-between items-start gap-3 border-b border-[#B69A76]/20 pb-2.5">
+                      <span className="text-xs text-[#493326]/70 dark:text-[#E9DECA]/75 font-bold shrink-0">{spec.key}</span>
+                      <span className="text-xs text-[#493326] dark:text-[#F2EBDD] font-bold font-mono text-right break-words">{spec.value}</span>
                     </div>
                   ))}
                 </div>
@@ -212,34 +212,34 @@ export function ProductTabs({
 
         {/* ── TAB 3: ANALİZ & BESİN DEĞERLERİ ── */}
         {activeTab === "besin" && (
-          <div className="bg-surface dark:bg-on-surface border-2 border-primary/20 rounded-3xl p-6 md:p-10 shadow-2xl space-y-8 animate-in fade-in duration-300">
+          <div className="bg-[#FDFAF5] dark:bg-[#1E1611] border border-[#B69A76]/35 rounded-3xl p-6 md:p-10 shadow-xs space-y-8 animate-in fade-in duration-300">
             <TabHeader
               icon="science"
               label="PEKEFE LABORATUVAR VE BESİN ANALİZİ"
               subtitle="100g Besin Değerleri ve Analiz Raporu"
-              badge={<><span className="material-symbols-outlined text-base text-secondary">verified</span><span>Akredite Laboratuvar Raporlu</span></>}
+              badge={<><span className="material-symbols-outlined text-base text-[#C58B32]">verified</span><span>Akredite Laboratuvar Raporlu</span></>}
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               {/* Nutrients Table */}
-              <div className="lg:col-span-6 bg-surface-container-low/80 p-4 sm:p-7 rounded-3xl border border-outline-variant/25 shadow-sm overflow-x-auto">
+              <div className="lg:col-span-6 bg-[#F7F1E5]/85 dark:bg-[#241B15] p-4 sm:p-7 rounded-3xl border border-[#B69A76]/35 shadow-xs overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b-2 border-primary/20">
-                      <th className="py-3.5 font-display-lg text-xs uppercase tracking-wider font-black text-primary">Besin Ögesi</th>
-                      <th className="py-3.5 font-display-lg text-xs uppercase tracking-wider font-black text-primary text-right">100g Değeri</th>
+                    <tr className="border-b-2 border-[#B69A76]/35">
+                      <th className="py-3.5 font-display text-xs uppercase tracking-wider font-black text-[#493326] dark:text-[#F2EBDD]">Besin Ögesi</th>
+                      <th className="py-3.5 font-display text-xs uppercase tracking-wider font-black text-[#493326] dark:text-[#F2EBDD] text-right">100g Değeri</th>
                     </tr>
                   </thead>
-                  <tbody className="text-xs font-mono text-on-surface-variant divide-y divide-outline-variant/10">
+                  <tbody className="text-xs font-mono text-[#292A28]/80 dark:text-[#E9DECA]/80 divide-y divide-[#B69A76]/20">
                     {[
-                      ["Enerji (Energy)", nutrientsData.energy, "text-primary"],
-                      ["Karbonhidrat (Carbohydrate)", nutrientsData.carb, "text-primary"],
-                      ["Protein (Protein)", nutrientsData.protein, "text-primary"],
-                      ["Kalsiyum (Calcium)", nutrientsData.calcium, "text-primary"],
-                      ["Demir (Iron)", nutrientsData.iron, "text-primary"],
-                      [detailProfile.analysisRowLabel, hmfLevelText, "text-secondary font-black"],
+                      ["Enerji (Energy)", nutrientsData.energy, "text-[#493326] dark:text-[#F2EBDD]"],
+                      ["Karbonhidrat (Carbohydrate)", nutrientsData.carb, "text-[#493326] dark:text-[#F2EBDD]"],
+                      ["Protein (Protein)", nutrientsData.protein, "text-[#493326] dark:text-[#F2EBDD]"],
+                      ["Kalsiyum (Calcium)", nutrientsData.calcium, "text-[#493326] dark:text-[#F2EBDD]"],
+                      ["Demir (Iron)", nutrientsData.iron, "text-[#493326] dark:text-[#F2EBDD]"],
+                      [detailProfile.analysisRowLabel, hmfLevelText, "text-[#C58B32] font-black"],
                     ].map(([label, value, cls]) => (
-                      <tr key={label} className="hover:bg-primary/5 transition-colors">
-                        <td className="py-3.5 font-bold text-slate-700 dark:text-slate-200">{label}</td>
+                      <tr key={label} className="hover:bg-[#493326]/5 dark:hover:bg-[#F2EBDD]/5 transition-colors">
+                        <td className="py-3.5 font-bold text-[#292A28] dark:text-[#E9DECA]">{label}</td>
                         <td className={`py-3.5 text-right font-black ${cls}`}>{value}</td>
                       </tr>
                     ))}
@@ -249,28 +249,28 @@ export function ProductTabs({
 
               {/* Usage Guide / Ritual + Disclaimer */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="p-7 bg-surface-container-low/80 border border-outline-variant/25 rounded-3xl shadow-sm space-y-3.5">
+                <div className="p-7 bg-[#F7F1E5]/85 dark:bg-[#241B15] border border-[#B69A76]/35 rounded-3xl shadow-xs space-y-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#C58B32]/15 text-[#C58B32] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-xl">menu_book</span>
                     </div>
-                    <h4 className="font-display-lg text-primary text-base font-bold">Kullanım, Tüketim &amp; Saklama Rehberi</h4>
+                    <h4 className="font-display text-[#493326] dark:text-[#F2EBDD] text-base font-bold">Kullanım, Tüketim &amp; Saklama Rehberi</h4>
                   </div>
                   {guideContent && /\<[a-z][\s\S]*>/i.test(guideContent) ? (
                     <div
-                      className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed space-y-2.5 prose dark:prose-invert max-w-none prose-strong:text-primary dark:prose-strong:text-amber-300 prose-strong:font-bold prose-p:my-1.5 font-medium"
+                      className="text-[#292A28] dark:text-[#E9DECA] text-sm leading-relaxed space-y-2.5 prose dark:prose-invert max-w-none prose-strong:text-[#493326] dark:prose-strong:text-[#C58B32] prose-strong:font-bold prose-p:my-1.5 font-medium"
                       dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(guideContent) }}
                     />
                   ) : (
-                    <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium whitespace-pre-line">{guideContent}</p>
+                    <p className="text-sm text-[#292A28] dark:text-[#E9DECA] leading-relaxed font-medium whitespace-pre-line">{guideContent}</p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-3.5 bg-amber-500/10 border-2 border-amber-500/30 p-5 rounded-3xl shadow-xs">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <div className="flex items-center gap-3.5 bg-[#F2EBDD] dark:bg-[#2C1D15] border border-[#C58B32]/40 p-5 rounded-3xl shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[#C58B32] text-[#2C1D15] flex items-center justify-center shrink-0 shadow-xs">
                     <span className="material-symbols-outlined text-2xl">verified_user</span>
                   </div>
-                  <span className="text-xs md:text-sm font-bold text-amber-900 dark:text-amber-200 leading-relaxed">
+                  <span className="text-xs md:text-sm font-bold text-[#493326] dark:text-[#F2EBDD] leading-relaxed">
                     Yukarıdaki değerler akredite gıda laboratuvarı mevsimsel analiz raporlarına dayanmaktadır.
                   </span>
                 </div>
@@ -286,25 +286,25 @@ export function ProductTabs({
             ? (reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0) / reviewsList.length).toFixed(1)
             : "—";
           return (
-          <div className="bg-surface dark:bg-on-surface border-2 border-primary/20 rounded-3xl p-8 md:p-10 shadow-2xl space-y-8 animate-in fade-in duration-300">
+          <div className="bg-[#FDFAF5] dark:bg-[#1E1611] border border-[#B69A76]/35 rounded-3xl p-8 md:p-10 shadow-xs space-y-8 animate-in fade-in duration-300">
             <TabHeader
               icon="rate_review"
               label="PEKEFE MÜŞTERİ DENEYİMİ VE DEĞERLENDİRMELERİ"
               subtitle={`Doğrulanmış Müşteri Yorumları (${reviewsList.length})`}
               badge={
                 hasReviews ? (
-                  <><span className="material-symbols-outlined text-base text-secondary">star</span><span>{avgRating} / 5 Ortalama Puan</span></>
+                  <><span className="material-symbols-outlined text-base text-[#C58B32]">star</span><span>{avgRating} / 5 Ortalama Puan</span></>
                 ) : (
-                  <><span className="material-symbols-outlined text-base text-secondary">rate_review</span><span>İlk Değerlendirmeyi Yapın</span></>
+                  <><span className="material-symbols-outlined text-base text-[#C58B32]">rate_review</span><span>İlk Değerlendirmeyi Yapın</span></>
                 )
               }
             />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               {/* Rating Summary */}
               <div className="lg:col-span-4 space-y-6">
-                <div className="bg-surface-container-low/70 p-7 rounded-2xl border border-outline-variant/20 text-center shadow-inner space-y-4">
-                  <div className="text-5xl font-display-lg text-primary font-bold">{avgRating}</div>
-                  <div className="flex justify-center text-secondary gap-1">
+                <div className="bg-[#F7F1E5]/85 dark:bg-[#241B15] p-7 rounded-2xl border border-[#B69A76]/30 text-center shadow-xs space-y-4">
+                  <div className="text-5xl font-display text-[#493326] dark:text-[#F2EBDD] font-bold">{avgRating}</div>
+                  <div className="flex justify-center text-[#C58B32] gap-1">
                     {[...Array(5)].map((_, i) => (
                       <span
                         key={i}
@@ -315,10 +315,13 @@ export function ProductTabs({
                       </span>
                     ))}
                   </div>
-                  <div className="text-on-surface-variant text-xs font-bold uppercase tracking-wider">
+                  <div className="text-[#493326]/70 dark:text-[#E9DECA]/75 text-xs font-bold uppercase tracking-wider">
                     {hasReviews ? `${reviewsList.length} Doğrulanmış Müşteri` : "Henüz Değerlendirme Yok"}
                   </div>
-                  <Button className="w-full py-3.5 cursor-pointer shadow-md" onClick={() => setIsReviewModalOpen(true)}>
+                  <Button
+                    className="w-full py-3.5 cursor-pointer shadow-sm bg-[#493326] hover:bg-[#3A281D] text-[#F2EBDD] border border-[#C58B32]/40 rounded-xl"
+                    onClick={() => setIsReviewModalOpen(true)}
+                  >
                     Yorum Gönder
                   </Button>
                 </div>
@@ -327,33 +330,33 @@ export function ProductTabs({
               {/* Review Cards */}
               <div className="lg:col-span-8 space-y-4">
                 {!hasReviews ? (
-                  <div className="p-8 bg-surface-container-low/50 border border-dashed border-outline-variant/30 rounded-2xl text-center space-y-3">
-                    <span className="material-symbols-outlined text-4xl text-secondary/70">chat_bubble_outline</span>
-                    <h4 className="font-display-lg text-primary text-base font-bold">
+                  <div className="p-8 bg-[#F7F1E5]/70 dark:bg-[#241B15] border border-dashed border-[#B69A76]/45 rounded-2xl text-center space-y-3">
+                    <span className="material-symbols-outlined text-4xl text-[#C58B32]">chat_bubble_outline</span>
+                    <h4 className="font-display text-[#493326] dark:text-[#F2EBDD] text-base font-bold">
                       Bu ürün için henüz müşteri yorumu eklenmedi
                     </h4>
-                    <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#292A28]/75 dark:text-[#E9DECA]/80 max-w-md mx-auto leading-relaxed">
                       <strong>{product?.name}</strong> deneyiminizi paylaşarak diğer misafirlerimize yol gösterebilirsiniz. Tüm yorumlar gerçek müşteri bildirimlerinden oluşur.
                     </p>
                   </div>
                 ) : (
                   reviewsList.map((rev) => (
-                    <div key={rev.id} className="p-6 bg-surface-container-low/50 border border-outline-variant/15 rounded-2xl space-y-3 shadow-xs">
+                    <div key={rev.id} className="p-6 bg-[#F7F1E5]/75 dark:bg-[#241B15] border border-[#B69A76]/25 rounded-2xl space-y-3 shadow-xs">
                       <div className="flex justify-between items-start">
                         <div>
-                          <div className="flex text-secondary gap-0.5 mb-1">
+                          <div className="flex text-[#C58B32] gap-0.5 mb-1">
                             {[...Array(5)].map((_, i) => (
                               <span key={i} className="material-symbols-outlined text-sm" style={{ fontVariationSettings: i < rev.rating ? "'FILL' 1" : "'FILL' 0" }}>star</span>
                             ))}
                           </div>
-                          <div className="font-bold text-xs text-primary uppercase tracking-wide flex items-center gap-1.5">
+                          <div className="font-bold text-xs text-[#493326] dark:text-[#F2EBDD] uppercase tracking-wide flex items-center gap-1.5">
                             <span>{rev.author}</span>
-                            <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200 font-mono font-bold">Doğrulanmış Alıcı</span>
+                            <span className="text-[10px] bg-[#234232]/10 dark:bg-[#234232]/35 text-[#234232] dark:text-emerald-300 px-2 py-0.5 rounded-full border border-[#234232]/25 font-mono font-bold">Doğrulanmış Alıcı</span>
                           </div>
                         </div>
-                        <span className="text-on-surface-variant/80 text-[10px] font-mono">{rev.date}</span>
+                        <span className="text-[#493326]/60 dark:text-[#E9DECA]/65 text-[10px] font-mono">{rev.date}</span>
                       </div>
-                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed font-light">{rev.comment}</p>
+                      <p className="text-xs sm:text-sm text-[#292A28]/85 dark:text-[#E9DECA]/85 leading-relaxed font-normal">{rev.comment}</p>
                     </div>
                   ))
                 )}

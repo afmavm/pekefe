@@ -44,12 +44,12 @@ export function ProductRecommendations({
               <div className="bg-[#FDFAF5] dark:bg-[#241B15] rounded-2xl overflow-hidden border border-[#B69A76]/30 relative aspect-square p-2 flex items-center justify-center shadow-xs">
                 <Link href={productHref} className="absolute inset-0 z-0" aria-label={rec.name}>
                   {failedImages[rec.id] ? (
-                    <div className="absolute inset-0 bg-primary/5 flex flex-col items-center justify-center text-primary">
+                    <div className="absolute inset-0 bg-[#F2EBDD] dark:bg-[#2C1D15] flex flex-col items-center justify-center text-[#493326] dark:text-[#C58B32]">
                       <span className="material-symbols-outlined text-3xl">eco</span>
                     </div>
                   ) : (
                     <Image
-                      className="object-contain p-2 sm:p-3 group-hover:scale-105 transition-transform duration-700"
+                      className="object-contain p-2.5 sm:p-4 mix-blend-multiply dark:mix-blend-normal group-hover:scale-105 transition-transform duration-700"
                       src={rec.image}
                       alt={rec.name}
                       fill
@@ -59,7 +59,7 @@ export function ProductRecommendations({
                   )}
                 </Link>
                 {rec.tag && (
-                  <span className="absolute top-4 left-4 bg-secondary text-white text-[8px] px-2.5 py-1 rounded-full font-bold uppercase tracking-widest z-10 pointer-events-none">
+                  <span className="absolute top-3.5 left-3.5 bg-[#493326] text-[#F2EBDD] border border-[#C58B32]/40 text-[9px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider z-10 pointer-events-none shadow-xs">
                     {rec.tag}
                   </span>
                 )}
@@ -107,11 +107,11 @@ export function ProductRecommendations({
                   </span>
                 </button>
               </div>
-              <div className="mt-4 space-y-1">
-                <h3 className="font-display-lg text-primary text-sm font-bold leading-snug group-hover:underline">
+              <div className="mt-3.5 space-y-1">
+                <h3 className="font-display text-[#493326] dark:text-[#F2EBDD] text-sm font-bold leading-snug group-hover:text-[#C58B32] transition-colors">
                   <Link href={productHref}>{rec.name}</Link>
                 </h3>
-                <div className="text-secondary font-bold text-xs font-mono">₺{rec.price}</div>
+                <div className="text-[#C58B32] font-bold text-sm font-mono">₺{rec.price}</div>
               </div>
             </div>
           );

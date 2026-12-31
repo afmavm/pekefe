@@ -36,6 +36,19 @@ export function ProductProofBento({
       .replace(/\s+/g, " ")
       .trim();
 
+  const rawMethodBody = stripTags(profile.pillars[2]?.desc || "");
+  const methodBody =
+    rawMethodBody && rawMethodBody.toLowerCase() !== stripTags(methodSpec).toLowerCase()
+      ? rawMethodBody
+      : stripTags(profile.defaultStoryFallback) ||
+        "Geleneksel yöntemlere sadık, katkısız ve özenle işlenmiş yöresel üretim.";
+
+  const storageBody = stripTags(
+    profile.storageGuidance ||
+      usageGuideText ||
+      "Serin, kuru ve doğrudan güneş ışığı almayan ortamda muhafaza ediniz."
+  ).replace(/^(?:Saklama\s*Koşulları|Tüketim\s*Önerileri)\s*:\s*/i, "");
+
   const bentoCards = [
     {
       Icon: MapPin,
@@ -52,7 +65,7 @@ export function ProductProofBento({
       Icon: Sparkles,
       eyebrow: profile.specMethodLabel,
       title: methodSpec,
-      body: profile.pillars[2]?.desc || profile.defaultStoryFallback,
+      body: methodBody,
     },
     {
       Icon: Leaf,
@@ -64,7 +77,7 @@ export function ProductProofBento({
       Icon: Archive,
       eyebrow: "Saklama & Servis",
       title: profile.storageGuidance ? "Doğal Tazelik Rehberi" : "Oda / Serin Ortam Muhafazası",
-      body: stripTags(profile.storageGuidance || usageGuideText || "Serin, kuru ve doğrudan güneş ışığı almayan ortamda muhafaza ediniz."),
+      body: storageBody,
     },
   ];
 
@@ -106,7 +119,7 @@ export function ProductProofBento({
                   {title}
                 </h3>
               </div>
-              <p className="text-xs text-[#292A28]/75 dark:text-[#E9DECA]/80 leading-relaxed line-clamp-3">
+              <p className="text-xs text-[#292A28]/75 dark:text-[#E9DECA]/80 leading-relaxed">
                 {body}
               </p>
             </div>

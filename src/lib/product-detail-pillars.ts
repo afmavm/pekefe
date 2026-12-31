@@ -690,6 +690,40 @@ export function getProductFaqList(product: any): ProductFaqItem[] {
         commonShipping,
       ];
 
+    case "pestil":
+      return [
+        {
+          q: "İspir Dut Pestili içinde ilave şeker, glikoz şurubu veya boya var mı?",
+          a: "Hayır. Yalnızca doğal İspir beyaz dut şırası, süt ve doğal buğday unu ile (cevizli çeşitlerde yerli ceviz içi ilavesiyle) hazırlanır; rafine şeker, glikoz şurubu veya yapay renklendirici içermez.",
+        },
+        {
+          q: "Dut pestili nasıl kurutulur ve alerjen içeriği nedir?",
+          a: "Dut şırası geleneksel bezler üzerine ince katman halinde serilerek İspir'in temiz dağ havasında güneş ışığıyla kurutulur. Kıvam için süt ve doğal buğday unu (glüten), cevizli çeşitlerde ise ceviz içi içerir.",
+        },
+        {
+          q: "Pestili tazeliğini koruyarak nasıl saklamalıyım?",
+          a: "Doğrudan güneş ışığı almayan, serin ve kuru bir ortamda kendi ambalajında veya hava almayan kapalı bir kapta muhafaza etmeniz önerilir.",
+        },
+        commonShipping,
+      ];
+
+    case "kome":
+      return [
+        {
+          q: "Cevizli Dut Kömesi glikoz şurubu veya rafine şeker içerir mi?",
+          a: "Hayır. İpe dizilen yerli İspir cevizlerinin, doğal İspir beyaz dut şırası, süt ve doğal buğday unundan oluşan geleneksel herle harcına batırılmasıyla hazırlanır; ilave şeker veya glikoz şurubu kullanılmaz.",
+        },
+        {
+          q: "Tek Çekim ve Çift Çekim Köme arasındaki fark nedir?",
+          a: "Çift çekim kömede ipe dizili cevizler geleneksel dut herlesine iki aşamalı batırılarak kurutulur; böylece dış meyve katmanı daha dolgun ve yoğun dut aromalı bir yapı kazanır.",
+        },
+        {
+          q: "Kömede alerjen bulunur mu ve nasıl saklanmalıdır?",
+          a: "Yerli ceviz, süt ve doğal buğday unu (glüten) içerir. Serin, kuru ve doğrudan güneş görmeyen bir ortamda ağzı kapalı ambalajında saklanmalıdır.",
+        },
+        commonShipping,
+      ];
+
     case "legume":
       return [
         {

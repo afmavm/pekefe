@@ -1,10 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/Button";
-import { getProductDetailProfile } from "@/lib/product-detail-pillars";
+import {
+  Check,
+  Clock,
+  Heart,
+  Minus,
+  Mountain,
+  Plus,
+  Share2,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Truck,
+} from "lucide-react";
+import { getProductDetailProfile, parseVariantWeightKg } from "@/lib/product-detail-pillars";
 
-function CampaignCountdownTimer({ endDate }) {
+function SeasonalHarvestNotice({ endDate }) {
   const [timeLeft, setTimeLeft] = useState(null);
 
   useEffect(() => {
@@ -15,79 +27,42 @@ function CampaignCountdownTimer({ endDate }) {
         setTimeLeft(null);
         return;
       }
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((difference / 1000 / 60) % 60);
-      const seconds = Math.floor((difference / 1000) % 60);
-      setTimeLeft({ days, hours, minutes, seconds });
+      setTimeLeft({
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / 1000 / 60) % 60),
+      });
     };
-
     calculateTime();
-    const interval = setInterval(calculateTime, 1000);
+    const interval = setInterval(calculateTime, 30000);
     return () => clearInterval(interval);
   }, [endDate]);
 
   if (!timeLeft) return null;
 
   return (
-    <div className="bg-rose-50/60 dark:bg-slate-900 border-2 border-rose-200 dark:border-rose-900/60 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
-      {/* Top Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-rose-200/60 dark:border-rose-900/40 pb-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="relative flex h-3 w-3 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-80"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-600"></span>
-          </span>
-          <span className="text-xs sm:text-sm font-black text-[#6b1d2f] dark:text-rose-300 uppercase tracking-wide truncate">
-            Sınırlı Süreli Kampanya Fırsatı
-          </span>
+    <div className="rounded-2xl border border-[#C58B32]/40 bg-[#F2EBDD]/75 dark:bg-[#2C1D15]/80 px-4 py-3 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <Clock className="w-4 h-4 text-[#C58B32] shrink-0" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#493326] dark:text-[#F2EBDD] truncate">
+            Dönemsel Seçki Avantajı
+          </p>
+          <p className="text-[11px] text-[#292A28]/75 dark:text-[#E9DECA]/80 truncate">
+            Mevsimlik özel fiyat dönemi aktif
+          </p>
         </div>
-        <span className="bg-red-600 text-white text-[10px] sm:text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider shrink-0 shadow-xs">
-          Canlı İndirim
-        </span>
       </div>
-
-      {/* Big High-Contrast Digital Countdown Boxes */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-3 items-center">
-        {/* GÜN */}
-        <div className="flex flex-col items-center justify-center bg-white dark:bg-slate-800 border-2 border-rose-200/80 dark:border-slate-700 py-2 sm:py-2.5 rounded-xl shadow-xs">
-          <span className="text-2xl sm:text-3xl font-black text-[#6b1d2f] dark:text-amber-400 leading-none font-mono">
-            {String(timeLeft.days).padStart(2, '0')}
-          </span>
-          <span className="text-[10px] sm:text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mt-1">
-            GÜN
-          </span>
-        </div>
-
-        {/* SAAT */}
-        <div className="flex flex-col items-center justify-center bg-white dark:bg-slate-800 border-2 border-rose-200/80 dark:border-slate-700 py-2 sm:py-2.5 rounded-xl shadow-xs">
-          <span className="text-2xl sm:text-3xl font-black text-[#6b1d2f] dark:text-amber-400 leading-none font-mono">
-            {String(timeLeft.hours).padStart(2, '0')}
-          </span>
-          <span className="text-[10px] sm:text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mt-1">
-            SAAT
-          </span>
-        </div>
-
-        {/* DAKİKA */}
-        <div className="flex flex-col items-center justify-center bg-white dark:bg-slate-800 border-2 border-rose-200/80 dark:border-slate-700 py-2 sm:py-2.5 rounded-xl shadow-xs">
-          <span className="text-2xl sm:text-3xl font-black text-[#6b1d2f] dark:text-amber-400 leading-none font-mono">
-            {String(timeLeft.minutes).padStart(2, '0')}
-          </span>
-          <span className="text-[10px] sm:text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mt-1">
-            DAKİKA
-          </span>
-        </div>
-
-        {/* SANİYE */}
-        <div className="flex flex-col items-center justify-center bg-red-600 text-white border-2 border-red-700 py-2 sm:py-2.5 rounded-xl shadow-md animate-pulse motion-reduce:animate-none">
-          <span className="text-2xl sm:text-3xl font-black text-white leading-none font-mono">
-            {String(timeLeft.seconds).padStart(2, '0')}
-          </span>
-          <span className="text-[10px] sm:text-xs font-black text-red-100 uppercase tracking-wider mt-1">
-            SANİYE
-          </span>
-        </div>
+      <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-[#493326] dark:text-[#F2EBDD] shrink-0 tabular-nums">
+        <span className="px-2 py-1 rounded-lg bg-white/90 dark:bg-[#1E150F] border border-[#B69A76]/30">
+          {timeLeft.days}g
+        </span>
+        <span className="px-2 py-1 rounded-lg bg-white/90 dark:bg-[#1E150F] border border-[#B69A76]/30">
+          {String(timeLeft.hours).padStart(2, "0")}s
+        </span>
+        <span className="px-2 py-1 rounded-lg bg-white/90 dark:bg-[#1E150F] border border-[#B69A76]/30">
+          {String(timeLeft.minutes).padStart(2, "0")}dk
+        </span>
       </div>
     </div>
   );
@@ -95,10 +70,9 @@ function CampaignCountdownTimer({ endDate }) {
 
 /**
  * ProductConfigurator
- * Right column of the product detail showcase grid.
- * Includes: variant pills, price, quantity stepper, CTA buttons, trust metrics.
- *
- * Extracted from urun/[slug]/page.js (lines 628-789).
+ * Editorial above-the-fold conversion & variant selector adhering to PEKEFE Brand Constitution:
+ * Warm Linen / Chestnut / Amber palette, unit-weight comparison, free-shipping progress bar,
+ * verified origin cues, and 44px+ accessible touch targets.
  */
 export function ProductConfigurator({
   product,
@@ -119,12 +93,15 @@ export function ProductConfigurator({
   reviewsList = [],
   onReviewsClick,
   onReportClick,
+  shippingThreshold = 5000,
+  shippingFee = 150,
 }) {
   const mainStock = Number(product?.stock ?? product?.stock_quantity ?? 0);
   const reviewsCount = Array.isArray(reviewsList) ? reviewsList.length : 0;
-  const avgRating = reviewsCount > 0
-    ? Number((reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0) / reviewsCount).toFixed(1))
-    : 0;
+  const avgRating =
+    reviewsCount > 0
+      ? Number((reviewsList.reduce((acc, r) => acc + Number(r.rating || 5), 0) / reviewsCount).toFixed(1))
+      : 0;
   const variantStock =
     selectedVariant && selectedVariant.stock !== undefined && selectedVariant.stock !== null
       ? Number(selectedVariant.stock)
@@ -133,74 +110,95 @@ export function ProductConfigurator({
   const isOutOfStock = currentStock <= 0;
   const detailProfile = getProductDetailProfile(product);
 
+  const unitPriceNum = Number(displayPrice || 0);
+  const totalSelectedAmount = unitPriceNum * Math.max(1, Number(quantity || 1));
+  const freeShippingRemaining = Math.max(0, shippingThreshold - totalSelectedAmount);
+  const shippingProgressPct = shippingThreshold > 0
+    ? Math.min(100, Math.round((totalSelectedAmount / shippingThreshold) * 100))
+    : 100;
+
   return (
-    <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-      {/* Provenance & Title */}
-      <div className="space-y-3.5">
+    <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+      {/* 1. Provenance Eyebrow + Headline + Proof Links */}
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-[10px] sm:text-[11px] font-extrabold text-secondary uppercase font-mono tracking-wider">
-            <span className="material-symbols-outlined text-[14px]">terrain</span>
-            Rakım: {product?.altitude || product?.attributes?.altitude || "2200 Metre"} · Hasat: {product?.harvestSeason || product?.attributes?.harvestSeason || "Temmuz - Ağustos"}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2EBDD] dark:bg-[#2C1D15] border border-[#B69A76]/45 text-[11px] font-bold text-[#493326] dark:text-[#E9DECA] uppercase tracking-wider">
+            <Mountain className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" />
+            <span>
+              Rakım: {product?.altitude || product?.attributes?.altitude || "2200 Metre"} ·{" "}
+              {product?.harvestSeason || product?.attributes?.harvestSeason || "Yeni Hasat"}
+            </span>
           </span>
-          {isOutOfStock && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm">error</span>
+          {isOutOfStock ? (
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
               Stokta Tükenmiştir
+            </span>
+          ) : (
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#234232]/10 text-[#234232] dark:bg-emerald-950/60 dark:text-emerald-300 border border-[#234232]/20">
+              Taze Stok · Gönderime Hazır
             </span>
           )}
         </div>
 
-        <h1 className="font-display-lg text-primary dark:text-amber-400 text-2xl sm:text-3xl lg:text-[30px] font-extrabold leading-snug tracking-tight text-slate-900">
+        <h1 className="font-display text-[#493326] dark:text-[#F2EBDD] text-2xl sm:text-3xl lg:text-[32px] font-bold leading-[1.16] tracking-tight">
           {product?.name}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-3 pt-0.5">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onReviewsClick}
-            className="inline-flex items-center gap-2 cursor-pointer hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-lg px-1 -ml-1"
+            className="inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C58B32] rounded-lg py-1"
             aria-label={reviewsCount > 0 ? `${avgRating} puan, ${reviewsCount} müşteri yorumu` : "Müşteri yorumlarını incele veya yaz"}
           >
-            <div className="flex text-amber-500">
+            <span className="inline-flex items-center gap-0.5 text-[#C58B32]">
               {[...Array(5)].map((_, i) => (
-                <span
+                <Star
                   key={i}
-                  className="material-symbols-outlined text-[17px]"
-                  style={{ fontVariationSettings: reviewsCount === 0 || i < Math.round(avgRating) ? "'FILL' 1" : "'FILL' 0" }}
-                >
-                  star
-                </span>
+                  className={`w-4 h-4 ${
+                    reviewsCount === 0 || i < Math.round(avgRating) ? "fill-[#C58B32] text-[#C58B32]" : "text-[#B69A76]/50"
+                  }`}
+                  aria-hidden="true"
+                />
               ))}
-            </div>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 font-mono">
-              {reviewsCount > 0 ? `${avgRating.toFixed(1)} (${reviewsCount})` : "İlk Yorumu Yaz"}
+            </span>
+            <span className="text-xs font-bold text-[#493326] dark:text-[#E9DECA] font-mono">
+              {reviewsCount > 0 ? `${avgRating.toFixed(1)} (${reviewsCount} yorum)` : "İlk Yorumu Yaz"}
             </span>
           </button>
-          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+
+          <span className="text-[#B69A76]" aria-hidden="true">·</span>
+
           <button
             type="button"
             onClick={onReportClick}
-            className="text-xs font-bold text-secondary hover:underline cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-lg px-1"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#493326] dark:text-[#C58B32] hover:text-[#C58B32] transition-colors cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C58B32] rounded-lg"
           >
-            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>
-            Doğrulanmış Mahsul Raporlu
+            <ShieldCheck className="w-4 h-4 text-[#C58B32]" aria-hidden="true" />
+            <span>{detailProfile.descBadge.label}</span>
           </button>
         </div>
       </div>
 
-      {/* Variant Selector */}
+      {/* 2. Short Sensory Value Proposition (Visible Above-the-Fold) */}
+      {summaryDescription && (
+        <p className="text-[#292A28]/85 dark:text-[#E9DECA]/90 font-sans text-sm md:text-[15px] leading-relaxed border-l-2 border-[#C58B32] pl-3.5">
+          {summaryDescription}
+        </p>
+      )}
+
+      {/* 3. Weight / Variant Selector with Automatic Kg Unit Comparison */}
       {variantsList.length > 0 && (
-        <div className="space-y-3 p-4 sm:p-5 bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-base text-secondary">straighten</span>
-              Gramaj / Ürün Çeşidi:
-            </label>
-            <span className="text-xs text-secondary font-black font-mono">
+        <div className="space-y-2.5 p-4 bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 rounded-2xl shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#493326] dark:text-[#E9DECA]">
+              Gramaj / Seçenek
+            </span>
+            <span className="text-xs text-[#C58B32] font-bold font-mono">
               {getVariantLabel(selectedVariant)}
             </span>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {variantsList.map((v, i) => {
               const label = getVariantLabel(v);
               const isSelected = selectedVariant
@@ -208,33 +206,48 @@ export function ProductConfigurator({
                 : i === 0;
               let attrs = v.attributes;
               if (typeof attrs === "string") {
-                try { attrs = JSON.parse(attrs); } catch {}
+                try {
+                  attrs = JSON.parse(attrs);
+                } catch {}
               }
               const sizeText = (attrs?.size || v.size || "").trim();
               const colorText = (attrs?.color || v.color || "").trim();
               const hasBoth = sizeText && colorText && sizeText !== colorText;
-              const vStock = v.stock != null ? v.stock : (product?.stock || 0);
+              const vStock = v.stock != null ? v.stock : product?.stock || 0;
+              const weightKg = parseVariantWeightKg(sizeText || label);
+              const vPriceNum = Number(v.price || 0);
+              const perKgPrice = weightKg && vPriceNum > 0 ? Math.round(vPriceNum / weightKg) : null;
 
               return (
                 <button
                   key={v.id || i}
                   type="button"
                   onClick={() => setSelectedVariant(v)}
-                  className={`px-4 py-2.5 rounded-xl border text-xs font-bold transition-all flex flex-col items-start gap-0.5 cursor-pointer shadow-xs ${
+                  className={`min-h-[54px] px-3 py-2 rounded-xl border text-left transition-all flex flex-col justify-between cursor-pointer ${
                     isSelected
-                      ? "border-secondary bg-secondary text-white shadow-md shadow-secondary/25 ring-2 ring-secondary/30 scale-[1.02]"
-                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-secondary hover:bg-secondary/5"
+                      ? "border-[#493326] bg-[#493326] text-[#F2EBDD] ring-2 ring-[#C58B32]/40 shadow-sm"
+                      : "border-[#B69A76]/40 bg-white dark:bg-[#1E150F] text-[#292A28] dark:text-[#F2EBDD] hover:border-[#C58B32]"
                   }`}
                 >
-                  <span className="leading-snug">{sizeText || label}</span>
+                  <div className="flex items-center justify-between gap-1 w-full">
+                    <span className="text-xs font-bold leading-snug truncate">{sizeText || label}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#C58B32] shrink-0" aria-hidden="true" />}
+                  </div>
                   {hasBoth && (
-                    <span className={`text-[10px] font-normal ${isSelected ? "text-white/80" : "text-slate-500 dark:text-slate-400"}`}>
+                    <span className={`text-[10px] truncate ${isSelected ? "text-[#E9DECA]/80" : "text-[#292A28]/65 dark:text-[#B69A76]"}`}>
                       {colorText}
                     </span>
                   )}
-                  <span className={`font-mono font-extrabold mt-0.5 ${isSelected ? "text-white" : "text-secondary"}`}>
-                    ₺{v.price} {vStock <= 0 ? "(Stok Yok)" : ""}
-                  </span>
+                  <div className="flex items-baseline justify-between gap-1 mt-1">
+                    <span className={`font-mono text-xs font-extrabold tabular-nums ${isSelected ? "text-[#F2EBDD]" : "text-[#493326] dark:text-[#C58B32]"}`}>
+                      ₺{vPriceNum.toLocaleString("tr-TR")}
+                    </span>
+                    {perKgPrice && (
+                      <span className={`font-mono text-[10px] tabular-nums ${isSelected ? "text-[#E9DECA]/80" : "text-[#292A28]/60 dark:text-[#B69A76]"}`}>
+                        {vStock <= 0 ? "Tükendi" : `₺${perKgPrice.toLocaleString("tr-TR")}/kg`}
+                      </span>
+                    )}
+                  </div>
                 </button>
               );
             })}
@@ -242,78 +255,54 @@ export function ProductConfigurator({
         </div>
       )}
 
-      {/* Campaign Countdown Timer */}
+      {/* Calm Seasonal Notice (when a campaign end date exists) */}
       {(product?.discount_end_date || product?.attributes?.discount_end_date) && (
-        <CampaignCountdownTimer endDate={product?.discount_end_date || product?.attributes?.discount_end_date} />
+        <SeasonalHarvestNotice endDate={product?.discount_end_date || product?.attributes?.discount_end_date} />
       )}
 
-      {/* Price Block */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-5 space-y-2">
-        <div className="flex items-center gap-3">
-          <span className="text-primary dark:text-amber-400 font-display-lg text-3xl sm:text-4xl font-black tracking-tight font-mono">
-            ₺{displayPrice}
-          </span>
-          {displayOldPrice && Number(displayOldPrice) > Number(displayPrice) && (
-            <span className="text-base font-semibold text-slate-400 line-through font-mono">
-              ₺{displayOldPrice}
+      {/* 4. Price Card + Free-Shipping Progress Bar */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 space-y-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#493326] dark:text-[#F2EBDD] tabular-nums">
+              ₺{unitPriceNum.toLocaleString("tr-TR")}
             </span>
-          )}
-          {discountPercent > 0 && (
-            <span className="text-xs font-black text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-1 rounded-full animate-pulse motion-reduce:animate-none font-mono">
-              %{discountPercent} İNDİRİM
-            </span>
-          )}
-        </div>
-        <div>
-          {selectedVariant && selectedVariant.vatRate != null ? (
-            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-md border border-emerald-200/80 dark:border-emerald-800/80 font-mono inline-block">
-              %{selectedVariant.vatRate} KDV {selectedVariant.vatIncluded !== false ? "Dahil" : "Hariç"}
-            </span>
-          ) : (
-            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-md border border-emerald-200/80 dark:border-emerald-800/80 font-mono inline-block">
-              %1 KDV Dahil
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Short Summary Description */}
-      {summaryDescription && (
-        <p className="text-slate-700 dark:text-slate-200 font-sans text-sm md:text-[15px] leading-relaxed font-medium">
-          {summaryDescription}
-        </p>
-      )}
-
-      {/* Micro Pillars (Ürüne göre dinamik) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 border-y border-slate-200 dark:border-slate-800 py-4">
-        {detailProfile.microPillars.map((mp) => (
-          <div key={mp.label} className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/60 dark:border-slate-800 min-w-0">
-            <div className={`w-8 h-8 rounded-lg ${mp.iconWrapClass} flex items-center justify-center shrink-0`}>
-              <span className="material-symbols-outlined text-lg">{mp.icon}</span>
-            </div>
-            <span className="text-[10px] sm:text-xs text-slate-800 dark:text-slate-100 font-bold uppercase tracking-wide leading-tight break-words min-w-0">{mp.label}</span>
+            {displayOldPrice && Number(displayOldPrice) > unitPriceNum && (
+              <span className="text-base font-medium text-[#292A28]/50 dark:text-[#B69A76] line-through tabular-nums">
+                ₺{Number(displayOldPrice).toLocaleString("tr-TR")}
+              </span>
+            )}
+            {discountPercent > 0 && (
+              <span className="text-[11px] font-bold bg-[#C58B32]/15 text-[#493326] dark:text-[#C58B32] border border-[#C58B32]/40 px-2.5 py-0.5 rounded-full">
+                %{discountPercent} Seçki Avantajı
+              </span>
+            )}
           </div>
-        ))}
-      </div>
+          <span className="text-[11px] font-semibold text-[#234232] dark:text-emerald-300 bg-[#234232]/10 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-md">
+            {selectedVariant && selectedVariant.vatRate != null
+              ? `%${selectedVariant.vatRate} KDV ${selectedVariant.vatIncluded !== false ? "Dahil" : "Hariç"}`
+              : "%1 KDV Dahil"}
+          </span>
+        </div>
 
-      {/* Action Pane */}
-      <div className="space-y-3.5">
-        <div className="flex items-center gap-3 sm:gap-4">
+        {/* Quantity Stepper + Primary Conversion CTA */}
+        <div className="flex items-stretch gap-2.5 sm:gap-3 pt-1">
           <div
-            className="flex items-center border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden h-13 bg-white dark:bg-slate-800 shadow-xs"
+            className="flex items-center border border-[#B69A76]/50 rounded-xl overflow-hidden bg-white dark:bg-[#1E150F] min-h-[48px]"
             role="group"
             aria-label="Ürün adedi"
           >
             <button
+              type="button"
               onClick={() => handleQuantityChange(-1)}
-              className="px-3.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer text-slate-600 dark:text-slate-300 disabled:opacity-30 h-full flex items-center justify-center"
+              className="w-11 h-full hover:bg-[#F2EBDD] dark:hover:bg-[#2C1D15] transition-colors cursor-pointer text-[#493326] dark:text-[#F2EBDD] disabled:opacity-35 flex items-center justify-center"
               aria-label="Adet azalt"
               disabled={isOutOfStock}
             >
-              <span className="material-symbols-outlined text-sm font-bold">remove</span>
+              <Minus className="w-4 h-4" aria-hidden="true" />
             </button>
             <input
-              className="w-10 text-center border-none focus:ring-0 font-extrabold bg-transparent outline-none text-sm font-mono text-slate-800 dark:text-white"
+              className="w-10 text-center border-none focus:ring-0 font-bold bg-transparent outline-none text-sm font-mono text-[#493326] dark:text-[#F2EBDD] tabular-nums"
               type="number"
               value={isOutOfStock ? 0 : quantity}
               readOnly
@@ -321,68 +310,116 @@ export function ProductConfigurator({
               aria-live="polite"
             />
             <button
+              type="button"
               onClick={() => handleQuantityChange(1)}
-              className="px-3.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer text-slate-600 dark:text-slate-300 disabled:opacity-30 h-full flex items-center justify-center"
+              className="w-11 h-full hover:bg-[#F2EBDD] dark:hover:bg-[#2C1D15] transition-colors cursor-pointer text-[#493326] dark:text-[#F2EBDD] disabled:opacity-35 flex items-center justify-center"
               aria-label="Adet artır"
               disabled={isOutOfStock}
             >
-              <span className="material-symbols-outlined text-sm font-bold">add</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
-          {isOutOfStock ? (
-            <Button disabled size="lg" className="flex-grow shadow-md h-13 bg-slate-300 text-slate-600 border border-slate-300 cursor-not-allowed rounded-xl font-bold">
-              <span className="material-symbols-outlined text-base mr-1">block</span>
-              Stokta Tükenmiştir
-            </Button>
-          ) : (
-            <Button onClick={handleAddToCart} size="lg" className="flex-grow shadow-lg shadow-primary/20 h-13 rounded-xl font-extrabold text-sm uppercase tracking-wider">
-              Sepete Ekle
-            </Button>
-          )}
+          <button
+            type="button"
+            disabled={isOutOfStock}
+            onClick={handleAddToCart}
+            className={`flex-1 min-h-[48px] px-4 rounded-xl font-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm ${
+              isOutOfStock
+                ? "bg-stone-200 text-stone-500 cursor-not-allowed"
+                : "bg-[#493326] hover:bg-[#38251B] text-[#F2EBDD] active:scale-[0.99]"
+            }`}
+          >
+            <ShoppingBag className="w-4 h-4 text-[#C58B32]" aria-hidden="true" />
+            {isOutOfStock ? (
+              <span>Stokta Tükenmiştir</span>
+            ) : (
+              <span>
+                Sepete Ekle ·{" "}
+                <span className="tabular-nums">₺{totalSelectedAmount.toLocaleString("tr-TR")}</span>
+              </span>
+            )}
+          </button>
         </div>
 
-        <div className="flex gap-2.5 sm:gap-3 pt-1">
-          <Button
-            variant={isFavorite ? "default" : "outline"}
-            className={`flex-1 h-11 px-2.5 sm:px-4 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 transition-all font-bold text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap ${
-              isFavorite
-                ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-600 shadow-md shadow-rose-600/20"
-                : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-rose-300 hover:text-rose-600 text-slate-700 dark:text-slate-200"
-            }`}
+        {/* Live Free Shipping Threshold Progress */}
+        {shippingThreshold > 0 && (
+          <div className="pt-1 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 text-[#493326] dark:text-[#E9DECA]">
+                <Truck className="w-3.5 h-3.5 text-[#C58B32] shrink-0" aria-hidden="true" />
+                {freeShippingRemaining > 0 ? (
+                  <span>
+                    Ücretsiz kargo için{" "}
+                    <strong className="font-bold tabular-nums">
+                      ₺{freeShippingRemaining.toLocaleString("tr-TR")}
+                    </strong>{" "}
+                    kaldı (Sabit ₺{shippingFee})
+                  </span>
+                ) : (
+                  <span className="text-[#234232] dark:text-emerald-300 font-bold">
+                    Bu tutarla Ücretsiz Kargo avantajı tanımlandı
+                  </span>
+                )}
+              </span>
+              <span className="font-mono text-[10px] text-[#292A28]/60 dark:text-[#B69A76] tabular-nums">
+                {shippingProgressPct}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#EFE5D2] dark:bg-[#1E150F] overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${shippingProgressPct}%`,
+                  backgroundColor: freeShippingRemaining === 0 ? "#234232" : "#C58B32",
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Secondary Save & Share Actions */}
+        <div className="flex gap-2.5 pt-1">
+          <button
+            type="button"
             onClick={handleFavoriteToggle}
+            className={`flex-1 min-h-[44px] px-3 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5 transition-colors font-semibold text-xs ${
+              isFavorite
+                ? "bg-[#493326] text-[#F2EBDD] border-[#493326]"
+                : "bg-white dark:bg-[#1E150F] border-[#B69A76]/40 hover:border-[#C58B32] text-[#493326] dark:text-[#E9DECA]"
+            }`}
           >
-            <span
-              className={`material-symbols-outlined text-base sm:text-lg shrink-0 ${isFavorite ? "text-white" : "text-rose-500"}`}
-              style={{ fontVariationSettings: isFavorite ? "'FILL' 1" : "'FILL' 0" }}
-            >
-              favorite
-            </span>
-            {isFavorite ? "Favorilerinizde" : "Favorilere Ekle"}
-          </Button>
-          <Button
-            variant="outline"
-            className="flex-1 h-11 px-2.5 sm:px-4 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 hover:border-secondary hover:text-secondary transition text-slate-700 dark:text-slate-200 font-bold text-[11px] sm:text-xs uppercase tracking-wide whitespace-nowrap"
+            <Heart
+              className={`w-4 h-4 ${isFavorite ? "fill-[#C58B32] text-[#C58B32]" : "text-[#C58B32]"}`}
+              aria-hidden="true"
+            />
+            <span>{isFavorite ? "Favorilerinizde" : "Favorilere Ekle"}</span>
+          </button>
+          <button
+            type="button"
             onClick={handleShareClick}
+            className="flex-1 min-h-[44px] px-3 rounded-xl bg-white dark:bg-[#1E150F] border border-[#B69A76]/40 cursor-pointer flex items-center justify-center gap-1.5 hover:border-[#C58B32] transition-colors text-[#493326] dark:text-[#E9DECA] font-semibold text-xs"
           >
-            <span className="material-symbols-outlined text-base shrink-0">share</span>
-            Paylaş
-          </Button>
+            <Share2 className="w-4 h-4 text-[#C58B32]" aria-hidden="true" />
+            <span>Paylaş</span>
+          </button>
         </div>
       </div>
 
-      {/* Quick Trust Metrics */}
-      <div className="p-4 bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-2.5 shadow-xs">
-        <div className="flex items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
-          <span className="material-symbols-outlined text-primary text-[18px] shrink-0">local_shipping</span>
-          <span>İspir'den doğrudan kapınıza kargo (24 saatte kargoya verilir)</span>
+      {/* 5. Trust & Origin Guarantees */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div className="p-3 rounded-xl bg-[#F2EBDD]/60 dark:bg-[#241B15] border border-[#B69A76]/30 flex items-start gap-2.5">
+          <Truck className="w-4 h-4 text-[#C58B32] shrink-0 mt-0.5" aria-hidden="true" />
+          <span className="text-[#292A28]/85 dark:text-[#E9DECA] leading-snug font-medium">
+            15:00&apos;e kadar aynı gün İspir çıkışlı korumalı kargo
+          </span>
         </div>
-        <div className="flex items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
-          <span className="material-symbols-outlined text-secondary text-[18px] shrink-0">verified_user</span>
-          <span>
+        <div className="p-3 rounded-xl bg-[#F2EBDD]/60 dark:bg-[#241B15] border border-[#B69A76]/30 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#234232] dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <span className="text-[#292A28]/85 dark:text-[#E9DECA] leading-snug font-medium">
             {detailProfile.family === "legume"
-              ? "Coğrafi İşaretli ve analiz raporlu orijinal PEKEFE ambalajı"
-              : "Analiz raporlu, gıdaya uygun korumalı orijinal PEKEFE ambalajı"}
+              ? "Coğrafi İşaretli ve analiz raporlu PEKEFE ambalajı"
+              : "Gıdaya uygun darbe/sızma korumalı PEKEFE ambalajı"}
           </span>
         </div>
       </div>

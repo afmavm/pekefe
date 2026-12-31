@@ -7,6 +7,7 @@ import { Toast } from "@/components/ui/Toast";
 import JsonLd from "@/components/seo/JsonLd";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductConfigurator } from "@/components/product/ProductConfigurator";
+import { ProductProofBento } from "@/components/product/ProductProofBento";
 import { ProductTabs } from "@/components/product/ProductTabs";
 import { HmfInfoSection } from "@/components/product/HmfInfoSection";
 import { ProductModals } from "@/components/product/ProductModals";
@@ -14,7 +15,13 @@ import { ProductRecommendations } from "@/components/product/ProductRecommendati
 import { useProductDetailState, getVariantLabel } from "@/components/product/useProductDetailState";
 import { PEKEFE_DEFAULT_CATEGORIES, resolveProductCategories } from "@/lib/category-utils";
 
-export default function UrunDetay({ params, initialProduct = null, initialReviews = [] }) {
+export default function UrunDetay({
+  params,
+  initialProduct = null,
+  initialReviews = [],
+  shippingThreshold = 5000,
+  shippingFee = 150,
+}) {
   const state = useProductDetailState(params, initialProduct, initialReviews);
   const trackedProductIdRef = useRef(null);
   const [showStickyAtc, setShowStickyAtc] = useState(false);
@@ -124,7 +131,7 @@ export default function UrunDetay({ params, initialProduct = null, initialReview
         })()}
 
         {/* ── Showcase Grid ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start mb-16">
           <ProductGallery
             product={state.product}
             mediaList={state.mediaList}
@@ -153,8 +160,18 @@ export default function UrunDetay({ params, initialProduct = null, initialReview
             reviewsList={state.reviewsList}
             onReviewsClick={() => jumpToProductTab("yorumlar")}
             onReportClick={() => jumpToProductTab("besin")}
+            shippingThreshold={shippingThreshold}
+            shippingFee={shippingFee}
           />
         </div>
+
+        {/* ── Tabless Bento Proof + Product-Specific Micro FAQ ── */}
+        <ProductProofBento
+          product={state.product}
+          ingredientsText={state.ingredientsText}
+          specificationsList={state.specificationsList}
+          usageGuideText={state.usageGuideText}
+        />
 
         {/* ── Tabs ── */}
         <ProductTabs
@@ -231,17 +248,17 @@ export default function UrunDetay({ params, initialProduct = null, initialReview
         const outOfStock = activeStock <= 0;
         const vLabel = state.selectedVariant ? getVariantLabel(state.selectedVariant) : "";
         return (
-          <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
+          <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-[#FDFAF5]/95 dark:bg-[#1E150F]/95 backdrop-blur-md border-t border-[#B69A76]/40 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(44,29,21,0.12)] flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
+              <p className="text-xs font-bold text-[#493326] dark:text-[#F2EBDD] truncate">
                 {state.product.name}
               </p>
               <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="text-base font-extrabold text-[#6b1d2f] dark:text-amber-400">
+                <span className="text-base font-extrabold text-[#493326] dark:text-[#C58B32] tabular-nums">
                   ₺{Number(state.displayPrice || 0).toLocaleString("tr-TR")}
                 </span>
                 {vLabel && (
-                  <span className="text-[11px] text-stone-500 truncate">· {vLabel}</span>
+                  <span className="text-[11px] text-[#292A28]/70 dark:text-[#B69A76] truncate">· {vLabel}</span>
                 )}
               </div>
             </div>
@@ -249,7 +266,7 @@ export default function UrunDetay({ params, initialProduct = null, initialReview
               type="button"
               disabled={outOfStock}
               onClick={state.handleAddToCart}
-              className="shrink-0 px-5 py-3 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] disabled:bg-stone-300 text-white text-xs font-bold tracking-wide shadow-md active:scale-95 transition flex items-center gap-1.5 cursor-pointer"
+              className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#493326] hover:bg-[#38251B] disabled:bg-stone-300 text-[#F2EBDD] text-xs font-bold tracking-wide shadow-md active:scale-95 transition flex items-center gap-1.5 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
               {outOfStock ? "Tükendi" : "Sepete Ekle"}

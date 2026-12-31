@@ -50,19 +50,19 @@ export function ProductTabs({
   );
 
   const tabClass = (key) =>
-    `flex items-center justify-center gap-2 px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl text-xs sm:text-[13px] font-bold tracking-normal transition-all cursor-pointer text-center select-none ${
+    `min-h-[44px] flex items-center justify-center gap-2 px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl text-xs sm:text-[13px] font-bold tracking-normal transition-all cursor-pointer text-center select-none ${
       activeTab === key
-        ? "bg-primary text-white shadow-lg shadow-primary/25 ring-2 ring-primary/40"
-        : "text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-surface/80"
+        ? "bg-[#493326] text-[#F2EBDD] shadow-md ring-2 ring-[#C58B32]/35"
+        : "text-[#493326]/75 dark:text-[#E9DECA]/80 hover:text-[#493326] hover:bg-[#F2EBDD]/70 dark:hover:bg-[#2C1D15]"
     }`;
 
   const guideContent = usageGuideText || ritualText;
   const detailProfile = getProductDetailProfile(product);
 
   return (
-    <div id="product-tabs" className="border-t border-outline-variant/15 pt-12 scroll-mt-24">
+    <div id="product-tabs" className="border-t border-[#B69A76]/30 pt-10 scroll-mt-24">
       {/* Segmented Tab Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-2 rounded-2xl border border-outline-variant/20 bg-surface-container-low/90 shadow-sm mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-2 rounded-2xl border border-[#B69A76]/35 bg-[#FDFAF5] dark:bg-[#241B15] shadow-xs mb-8">
         <button onClick={() => setActiveTab("urun_aciklamasi")} className={tabClass("urun_aciklamasi")}>
           <span className="material-symbols-outlined text-lg shrink-0">description</span>
           <span className="whitespace-nowrap">Ürün Açıklaması</span>

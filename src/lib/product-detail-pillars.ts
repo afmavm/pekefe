@@ -11,6 +11,11 @@ export interface ProductMicroPillar {
   iconWrapClass: string;
 }
 
+export interface ProductFaqItem {
+  q: string;
+  a: string;
+}
+
 export interface ProductDetailProfile {
   family: string;
   isHmfApplicable: boolean;
@@ -26,7 +31,26 @@ export interface ProductDetailProfile {
   defaultIngredients: string;
   defaultStoryFallback: string;
   defaultDescFallback: string;
+  storageGuidance?: string;
+  servingGuidance?: string;
   trustPackagingLine?: string;
+}
+
+/** Parses weight string like "850 g", "1 kg", "500 gr", "2.5 Kg" into kilograms for unit-price comparison. */
+export function parseVariantWeightKg(label: unknown): number | null {
+  const s = String(label || "").toLocaleLowerCase("tr-TR").replace(",", ".").trim();
+  if (!s) return null;
+  const kgMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo)\b/i);
+  if (kgMatch) {
+    const val = parseFloat(kgMatch[1]);
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+  const gMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:gr|g|gram)\b/i);
+  if (gMatch) {
+    const val = parseFloat(gMatch[1]) / 1000;
+    return Number.isFinite(val) && val > 0 ? val : null;
+  }
+  return null;
 }
 
 function norm(val: unknown): string {
@@ -221,6 +245,49 @@ export function getProductDetailProfile(product: any): ProductDetailProfile {
       defaultIngredients: "%100 Doğal İspir Şeker Fasulyesi",
       defaultStoryFallback: `${name}, ${origin} kireçsiz topraklarında ata tohumlarıyla yetiştirilip mevsiminde hasat edilen, kolay pişen ve ince kabuklu taze mahsuldür.`,
       defaultDescFallback: `${name}, ${origin} yöresinde doğal tarım yöntemleriyle yetiştirilen, tek tek elenip paketlenmiş taze sezon mahsulüdür.`,
+    };
+  }
+
+  // 3b. Yerli İspir Cevizi (İnce Kabuklu & İç Ceviz) — Resmî Coğrafi İşaret veya sağlık iddiası kullanmaz
+  if (/\bceviz/i.test(haystack) && !/(pestil|köme|kome|sucuk|muska|sarma)/i.test(haystack)) {
+    return {
+      family: "walnut",
+      isHmfApplicable: false,
+      descBadge: { icon: "verified", label: "%100 Yerli İspir Cevizi" },
+      storyBadge: { icon: "park", label: "Gölgede Doğal Kurutma", colorClass: "text-emerald-600" },
+      pillars: [
+        {
+          icon: "verified",
+          title: "İnce Kabuk & Kolay Açılım",
+          desc: "Zorlamadan açılabilen ince kabuk yapısı sayesinde dolgun kelebek içi bütünlüğünü korur.",
+        },
+        {
+          icon: "terrain",
+          title: "Çoruh Vadisi Yayla İklimi",
+          desc: `${origin} serin yayla ikliminde yetişen yerli ceviz ağaçlarından mevsiminde hasat edilir.`,
+          color: "text-secondary",
+        },
+        {
+          icon: "air",
+          title: "Doğal Kurutma & Ayıklama",
+          desc: customMethod || "Yeşil kabuktan ayrıldıktan sonra gölge ve havalı ortamda kurutulup özenle elenir.",
+          color: "text-amber-500",
+        },
+      ],
+      microPillars: [
+        { icon: "eco", label: "İnce Kabuklu Yerli Mahsul", iconWrapClass: "bg-emerald-500/10 text-emerald-600" },
+        { icon: "air", label: "Dolgun & Yağlı Kelebek İç", iconWrapClass: "bg-amber-500/10 text-amber-600" },
+      ],
+      analysisRowLabel: "Kalite & Tazelik Seçimi",
+      specMethodLabel: "Hasat & Kurutma Yöntemi",
+      defaultSpecMethod: "Mevsiminde Hasat, Yeşil Kabuktan Ayırma & Gölgede Kurutma",
+      defaultSpecSugar: "%100 Doğal & Katkısız Yerli Ceviz",
+      defaultSpecPackaging: "Neme Karşı Koruyucu Gıda Ambalajı",
+      defaultIngredients: "%100 Yerli İspir Cevizi",
+      defaultStoryFallback: `${name}, Çoruh Vadisi'nin serin yayla ikliminde yetişip mevsiminde hasat edilen, yeşil kabuktan ayrılarak gölge ortamda doğal kurutulan dolgun ve aromatik İspir cevizidir.`,
+      defaultDescFallback: `${name}, ince kabuklu yapısı ve doğal yağlı kelebek içiyle ${origin} yöresinden özenle ayıklanmış taze mahsuldür.`,
+      storageGuidance: "Kabuklu hâlde serin, kuru ve nemsiz ortamda; iç ceviz olarak kapalı ambalajda buzdolabında saklanması önerilir.",
+      servingGuidance: "Kahvaltılarda sade olarak, yöresel hamur işlerinde veya dut pestili/pekmez eşliğinde tüketilebilir.",
     };
   }
 
@@ -592,4 +659,121 @@ export function getProductDetailProfile(product: any): ProductDetailProfile {
     defaultStoryFallback: `${name}, ${origin} yöresinin doğal ve katkısız hammaddelerinden geleneksel yöntemlerle özenle hazırlanarak sofranıza ulaştırılır.`,
     defaultDescFallback: `${name}, ${origin} yöresinden katkı maddesi ve koruyucu kullanılmadan hazırlanan %100 doğal PEKEFE lezzetidir.`,
   };
+}
+
+/**
+ * Returns objection-handling FAQs tailored to the resolved product family,
+ * strictly grounded in PEKEFE Brand Constitution & Product Truth guidelines.
+ */
+export function getProductFaqList(product: any): ProductFaqItem[] {
+  const profile = getProductDetailProfile(product);
+  const commonShipping: ProductFaqItem = {
+    q: "Siparişim kaç günde ve nasıl kargolanır?",
+    a: "Saat 15:00'e kadar verilen siparişler aynı iş günü özenle darbe ve sızmaya karşı korumalı ambalajlarla hazırlanarak kargoya teslim edilir.",
+  };
+
+  switch (profile.family) {
+    case "molasses":
+      return [
+        {
+          q: "Gerçek dut pekmezi neden boğazı yakmaz?",
+          a: "PEKEFE İspir Dut Gün Pekmezi yüksek alevde yakılmadan İspir güneşinin doğal sıcaklığında sabırla yoğunlaştırıldığı için yanık tat bırakmaz; akışkan ve kadifemsi bir aroma sunar.",
+        },
+        {
+          q: "Pekmeze ilave şeker veya glikoz şurubu ekleniyor mu?",
+          a: "Hayır. Yalnızca İspir beyaz dutlarının doğal öz şırasından hazırlanır; ilave şeker, glikoz şurubu, kıvam artırıcı veya koruyucu içermez.",
+        },
+        {
+          q: "Kavanozu açtıktan sonra nerede saklamalıyım?",
+          a: "Doğrudan güneş ışığı almayan, serin ve kuru bir mutfak dolabında oda sıcaklığında muhafaza edilmesi; servis sırasında kuru ve temiz (tercihen ahşap/seramik) kaşık kullanılması önerilir.",
+        },
+        commonShipping,
+      ];
+
+    case "legume":
+      return [
+        {
+          q: "İspir Şeker Fasulyesi pişerken neden kabuk atmaz?",
+          a: "Çoruh Vadisi'nin kireçsiz mineral suları ve kumlu vadi topraklarında yetişen yerli ata tohumlarının zarı son derece incedir; dağılmadan kısa sürede kremamsı kıvamda pişer.",
+        },
+        {
+          q: "Pişirmeden önce ıslatmak gerekir mi?",
+          a: "Klasik bakliyatlara kıyasla çok hızlı pişer; dilerseniz birkaç saat önceden soğuk suda bekleterek pişirme süresini daha da kısaltabilir ve tanelerin bütünlüğünü koruyabilirsiniz.",
+        },
+        {
+          q: "Yeni mahsul fasulyeyi nasıl muhafaza etmeliyim?",
+          a: "Doğrudan güneş görmeyen, serin, kuru ve nemsiz bir ortamda ağzı kapalı cam kavanoz veya bez torbada uzun süre tazeliğini koruyarak saklayabilirsiniz.",
+        },
+        commonShipping,
+      ];
+
+    case "walnut":
+      return [
+        {
+          q: "İspir cevizi kıracak olmadan gerçekten açılır mı?",
+          a: "Evet. İnce dış kabuğu ve kolay ayrılan iç zar yapısı sayesinde çoğu tanede ek kırma aletine gerek kalmadan yalnızca el baskısıyla kelebek iç bütünlüğünü bozmadan açılabilir.",
+        },
+        {
+          q: "İspir cevizi neden dolgun ve açık renklidir?",
+          a: "Çoruh Vadisi'nin serin yayla ikliminde olgunlaşan mahsul, yeşil kabuktan ayrıldıktan sonra yakıcı güneşte karartılmadan havalı gölge ortamda kurutulur ve özenle elenir.",
+        },
+        {
+          q: "Cevizin acılaşmaması için saklama koşulu nedir?",
+          a: "Kabuklu cevizi serin, kuru ve nemsiz ortamda muhafaza edebilir; kabuğundan ayıkladığınız iç cevizi hava almayan kapalı kapta buzdolabında uzun süre taze tutabilirsiniz.",
+        },
+        commonShipping,
+      ];
+
+    case "horis":
+      return [
+        {
+          q: "İspir Peynir Helvası (Horis) tatlı mı yoksa tuzlu mu?",
+          a: "Tatlı değildir. Klasik tatlı helvalardan tamamen farklı olarak civil peyniri, süt kaymağı, un ve tuz ile hazırlanan; hafif tuzlu, yoğun peynir aromalı geleneksel bir İspir kahvaltılığıdır.",
+        },
+        {
+          q: "Sofrada en ideal nasıl servis edilir?",
+          a: "Tavada kısık ateşte hafifçe ısıtıldığında içindeki tel tel civil peyniri eriyerek lif lif uzar; yanında sıcak kete veya taze ekmekle servis edilmesi tavsiye edilir.",
+        },
+        commonShipping,
+      ];
+
+    case "dairy":
+      return [
+        {
+          q: "Kuru Kaymak nedir, kahvaltıda nasıl tüketilir?",
+          a: "İspir yayla sütünden hazırlanan taze kaymağın geleneksel yöntemle dinlendirilip kurutulmuş katmanlı halidir; bal, dut pekmezi veya sıcak ekmek üzerinde gevrek ve yoğun süt aromasıyla tüketilir.",
+        },
+        {
+          q: "İçeriğinde bitkisel yağ veya koruyucu bulunur mu?",
+          a: "Hayır. Yalnızca yayla sütünden elde edilen doğal süt yağı ve kaymağı içerir; katkı maddesi, koruyucu veya bitkisel yağ ilavesi yapılmaz.",
+        },
+        commonShipping,
+      ];
+
+    case "honey":
+      return [
+        {
+          q: "Doğal ham bal zamanla neden donar (kristalleşir)?",
+          a: "Isıl işlem görmemiş ve filtre edilmemiş gerçek çiçek balının doğal glukoz/fruktoz dengesi soğuk ortamlarda zamanla kristalleşebilir; bu saflığının doğal göstergesidir. Ilık su banyosunda (40°C'yi aşmadan) tekrar akışkan hâle gelebilir.",
+        },
+        {
+          q: "Pastörize ediliyor mu?",
+          a: "Hayır. İspir yüksek rakım yaylalarından sağılan ham bal yüksek ısıl işleme tabi tutulmadan doğal haliyle kavanozlanır.",
+        },
+        commonShipping,
+      ];
+
+    default:
+      return [
+        {
+          q: "Ürünlerde katkı maddesi, glikoz şurubu veya boya var mı?",
+          a: "Hayır. PEKEFE ürünlerinin tamamı doğrulanmış geleneksel yöntemlerle, koruyucu, renklendirici ve glikoz şurubu eklenmeden hazırlanır.",
+        },
+        {
+          q: "En uygun saklama koşulları nelerdir?",
+          a: "Ürünün ambalajındaki talimatlara uygun olarak serin, kuru ve doğrudan güneş ışığı almayan ortamda muhafaza edilmesi önerilir.",
+        },
+        commonShipping,
+      ];
+  }
 }

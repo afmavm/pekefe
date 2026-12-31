@@ -10,6 +10,7 @@ import {
   resolveProductCategories,
   slugifyTr,
 } from "@/lib/category-utils";
+import { getProductFaqList } from "@/lib/product-detail-pillars";
 
 export const dynamic = "force-dynamic";
 
@@ -141,6 +142,8 @@ export default async function UrunDetayPage({ params }) {
 
   let productJsonLd = null;
   let breadcrumbJsonLd = null;
+  let faqJsonLd = null;
+  let videoJsonLd = null;
   let initialReviews = [];
 
   if (product) {
@@ -328,6 +331,35 @@ export default async function UrunDetayPage({ params }) {
       "@type": "BreadcrumbList",
       itemListElement: crumbItems,
     };
+
+    const faqItems = getProductFaqList(product);
+    if (faqItems.length > 0) {
+      faqJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqItems.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      };
+    }
+
+    const rawVideo = product.videoUrl || product.attributes?.videoUrl;
+    if (typeof rawVideo === "string" && rawVideo.trim() && !/youtube\.com|youtu\.be|vimeo/i.test(rawVideo)) {
+      videoJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: `${product.name} — İspir Üretim & Doku Tanıtımı`,
+        description: cleanDesc || product.name,
+        thumbnailUrl: [mainImage],
+        contentUrl: toAbsoluteUrl(rawVideo),
+        uploadDate: offerValidFrom,
+      };
+    }
   }
 
   return (
@@ -348,10 +380,28 @@ export default async function UrunDetayPage({ params }) {
           }}
         />
       )}
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      {videoJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(videoJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <ProductDetailClient
         params={params}
         initialProduct={product}
         initialReviews={initialReviews}
+        shippingThreshold={shippingThreshold}
+        shippingFee={shippingFee}
       />
     </>
   );

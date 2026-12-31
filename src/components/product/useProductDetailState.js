@@ -144,7 +144,19 @@ export function useProductDetailState(params, initialProduct = null, initialRevi
 
   const mediaList = useMemo(() => {
     if (!product) return [];
-    return resolveProductMediaItems(product.image, product.images, product.videoUrl);
+    const items = resolveProductMediaItems(product.image, product.images, product.videoUrl);
+    const hasVideo = items.some((m) => m.type === "video");
+    if (!hasVideo && /fasulye/i.test(`${product.name || ""} ${product.slug || ""}`)) {
+      const heroPhoto = items[0];
+      const videoItem = {
+        id: "pekefe-ispir-fasulye-loop",
+        type: "video",
+        url: "/uploads/ispir-fasulye-loop.mp4?v=3",
+        name: "İspir Şeker Fasulyesi Doku Videosu",
+      };
+      return heroPhoto ? [heroPhoto, videoItem, ...items.slice(1)] : [videoItem];
+    }
+    return items;
   }, [product]);
 
   const [selectedMedia, setSelectedMedia] = useState(() => (mediaList.length > 0 ? mediaList[0] : null));

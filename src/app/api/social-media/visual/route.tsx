@@ -1510,6 +1510,179 @@ async function renderGridCarousel7SlidePng(
     .toBuffer();
 }
 
+async function renderIllustrated3StagesSlidePng(
+  pack: GeneratedSocialPack,
+  template: VisualTemplateSpec,
+  _variantIndex: number,
+  overrides: VisualOverrides,
+  slideNo = 1
+): Promise<Buffer> {
+  const { width, height } = template; // 1080 x 1350
+  const stage = Math.max(1, Math.min(3, Math.floor(slideNo)));
+  const ink = '#3E2A1E';
+  const walnut = '#7A5438';
+  const amber = '#C58B32';
+  const softPaper = '#F6EFE2';
+  const midPaper = '#EADCC4';
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(44) : null;
+  const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+  const ci = pack.contentIntelligence;
+
+  const stageSpecs: Record<number, { title: string; subtitle: string; badge: string }> = {
+    1: {
+      title: 'Hasavan Hasadı',
+      subtitle:
+        stripPricesFromText(overrides.headline || ci?.hook || pack.instagram?.post?.hook || '') ||
+        `${pack.productName}, Erzurum İspir'in 2000-2200m yaylalarında sezonunda hasat edilir.`,
+      badge: overrides.eyebrow || 'İSPİR · DOĞRUDAN KÖKEN',
+    },
+    2: {
+      title: 'Geleneksel Üretim',
+      subtitle:
+        stripPricesFromText(overrides.subtitle || ci?.story || '') ||
+        'Yüksek alevde yakılmadan İspir güneşi ve geleneksel ustalıkla sabırla hazırlanır.',
+      badge: overrides.eyebrow || 'KATKISIZ · YAVAŞ İŞLEM',
+    },
+    3: {
+      title: 'Sofranıza Güvenle',
+      subtitle:
+        stripPricesFromText(overrides.cta || ci?.proof || ci?.value || '') ||
+        `Sıfır glikoz ve ilave şekersiz · Yoruma "${commentFunnel.keyword}" yazın, detayları gönderelim.`,
+      badge: overrides.eyebrow || 'TR-25-K-006126 · PEKEFE',
+    },
+  };
+  const current = stageSpecs[stage];
+  const captionLines = wrapLines(current.subtitle, 34, 3);
+  const imgBox = { x: 240, y: 408, w: 600, h: 492, r: 24 };
+  const composites: SharpOverlayItem[] = [];
+
+  if (logoInfo) {
+    composites.push({ input: logoInfo.buffer, left: 78, top: 64 });
+  }
+
+  // Hand-drawn ink & watercolor architectural room backdrops
+  const shelfLinesLeft = [0, 1, 2, 3, 4]
+    .map((r) => {
+      const y1 = 230 + r * 185;
+      const y2 = 310 + r * 145;
+      return `<line x1="20" y1="${y1}" x2="210" y2="${y2}" stroke="${walnut}" stroke-width="2.5" opacity="0.55"/>
+              <line x1="870" y1="${y2}" x2="1060" y2="${y1}" stroke="${walnut}" stroke-width="2.5" opacity="0.55"/>`;
+    })
+    .join('');
+
+  const roomSvg =
+    stage === 1
+      ? `
+        <!-- 1/3 Archive & Pantry Hallway Perspective -->
+        <polygon points="0,0 220,160 220,1190 0,1350" fill="#DEC8A4" opacity="0.65"/>
+        <polygon points="1080,0 860,160 860,1190 1080,1350" fill="#DEC8A4" opacity="0.65"/>
+        <line x1="220" y1="160" x2="220" y2="1190" stroke="${ink}" stroke-width="2.2" opacity="0.45"/>
+        <line x1="860" y1="160" x2="860" y2="1190" stroke="${ink}" stroke-width="2.2" opacity="0.45"/>
+        ${shelfLinesLeft}
+        <line x1="220" y1="1190" x2="860" y2="1190" stroke="${ink}" stroke-width="2" opacity="0.3"/>
+      `
+      : stage === 2
+        ? `
+        <!-- 2/3 Warm Oak Production Workshop Perspective -->
+        <line x1="0" y1="150" x2="1080" y2="150" stroke="${walnut}" stroke-width="3" opacity="0.42"/>
+        <line x1="150" y1="150" x2="150" y2="1180" stroke="${walnut}" stroke-width="2.4" opacity="0.35"/>
+        <line x1="930" y1="150" x2="930" y2="1180" stroke="${walnut}" stroke-width="2.4" opacity="0.35"/>
+        <path d="M 60 1160 L 1020 1160 L 960 1290 L 120 1290 Z" fill="#D5BC94" opacity="0.55" stroke="${ink}" stroke-width="1.8"/>
+        <line x1="240" y1="1160" x2="190" y2="1290" stroke="${ink}" stroke-width="1.5" opacity="0.25"/>
+        <line x1="540" y1="1160" x2="540" y2="1290" stroke="${ink}" stroke-width="1.5" opacity="0.25"/>
+        <line x1="840" y1="1160" x2="890" y2="1290" stroke="${ink}" stroke-width="1.5" opacity="0.25"/>
+      `
+        : `
+        <!-- 3/3 Minimalist Tasting Gallery & Track Lighting -->
+        <line x1="120" y1="138" x2="960" y2="138" stroke="${ink}" stroke-width="3" opacity="0.48"/>
+        <rect x="280" y="138" width="22" height="24" rx="4" fill="${ink}" opacity="0.72"/>
+        <rect x="529" y="138" width="22" height="24" rx="4" fill="${ink}" opacity="0.72"/>
+        <rect x="778" y="138" width="22" height="24" rx="4" fill="${ink}" opacity="0.72"/>
+        <polygon points="291,162 180,440 402,440" fill="url(#lampGlow)" opacity="0.38"/>
+        <polygon points="789,162 678,440 900,440" fill="url(#lampGlow)" opacity="0.38"/>
+        <rect x="64" y="470" width="128" height="260" rx="8" fill="#EFE4CE" stroke="${ink}" stroke-width="2" opacity="0.78"/>
+        <rect x="888" y="470" width="128" height="260" rx="8" fill="#EFE4CE" stroke="${ink}" stroke-width="2" opacity="0.78"/>
+      `;
+
+  const subtitleBoxH = Math.max(108, 46 + captionLines.length * 40);
+  const subtitleBoxY = 936;
+
+  const svgOverlay = `
+    <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="parchment" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${softPaper}"/>
+          <stop offset="58%" stop-color="${midPaper}"/>
+          <stop offset="100%" stop-color="#DFCEA8"/>
+        </linearGradient>
+        <radialGradient id="lampGlow" cx="50%" cy="18%" r="60%">
+          <stop offset="0%" stop-color="#F6C86E" stop-opacity="0.75"/>
+          <stop offset="55%" stop-color="${amber}" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="${amber}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="${width}" height="${height}" fill="url(#parchment)"/>
+      <rect width="${width}" height="${height}" fill="url(#lampGlow)"/>
+      ${roomSvg}
+
+      <!-- Outer Hand-Inked Archival Frame -->
+      <rect x="30" y="30" width="${width - 60}" height="${height - 60}" rx="28" fill="none" stroke="${ink}" stroke-width="2.5" opacity="0.82"/>
+      <rect x="42" y="42" width="${width - 84}" height="${height - 84}" rx="20" fill="none" stroke="${walnut}" stroke-width="1" opacity="0.45"/>
+
+      <!-- Warm Brass Sconce Accent (Top Left) -->
+      <path d="M 150 180 Q 190 154 222 182" fill="none" stroke="${ink}" stroke-width="3"/>
+      <polygon points="196,178 242,178 256,214 182,214" fill="#D59A42" stroke="${ink}" stroke-width="2.5"/>
+
+      <!-- Iconic Framed 1/3 · 2/3 · 3/3 Counter Badge + Top Eyebrow -->
+      <rect x="478" y="64" width="124" height="54" rx="14" fill="#FFFDF8" stroke="${ink}" stroke-width="3"/>
+      <text x="540" y="102" font-family="Georgia, DejaVu Serif, serif" font-size="32" font-weight="700" fill="${ink}" text-anchor="middle">${stage}/3</text>
+
+      <rect x="752" y="68" width="250" height="44" rx="22" fill="#FFFDF8" stroke="${ink}" stroke-width="2"/>
+      <text x="877" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="${ink}" text-anchor="middle" letter-spacing="1">${escapeXml(current.badge.slice(0, 24))}</text>
+
+      <!-- Vintage Serif Chapter Title + Subtle Product Tag -->
+      <text x="540" y="264" font-family="Georgia, DejaVu Serif, serif" font-size="68" font-weight="700" fill="${ink}" text-anchor="middle">${escapeXml(current.title)}</text>
+      <text x="540" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="${walnut}" text-anchor="middle">${escapeXml(pack.productName.slice(0, 40))}</text>
+      <line x1="360" y1="354" x2="720" y2="354" stroke="${ink}" stroke-width="2" opacity="0.35"/>
+
+      <!-- Gallery Mat Frame Around Authentic Product Image -->
+      <rect x="${imgBox.x - 16}" y="${imgBox.y - 16}" width="${imgBox.w + 32}" height="${imgBox.h + 32}" rx="${imgBox.r + 8}" fill="#FFFDF8" stroke="${ink}" stroke-width="3"/>
+      <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r}" fill="none" stroke="${amber}" stroke-width="2"/>
+
+      <!-- Signature Translucent White Pill Subtitle Overlay -->
+      <rect x="114" y="${subtitleBoxY}" width="852" height="${subtitleBoxH}" rx="28" fill="#FFFFFF" fill-opacity="0.93" stroke="${ink}" stroke-width="2.8"/>
+      ${renderMultilineSvgText(captionLines, 540, subtitleBoxY + 52, 40, 28, '#1E1611', 700, 'middle')}
+
+      <!-- Footer Signature + Keyword Funnel Pill -->
+      <rect x="260" y="1188" width="560" height="58" rx="29" fill="${ink}"/>
+      <text x="540" y="1225" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="800" fill="#F6EFE2" text-anchor="middle">
+        ${stage === 3 ? `Yoruma “${escapeXml(commentFunnel.keyword)}” yazın · pekefe.com` : `@pekefeispir · Sahne ${stage}/3 — Kaydır →`}
+      </text>
+      <text x="540" y="1288" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${walnut}" text-anchor="middle">PEKEFE İSPİR 2014 · TR-25-K-006126</text>
+    </svg>`;
+
+  if (rawImgBuf) {
+    try {
+      const framedImg = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        '#FFFFFF'
+      );
+      composites.unshift({ input: framedImg, left: imgBox.x, top: imgBox.y });
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 async function renderTemplateSpecialPng(
   pack: GeneratedSocialPack,
   template: VisualTemplateSpec,
@@ -1747,6 +1920,11 @@ export async function GET(request: NextRequest) {
     if (templateSpec && templateSpec.layoutKind === 'desktop-mobile-split') {
       pngBuffer = await renderDesktopMobileShowcasePng(effectivePack, templateSpec, variantIndex, overrides);
       fileTag = templateSpec.id as any;
+    } else if (templateSpec && templateSpec.layoutKind === 'illustrated-3-stages') {
+      const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
+      const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;
+      pngBuffer = await renderIllustrated3StagesSlidePng(effectivePack, templateSpec, variantIndex, overrides, slideNo);
+      fileTag = `${templateSpec.id}-s${Math.max(1, Math.min(3, Math.floor(slideNo)))}` as any;
     } else if (templateSpec && templateSpec.layoutKind === 'grid-carousel-7') {
       const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
       const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;

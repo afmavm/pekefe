@@ -8,6 +8,7 @@ export type VisualTemplateId =
   | 'product-carousel'
   | 'editorial-8-carousel'
   | 'grid-carousel-7'
+  | 'illustrated-3-stages'
   | 'desktop-mobile-showcase'
   | 'checklist-reel-card'
   | 'brand-story'
@@ -40,6 +41,7 @@ export interface VisualTemplateSpec {
     | 'portrait-card'
     | 'editorial-carousel-8'
     | 'grid-carousel-7'
+    | 'illustrated-3-stages'
     | 'desktop-mobile-split'
     | 'checklist-card'
     | 'story-vertical'
@@ -114,6 +116,19 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
     layoutKind: 'grid-carousel-7',
     description: 'Koyu ve açık ızgara zeminde macOS tarayıcı maketleriyle ürün kanıtlarını sunan, 7. slaytta takip & DM CTA ile biten seri.',
+  },
+  {
+    id: 'illustrated-3-stages',
+    name: '3-Stage Illustrated Editorial Series',
+    turkishName: '3 Aşamada İspir (İllüstrasyon)',
+    platform: 'Instagram 3-Slayt Carousel / Reels',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'İSPİR ÜRETİM HİKÂYESİ',
+    defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
+    layoutKind: 'illustrated-3-stages',
+    description: 'El çizimi mürekkep & suluboya oda perspektifi, 1/3–3/3 sayaç rozeti ve beyaz hap altyazı diliyle 3 aşamalı İspir serisi.',
   },
   {
     id: 'checklist-reel-card',
@@ -342,6 +357,12 @@ export const PEKEFE_GRID_7_SLIDE_LABELS = [
   '05 · 04/05 Sunum (Açık)',
   '06 · 05/05 Güvence (Koyu)',
   '07 · Takip & DM CTA (Açık)',
+] as const;
+
+export const PEKEFE_ILLUSTRATED_3_STAGE_LABELS = [
+  '01 · 1/3 Hasavan Kileri',
+  '02 · 2/3 Güneş Atölyesi',
+  '03 · 3/3 Sofraya Galeri',
 ] as const;
 
 export const PEKEFE_BRAND_THEMES = [

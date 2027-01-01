@@ -6,6 +6,7 @@ import {
   PEKEFE_BRAND_THEMES,
   PEKEFE_CAROUSEL_8_SLIDE_LABELS,
   PEKEFE_GRID_7_SLIDE_LABELS,
+  PEKEFE_ILLUSTRATED_3_STAGE_LABELS,
   PEKEFE_VISUAL_TEMPLATES,
   type VisualTemplateId,
 } from "@/lib/visual-templates";
@@ -26,6 +27,7 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   const [activeDot, setActiveDot] = useState(1);
   const [activeSlide8, setActiveSlide8] = useState(1);
   const [activeSlide7, setActiveSlide7] = useState(1);
+  const [activeSlide3, setActiveSlide3] = useState(1);
   const [checkItem1, setCheckItem1] = useState("");
   const [checkItem2, setCheckItem2] = useState("");
   const [checkItem3, setCheckItem3] = useState("");
@@ -63,11 +65,14 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   const isChecklist = templateId === "checklist-reel-card";
   const isEditorial8 = templateId === "editorial-8-carousel";
   const isGrid7 = templateId === "grid-carousel-7";
+  const isIllustrated3 = templateId === "illustrated-3-stages";
   const checklistParts = [checkItem1.trim(), checkItem2.trim(), checkItem3.trim()].filter(Boolean);
   if (isEditorial8) {
     qs.set("slide", String(activeSlide8));
   } else if (isGrid7) {
     qs.set("slide", String(activeSlide7));
+  } else if (isIllustrated3) {
+    qs.set("slide", String(activeSlide3));
   }
   if (isChecklist) {
     qs.set("dot", String(activeDot));
@@ -167,6 +172,41 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
               className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
             />
           </div>
+          {isIllustrated3 && (
+            <div className="space-y-2.5 bg-white/90 border border-[#B69A76]/45 rounded-xl p-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block font-bold text-[#493326]">
+                  3 Aşamada İspir Seçici (Sahne {activeSlide3} / 3)
+                </label>
+                <span className="text-[10px] font-mono text-[#C58B32] font-bold">
+                  {PEKEFE_ILLUSTRATED_3_STAGE_LABELS[activeSlide3 - 1]}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PEKEFE_ILLUSTRATED_3_STAGE_LABELS.map((label, sIdx) => {
+                  const sNo = sIdx + 1;
+                  const act = activeSlide3 === sNo;
+                  return (
+                    <button
+                      key={sNo}
+                      type="button"
+                      onClick={() => setActiveSlide3(sNo)}
+                      className={`px-2 py-1.5 rounded-lg text-[10px] font-bold text-left transition cursor-pointer ${
+                        act
+                          ? "bg-[#493326] text-[#F2EBDD] ring-2 ring-[#C58B32]/60"
+                          : "bg-slate-100 text-slate-700 hover:bg-[#F2EBDD]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-slate-500">
+                1/3 Kiler Koridoru, 2/3 Güneş Atölyesi ve 3/3 Tadım Galerisi illüstrasyonu + beyaz hap altyazı üretir.
+              </p>
+            </div>
+          )}
           {isGrid7 && (
             <div className="space-y-2.5 bg-white/90 border border-[#B69A76]/45 rounded-xl p-3">
               <div className="flex items-center justify-between gap-2">
@@ -364,6 +404,30 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
             alt={selectedSpec.name}
             className="max-h-[520px] w-auto rounded-xl shadow-lg border border-black/10 object-contain"
           />
+          {isIllustrated3 && (
+            <div className="mt-3 grid grid-cols-3 gap-2 w-full max-w-[420px]">
+              {[1, 2, 3].map((sNo) => {
+                const thumbQs = new URLSearchParams(qs.toString());
+                thumbQs.set("slide", String(sNo));
+                const thumbUrl = `/api/social-media/visual?${thumbQs.toString()}`;
+                return (
+                  <button
+                    key={sNo}
+                    type="button"
+                    onClick={() => setActiveSlide3(sNo)}
+                    className={`rounded-lg overflow-hidden border transition cursor-pointer ${
+                      activeSlide3 === sNo
+                        ? "border-[#493326] ring-2 ring-[#C58B32]"
+                        : "border-slate-300 opacity-75 hover:opacity-100"
+                    }`}
+                    title={PEKEFE_ILLUSTRATED_3_STAGE_LABELS[sNo - 1]}
+                  >
+                    <img src={thumbUrl} alt={`İllüstrasyon Sahne ${sNo}`} className="w-full aspect-4/5 object-cover" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {isGrid7 && (
             <div className="mt-3 grid grid-cols-4 sm:grid-cols-7 gap-1.5 w-full max-w-[540px]">
               {[1, 2, 3, 4, 5, 6, 7].map((sNo) => {

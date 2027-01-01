@@ -32,7 +32,7 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
   const [playing, setPlaying] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [durationSec, setDurationSec] = useState<8 | 12>(12);
-  const [showcaseMode, setShowcaseMode] = useState<"fullscreen" | "desktop-mobile">("fullscreen");
+  const [showcaseMode, setShowcaseMode] = useState<"fullscreen" | "desktop-mobile" | "illustrated-3-stages">("fullscreen");
   const [progress, setProgress] = useState(0);
   const loadedImgsRef = useRef<HTMLImageElement[]>([]);
 
@@ -112,6 +112,181 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
     const localT = exactSlide - idx;
     const img = imgs[idx % imgs.length];
     const beat = scriptBeats[idx % scriptBeats.length];
+
+    if (showcaseMode === "illustrated-3-stages") {
+      const actRaw = tNorm * 3;
+      const actIdx = Math.min(2, Math.floor(actRaw));
+      const actLocal = actRaw - actIdx;
+      const stageImg = imgs[actIdx % imgs.length];
+      const stageTitles = ["Hasavan Hasadı", "Geleneksel Üretim", "Sofranıza Güvenle"];
+      const stageCaptions = [
+        scriptBeats[0]?.text || `${pack?.productName || "İspir Mahsulü"}, yüksek yaylalardan toplanır.`,
+        scriptBeats[1]?.text || "Ateşte yakılmadan İspir güneşinde sabırla yoğunlaşır.",
+        `${scriptBeats[2]?.text || "Katkısız & ilave şekersiz."} ${scriptBeats[3]?.text || "pekefe.com"}`,
+      ];
+
+      // Warm parchment gradient wash
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#F6EFE2");
+      grad.addColorStop(0.55, "#EADCC4");
+      grad.addColorStop(1, "#DEC9A6");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle animated warm sconce cone glow
+      const pulse = 0.34 + Math.sin(tNorm * Math.PI * 6) * 0.08;
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.22, 10, w * 0.5, h * 0.22, w * 0.68);
+      glow.addColorStop(0, `rgba(246, 200, 110, ${pulse})`);
+      glow.addColorStop(1, "rgba(197, 139, 50, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Hand-inked room perspective lines depending on stage 1..3
+      ctx.strokeStyle = "rgba(62, 42, 30, 0.38)";
+      ctx.lineWidth = 2;
+      if (actIdx === 0) {
+        // Kiler / Pantry corridor shelves
+        for (let r = 0; r < 4; r++) {
+          const yOuter = 170 + r * 140;
+          const yInner = 215 + r * 112;
+          ctx.beginPath();
+          ctx.moveTo(10, yOuter);
+          ctx.lineTo(104, yInner);
+          ctx.moveTo(w - 10, yOuter);
+          ctx.lineTo(w - 104, yInner);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(104, 130);
+        ctx.lineTo(104, 820);
+        ctx.moveTo(w - 104, 130);
+        ctx.lineTo(w - 104, 820);
+        ctx.stroke();
+      } else if (actIdx === 1) {
+        // Production workshop timber beams + workbench
+        ctx.beginPath();
+        ctx.moveTo(0, 120);
+        ctx.lineTo(w, 120);
+        ctx.moveTo(64, 120);
+        ctx.lineTo(64, 830);
+        ctx.moveTo(w - 64, 120);
+        ctx.lineTo(w - 64, 830);
+        ctx.moveTo(30, 810);
+        ctx.lineTo(w - 30, 810);
+        ctx.stroke();
+      } else {
+        // Gallery wall track rail + side frames
+        ctx.beginPath();
+        ctx.moveTo(56, 114);
+        ctx.lineTo(w - 56, 114);
+        ctx.stroke();
+        ctx.strokeRect(24, 340, 62, 160);
+        ctx.strokeRect(w - 86, 340, 62, 160);
+      }
+
+      // Archival outer border
+      ctx.strokeStyle = "#3E2A1E";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(16, 16, w - 32, h - 32, 20);
+      ctx.stroke();
+
+      // Top 1/3, 2/3, 3/3 progress strips
+      for (let i = 0; i < 3; i++) {
+        const bx = 36 + i * 160;
+        ctx.fillStyle = "rgba(62, 42, 30, 0.16)";
+        ctx.beginPath();
+        ctx.roundRect(bx, 34, 148, 5, 2.5);
+        ctx.fill();
+        const fill = i < actIdx ? 1 : i === actIdx ? actLocal : 0;
+        if (fill > 0) {
+          ctx.fillStyle = "#C58B32";
+          ctx.beginPath();
+          ctx.roundRect(bx, 34, 148 * fill, 5, 2.5);
+          ctx.fill();
+        }
+      }
+
+      // Framed 1/3 badge
+      ctx.fillStyle = "#FFFDF8";
+      ctx.strokeStyle = "#3E2A1E";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 42, 58, 84, 38, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#3E2A1E";
+      ctx.font = "700 22px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${actIdx + 1}/3`, w / 2, 85);
+
+      // Vintage Serif Title
+      ctx.fillStyle = "#3E2A1E";
+      ctx.font = "700 34px Georgia, serif";
+      ctx.fillText(stageTitles[actIdx], w / 2, 148);
+      ctx.fillStyle = "#7A5438";
+      ctx.font = "700 13px Inter, sans-serif";
+      ctx.fillText((pack?.productName || "PEKEFE İSPİR").slice(0, 38), w / 2, 176);
+
+      // Archival gallery frame + animated product image
+      const fx = 90;
+      const fy = 212;
+      const fw = w - 180;
+      const fh = 390;
+      ctx.fillStyle = "#FFFDF8";
+      ctx.strokeStyle = "#3E2A1E";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(fx - 10, fy - 10, fw + 20, fh + 20, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      if (stageImg && stageImg.width > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(fx, fy, fw, fh, 14);
+        ctx.clip();
+        const zoom = 1.03 + actLocal * 0.08;
+        const ratio = Math.max(fw / stageImg.width, fh / stageImg.height);
+        const iw = stageImg.width * ratio * zoom;
+        const ih = stageImg.height * ratio * zoom;
+        ctx.drawImage(stageImg, fx + (fw - iw) / 2, fy + (fh - ih) / 2, iw, ih);
+        ctx.restore();
+      }
+
+      // Centered White Rounded Pill Subtitle Box (cgseyhan-inspired kinetic reveal)
+      ctx.font = "700 17px 'Plus Jakarta Sans', Inter, sans-serif";
+      const allWords = stageCaptions[actIdx].split(/\s+/).filter(Boolean);
+      const visibleWordCount = Math.max(2, Math.ceil(allWords.length * Math.min(1, actLocal * 1.45 + 0.18)));
+      const revealedText = allWords.slice(0, visibleWordCount).join(" ");
+      const pillLines = wrapCanvasLines(ctx, revealedText, w - 120);
+      const pillH = Math.max(66, 30 + pillLines.length * 25);
+      const pillY = 642;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.strokeStyle = "#3E2A1E";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(38, pillY, w - 76, pillH, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1E1611";
+      pillLines.forEach((ln, li) => {
+        ctx.fillText(ln, w / 2, pillY + 34 + li * 24);
+      });
+
+      // Bottom Signature Pill
+      ctx.fillStyle = "#3E2A1E";
+      ctx.beginPath();
+      ctx.roundRect(96, h - 102, w - 192, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = "#F6EFE2";
+      ctx.font = "700 13px Inter, sans-serif";
+      ctx.fillText("@pekefeispir · TR-25-K-006126 · pekefe.com", w / 2, h - 76);
+      ctx.textAlign = "left";
+      return;
+    }
 
     if (showcaseMode === "desktop-mobile") {
       ctx.fillStyle = "#F2EBDD";
@@ -393,7 +568,13 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `pekefe-${pack?.productSlug || "reels"}-${showcaseMode === "desktop-mobile" ? "desktop-mobile-" : ""}9x16.webm`;
+      const modeSlug =
+        showcaseMode === "desktop-mobile"
+          ? "desktop-mobile-"
+          : showcaseMode === "illustrated-3-stages"
+            ? "3-asama-illustrative-"
+            : "";
+      a.download = `pekefe-${pack?.productSlug || "reels"}-${modeSlug}9x16.webm`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -438,6 +619,17 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
             }`}
           >
             Masaüstü + Mobil
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowcaseMode("illustrated-3-stages")}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+              showcaseMode === "illustrated-3-stages"
+                ? "bg-[#493326] text-[#F2EBDD]"
+                : "bg-white text-[#57423C] border border-[#DEC0B8]/60"
+            }`}
+          >
+            3 Aşama (İllüstrasyon)
           </button>
           {([8, 12] as const).map((sec) => (
             <button

@@ -255,6 +255,9 @@ export default function HybridHomeClient({
     });
     if (!overridePrice) {
       notify(`${p.name}${varLabel ? ` (${varLabel})` : ""} sepete eklendi.`);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("pekefe_open_cart_drawer"));
+      }
     }
   };
 
@@ -267,6 +270,9 @@ export default function HybridHomeClient({
       handleQuickAddSingle(product, variant, unitPrice, { tastingBoxSize: boxSize });
     });
     notify(`${boxSize}'lü İspir Seçki Kutunuz (%${discountPct} avantajla) sepete eklendi.`);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("pekefe_open_cart_drawer"));
+    }
   };
 
   const handleAddBundleToCart = (bundle: any) => {
@@ -297,6 +303,9 @@ export default function HybridHomeClient({
       });
     });
     notify(`${bundle.title} (${bundle.items.length} ürün) paket avantajıyla sepete eklendi.`);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("pekefe_open_cart_drawer"));
+    }
   };
 
   const handleQuickCategoryJump = (categoryName: string) => {
@@ -315,7 +324,7 @@ export default function HybridHomeClient({
         <HybridShowcaseHero
           products={products}
           initialScenes={initialScenes}
-          onQuickAdd={(p) => handleQuickAddSingle(p)}
+          onQuickAdd={(p, selectedVar) => handleQuickAddSingle(p, selectedVar)}
         />
 
         {/* 2. HIZLI HÜNİ ŞERİDİ (LOJİSTİK GÜVEN RAYI + KATEGORİ MADALYONLARI) */}

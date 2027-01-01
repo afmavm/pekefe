@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 import { MulberryHarvestSprigIcon } from "@/components/ui/PekefeArtisanIcons";
 import { slugifyTr } from "@/lib/category-utils";
-import { normalizeWeightLabel } from "@/lib/weight-utils";
+import { getNormalizedVariantLabel, normalizeWeightLabel, parseWeightGrams } from "@/lib/weight-utils";
+import { parseNumericPrice } from "@/utils/productsStorage";
 import {
   DEFAULT_SHOWCASE_SCENES,
   type ShowcaseMediaItem,
@@ -415,7 +416,7 @@ function formatPriceLabel(rawPrice: unknown): string {
 interface HybridShowcaseHeroProps {
   products: any[];
   initialScenes?: ShowcaseScene[];
-  onQuickAdd: (product: any) => void;
+  onQuickAdd: (product: any, selectedVariant?: any) => void;
 }
 
 export function HybridShowcaseHero({
@@ -429,6 +430,7 @@ export function HybridShowcaseHero({
       : DEFAULT_SHOWCASE_SCENES
   );
   const [activeIdx, setActiveIdx] = useState(0);
+  const [selectedVarIdx, setSelectedVarIdx] = useState(0);
   const [harvestStageIdx, setHarvestStageIdx] = useState(0);
   const [storyMediaIdx, setStoryMediaIdx] = useState(0);
   const [lightboxMediaIdx, setLightboxMediaIdx] = useState<number | null>(null);
@@ -521,6 +523,27 @@ export function HybridShowcaseHero({
   }, [isPaused, sceneCount, lightboxMediaIdx]);
 
   const current = enrichedScenes[activeIdx] || enrichedScenes[0];
+  const prevScene = sceneCount >= 3 ? enrichedScenes[(activeIdx - 1 + sceneCount) % sceneCount] : null;
+  const nextScene = sceneCount >= 3 ? enrichedScenes[(activeIdx + 1) % sceneCount] : null;
+  const heroVariants = useMemo(() => {
+    const raw = Array.isArray(current.product?.variants) ? current.product.variants : [];
+    return [...raw]
+      .map((v, originalIndex) => {
+        const label = getNormalizedVariantLabel(v);
+        return { variant: v, label, grams: parseWeightGrams(label), originalIndex };
+      })
+      .filter((x) => Boolean(x.label))
+      .sort((a, b) => a.grams - b.grams || a.originalIndex - b.originalIndex);
+  }, [current.product]);
+  const safeHeroVarIdx = heroVariants.length > 0 ? Math.min(selectedVarIdx, heroVariants.length - 1) : 0;
+  const activeHeroVarEntry = heroVariants[safeHeroVarIdx] || null;
+  const activeHeroVariant = activeHeroVarEntry ? activeHeroVarEntry.variant : undefined;
+  const activeHeroPriceDisplay = useMemo(() => {
+    const vp = parseNumericPrice(activeHeroVariant?.price);
+    if (vp > 0) return `₺${vp.toLocaleString("tr-TR")}`;
+    return formatPriceLabel(current.product?.price);
+  }, [activeHeroVariant, current.product]);
+
   const sceneStages = current.harvestStages;
   const activeStage = sceneStages[harvestStageIdx] || sceneStages[0];
   const sceneMedia = current.mediaList;
@@ -530,6 +553,7 @@ export function HybridShowcaseHero({
 
   const selectScene = (nextIdx: number) => {
     setActiveIdx(nextIdx);
+    setSelectedVarIdx(0);
     setHarvestStageIdx(0);
     setStoryMediaIdx(0);
   };
@@ -563,6 +587,17 @@ export function HybridShowcaseHero({
     <section
       aria-label="PEKEFE Etkileşimli Ana Vitrin"
       onPointerMove={handlePointerMove}
+      onKeyDown={(e) => {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          cycle(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          cycle(-1);
+        }
+      }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => {
         setIsPaused(false);
@@ -792,17 +827,49 @@ export function HybridShowcaseHero({
               ))}
             </div>
 
+            {heroVariants.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5" role="group" aria-label="Gramaj seçimi">
+                {heroVariants.slice(0, 4).map((entry, vIdx) => {
+                  const vActive = vIdx === safeHeroVarIdx;
+                  return (
+                    <button
+                      key={`${current.key}-var-${entry.variant?.id || vIdx}`}
+                      type="button"
+                      onClick={() => setSelectedVarIdx(vIdx)}
+                      aria-pressed={vActive}
+                      className="px-2.5 py-1 rounded-lg font-sans text-[11px] font-bold border transition-all cursor-pointer tabular-nums"
+                      style={
+                        vActive
+                          ? {
+                              backgroundColor: current.ctaBgHex,
+                              color: current.ctaTextHex,
+                              borderColor: current.ctaBgHex,
+                            }
+                          : {
+                              backgroundColor: current.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.7)",
+                              color: current.inkHex,
+                              borderColor: current.isDark ? "rgba(244,239,226,0.28)" : "rgba(33,25,18,0.20)",
+                            }
+                      }
+                    >
+                      {entry.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="flex items-center gap-2 pt-0.5 sm:pt-1">
               {current.product ? (
                 <button
                   type="button"
-                  onClick={() => onQuickAdd(current.product)}
+                  onClick={() => onQuickAdd(current.product, activeHeroVariant)}
                   className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[40px] px-3.5 sm:px-5 py-2 rounded-xl font-sans text-[12px] sm:text-[12.5px] font-semibold tracking-wide transition-all hover:opacity-92 active:scale-[0.98] cursor-pointer shadow-sm whitespace-nowrap"
                   style={{ backgroundColor: current.ctaBgHex, color: current.ctaTextHex }}
                 >
                   <span>Sepete Ekle</span>
                   <span className="opacity-45" aria-hidden="true">·</span>
-                  <span className="tabular-nums font-bold">{formatPriceLabel(current.product.price)}</span>
+                  <span className="tabular-nums font-bold">{activeHeroPriceDisplay}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               ) : (
@@ -1273,13 +1340,61 @@ export function HybridShowcaseHero({
               </button>
             </div>
           ) : (
-            <div
-              className={`relative z-20 flex items-center justify-center pointer-events-none ${
+            <motion.div
+              drag={sceneCount > 1 ? "x" : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.14}
+              onDragEnd={(_, info) => {
+                if (sceneCount <= 1) return;
+                if (info.offset.x < -48 || info.velocity.x < -300) {
+                  cycle(1);
+                } else if (info.offset.x > 48 || info.velocity.x > 300) {
+                  cycle(-1);
+                }
+              }}
+              className={`relative z-20 flex items-center justify-center touch-pan-y cursor-grab active:cursor-grabbing ${
                 current.key === "sade-yag" || current.key === "ispir-fasulye" || current.key === "kuru-kaymak"
                   ? "translate-y-2 sm:translate-y-3 xl:translate-y-1"
                   : "translate-y-2 xl:translate-y-4"
               }`}
             >
+              {/* Left & Right Flanking Neighbor Cutouts (3D Horizon Depth) */}
+              {prevScene && !prevScene.heroVideoSrc && (prevScene.cutoutSrc || prevScene.product?.image || prevScene.storyImgSrc) && (
+                <button
+                  type="button"
+                  onClick={() => cycle(-1)}
+                  aria-label={`Önceki ürün: ${prevScene.titleTop} ${prevScene.titleBottom}`}
+                  className="hidden md:block absolute -translate-x-[135px] xl:-translate-x-[185px] w-24 xl:w-32 aspect-[4/5] z-10 opacity-35 hover:opacity-75 scale-75 hover:scale-[0.82] transition-all duration-300 cursor-pointer pointer-events-auto"
+                  style={{ filter: "blur(0.6px) drop-shadow(0 16px 24px rgba(0,0,0,0.22))" }}
+                >
+                  <Image
+                    src={prevScene.cutoutSrc || prevScene.product?.image || prevScene.storyImgSrc}
+                    alt=""
+                    fill
+                    sizes="140px"
+                    className="object-contain"
+                  />
+                </button>
+              )}
+
+              {nextScene && !nextScene.heroVideoSrc && (nextScene.cutoutSrc || nextScene.product?.image || nextScene.storyImgSrc) && (
+                <button
+                  type="button"
+                  onClick={() => cycle(1)}
+                  aria-label={`Sonraki ürün: ${nextScene.titleTop} ${nextScene.titleBottom}`}
+                  className="hidden md:block absolute translate-x-[135px] xl:translate-x-[185px] w-24 xl:w-32 aspect-[4/5] z-10 opacity-35 hover:opacity-75 scale-75 hover:scale-[0.82] transition-all duration-300 cursor-pointer pointer-events-auto"
+                  style={{ filter: "blur(0.6px) drop-shadow(0 16px 24px rgba(0,0,0,0.22))" }}
+                >
+                  <Image
+                    src={nextScene.cutoutSrc || nextScene.product?.image || nextScene.storyImgSrc}
+                    alt=""
+                    fill
+                    sizes="140px"
+                    className="object-contain"
+                  />
+                </button>
+              )}
+
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`cutout-${current.key}`}
@@ -1287,7 +1402,7 @@ export function HybridShowcaseHero({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -20, scale: 0.94 }}
                   transition={{ duration: 0.65, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className={`relative ${current.cutoutAspectClass}`}
+                  className={`relative z-20 pointer-events-none ${current.cutoutAspectClass}`}
                 >
                   <motion.div
                     animate={{ y: [0, -8, 0] }}
@@ -1313,7 +1428,7 @@ export function HybridShowcaseHero({
                   </motion.div>
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </motion.div>
           )}
         </div>
 

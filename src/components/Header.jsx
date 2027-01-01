@@ -281,11 +281,17 @@ export default function Header() {
       const updated = getCart();
       setCartItems(Array.isArray(updated) ? updated : []);
     };
+    const handleOpenDrawer = () => {
+      handleCartChange();
+      setCartOpen(true);
+    };
     const syncTimer = window.setTimeout(handleCartChange, 0);
     window.addEventListener("pekefe_cart_changed", handleCartChange);
+    window.addEventListener("pekefe_open_cart_drawer", handleOpenDrawer);
     return () => {
       window.clearTimeout(syncTimer);
       window.removeEventListener("pekefe_cart_changed", handleCartChange);
+      window.removeEventListener("pekefe_open_cart_drawer", handleOpenDrawer);
     };
   }, []);
 

@@ -3,10 +3,11 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Toast } from "@/components/ui/Toast";
-import { getCart, updateCartQty, removeFromCart, addToCart, clearAppliedCoupon } from "@/utils/cartStorage";
+import { getCart, updateCartQty, removeFromCart, addToCart, clearAppliedCoupon, buildRecommendedCartItem } from "@/utils/cartStorage";
 import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
-import { getProducts, fetchLiveProducts } from "@/utils/productsStorage";
+import { getProducts, fetchLiveProducts, parseNumericPrice } from "@/utils/productsStorage";
 import { parseActiveShippingCarriers, calculateShippingSummary } from "@/lib/shipping-calculator";
 
 export default function Sepet() {
@@ -328,31 +329,72 @@ export default function Sepet() {
   const progressPercent = shippingSummary.progressPercent;
 
   return (
-    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
+    <MotionConfig reducedMotion="user">
+    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-8 sm:pt-12 pb-36 lg:pb-14">
+      {/* 3-Step Checkout Journey Bar (Synced with /sepet/odeme & /sepet/onay) */}
+      <div className="flex flex-wrap items-center justify-center mb-6 sm:mb-10 gap-2 sm:gap-4 md:gap-6">
+        <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#493326] text-[#F2EBDD] ring-2 ring-[#C58B32]/45 flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+            1
+          </div>
+          <span className="font-sans text-[#493326] dark:text-[#F2EBDD] font-bold text-xs md:text-sm">
+            Sepetim
+          </span>
+        </div>
+        <div className="w-6 sm:w-10 md:w-16 h-[2px] bg-[#B69A76]/40" />
+        <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F2EBDD] dark:bg-[#2C1D15] border border-[#B69A76]/45 text-[#493326]/65 dark:text-[#E9DECA]/65 flex items-center justify-center font-bold text-xs shrink-0">
+            2
+          </div>
+          <span className="font-sans text-[#493326]/60 dark:text-[#E9DECA]/60 text-xs md:text-sm font-medium">
+            Teslimat &amp; Ödeme
+          </span>
+        </div>
+        <div className="w-6 sm:w-10 md:w-16 h-[2px] bg-[#B69A76]/40" />
+        <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F2EBDD] dark:bg-[#2C1D15] border border-[#B69A76]/45 text-[#493326]/65 dark:text-[#E9DECA]/65 flex items-center justify-center font-bold text-xs shrink-0">
+            3
+          </div>
+          <span className="font-sans text-[#493326]/60 dark:text-[#E9DECA]/60 text-xs md:text-sm font-medium">
+            Sipariş Onayı
+          </span>
+        </div>
+      </div>
+
       {/* Breadcrumb */}
-      <nav className="mb-8 flex items-center gap-2 text-on-surface-variant font-label-sm uppercase tracking-wider">
-        <Link className="hover:text-primary" href="/">
+      <nav className="mb-4 flex items-center gap-2 text-[#493326]/70 dark:text-[#E9DECA]/70 font-sans text-[11px] uppercase tracking-wider font-semibold">
+        <Link className="hover:text-[#C58B32] transition-colors" href="/">
           Anasayfa
         </Link>
-        <span className="material-symbols-outlined text-sm">chevron_right</span>
-        <span className="text-primary font-bold">Sepetim</span>
+        <span className="material-symbols-outlined text-sm text-[#B69A76]">chevron_right</span>
+        <span className="text-[#493326] dark:text-[#F2EBDD] font-bold">Sepetim</span>
       </nav>
-      <h1 className="font-headline-lg text-[32px] md:text-headline-lg mb-12 text-primary">
-        Alışveriş Sepetim
-      </h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-8">
+        <h1 className="font-display text-[28px] md:text-4xl font-bold text-[#493326] dark:text-[#F2EBDD] tracking-tight">
+          Alışveriş Sepetim
+        </h1>
+        {cartItems.length > 0 && (
+          <span className="text-xs font-mono font-bold text-[#493326]/75 dark:text-[#E9DECA]/75 bg-[#F2EBDD] dark:bg-[#2C1D15] px-3 py-1 rounded-full border border-[#B69A76]/40">
+            {cartItems.reduce((sum, it) => sum + Number(it.quantity || 1), 0)} Ürün Seçili
+          </span>
+        )}
+      </div>
 
       {cartItems.length === 0 ? (
-        <div className="text-center py-16 bg-surface-container-lowest rounded-xl premium-shadow border border-outline-variant/10">
-          <span className="material-symbols-outlined text-6xl text-secondary mb-4">shopping_bag</span>
-          <h2 className="font-headline-md text-primary mb-4">Sepetiniz Boş</h2>
-          <p className="font-body-md text-on-surface-variant mb-8 max-w-sm mx-auto">
-            Sepetinizde henüz ürün bulunmuyor. Lezzet dolu ürünlerimizi keşfetmeye hemen başlayın!
+        <div className="text-center py-16 px-6 bg-[#FDFAF5] dark:bg-[#241B15] rounded-3xl border border-[#B69A76]/35 shadow-xs">
+          <span className="material-symbols-outlined text-6xl text-[#C58B32] mb-4">shopping_bag</span>
+          <h2 className="font-display text-2xl font-bold text-[#493326] dark:text-[#F2EBDD] mb-3">
+            Sepetiniz Boş
+          </h2>
+          <p className="font-sans text-sm text-[#292A28]/75 dark:text-[#E9DECA]/80 mb-8 max-w-sm mx-auto leading-relaxed">
+            Sepetinizde henüz ürün bulunmuyor. İspir yaylalarından gelen katkısız yöresel lezzetlerimizi keşfetmeye hemen başlayın.
           </p>
           <Link
             href="/"
-            className="inline-flex bg-primary text-white px-8 py-3 rounded-lg font-label-md hover:bg-primary/95 transition-all"
+            className="inline-flex items-center gap-2 bg-[#493326] hover:bg-[#3A281D] text-[#F2EBDD] border border-[#C58B32]/40 px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
           >
-            Alışverişe Başla
+            <span>Alışverişe Başla</span>
+            <span className="material-symbols-outlined text-base text-[#C58B32]">arrow_forward</span>
           </Link>
         </div>
       ) : (
@@ -362,28 +404,28 @@ export default function Sepet() {
             {/* Ücretsiz Kargo İlerleme Çubuğu (sadece ücretli kargo varsa göster) */}
             {!isReceiverPay && baseShippingFee > 0 && shippingThreshold > 0 && (
               <div
-                className={`p-4 sm:p-5 rounded-2xl border shadow-2xs transition-all ${
+                className={`p-4 sm:p-5 rounded-2xl border shadow-xs transition-colors ${
                   isShippingFree
-                    ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800"
-                    : "bg-gradient-to-r from-amber-50/90 via-orange-50/50 to-white dark:from-slate-900 dark:to-slate-900 border-amber-200/80 dark:border-amber-900/50"
+                    ? "bg-[#234232]/10 dark:bg-[#234232]/30 border-[#234232]/35"
+                    : "bg-[#FDFAF5] dark:bg-[#241B15] border-[#B69A76]/45"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 flex-wrap mb-2.5">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`material-symbols-outlined text-xl ${
-                        isShippingFree ? "text-emerald-600" : "text-[#b45309]"
+                        isShippingFree ? "text-[#234232] dark:text-emerald-400" : "text-[#C58B32]"
                       }`}
                     >
                       {isShippingFree ? "verified" : "local_shipping"}
                     </span>
-                    <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <p className="text-xs sm:text-sm font-bold text-[#493326] dark:text-[#F2EBDD]">
                       {isShippingFree ? (
-                        <>Tebrikler! Siparişinizde <span className="text-emerald-700 dark:text-emerald-400">Ücretsiz Kargo</span> hakkı kazandınız.</>
+                        <>Tebrikler! Siparişinizde <span className="text-[#234232] dark:text-emerald-300">Ücretsiz Kargo</span> hakkı kazandınız.</>
                       ) : (
                         <>
                           Ücretsiz kargo için sepetinize{" "}
-                          <span className="text-[#6b1d2f] dark:text-amber-400 font-black font-mono">
+                          <span className="text-[#493326] dark:text-[#C58B32] font-black font-mono">
                             ₺{remainingForFreeShipping.toLocaleString("tr-TR")}
                           </span>{" "}
                           daha ekleyin!
@@ -394,18 +436,18 @@ export default function Sepet() {
                   {!isShippingFree && recommendations.length > 0 && (
                     <a
                       href="#birlikte-iyi-gider"
-                      className="text-[11px] font-bold text-[#6b1d2f] hover:underline shrink-0"
+                      className="text-[11px] font-bold text-[#C58B32] hover:underline shrink-0"
                     >
                       Tamamlayıcı Ürünlere Göz At ↓
                     </a>
                   )}
                 </div>
-                <div className="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="w-full h-2.5 bg-[#EFE7DA] dark:bg-[#1E150F] rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${
+                    className={`h-full rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isShippingFree
-                        ? "bg-emerald-500"
-                        : "bg-gradient-to-r from-[#6b1d2f] to-[#b45309]"
+                        ? "bg-[#234232]"
+                        : "bg-gradient-to-r from-[#493326] to-[#C58B32]"
                     }`}
                     style={{ width: `${Math.max(4, progressPercent)}%` }}
                   />
@@ -413,38 +455,52 @@ export default function Sepet() {
               </div>
             )}
 
-            {cartItems.map((item) => (
-              <div
+            <AnimatePresence initial={false}>
+            {cartItems.map((item) => {
+              const itemHref = `/urun/${item.slug || item.productId || item.id}`;
+              return (
+              <motion.div
                 key={item.id}
-                className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center justify-between"
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="bg-[#FDFAF5] dark:bg-[#241B15] p-4 sm:p-5 rounded-2xl border border-[#B69A76]/35 shadow-xs hover:border-[#C58B32]/60 transition-[border-color,box-shadow] duration-200 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center justify-between"
               >
                 {/* Sol Alan: Görsel & Bilgiler */}
                 <div className="flex items-center gap-4 sm:gap-5 w-full sm:w-auto min-w-0">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 overflow-hidden flex-shrink-0 relative shadow-2xs">
+                  <Link
+                    href={itemHref}
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#EFE7DA] dark:bg-[#1E150F] border border-[#B69A76]/35 overflow-hidden flex-shrink-0 relative group"
+                    aria-label={item.name || "Ürün detayına git"}
+                  >
                     <Image
-                      className="object-cover"
+                      className="object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
                       alt={item.name || "Ürün"}
                       src={item.img || item.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                       fill
                       sizes="(max-width: 768px) 80px, 96px"
                     />
-                  </div>
+                  </Link>
 
                   <div className="flex-1 min-w-0 space-y-1.5">
                     {item.badge && (
-                      <span className="inline-block text-[9px] sm:text-[10px] font-black tracking-widest uppercase bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-block text-[9px] sm:text-[10px] font-extrabold tracking-widest uppercase bg-[#F2EBDD] dark:bg-[#2C1D15] text-[#493326] dark:text-[#C58B32] border border-[#B69A76]/45 px-2.5 py-0.5 rounded-full">
                         {item.badge}
                       </span>
                     )}
 
-                    <h3 className="font-display-lg text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
-                      {item.name}
-                    </h3>
+                    <Link href={itemHref} className="block">
+                      <h3 className="font-display text-base sm:text-lg font-bold text-[#493326] dark:text-[#F2EBDD] hover:text-[#C58B32] transition-colors leading-snug line-clamp-2">
+                        {item.name}
+                      </h3>
+                    </Link>
 
                     {item.variantLabel && (
                       <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold font-mono">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#6b1d2f] dark:bg-amber-400 flex-shrink-0" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F7F1E5] dark:bg-[#1E150F] border border-[#B69A76]/40 text-[#493326] dark:text-[#E9DECA] text-xs font-bold font-mono">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#C58B32] flex-shrink-0" />
                           {item.variantLabel}
                         </span>
                       </div>
@@ -453,27 +509,27 @@ export default function Sepet() {
                 </div>
 
                 {/* Sağ Alan: Adet Stepper, Fiyat ve Sil Butonu */}
-                <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-[#B69A76]/20">
                   {/* Adet Kontrolü */}
-                  <div className="flex items-center bg-slate-50 dark:bg-slate-800/80 rounded-xl px-1.5 py-1 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+                  <div className="flex items-center bg-[#F7F1E5] dark:bg-[#1E150F] rounded-xl px-1.5 py-1 border border-[#B69A76]/40">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, -1)}
-                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
+                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-[#493326] dark:text-[#E9DECA] hover:bg-[#493326] hover:text-[#F2EBDD] rounded-lg transition-colors cursor-pointer active:scale-90"
                       aria-label={`${item.name} adetini azalt`}
                       title="Adet Azalt"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-base font-bold">remove</span>
                     </button>
 
-                    <span className="font-mono font-black text-sm sm:text-base min-w-[28px] text-center text-slate-900 dark:text-white">
+                    <span className="font-mono font-black text-sm sm:text-base min-w-[28px] text-center text-[#493326] dark:text-[#F2EBDD] tabular-nums">
                       {item.quantity}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, 1)}
-                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#6b1d2f] hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer active:scale-90"
+                      className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-[#493326] dark:text-[#E9DECA] hover:bg-[#493326] hover:text-[#F2EBDD] rounded-lg transition-colors cursor-pointer active:scale-90"
                       aria-label={`${item.name} adetini artır`}
                       title="Adet Artır"
                     >
@@ -483,11 +539,11 @@ export default function Sepet() {
 
                   {/* Fiyat Alanı */}
                   <div className="text-right min-w-[90px] sm:min-w-[110px]">
-                    <p className="text-lg sm:text-xl font-black text-[#6b1d2f] dark:text-amber-400 font-mono tracking-tight">
+                    <p className="text-lg sm:text-xl font-black text-[#493326] dark:text-[#C58B32] font-mono tracking-tight tabular-nums">
                       ₺{(item.price * item.quantity).toLocaleString("tr-TR")}
                     </p>
                     {item.quantity > 1 && (
-                      <p className="text-[11px] text-slate-400 font-mono font-semibold">
+                      <p className="text-[11px] text-[#493326]/60 dark:text-[#E9DECA]/65 font-mono font-semibold tabular-nums">
                         (₺{item.price.toLocaleString("tr-TR")} / adet)
                       </p>
                     )}
@@ -497,15 +553,17 @@ export default function Sepet() {
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl transition-all cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 text-[#493326]/55 hover:text-red-700 hover:bg-red-50 dark:text-[#E9DECA]/60 dark:hover:bg-red-950/40 rounded-xl transition-colors cursor-pointer"
                     aria-label={`${item.name} ürününü sepetten çıkar`}
                     title="Ürünü Sepetten Kaldır"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-xl">delete</span>
                   </button>
                 </div>
-              </div>
-            ))}
+              </motion.div>
+              );
+            })}
+            </AnimatePresence>
 
             {/* Receiver Pay Information (if applicable) */}
             {isReceiverPay && (
@@ -532,55 +590,55 @@ export default function Sepet() {
 
           {/* Order Summary Section */}
           <div className="lg:col-span-4 sticky top-28">
-            <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-6">
-              <h2 className="font-display-lg text-lg sm:text-xl font-bold text-slate-900 dark:text-white pb-3.5 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-[#FDFAF5] dark:bg-[#241B15] p-6 sm:p-7 rounded-2xl border border-[#B69A76]/35 shadow-xs space-y-6">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#493326] dark:text-[#F2EBDD] pb-3.5 border-b border-[#B69A76]/25">
                 Sipariş Özeti
               </h2>
 
               <div className="space-y-3.5">
-                <div className="flex justify-between items-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <div className="flex justify-between items-center text-xs font-semibold text-[#493326]/75 dark:text-[#E9DECA]/80">
                   <span>Ara Toplam</span>
-                  <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
+                  <span className="font-mono font-bold text-sm text-[#493326] dark:text-[#F2EBDD] tabular-nums">
                     ₺{subtotal.toLocaleString("tr-TR")}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex justify-between items-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <div className="flex justify-between items-center text-xs font-semibold text-[#493326]/75 dark:text-[#E9DECA]/80">
                     <span>Kargo Ücreti</span>
                     <span>
                       {isReceiverPay ? (
-                        <span className="text-amber-800 dark:text-amber-300 font-extrabold px-2.5 py-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/80 rounded-md text-[11px]">
+                        <span className="text-[#493326] dark:text-[#F2EBDD] font-extrabold px-2.5 py-0.5 bg-[#F2EBDD] dark:bg-[#2C1D15] border border-[#C58B32]/40 rounded-md text-[11px]">
                           Kapıda Alıcı Öder
                         </span>
                       ) : subtotal <= 0 ? (
-                        <span className="font-mono font-bold text-slate-400">₺0</span>
+                        <span className="font-mono font-bold text-[#493326]/40">₺0</span>
                       ) : isShippingFree ? (
-                        <span className="text-emerald-700 dark:text-emerald-400 font-bold">Ücretsiz</span>
+                        <span className="text-[#234232] dark:text-emerald-400 font-bold">Ücretsiz</span>
                       ) : (
-                        <span className="font-mono font-bold text-slate-900 dark:text-white">
+                        <span className="font-mono font-bold text-[#493326] dark:text-[#F2EBDD] tabular-nums">
                           ₺{shippingCost.toLocaleString("tr-TR")}
                         </span>
                       )}
                     </span>
                   </div>
                   {isReceiverPay && (
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                    <p className="text-[10px] text-[#493326]/65 dark:text-[#E9DECA]/65 font-medium">
                       * Kargo bedeli teslimatta kuryeye ödenecektir.
                     </p>
                   )}
                 </div>
 
                 {discountAmount > 0 && (
-                  <div className="flex justify-between items-center text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-200/60 dark:border-emerald-800/60 text-xs">
+                  <div className="flex justify-between items-center text-[#234232] dark:text-emerald-300 font-bold bg-[#234232]/10 dark:bg-[#234232]/30 p-2.5 rounded-xl border border-[#234232]/25 text-xs">
                     <span>Kupon İndirimi ({appliedCoupon?.code})</span>
-                    <span className="font-mono font-black">-₺{discountAmount.toLocaleString("tr-TR")}</span>
+                    <span className="font-mono font-black tabular-nums">-₺{discountAmount.toLocaleString("tr-TR")}</span>
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-baseline">
-                  <span className="font-bold text-sm text-slate-900 dark:text-white">Genel Toplam</span>
-                  <span className="font-mono font-black text-2xl text-[#6b1d2f] dark:text-amber-400 tracking-tight">
+                <div className="pt-4 border-t border-[#B69A76]/25 flex justify-between items-baseline">
+                  <span className="font-bold text-sm text-[#493326] dark:text-[#F2EBDD]">Genel Toplam</span>
+                  <span className="font-mono font-black text-2xl text-[#493326] dark:text-[#C58B32] tracking-tight tabular-nums">
                     ₺{total.toLocaleString("tr-TR")}
                   </span>
                 </div>
@@ -589,28 +647,28 @@ export default function Sepet() {
               <div className="space-y-3 pt-1">
                 <Link
                   href="/sepet/odeme"
-                  className="w-full bg-[#6b1d2f] hover:bg-[#541624] text-white py-4 rounded-xl font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-[#6b1d2f]/20 active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-[#493326] hover:bg-[#3A281D] text-[#F2EBDD] border border-[#C58B32]/40 py-4 rounded-xl font-black text-sm uppercase tracking-wider transition-colors shadow-sm active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>ÖDEMEYE GEÇ</span>
-                  <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                  <span className="material-symbols-outlined text-lg text-[#C58B32]">arrow_forward</span>
                 </Link>
 
-                <div className="flex items-center gap-1.5 justify-center text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 select-none">
-                  <span className="material-symbols-outlined text-xs text-emerald-600">lock</span>
+                <div className="flex items-center gap-1.5 justify-center text-[10px] font-bold uppercase tracking-widest text-[#493326]/60 dark:text-[#E9DECA]/65 select-none">
+                  <span className="material-symbols-outlined text-xs text-[#234232] dark:text-emerald-400">lock</span>
                   <span>256-Bit SSL Güvenli Ödeme</span>
                 </div>
               </div>
 
               {/* Coupon Code Section */}
               {appliedCoupon ? (
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-between shadow-2xs">
+                <div className="p-3 bg-[#234232]/10 dark:bg-[#234232]/30 border border-[#234232]/30 rounded-xl flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-lg">verified</span>
+                    <span className="material-symbols-outlined text-[#234232] dark:text-emerald-400 text-lg">verified</span>
                     <div>
-                      <span className="font-bold text-xs text-emerald-900 dark:text-emerald-200 block">
+                      <span className="font-bold text-xs text-[#234232] dark:text-emerald-200 block">
                         {appliedCoupon.code} İndirimi Aktif
                       </span>
-                      <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+                      <span className="text-[10px] text-[#234232]/85 dark:text-emerald-300 font-medium">
                         -₺{discountAmount.toLocaleString("tr-TR")} uygulandı
                       </span>
                     </div>
@@ -618,28 +676,28 @@ export default function Sepet() {
                   <button
                     type="button"
                     onClick={handleRemovePromo}
-                    className="text-xs text-red-600 hover:text-red-800 font-bold underline cursor-pointer px-1.5 py-0.5"
+                    className="text-xs text-red-700 hover:text-red-900 font-bold underline cursor-pointer px-1.5 py-0.5"
                   >
                     Kaldır
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleApplyPromo} className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <form onSubmit={handleApplyPromo} className="pt-3 border-t border-[#B69A76]/25 space-y-1.5">
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-[#C58B32]">
                     İndirim Kuponu
                   </label>
                   <div className="flex gap-2">
                     <input
                       value={promoCode}
                       onChange={(e) => setPromoCode(e.target.value)}
-                      className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold focus:border-amber-500 focus:bg-white outline-none transition-all"
+                      className="flex-1 bg-[#F7F1E5] dark:bg-[#1E150F] border border-[#B69A76]/45 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#493326] dark:text-[#F2EBDD] focus:border-[#C58B32] focus:bg-[#FDFAF5] outline-none transition-colors"
                       placeholder="Kupon kodunuz..."
                       type="text"
                     />
                     <button
                       type="submit"
                       disabled={isApplyingPromo}
-                      className="min-h-[42px] sm:min-h-[38px] bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1 shrink-0 shadow-xs"
+                      className="min-h-[42px] sm:min-h-[38px] bg-[#C58B32] hover:bg-[#b07b28] text-[#241710] px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1 shrink-0"
                     >
                       {isApplyingPromo ? (
                         <span className="material-symbols-outlined animate-spin text-sm">sync</span>
@@ -653,13 +711,13 @@ export default function Sepet() {
             </div>
 
             {/* Quick Help Box */}
-            <div className="mt-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center shadow-xs space-y-1">
-              <p className="text-xs font-medium text-slate-500">Siparişinizle ilgili yardıma mı ihtiyacınız var?</p>
+            <div className="mt-4 p-4 rounded-2xl bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 text-center shadow-xs space-y-1">
+              <p className="text-xs font-medium text-[#292A28]/75 dark:text-[#E9DECA]/80">Siparişinizle ilgili yardıma mı ihtiyacınız var?</p>
               <a
-                className="text-[#6b1d2f] dark:text-amber-400 font-bold text-sm hover:underline flex items-center justify-center gap-1.5 font-mono"
+                className="text-[#493326] dark:text-[#C58B32] font-bold text-sm hover:underline flex items-center justify-center gap-1.5 font-mono"
                 href={`tel:${(settings?.phone || DEFAULT_SETTINGS.phone).replace(/[^0-9+]/g, "")}`}
               >
-                <span className="material-symbols-outlined text-base">phone_in_talk</span>
+                <span className="material-symbols-outlined text-base text-[#C58B32]">phone_in_talk</span>
                 <span>{settings?.phone || DEFAULT_SETTINGS.phone}</span>
               </a>
             </div>
@@ -669,24 +727,24 @@ export default function Sepet() {
 
       {/* Dynamic Catalog Recommendations Section ("Birlikte İyi Gider") */}
       {recommendations.length > 0 && (
-        <section id="birlikte-iyi-gider" className="mt-section-gap scroll-mt-24">
+        <section id="birlikte-iyi-gider" className="mt-14 scroll-mt-24">
           <div className="flex justify-between items-end mb-8">
             <div>
-              <span className="text-secondary font-label-md uppercase tracking-[0.2em]">Sepetini Tamamla</span>
-              <h2 className="font-headline-lg text-[28px] md:text-headline-lg text-primary mt-2">
+              <span className="text-[#C58B32] font-sans text-[11px] font-extrabold uppercase tracking-[0.2em]">Sepetini Tamamla</span>
+              <h2 className="font-display text-[28px] md:text-3xl font-bold text-[#493326] dark:text-[#F2EBDD] mt-1.5">
                 Birlikte İyi Gider
               </h2>
             </div>
-            <div className="hidden md:flex gap-4">
+            <div className="hidden md:flex gap-3">
               <button
                 type="button"
                 onClick={handlePrevRec}
                 disabled={recIndex === 0}
                 aria-label="Önceki ürünler"
-                className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+                className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                   recIndex === 0
-                    ? "border-outline-variant/30 text-outline-variant/40 cursor-not-allowed"
-                    : "border-outline-variant hover:bg-primary hover:text-white hover:border-primary"
+                    ? "border-[#B69A76]/25 text-[#B69A76]/40 cursor-not-allowed"
+                    : "border-[#B69A76]/55 text-[#493326] dark:text-[#F2EBDD] hover:bg-[#493326] hover:text-[#F2EBDD]"
                 }`}
               >
                 <span className="material-symbols-outlined">chevron_left</span>
@@ -696,10 +754,10 @@ export default function Sepet() {
                 onClick={handleNextRec}
                 disabled={recIndex >= maxRecIndex}
                 aria-label="Sonraki ürünler"
-                className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+                className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                   recIndex >= maxRecIndex
-                    ? "border-outline-variant/30 text-outline-variant/40 cursor-not-allowed"
-                    : "border-outline-variant hover:bg-primary hover:text-white hover:border-primary"
+                    ? "border-[#B69A76]/25 text-[#B69A76]/40 cursor-not-allowed"
+                    : "border-[#B69A76]/55 text-[#493326] dark:text-[#F2EBDD] hover:bg-[#493326] hover:text-[#F2EBDD]"
                 }`}
               >
                 <span className="material-symbols-outlined">chevron_right</span>
@@ -709,61 +767,66 @@ export default function Sepet() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
             {visibleRecommendations.map((p) => {
+              const recPayload = buildRecommendedCartItem(p);
+              const unitPrice = recPayload?.price || parseNumericPrice(p.price || 0);
+              const isOutOfStock = Number(recPayload?.stock ?? p.stock ?? 1) <= 0;
               const tagLabel = p.tag || p.categoryDisplay || "Geleneksel Reçete";
-              const formattedPrice = `₺${Number(p.price || 0).toLocaleString("tr-TR")}`;
+              const formattedPrice = `₺${Number(unitPrice || 0).toLocaleString("tr-TR")}`;
               return (
                 <div
                   key={p.id}
-                  className="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/10 transition-all duration-300 hover:-translate-y-1 group flex flex-col justify-between"
+                  className="bg-[#FDFAF5] dark:bg-[#241B15] p-5 rounded-2xl border border-[#B69A76]/35 hover:border-[#C58B32]/65 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 group flex flex-col justify-between shadow-xs"
                 >
                   <div>
-                    <div className="relative aspect-square rounded-xl overflow-hidden mb-4 bg-surface-container-low border border-outline-variant/10 flex items-center justify-center">
+                    <Link
+                      href={`/urun/${p.slug || p.id}`}
+                      className="relative aspect-square rounded-xl overflow-hidden mb-4 bg-[#EFE7DA] dark:bg-[#1E150F] border border-[#B69A76]/25 flex items-center justify-center"
+                    >
                       <Image
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-contain p-3 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-105"
                         alt={p.name}
-                        src={p.image || "/premium-pekefe-kavanoz.png"}
+                        src={p.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                         fill
                         sizes="(max-width: 768px) 50vw, 33vw"
                       />
-                      <div className="absolute top-3 left-3 backdrop-blur-md bg-secondary/90 text-white font-label-sm text-[9px] px-2.5 py-1 rounded-full uppercase tracking-wider font-bold z-10 shadow-sm">
+                      <div className="absolute top-3 left-3 bg-[#493326] text-[#F2EBDD] border border-[#C58B32]/40 text-[9px] px-2.5 py-1 rounded-full uppercase tracking-wider font-bold z-10">
                         {tagLabel}
                       </div>
-                    </div>
+                    </Link>
                     <Link href={`/urun/${p.slug || p.id}`} className="block">
-                      <h4 className="font-display-lg text-primary text-base font-bold mb-1 hover:underline transition-colors line-clamp-1">
+                      <h4 className="font-display text-[#493326] dark:text-[#F2EBDD] text-base font-bold mb-1 group-hover:text-[#C58B32] transition-colors line-clamp-1">
                         {p.name}
                       </h4>
                     </Link>
-                    <p className="text-on-surface-variant text-xs mb-4 font-mono line-clamp-1">
+                    <p className="text-[#493326]/70 dark:text-[#E9DECA]/70 text-xs mb-4 font-mono line-clamp-1">
+                      {recPayload?.variantLabel
+                        ? `${recPayload.variantLabel} · `
+                        : ""}
                       {String(p.meta || p.shortDesc || p.desc || "Asırlık İspir Kalitesi").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-outline-variant/10">
-                    <span className="font-bold text-lg text-primary font-mono">{formattedPrice}</span>
+                  <div className="flex items-center justify-between pt-3 border-t border-[#B69A76]/20">
+                    <span className="font-bold text-lg text-[#493326] dark:text-[#C58B32] font-mono tabular-nums">{formattedPrice}</span>
                     <button
                       type="button"
+                      disabled={isOutOfStock || unitPrice <= 0}
                       onClick={() => {
-                        const itemToAdd = {
-                          id: p.id,
-                          productId: p.id,
-                          name: p.name,
-                          price: Number(p.price || 0),
-                          sku: p.sku || p.id,
-                          image: p.image,
-                          quantity: 1,
-                        };
-                        addToCart(itemToAdd);
-                        setToast({
-                          isOpen: true,
-                          message: `${p.name} sepete eklendi!`,
-                          type: "success",
-                        });
+                        if (!recPayload) return;
+                        const ok = addToCart(recPayload, 1);
+                        if (ok !== false) {
+                          setCartItems(getCart());
+                          setToast({
+                            isOpen: true,
+                            message: `${p.name} sepete eklendi!`,
+                            type: "success",
+                          });
+                        }
                       }}
                       aria-label={`${p.name} sepete ekle`}
-                      className="bg-primary/5 hover:bg-primary text-primary hover:text-white px-3.5 py-2 rounded-lg border border-primary/15 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+                      className="min-h-[40px] bg-[#493326]/10 hover:bg-[#493326] text-[#493326] hover:text-[#F2EBDD] dark:text-[#F2EBDD] disabled:opacity-45 px-3.5 py-2 rounded-xl border border-[#B69A76]/40 transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5 text-xs font-bold"
                     >
-                      <span className="material-symbols-outlined text-sm">add_shopping_cart</span>
-                      <span>Ekle</span>
+                      <span className="material-symbols-outlined text-sm">{isOutOfStock ? "block" : "add_shopping_cart"}</span>
+                      <span>{isOutOfStock ? "Tükendi" : "Ekle"}</span>
                     </button>
                   </div>
                 </div>
@@ -772,6 +835,30 @@ export default function Sepet() {
           </div>
         </section>
       )}
+
+      {/* Mobile Sticky Bottom Checkout Dock above MobileGlassBottomNav */}
+      {cartItems.length > 0 && (
+        <div className="fixed bottom-[76px] md:bottom-0 inset-x-0 z-30 lg:hidden px-3 pb-2 pointer-events-none">
+          <div className="max-w-lg mx-auto rounded-2xl bg-[#FDFAF5]/96 dark:bg-[#241B15]/96 backdrop-blur-md border border-[#B69A76]/50 shadow-[0_10px_28px_rgba(36,23,16,0.18)] p-3 flex items-center justify-between gap-3 pointer-events-auto">
+            <div className="min-w-0">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#C58B32]">
+                Genel Toplam
+              </span>
+              <span className="font-mono font-black text-lg text-[#493326] dark:text-[#F2EBDD] tabular-nums">
+                ₺{total.toLocaleString("tr-TR")}
+              </span>
+            </div>
+            <Link
+              href="/sepet/odeme"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#493326] hover:bg-[#3A281D] text-[#F2EBDD] border border-[#C58B32]/40 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shrink-0 shadow-sm active:scale-[0.98]"
+            >
+              <span>ÖDEMEYE GEÇ</span>
+              <span className="material-symbols-outlined text-base text-[#C58B32]">arrow_forward</span>
+            </Link>
+          </div>
+        </div>
+      )}
+
       <Toast
         isOpen={toast.isOpen}
         message={toast.message}
@@ -779,5 +866,6 @@ export default function Sepet() {
         onClose={() => setToast({ ...toast, isOpen: false })}
       />
     </div>
+    </MotionConfig>
   );
 }

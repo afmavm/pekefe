@@ -323,3 +323,66 @@ export function clearCart() {
     console.error("Error clearing cart", e);
   }
 }
+
+export function parseCartMoney(raw) {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
+  if (typeof raw !== "string") return 0;
+  const cleaned = raw.replace(/[^\d.,-]/g, "").trim();
+  if (!cleaned) return 0;
+  const normalized =
+    cleaned.includes(",") && cleaned.includes(".")
+      ? cleaned.replace(/\./g, "").replace(",", ".")
+      : cleaned.includes(",")
+      ? cleaned.replace(",", ".")
+      : /^\d{1,3}(\.\d{3})+$/.test(cleaned)
+      ? cleaned.replace(/\./g, "")
+      : cleaned;
+  const n = Number(normalized);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Resolves a catalog product (including formatted string prices and variants)
+ * into a ready-to-add cart item payload for upsell & recommendation cards.
+ */
+export function buildRecommendedCartItem(product) {
+  if (!product) return null;
+  const rawVars = Array.isArray(product.variants) ? product.variants : [];
+  const chosenVariant =
+    rawVars.find((v) => Number(v?.stock ?? product.stock ?? 1) > 0) || rawVars[0] || null;
+
+  let vAttrs = chosenVariant?.attributes;
+  if (typeof vAttrs === "string") {
+    try {
+      vAttrs = JSON.parse(vAttrs);
+    } catch {
+      vAttrs = {};
+    }
+  }
+  const variantLabel = String(
+    vAttrs?.size || chosenVariant?.size || vAttrs?.name || chosenVariant?.name || ""
+  ).trim();
+
+  const resolvedPrice =
+    parseCartMoney(chosenVariant?.price) ||
+    parseCartMoney(chosenVariant?.sale_price) ||
+    parseCartMoney(product.numericPrice) ||
+    parseCartMoney(product.sale_price) ||
+    parseCartMoney(product.price) ||
+    parseCartMoney(product.list_price) ||
+    0;
+
+  return {
+    id: String(product.id),
+    productId: String(product.id),
+    slug: product.slug || undefined,
+    sku: chosenVariant?.sku || product.sku || String(product.id),
+    name: product.name || "PEKEFE Ürünü",
+    price: resolvedPrice,
+    stock: chosenVariant?.stock ?? product.stock ?? product.stock_quantity ?? 50,
+    selectedVariant: chosenVariant || undefined,
+    variantLabel: variantLabel || undefined,
+    image: product.image || product.img || "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
+    category: product.categoryDisplay || product.category || "Yöresel Ürünler",
+  };
+}

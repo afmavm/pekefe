@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Toast } from "@/components/ui/Toast";
-import { getCart, saveCart, clearCart, addToCart, clearAppliedCoupon } from "@/utils/cartStorage";
+import { getCart, saveCart, clearCart, addToCart, clearAppliedCoupon, buildRecommendedCartItem } from "@/utils/cartStorage";
 import { trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo, setEnhancedUserData } from "@/lib/gtm-ecommerce";
 import { calculateShippingSummary } from "@/lib/shipping-calculator";
 import { getProducts, fetchLiveProducts } from "@/utils/productsStorage";
@@ -1101,22 +1101,22 @@ export default function Odeme() {
   };
 
   return (
-    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
-      {/* Progress Steps */}
+    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-8 sm:pt-12 pb-28 lg:pb-12">
+      {/* Progress Steps (Synced with /sepet) */}
       <div className="flex flex-wrap items-center justify-center mb-8 md:mb-12 gap-2 sm:gap-4 md:gap-6">
+        <Link href="/sepet" className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap group">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#234232] text-[#F2EBDD] flex items-center justify-center font-bold text-xs shrink-0">✓</div>
+          <span className="font-sans text-[#234232] dark:text-emerald-300 font-bold text-xs md:text-sm group-hover:underline">Sepetim</span>
+        </Link>
+        <div className="w-6 sm:w-10 md:w-16 h-[2px] bg-[#234232]" />
         <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">✓</div>
-          <span className="font-label-md text-emerald-800 font-bold text-xs md:text-sm">Sepetim</span>
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#493326] text-[#F2EBDD] ring-2 ring-[#C58B32]/45 flex items-center justify-center font-bold text-xs shadow-sm shrink-0">2</div>
+          <span className="font-sans text-[#493326] dark:text-[#F2EBDD] font-bold text-xs md:text-sm">Teslimat &amp; Ödeme</span>
         </div>
-        <div className="w-6 sm:w-10 md:w-16 h-[2px] bg-emerald-600"></div>
+        <div className="w-6 sm:w-10 md:w-16 h-[2px] bg-[#B69A76]/40" />
         <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shadow-md shadow-[#6b1d2f]/20 shrink-0">2</div>
-          <span className="font-label-md text-primary font-bold text-xs md:text-sm">Teslimat & Ödeme</span>
-        </div>
-        <div className="w-6 sm:w-10 md:w-16 h-[2px] bg-gray-200"></div>
-        <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container text-gray-400 flex items-center justify-center font-bold text-xs shrink-0">3</div>
-          <span className="font-label-md text-gray-400 text-xs md:text-sm">Sipariş Onayı</span>
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F2EBDD] dark:bg-[#2C1D15] border border-[#B69A76]/45 text-[#493326]/65 flex items-center justify-center font-bold text-xs shrink-0">3</div>
+          <span className="font-sans text-[#493326]/60 text-xs md:text-sm font-medium">Sipariş Onayı</span>
         </div>
       </div>
 
@@ -1791,26 +1791,26 @@ export default function Odeme() {
             {/* Cart Items Thumbnails */}
             <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
               {cartItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 p-2 rounded-xl bg-surface-container-lowest border border-outline-variant/20">
-                  <div className="w-12 h-12 rounded-lg bg-surface relative overflow-hidden flex-shrink-0 border border-outline-variant/30">
-                    <Image src={item.img || item.image || "/premium-pekefe-kavanoz.png"} alt={item.name} fill className="object-cover" />
+                <div key={item.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-[#FDFAF5] border border-[#B69A76]/30">
+                  <div className="w-12 h-12 rounded-lg bg-[#EFE7DA] relative overflow-hidden flex-shrink-0 border border-[#B69A76]/30">
+                    <Image src={item.img || item.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"} alt={item.name} fill sizes="48px" className="object-contain p-1 mix-blend-multiply" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-on-surface truncate">{item.name}</div>
+                    <div className="text-xs font-bold text-[#493326] truncate">{item.name}</div>
                     {item.variantLabel && (
-                      <div className="text-[10px] text-on-surface-variant mt-0.5 flex items-center gap-1">
-                        <span className="w-1 h-1 rounded-full bg-primary/50 flex-shrink-0" />
+                      <div className="text-[10px] text-[#493326]/70 mt-0.5 flex items-center gap-1">
+                        <span className="w-1 h-1 rounded-full bg-[#C58B32] flex-shrink-0" />
                         {item.variantLabel}
                       </div>
                     )}
                     {item.discountReason && (
-                      <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">
+                      <div className="text-[10px] text-[#234232] font-semibold mt-0.5">
                         {item.discountReason}
                       </div>
                     )}
-                    <div className="text-[10px] text-on-surface-variant">{item.quantity} Adet</div>
+                    <div className="text-[10px] text-[#493326]/65 font-mono">{item.quantity} Adet</div>
                   </div>
-                  <div className="text-xs font-bold text-primary">₺{(item.price * item.quantity).toLocaleString("tr-TR")}</div>
+                  <div className="text-xs font-bold text-[#493326] font-mono tabular-nums">₺{(item.price * item.quantity).toLocaleString("tr-TR")}</div>
                 </div>
               ))}
             </div>
@@ -1899,63 +1899,54 @@ export default function Odeme() {
             {/* Tek Tık Order Bump (BOFU AOV Artırıcı — Sepette Olmayan Tamamlayıcı Ürün) */}
             {!paytrToken && recommendations && recommendations.length > 0 && (() => {
               const bumpItem = recommendations.find((p) => Number(p?.stock ?? p?.stock_quantity ?? 1) > 0) || recommendations[0];
-              if (!bumpItem) return null;
-              const bumpPrice = Number(bumpItem.sale_price ?? bumpItem.price ?? 0);
+              const bumpPayload = buildRecommendedCartItem(bumpItem);
+              if (!bumpItem || !bumpPayload || bumpPayload.price <= 0) return null;
+              const bumpPrice = bumpPayload.price;
               return (
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-[#FAF8F5] border-2 border-dashed border-amber-300/90 space-y-2.5">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FAF3E6] to-[#FDFAF5] border border-dashed border-[#C58B32]/70 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-800 flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[14px] text-amber-600">bolt</span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#493326] flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[14px] text-[#C58B32]">bolt</span>
                       Siparişinize Tek Tıkla Ekleyin
                     </span>
                     {!isShippingFree && (
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="text-[10px] font-bold text-[#234232] bg-[#234232]/10 px-2 py-0.5 rounded-full border border-[#234232]/25">
                         Tek Kargoda Birleştir
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-amber-200/70 shrink-0">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#EFE7DA] border border-[#B69A76]/35 shrink-0">
                       <Image
                         src={bumpItem.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                         alt={bumpItem.name}
                         fill
                         sizes="48px"
-                        className="object-cover"
+                        className="object-contain p-1 mix-blend-multiply"
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-900 line-clamp-1">{bumpItem.name}</p>
-                      <p className="text-xs font-extrabold text-[#6b1d2f] mt-0.5">
-                        +₺{bumpPrice.toLocaleString("tr-TR")}
+                      <p className="text-xs font-bold text-[#493326] line-clamp-1">{bumpItem.name}</p>
+                      <p className="text-xs font-extrabold text-[#C58B32] font-mono mt-0.5">
+                        {bumpPayload.variantLabel ? `${bumpPayload.variantLabel} · ` : ""}+₺{bumpPrice.toLocaleString("tr-TR")}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
-                        addToCart(
-                          {
-                            id: String(bumpItem.id),
-                            productId: String(bumpItem.id),
-                            sku: bumpItem.sku || String(bumpItem.id),
-                            name: bumpItem.name,
-                            price: bumpPrice,
-                            stock: bumpItem.stock ?? bumpItem.stock_quantity ?? 50,
-                            image: bumpItem.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg",
-                            category: bumpItem.category || "Yöresel Ürünler",
-                          },
-                          1
-                        );
-                        const updated = getCart();
-                        setCartItems(updated);
-                        setSubtotal(updated.reduce((acc, i) => acc + Number(i.price || 0) * Number(i.quantity || 1), 0));
-                        setToast({
-                          isOpen: true,
-                          message: `"${bumpItem.name}" siparişinize eklendi!`,
-                          type: "success",
-                        });
+                        const ok = addToCart(bumpPayload, 1);
+                        if (ok !== false) {
+                          const updated = getCart();
+                          setCartItems(updated);
+                          setSubtotal(updated.reduce((acc, i) => acc + Number(i.price || 0) * Number(i.quantity || 1), 0));
+                          setToast({
+                            isOpen: true,
+                            message: `"${bumpItem.name}" siparişinize eklendi!`,
+                            type: "success",
+                          });
+                        }
                       }}
-                      className="shrink-0 min-h-[40px] sm:min-h-[34px] px-3.5 py-2 rounded-xl bg-[#6b1d2f] hover:bg-[#521523] text-white text-[11px] font-bold transition cursor-pointer shadow-sm"
+                      className="shrink-0 min-h-[40px] sm:min-h-[34px] px-3.5 py-2 rounded-xl bg-[#493326] hover:bg-[#3A281D] text-[#F2EBDD] text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
                     >
                       + Ekle
                     </button>
@@ -2043,45 +2034,61 @@ export default function Odeme() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {recommendations.map((p) => {
-              const formattedPrice = `₺${Number(p.price || p.sale_price || 0).toLocaleString("tr-TR")}`;
+              const recPayload = buildRecommendedCartItem(p);
+              const unitPrice = recPayload?.price || 0;
+              const isOutOfStock = Number(recPayload?.stock ?? p.stock ?? 1) <= 0;
+              const formattedPrice = `₺${Number(unitPrice).toLocaleString("tr-TR")}`;
               const tagLabel = p.tag || p.category || "Yöresel Lezzet";
               return (
                 <div
                   key={p.id}
-                  className="bg-white p-4 rounded-2xl border border-outline-variant/20 shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
+                  className="bg-[#FDFAF5] p-4 rounded-2xl border border-[#B69A76]/35 shadow-xs hover:border-[#C58B32]/65 transition-colors group flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-surface-container-low flex items-center justify-center border border-slate-100">
+                    <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-[#EFE7DA] flex items-center justify-center border border-[#B69A76]/25">
                       <Image
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-contain p-2.5 mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
                         alt={p.name}
-                        src={p.image || "/premium-pekefe-kavanoz.png"}
+                        src={p.image || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
                         fill
                         sizes="(max-width: 768px) 50vw, 25vw"
                       />
-                      <div className="absolute top-2 left-2 bg-secondary/90 text-white text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold z-10 shadow-xs">
+                      <div className="absolute top-2 left-2 bg-[#493326] text-[#F2EBDD] border border-[#C58B32]/40 text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold z-10">
                         {tagLabel}
                       </div>
                     </div>
-                    <h3 className="font-bold text-sm text-on-surface mb-1 group-hover:text-primary transition-colors line-clamp-1">
+                    <h3 className="font-display font-bold text-sm text-[#493326] mb-1 group-hover:text-[#C58B32] transition-colors line-clamp-1">
                       {p.name}
                     </h3>
-                    <p className="text-xs text-on-surface-variant line-clamp-1 mb-2">
-                      {p.shortDesc || p.desc || "Geleneksel İspir Lezzeti"}
+                    <p className="text-xs text-[#493326]/70 line-clamp-1 mb-2">
+                      {recPayload?.variantLabel ? `${recPayload.variantLabel} · ` : ""}
+                      {String(p.shortDesc || p.desc || "Geleneksel İspir Lezzeti").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()}
                     </p>
                   </div>
-                  <div className="pt-2 border-t border-outline-variant/10 flex items-center justify-between">
-                    <span className="font-bold text-sm text-primary">{formattedPrice}</span>
+                  <div className="pt-2 border-t border-[#B69A76]/20 flex items-center justify-between">
+                    <span className="font-bold text-sm text-[#493326] font-mono tabular-nums">{formattedPrice}</span>
                     <button
                       type="button"
+                      disabled={isOutOfStock || unitPrice <= 0}
                       onClick={() => {
-                        addToCart(p, 1);
-                        setToast({ isOpen: true, message: `${p.name} sepete eklendi!`, type: "success" });
+                        if (!recPayload) return;
+                        const ok = addToCart(recPayload, 1);
+                        if (ok !== false) {
+                          const updated = getCart();
+                          setCartItems(updated);
+                          setSubtotal(
+                            updated.reduce(
+                              (acc, i) => acc + Number(i.price || 0) * Number(i.quantity || 1),
+                              0
+                            )
+                          );
+                          setToast({ isOpen: true, message: `${p.name} sepete eklendi!`, type: "success" });
+                        }
                       }}
-                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-2 bg-primary/10 hover:bg-primary text-primary hover:text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-2 bg-[#493326]/10 hover:bg-[#493326] text-[#493326] hover:text-[#F2EBDD] disabled:opacity-45 text-xs font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
                     >
-                      <span className="material-symbols-outlined text-xs">add_shopping_cart</span>
-                      <span>Ekle</span>
+                      <span className="material-symbols-outlined text-xs">{isOutOfStock ? "block" : "add_shopping_cart"}</span>
+                      <span>{isOutOfStock ? "Tükendi" : "Ekle"}</span>
                     </button>
                   </div>
                 </div>
@@ -2089,6 +2096,39 @@ export default function Odeme() {
             })}
           </div>
         </section>
+      )}
+
+      {/* Mobile Sticky Bottom Checkout Bar */}
+      {!paytrToken && cartItems.length > 0 && (
+        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden px-3 pb-2.5 pt-2 bg-[#FDFAF5]/96 backdrop-blur-md border-t border-[#B69A76]/45 shadow-[0_-8px_24px_rgba(36,23,16,0.12)]">
+          <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#C58B32]">
+                Genel Toplam
+              </span>
+              <span className="font-mono font-black text-lg text-[#493326] tabular-nums">
+                ₺{(grandTotal % 1 === 0 ? grandTotal.toLocaleString("tr-TR") : grandTotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleSubmitOrder}
+              disabled={isSubmitting || cartItems.length === 0}
+              className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#493326] hover:bg-[#3A281D] text-[#F2EBDD] border border-[#C58B32]/40 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shrink-0 shadow-sm active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-base text-[#C58B32]">verified</span>
+              <span>
+                {isSubmitting
+                  ? "İşleniyor..."
+                  : paymentMethod === "creditCard"
+                  ? "PayTR ile Öde"
+                  : paymentMethod === "cashOnDelivery"
+                  ? "Kapıda Ödemeli Onayla"
+                  : "Siparişi Onayla"}
+              </span>
+            </button>
+          </div>
+        </div>
       )}
 
 

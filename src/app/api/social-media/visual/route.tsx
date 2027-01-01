@@ -1168,6 +1168,146 @@ async function renderEditorial8CarouselSlidePng(
     .toBuffer();
 }
 
+async function renderDesktopMobileShowcasePng(
+  pack: GeneratedSocialPack,
+  template: VisualTemplateSpec,
+  variantIndex: number,
+  overrides: VisualOverrides
+): Promise<Buffer> {
+  const { width, height } = template; // 1080 x 1350
+  const theme = THEMES[variantIndex % THEMES.length];
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(42) : null;
+  const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+
+  const headline = stripPricesFromText(
+    overrides.headline || pack.contentIntelligence?.hook || pack.instagram?.post?.hook || pack.productName
+  );
+  const eyebrowRaw = escapeXml(overrides.eyebrow || template.defaultEyebrow).toUpperCase();
+  const ctaSticker = escapeXml(
+    stripPricesFromText(overrides.cta || `Yoruma "${commentFunnel.keyword}" yaz`)
+  );
+  const headLines = wrapLines(headline, 26, 2);
+
+  // Desktop viewport photo slot + synchronized mobile viewport photo slot
+  const desktopImg = { x: 118, y: 274, w: 844, h: 360, r: 16 };
+  const mobileImg = { x: 376, y: 742, w: 328, h: 270, r: 18 };
+  const composites: SharpOverlayItem[] = [];
+
+  if (logoInfo) {
+    composites.push({ input: logoInfo.buffer, left: 68, top: 44 });
+  }
+
+  const slugDisplay = escapeXml((pack.productSlug || 'ispir-lezzetleri').slice(0, 28));
+  const svgOverlay = `
+    <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${theme.bgStart}"/>
+          <stop offset="52%" stop-color="${theme.bgMid}"/>
+          <stop offset="100%" stop-color="${theme.bgEnd}"/>
+        </linearGradient>
+      </defs>
+      <rect width="${width}" height="${height}" fill="url(#bg)"/>
+      <rect x="26" y="26" width="${width - 52}" height="${height - 52}" rx="28" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+
+      <!-- Top Pill Strip (Desktop + Mobile Build Header) -->
+      <rect x="200" y="48" width="144" height="34" rx="17" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+      <text x="272" y="70" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="800" fill="${theme.pillText}" text-anchor="middle">DOĞAL ÜRETİM</text>
+      <rect x="356" y="48" width="136" height="34" rx="17" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+      <text x="424" y="70" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="800" fill="${theme.pillText}" text-anchor="middle">WEB + MOBİL</text>
+      <rect x="504" y="48" width="136" height="34" rx="17" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+      <text x="572" y="70" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="800" fill="${theme.pillText}" text-anchor="middle">İSPİR 2014</text>
+
+      <rect x="780" y="46" width="232" height="38" rx="19" fill="${theme.accentBg}"/>
+      <text x="896" y="71" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="900" fill="${theme.accentText}" text-anchor="middle">@pekefeispir</text>
+
+      <!-- Centered Showcase Capsule -->
+      <rect x="310" y="108" width="460" height="48" rx="24" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+      <circle cx="348" cy="132" r="7" fill="${theme.accentBg}"/>
+      <text x="556" y="139" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="900" fill="${theme.titleColor}" text-anchor="middle" letter-spacing="1.6">${eyebrowRaw.slice(0, 30)}</text>
+
+      <!-- UPPER DESKTOP BROWSER FRAME -->
+      <rect x="96" y="182" width="888" height="492" rx="26" fill="${theme.cardBg}" stroke="${theme.imgBorder}" stroke-width="2"/>
+      <rect x="96" y="182" width="888" height="58" rx="26" fill="${theme.pillBg}"/>
+      <circle cx="136" cy="211" r="7" fill="${theme.accentBg}"/>
+      <circle cx="160" cy="211" r="7" fill="${theme.hairline}"/>
+      <circle cx="184" cy="211" r="7" fill="${theme.hairline}"/>
+      <rect x="290" y="196" width="500" height="30" rx="15" fill="${theme.bgMid}" stroke="${theme.cardStroke}" stroke-width="1"/>
+      <text x="540" y="216" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="${theme.subColor}" text-anchor="middle">pekefe.com/urun/${slugDisplay}</text>
+      <rect x="${desktopImg.x - 2}" y="${desktopImg.y - 2}" width="${desktopImg.w + 4}" height="${desktopImg.h + 4}" rx="${desktopImg.r}" fill="none" stroke="${theme.hairline}" stroke-width="1"/>
+
+      <!-- Left & Right Editorial Callouts flanking Mobile Device -->
+      <text x="68" y="810" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${theme.footerText}">Üretimden Sofraya</text>
+      <text x="68" y="868" font-family="Georgia, DejaVu Serif, serif" font-size="42" font-weight="700" fill="${theme.titleColor}">KATKISIZ</text>
+      <text x="68" y="902" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="600" fill="${theme.subColor}">%0 İlave Şeker &amp; Glikoz</text>
+
+      <!-- Tilted Keyword Comment Sticker Card -->
+      <g transform="translate(68 955) rotate(-4)">
+        <rect x="0" y="0" width="268" height="148" rx="24" fill="${theme.ctaBg}" stroke="${theme.accentBg}" stroke-width="3"/>
+        <circle cx="34" cy="34" r="9" fill="${theme.accentBg}"/>
+        <text x="54" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="900" fill="${theme.ctaText}" letter-spacing="1.4">YORUMA YAZ</text>
+        <rect x="24" y="58" width="220" height="46" rx="14" fill="${theme.accentBg}"/>
+        <text x="134" y="89" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="900" fill="${theme.accentText}" text-anchor="middle">“${escapeXml(commentFunnel.keyword)}”</text>
+        <text x="134" y="130" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="${theme.ctaText}" text-anchor="middle">${ctaSticker.slice(0, 28)}</text>
+      </g>
+
+      <text x="1012" y="810" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${theme.footerText}" text-anchor="end">Coğrafi Miras</text>
+      <text x="1012" y="868" font-family="Georgia, DejaVu Serif, serif" font-size="40" font-weight="700" fill="${theme.titleColor}" text-anchor="end">2200M</text>
+      <text x="1012" y="902" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="600" fill="${theme.subColor}" text-anchor="end">Erzurum · İspir Yaylası</text>
+
+      <rect x="746" y="968" width="266" height="96" rx="20" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.2"/>
+      <text x="879" y="1008" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="${theme.footerText}" text-anchor="middle" letter-spacing="1.4">İŞLETME KAYIT NO</text>
+      <text x="879" y="1044" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="900" fill="${theme.titleColor}" text-anchor="middle">TR-25-K-006126</text>
+
+      <!-- LOWER SMARTPHONE MOCKUP FRAME (CENTERED) -->
+      <rect x="356" y="694" width="368" height="584" rx="44" fill="#18120E" stroke="${theme.accentBg}" stroke-width="3"/>
+      <rect x="486" y="712" width="108" height="16" rx="8" fill="#0B0806"/>
+      <rect x="${mobileImg.x - 2}" y="${mobileImg.y - 2}" width="${mobileImg.w + 4}" height="${mobileImg.h + 4}" rx="${mobileImg.r}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+
+      <!-- Morphing Boarding-Pass Card inside Mobile Screen -->
+      <rect x="376" y="1032" width="328" height="218" rx="22" fill="#FDFAF5" stroke="${theme.accentBg}" stroke-width="1.5"/>
+      <text x="396" y="1066" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="900" fill="#493326" letter-spacing="1.4">İSPİR  →  SOFRANIZ</text>
+      <rect x="610" y="1046" width="76" height="28" rx="14" fill="#493326"/>
+      <text x="648" y="1065" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="900" fill="#F2EBDD" text-anchor="middle">2014</text>
+      <line x1="396" y1="1086" x2="684" y2="1086" stroke="rgba(73,51,38,0.16)" stroke-width="1" stroke-dasharray="4 4"/>
+      ${renderMultilineSvgText(headLines, 396, 1122, 30, 21, '#493326', 700, 'start', true)}
+      <rect x="396" y="1186" width="288" height="46" rx="23" fill="#493326"/>
+      <text x="540" y="1215" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="#F2EBDD" text-anchor="middle">${escapeXml(pack.productName.slice(0, 28))}</text>
+
+      <text x="540" y="1312" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="${theme.footerText}" text-anchor="middle">www.pekefe.com · İspir Yöresel Ürünler</text>
+    </svg>`;
+
+  if (rawImgBuf) {
+    try {
+      const desktopFramed = await makeEditorialImageFrame(
+        rawImgBuf,
+        desktopImg.w,
+        desktopImg.h,
+        desktopImg.r,
+        theme.pedestalBg
+      );
+      const mobileFramed = await makeEditorialImageFrame(
+        rawImgBuf,
+        mobileImg.w,
+        mobileImg.h,
+        mobileImg.r,
+        theme.pedestalBg
+      );
+      composites.unshift(
+        { input: desktopFramed, left: desktopImg.x, top: desktopImg.y },
+        { input: mobileFramed, left: mobileImg.x, top: mobileImg.y }
+      );
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 async function renderTemplateSpecialPng(
   pack: GeneratedSocialPack,
   template: VisualTemplateSpec,
@@ -1402,7 +1542,10 @@ export async function GET(request: NextRequest) {
     let pngBuffer: Buffer;
     let fileTag = formatParam;
 
-    if (templateSpec && templateSpec.layoutKind === 'editorial-carousel-8') {
+    if (templateSpec && templateSpec.layoutKind === 'desktop-mobile-split') {
+      pngBuffer = await renderDesktopMobileShowcasePng(effectivePack, templateSpec, variantIndex, overrides);
+      fileTag = templateSpec.id as any;
+    } else if (templateSpec && templateSpec.layoutKind === 'editorial-carousel-8') {
       const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
       const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;
       pngBuffer = await renderEditorial8CarouselSlidePng(effectivePack, templateSpec, variantIndex, overrides, slideNo);

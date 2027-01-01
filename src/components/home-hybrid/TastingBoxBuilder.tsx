@@ -586,8 +586,32 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
               })}
             </div>
 
-            {/* Pricing & Actions */}
-            <div className="mt-5 pt-4 border-t border-[#8B5E3C]/14 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            {/* Live Morphing Selection Pass Card (Boarding-Pass Summary Dock) */}
+            <div className="mt-5 pt-4 border-t border-[#8B5E3C]/14 space-y-3">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#C58B32]/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-[#493326] text-[#F2EBDD]">
+                    İSPİR → SOFRANIZ
+                  </span>
+                  <div className="flex items-center gap-1" aria-label="Doluluk durumu">
+                    {resolvedSlots.map((sl, si) => (
+                      <span
+                        key={si}
+                        className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
+                          sl ? "w-4 bg-[#C58B32]" : "w-2 bg-[#8B5E3C]/22"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <span className="font-mono text-[10.5px] font-bold text-[#6B1D2F] tabular-nums">
+                  {isFull
+                    ? `HAZIR · %${discountPct} AVANTAJ AKTİF`
+                    : `${activeSlots.length}/${boxSize} BÖLME SEÇİLİ`}
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
               <div className="flex sm:flex-col items-baseline sm:items-start justify-between gap-1">
                 <span className="text-xs font-sans font-medium text-[#4A3D36]">
                   {isFull ? `%${discountPct} Seçki Avantajlı Toplam` : "Seçili Ürün Toplamı"}
@@ -636,6 +660,7 @@ export function TastingBoxBuilder({ products, onAddBoxToCart, onNotify }: Tastin
                   {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
                 </button>
               </div>
+            </div>
             </div>
           </div>
       </div>

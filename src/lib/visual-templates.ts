@@ -7,6 +7,7 @@ export type VisualTemplateId =
   | 'premium-product-post'
   | 'product-carousel'
   | 'editorial-8-carousel'
+  | 'desktop-mobile-showcase'
   | 'checklist-reel-card'
   | 'brand-story'
   | 'ispir-heritage'
@@ -37,6 +38,7 @@ export interface VisualTemplateSpec {
   layoutKind:
     | 'portrait-card'
     | 'editorial-carousel-8'
+    | 'desktop-mobile-split'
     | 'checklist-card'
     | 'story-vertical'
     | 'landscape-split'
@@ -84,6 +86,19 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     defaultCta: 'Kaydet & Yoruma Anahtar Kelimeyi Yaz →',
     layoutKind: 'editorial-carousel-8',
     description: 'Kapak kancası, 5 kanıt kartı (01/05–05/05), 4 adımlı özet ve yorum DM kapanışından oluşan 8 slaytlık Instagram serisi.',
+  },
+  {
+    id: 'desktop-mobile-showcase',
+    name: 'Desktop + Mobile Build Showcase',
+    turkishName: 'Masaüstü + Mobil Vitrin',
+    platform: 'Instagram Reels / Post',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'MASAÜSTÜ + MOBİL VİTRİN · PEKEFE.COM',
+    defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
+    layoutKind: 'desktop-mobile-split',
+    description: 'Masaüstü tarayıcı ve mobil telefon çerçevesini eşzamanlı sunan, bilet/künye özetli ve çıkartma rozetli vitrin şablonu.',
   },
   {
     id: 'checklist-reel-card',

@@ -1,5 +1,5 @@
-:HL["/_next/static/css/9dc3b1cf6bd399e7.css","style"]
+:HL["/_next/static/css/39ce0f2c82c4ede6.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"403","h":64,"c":"$Q2"}]]
-0:{"b":"NJkd1zF6G3cntqWDPF3iR","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"GjoWw_mCWaoAyboaHkBW9","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

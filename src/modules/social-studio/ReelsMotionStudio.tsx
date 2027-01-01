@@ -32,6 +32,7 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
   const [playing, setPlaying] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [durationSec, setDurationSec] = useState<8 | 12>(12);
+  const [showcaseMode, setShowcaseMode] = useState<"fullscreen" | "desktop-mobile">("fullscreen");
   const [progress, setProgress] = useState(0);
   const loadedImgsRef = useRef<HTMLImageElement[]>([]);
 
@@ -103,17 +104,162 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
 
     const w = canvas.width;
     const h = canvas.height;
-    ctx.fillStyle = "#261912";
-    ctx.fillRect(0, 0, w, h);
-
     const imgs = loadedImgsRef.current;
     const count = Math.max(1, imgs.length);
     const totalSlides = Math.max(count, scriptBeats.length);
     const exactSlide = tNorm * totalSlides;
     const idx = Math.min(totalSlides - 1, Math.floor(exactSlide));
     const localT = exactSlide - idx;
-
     const img = imgs[idx % imgs.length];
+    const beat = scriptBeats[idx % scriptBeats.length];
+
+    if (showcaseMode === "desktop-mobile") {
+      ctx.fillStyle = "#F2EBDD";
+      ctx.fillRect(0, 0, w, h);
+
+      // Top pills
+      ctx.fillStyle = "#493326";
+      ctx.beginPath();
+      ctx.roundRect(145, 34, 250, 32, 16);
+      ctx.fill();
+      ctx.fillStyle = "#F2EBDD";
+      ctx.font = "800 12px Inter, sans-serif";
+      ctx.fillText("● MASAÜSTÜ + MOBİL VİTRİN", 162, 55);
+
+      // Desktop browser frame (top)
+      const dxBox = 36;
+      const dyBox = 94;
+      const dwBox = w - 72;
+      const dhBox = 276;
+      ctx.fillStyle = "#FDFAF5";
+      ctx.strokeStyle = "rgba(182,154,118,0.65)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(dxBox, dyBox, dwBox, dhBox, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      // Browser top dots + URL bar
+      ctx.fillStyle = "#C58B32";
+      ctx.beginPath();
+      ctx.arc(dxBox + 20, dyBox + 18, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(73,51,38,0.22)";
+      ctx.beginPath();
+      ctx.arc(dxBox + 34, dyBox + 18, 4.5, 0, Math.PI * 2);
+      ctx.arc(dxBox + 48, dyBox + 18, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#F2EBDD";
+      ctx.beginPath();
+      ctx.roundRect(dxBox + 94, dyBox + 8, 280, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = "#493326";
+      ctx.font = "600 10px JetBrains Mono, monospace";
+      ctx.fillText(`pekefe.com/urun/${pack?.productSlug || "ispir"}`, dxBox + 114, dyBox + 21);
+
+      // Desktop live zoomed image
+      if (img && img.width > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(dxBox + 10, dyBox + 36, dwBox - 20, dhBox - 46, 12);
+        ctx.clip();
+        const zoom = 1.03 + localT * 0.08;
+        const ratio = Math.max((dwBox - 20) / img.width, (dhBox - 46) / img.height);
+        const iw = img.width * ratio * zoom;
+        const ih = img.height * ratio * zoom;
+        ctx.drawImage(img, dxBox + 10 + (dwBox - 20 - iw) / 2, dyBox + 36 + (dhBox - 46 - ih) / 2, iw, ih);
+        ctx.restore();
+      }
+
+      // Flanking micro labels
+      ctx.fillStyle = "#C58B32";
+      ctx.font = "800 11px Inter, sans-serif";
+      ctx.fillText("İSPİR YAYLASI", 32, 548);
+      ctx.fillStyle = "#493326";
+      ctx.font = "800 20px Georgia, serif";
+      ctx.fillText("2200M", 32, 574);
+      ctx.fillStyle = "#5B4A3F";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillText("%0 İlave Şeker", 32, 594);
+
+      // Center Phone Mockup
+      const px = 148;
+      const py = 408;
+      const pw = 244;
+      const ph = 472;
+      ctx.fillStyle = "#1F1611";
+      ctx.strokeStyle = "#C58B32";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 32);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dynamic Island
+      ctx.fillStyle = "#0C0806";
+      ctx.beginPath();
+      ctx.roundRect(px + 84, py + 12, 76, 12, 6);
+      ctx.fill();
+
+      // Mobile live zoomed image
+      if (img && img.width > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(px + 12, py + 34, pw - 24, 240, 16);
+        ctx.clip();
+        const mZoom = 1.05 + Math.sin(localT * Math.PI) * 0.06;
+        const mRatio = Math.max((pw - 24) / img.width, 240 / img.height);
+        const miw = img.width * mRatio * mZoom;
+        const mih = img.height * mRatio * mZoom;
+        ctx.drawImage(img, px + 12 + (pw - 24 - miw) / 2, py + 34 + (240 - mih) / 2, miw, mih);
+        ctx.restore();
+      }
+
+      // Live Morphing Pass Card inside Phone
+      ctx.fillStyle = "#FDFAF5";
+      ctx.beginPath();
+      ctx.roundRect(px + 14, py + 290, pw - 28, 164, 18);
+      ctx.fill();
+      ctx.fillStyle = "#C58B32";
+      ctx.font = "800 11px JetBrains Mono, monospace";
+      ctx.fillText(beat.tag, px + 26, py + 318);
+      ctx.fillStyle = "#493326";
+      ctx.font = "700 14px 'Plus Jakarta Sans', Inter, sans-serif";
+      const passLines = wrapCanvasLines(ctx, beat.text, pw - 52);
+      passLines.slice(0, 3).forEach((ln, li) => {
+        ctx.fillText(ln, px + 26, py + 344 + li * 20);
+      });
+      ctx.fillStyle = "#493326";
+      ctx.beginPath();
+      ctx.roundRect(px + 26, py + 414, pw - 52, 28, 14);
+      ctx.fill();
+      ctx.fillStyle = "#F2EBDD";
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText("İSPİR → SOFRA · pekefe.com", px + 44, py + 432);
+
+      // Right sticker
+      ctx.fillStyle = "#493326";
+      ctx.font = "800 11px Inter, sans-serif";
+      ctx.fillText("DOĞRULANMIŞ", 412, 548);
+      ctx.fillStyle = "#C58B32";
+      ctx.font = "800 14px JetBrains Mono, monospace";
+      ctx.fillText("TR-25-K-006126", 412, 570);
+
+      // Bottom footer progress
+      ctx.fillStyle = "rgba(73,51,38,0.18)";
+      ctx.beginPath();
+      ctx.roundRect(40, h - 34, w - 80, 6, 3);
+      ctx.fill();
+      ctx.fillStyle = "#C58B32";
+      ctx.beginPath();
+      ctx.roundRect(40, h - 34, (w - 80) * tNorm, 6, 3);
+      ctx.fill();
+      return;
+    }
+
+    ctx.fillStyle = "#261912";
+    ctx.fillRect(0, 0, w, h);
+
     if (img && img.width > 0) {
       // Smooth Ken Burns zoom + vertical drift
       const scale = 1.02 + localT * 0.08;
@@ -167,7 +313,6 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, h - 380, w, 380);
 
-    const beat = scriptBeats[idx % scriptBeats.length];
     ctx.fillStyle = "#C58B32";
     ctx.font = "700 15px JetBrains Mono, monospace";
     ctx.fillText(beat.tag, padX, h - 190);
@@ -202,7 +347,7 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [playing, durationSec, scriptBeats]);
+  }, [playing, durationSec, scriptBeats, showcaseMode]);
 
   const handleExportVideo = async () => {
     const canvas = canvasRef.current;
@@ -248,7 +393,7 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `pekefe-${pack?.productSlug || "reels"}-9x16.webm`;
+      a.download = `pekefe-${pack?.productSlug || "reels"}-${showcaseMode === "desktop-mobile" ? "desktop-mobile-" : ""}9x16.webm`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -271,7 +416,29 @@ export default function ReelsMotionStudio({ pack, slideUrls }: ReelsMotionStudio
             9:16 Reels &amp; Shorts Hareketli Video Üretici
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowcaseMode("fullscreen")}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+              showcaseMode === "fullscreen"
+                ? "bg-[#493326] text-[#F2EBDD]"
+                : "bg-white text-[#57423C] border border-[#DEC0B8]/60"
+            }`}
+          >
+            Tam Sahne
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowcaseMode("desktop-mobile")}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+              showcaseMode === "desktop-mobile"
+                ? "bg-[#493326] text-[#F2EBDD]"
+                : "bg-white text-[#57423C] border border-[#DEC0B8]/60"
+            }`}
+          >
+            Masaüstü + Mobil
+          </button>
           {([8, 12] as const).map((sec) => (
             <button
               key={sec}

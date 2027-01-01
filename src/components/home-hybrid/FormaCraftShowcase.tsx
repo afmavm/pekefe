@@ -87,6 +87,8 @@ export function FormaCraftShowcase() {
   const berryY = useTransform(smoothY, (v) => v * 14);
   const walnutX = useTransform(smoothX, (v) => v * -18);
   const walnutY = useTransform(smoothY, (v) => v * -12);
+  const stageTiltY = useTransform(smoothX, (v) => v * 3.2);
+  const stageTiltX = useTransform(smoothY, (v) => v * -2.6);
 
   const activePrinciple =
     TRANSPARENCY_PRINCIPLES.find((p) => p.id === activePrincipleId) || TRANSPARENCY_PRINCIPLES[0];
@@ -135,8 +137,8 @@ export function FormaCraftShowcase() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* LEFT STAGE: Authentic Photo / HD Cutout Preview + Mouse-Reactive Botanical Props */}
-            <div className="lg:col-span-5 relative flex flex-col">
+            {/* LEFT STAGE: 3D Perspective Camera Stage + Floating Pass Overlay */}
+            <div className="lg:col-span-5 relative flex flex-col" style={{ perspective: "1100px" }}>
               <motion.div
                 aria-hidden="true"
                 style={{ x: berryX, y: berryY, filter: "drop-shadow(0 16px 22px rgba(0,0,0,0.4))" }}
@@ -152,7 +154,10 @@ export function FormaCraftShowcase() {
                 <Image src="/cutouts/prop-walnuts.webp" alt="" fill sizes="64px" className="object-contain" />
               </motion.div>
 
-              <div className="relative flex-1 rounded-2xl border border-[#E5BA6D]/25 bg-[#2A0710]/70 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between shadow-[0_24px_48px_rgba(12,2,5,0.4)]">
+              <motion.div
+                style={{ rotateX: stageTiltX, rotateY: stageTiltY, transformStyle: "preserve-3d" }}
+                className="relative flex-1 rounded-2xl border border-[#E5BA6D]/25 bg-[#2A0710]/70 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between shadow-[0_24px_48px_rgba(12,2,5,0.4)] will-change-transform"
+              >
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5BA6D]/16 border border-[#E5BA6D]/30 text-[10.5px] font-sans font-bold tracking-wide text-[#E5BA6D]">
                     {activePrinciple.badge}
@@ -165,14 +170,14 @@ export function FormaCraftShowcase() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activePrinciple.id}
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                    transition={{ duration: 0.28 }}
+                    initial={{ opacity: 0, y: 10, scale: 1.05, filter: "blur(3px)" }}
+                    animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                     className="space-y-4 flex-1 flex flex-col justify-between"
                   >
                     <div
-                      className={`relative w-full h-56 sm:h-64 rounded-xl overflow-hidden border border-white/10 ${
+                      className={`relative w-full h-56 sm:h-64 rounded-xl overflow-hidden border border-white/15 ${
                         activePrinciple.isPhoto
                           ? "bg-[#1C040A]"
                           : "bg-[radial-gradient(circle_at_center,rgba(229,186,109,0.22)_0%,rgba(28,4,10,0.85)_75%)] p-5"
@@ -189,6 +194,19 @@ export function FormaCraftShowcase() {
                             : "object-contain p-3 drop-shadow-[0_18px_28px_rgba(0,0,0,0.5)]"
                         }
                       />
+                      {/* Floating Glassmorphic Origin Pass inside Stage */}
+                      <div className="absolute inset-x-2.5 bottom-2.5 z-10 rounded-xl bg-[#1A050A]/78 backdrop-blur-md border border-[#E5BA6D]/30 px-3 py-2 flex items-center justify-between gap-2 text-[10.5px]">
+                        <div className="flex items-center gap-1.5 font-mono font-bold text-[#F6F0E6]">
+                          <span>ISP</span>
+                          <span className="text-[#E5BA6D]">→</span>
+                          <span>SOFRA</span>
+                          <span className="text-[#F6F0E6]/45">·</span>
+                          <span className="text-[#E5BA6D]">{activePrinciple.num}</span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-[#E5BA6D]/18 text-[#F5D89B] font-mono text-[9.5px] font-bold">
+                          TR-25-K-006126
+                        </span>
+                      </div>
                     </div>
 
                     <div className="rounded-xl bg-black/28 border border-white/10 p-3.5 space-y-1">
@@ -201,7 +219,7 @@ export function FormaCraftShowcase() {
                     </div>
                   </motion.div>
                 </AnimatePresence>
-              </div>
+              </motion.div>
             </div>
 
             {/* RIGHT STAGE: 4 Clean Interactive Principle Cards + Contextual Horis Note */}
@@ -281,20 +299,28 @@ export function FormaCraftShowcase() {
                     aria-hidden="true"
                   />
                 </button>
-                {showHorisInfo && (
-                  <div className="px-5 pb-4 pt-1 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="font-sans text-xs sm:text-[13px] text-[#F6F0E6]/88 leading-relaxed max-w-xl">
-                      <strong className="text-[#E5BA6D]">Horis (İspir Peynir Helvası)</strong> tatlı ya da şerbetli bir ürün değildir; civil peyniri ve süt kaymağıyla hazırlanan hafif tuzlu, ılıkken lif lif uzayan geleneksel bir İspir kahvaltılığıdır.
-                    </p>
-                    <Link
-                      href="/yoresel-urunler/diger-ispir-lezzetleri"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF6EE] text-[#6B1D2F] font-sans text-xs font-bold shrink-0 hover:bg-white transition-colors"
+                <AnimatePresence initial={false}>
+                  {showHorisInfo && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="px-5 pb-4 pt-1 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <span>Horis&apos;i İncele</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                )}
+                      <p className="font-sans text-xs sm:text-[13px] text-[#F6F0E6]/88 leading-relaxed max-w-xl">
+                        <strong className="text-[#E5BA6D]">Horis (İspir Peynir Helvası)</strong> tatlı ya da şerbetli bir ürün değildir; civil peyniri ve süt kaymağıyla hazırlanan hafif tuzlu, ılıkken lif lif uzayan geleneksel bir İspir kahvaltılığıdır.
+                      </p>
+                      <Link
+                        href="/yoresel-urunler/diger-ispir-lezzetleri"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF6EE] text-[#6B1D2F] font-sans text-xs font-bold shrink-0 hover:bg-white transition-colors"
+                      >
+                        <span>Horis&apos;i İncele</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Link>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </div>

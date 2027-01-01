@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Archive, ChevronDown, Leaf, MapPin, ShieldCheck, Sparkles, Utensils } from "lucide-react";
 import { getProductDetailProfile, getProductFaqList } from "@/lib/product-detail-pillars";
 
@@ -104,14 +105,28 @@ export function ProductProofBento({
           {bentoCards.map(({ Icon, eyebrow, title, body }) => (
             <div
               key={eyebrow}
-              className="rounded-2xl p-4 sm:p-5 bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 flex flex-col justify-between gap-3 shadow-xs hover:border-[#C58B32]/60 transition-colors"
+              onPointerMove={(e) => {
+                if (e.pointerType !== "mouse") return;
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--bx", `${((e.clientX - r.left) / Math.max(1, r.width)) * 100}%`);
+                e.currentTarget.style.setProperty("--by", `${((e.clientY - r.top) / Math.max(1, r.height)) * 100}%`);
+              }}
+              className="group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 flex flex-col justify-between gap-3 shadow-xs hover:border-[#C58B32]/65 hover:-translate-y-0.5 transition-[border-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
-              <div className="space-y-2">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  background:
+                    "radial-gradient(240px circle at var(--bx, 50%) var(--by, 50%), rgba(197, 139, 50, 0.14), transparent 72%)",
+                }}
+              />
+              <div className="relative z-10 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#C58B32]">
                     {eyebrow}
                   </span>
-                  <span className="w-8 h-8 rounded-xl bg-[#F2EBDD] dark:bg-[#1E150F] border border-[#B69A76]/30 flex items-center justify-center text-[#493326] dark:text-[#C58B32] shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#F2EBDD] dark:bg-[#1E150F] border border-[#B69A76]/30 flex items-center justify-center text-[#493326] dark:text-[#C58B32] shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </div>
@@ -119,7 +134,7 @@ export function ProductProofBento({
                   {title}
                 </h3>
               </div>
-              <p className="text-xs text-[#292A28]/75 dark:text-[#E9DECA]/80 leading-relaxed">
+              <p className="relative z-10 text-xs text-[#292A28]/75 dark:text-[#E9DECA]/80 leading-relaxed">
                 {body}
               </p>
             </div>
@@ -129,52 +144,63 @@ export function ProductProofBento({
 
       {/* Interactive Micro-FAQ Accordion (Synced with FAQPage Schema) */}
       {faqs.length > 0 && (
-        <div className="rounded-3xl p-5 sm:p-7 bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#493326] text-[#F2EBDD] flex items-center justify-center shrink-0">
-              <Utensils className="w-4 h-4 text-[#C58B32]" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#493326] dark:text-[#F2EBDD]">
-                Merak Edilenler &amp; Kullanım Notları
-              </h2>
-              <p className="text-xs text-[#292A28]/70 dark:text-[#E9DECA]/75">
-                Bu ürüne özel tüketim, saklama ve gönderim yanıtları
-              </p>
+        <MotionConfig reducedMotion="user">
+          <div className="rounded-3xl p-5 sm:p-7 bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[#493326] text-[#F2EBDD] flex items-center justify-center shrink-0">
+                <Utensils className="w-4 h-4 text-[#C58B32]" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#493326] dark:text-[#F2EBDD]">
+                  Merak Edilenler &amp; Kullanım Notları
+                </h2>
+                <p className="text-xs text-[#292A28]/70 dark:text-[#E9DECA]/75">
+                  Bu ürüne özel tüketim, saklama ve gönderim yanıtları
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#B69A76]/25">
+              {faqs.map((item, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div key={item.q} className="py-1">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                      className="w-full min-h-[48px] py-3 flex items-center justify-between gap-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C58B32] rounded-xl px-1"
+                    >
+                      <span className="text-sm font-bold text-[#493326] dark:text-[#F2EBDD] group-hover:text-[#C58B32] transition-colors">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#C58B32] shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key="faq-body"
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          className="pb-3.5 px-1 text-xs sm:text-sm text-[#292A28]/85 dark:text-[#E9DECA]/85 leading-relaxed"
+                        >
+                          {item.a}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           </div>
-
-          <div className="divide-y divide-[#B69A76]/25">
-            {faqs.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div key={item.q} className="py-1">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                    className="w-full min-h-[48px] py-3 flex items-center justify-between gap-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C58B32] rounded-xl px-1"
-                  >
-                    <span className="text-sm font-bold text-[#493326] dark:text-[#F2EBDD] group-hover:text-[#C58B32] transition-colors">
-                      {item.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#C58B32] shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="pb-3.5 px-1 text-xs sm:text-sm text-[#292A28]/85 dark:text-[#E9DECA]/85 leading-relaxed">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        </MotionConfig>
       )}
     </section>
   );

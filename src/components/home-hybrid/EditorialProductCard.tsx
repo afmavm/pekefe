@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { slugifyTr } from "@/lib/category-utils";
 import { parseNumericPrice } from "@/utils/productsStorage";
@@ -66,8 +67,17 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow, className 
   const cleanShortDesc = sanitizeCardCopy(product?.shortDesc);
   const cleanMeta = sanitizeCardCopy(product?.meta);
 
+  const handleTrayPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+    e.currentTarget.style.setProperty("--tray-mx", `${x.toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--tray-my", `${y.toFixed(1)}%`);
+  };
+
   return (
-    <article className={`group relative rounded-2xl bg-[#FAF7F1] border border-[#8B5E3C]/16 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#6B1D2F]/25 hover:shadow-[0_20px_44px_-16px_rgba(38,30,24,0.14)] ${className}`}>
+    <article className={`group relative rounded-2xl bg-[#FAF7F1] border border-[#8B5E3C]/16 overflow-hidden flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#6B1D2F]/28 hover:shadow-[0_20px_44px_-16px_rgba(38,30,24,0.16)] ${className}`}>
       <Link href={href} className="relative z-10 block pt-3.5 px-3.5 sm:pt-4 sm:px-4">
         <div className="flex items-center justify-between gap-2 text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] text-[#6B1D2F]/85 mb-2">
           <span className="truncate">{eyebrow || product?.category || "İspir Yöresel"}</span>
@@ -80,15 +90,26 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow, className 
           )}
         </div>
 
-        {/* Warm Linen Tray — generous height & minimal inset so products look bold and crisp */}
-        <div className="relative h-64 sm:h-72 w-full rounded-xl bg-[#EFE7DA] border border-[#8B5E3C]/12 overflow-hidden flex items-center justify-center">
+        {/* Warm Linen Tray with Pointer-Reactive Amber Halo */}
+        <div
+          onPointerMove={handleTrayPointerMove}
+          className="relative h-64 sm:h-72 w-full rounded-xl bg-[#EFE7DA] border border-[#8B5E3C]/12 overflow-hidden flex items-center justify-center"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            style={{
+              background:
+                "radial-gradient(240px circle at var(--tray-mx, 50%) var(--tray-my, 50%), rgba(197, 139, 50, 0.22), transparent 70%)",
+            }}
+          />
           <Image
             src={String(product?.image || "").trim() || "/pekefe-dut-pekmezi-kavanoz-tr.jpg"}
             alt={product?.name || "PEKEFE Ürünü"}
             fill
             quality={95}
             sizes="(max-width: 768px) 100vw, 42vw"
-            className="object-contain p-1.5 sm:p-2 brightness-[1.04] contrast-[1.08] saturate-[1.05] mix-blend-multiply drop-shadow-[0_10px_18px_rgba(38,30,24,0.08)] transition-transform duration-500 group-hover:scale-[1.06]"
+            className="object-contain p-1.5 sm:p-2 brightness-[1.04] contrast-[1.08] saturate-[1.05] mix-blend-multiply drop-shadow-[0_10px_18px_rgba(38,30,24,0.08)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
           />
         </div>
       </Link>
@@ -159,15 +180,17 @@ export function EditorialProductCard({ product, onAddToCart, eyebrow, className 
             >
               İncele
             </Link>
-            <button
+            <motion.button
               type="button"
               disabled={isOutOfStock}
+              whileTap={isOutOfStock ? undefined : { scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 460, damping: 24 }}
               onClick={() => onAddToCart(product, activeVariant || undefined)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] md:min-h-[38px] px-4 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] disabled:bg-stone-300 text-[#FFFDF8] font-sans text-xs font-semibold transition-all cursor-pointer disabled:cursor-not-allowed active:scale-[0.97] shadow-[0_4px_12px_rgba(107,29,47,0.16)]"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] md:min-h-[38px] px-4 py-2 rounded-xl bg-[#6B1D2F] hover:bg-[#521120] disabled:bg-stone-300 text-[#FFFDF8] font-sans text-xs font-semibold transition-[background-color,box-shadow] duration-200 cursor-pointer disabled:cursor-not-allowed shadow-[0_4px_12px_rgba(107,29,47,0.16)] hover:shadow-[0_8px_18px_rgba(107,29,47,0.26)]"
             >
-              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+              <ShoppingBag className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-rotate-6" aria-hidden="true" />
               <span>{isOutOfStock ? "Tükendi" : "Ekle"}</span>
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>

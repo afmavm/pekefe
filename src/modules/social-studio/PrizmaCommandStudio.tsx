@@ -143,6 +143,7 @@ export default function PrizmaCommandStudio({
 }: PrizmaCommandStudioProps) {
   const [productFilter, setProductFilter] = useState("");
   const [previewChannel, setPreviewChannel] = useState<PreviewChannel>("ig-post");
+  const [carouselMode, setCarouselMode] = useState<"4-card" | "8-viral">("4-card");
   const [carouselIdx, setCarouselIdx] = useState(0);
   const [storyIdx, setStoryIdx] = useState(0);
   const [themeVariant, setThemeVariant] = useState(0);
@@ -170,17 +171,23 @@ export default function PrizmaCommandStudio({
 
   const carouselUrls = useMemo(() => {
     if (!activePack) return [];
-    const defaults: string[] = [
-      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=premium-product-post&v=${themeVariant}`,
-      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=traditional-production&v=${(themeVariant + 1) % 5}`,
-      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=3&v=${(themeVariant + 2) % 5}`,
-      `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=4&v=${themeVariant}`,
-    ];
-    if (activePack.selectedVisualUrl) {
+    const defaults: string[] =
+      carouselMode === "8-viral"
+        ? [1, 2, 3, 4, 5, 6, 7, 8].map(
+            (sNo) =>
+              `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=editorial-8-carousel&slide=${sNo}&v=${themeVariant}`
+          )
+        : [
+            `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=premium-product-post&v=${themeVariant}`,
+            `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=traditional-production&v=${(themeVariant + 1) % 5}`,
+            `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=3&v=${(themeVariant + 2) % 5}`,
+            `/api/social-media/visual?packId=${encodeURIComponent(activePack.id)}&template=checklist-reel-card&dot=4&v=${themeVariant}`,
+          ];
+    if (activePack.selectedVisualUrl && carouselMode !== "8-viral") {
       return [activePack.selectedVisualUrl, ...defaults.slice(1)];
     }
     return defaults;
-  }, [activePack, themeVariant]);
+  }, [activePack, themeVariant, carouselMode]);
 
   const primaryVisualUrl = useMemo(() => {
     if (!activePack) return "";
@@ -257,7 +264,10 @@ export default function PrizmaCommandStudio({
     if (!activePack) return;
     setBindingMedia(true);
     try {
-      const nextCarousel = [url, ...carouselUrls.slice(1)];
+      const nextCarousel =
+        carouselMode === "8-viral"
+          ? [url, ...carouselUrls.filter((u) => u !== url)]
+          : [url, ...carouselUrls.slice(1)];
       const res = await fetch("/api/admin/social-media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -780,18 +790,46 @@ export default function PrizmaCommandStudio({
                 </button>
               </div>
 
-              {/* 4 Kartlı Carousel + AI Görsel Galerisi */}
+              {/* 4 / 8 Kartlı Carousel + AI Görsel Galerisi */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#241916]">
-                    Aktif 4 Kartlı Carousel Akışı (Tıklayarak Kapak Seçin)
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-semibold text-[#241916]">
+                      Aktif {carouselMode === "8-viral" ? "8 Slaytlı Viral" : "4 Kartlı"} Carousel Akışı
+                    </span>
+                    <div className="inline-flex items-center rounded-lg border border-[#DEC0B8]/70 bg-[#FFF8F6] p-0.5 text-[10px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCarouselMode("4-card");
+                          setCarouselIdx(0);
+                        }}
+                        className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                          carouselMode === "4-card" ? "bg-[#973311] text-white" : "text-[#57423C] hover:text-[#241916]"
+                        }`}
+                      >
+                        4&apos;lü Seri
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCarouselMode("8-viral");
+                          setCarouselIdx(0);
+                        }}
+                        className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                          carouselMode === "8-viral" ? "bg-[#973311] text-white" : "text-[#57423C] hover:text-[#241916]"
+                        }`}
+                      >
+                        8&apos;li Viral Rehber
+                      </button>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => onNavigatePage("brand")}
                     className="text-[11px] font-semibold text-[#973311] hover:underline cursor-pointer"
                   >
-                    16 Şablon Stüdyosunda Özelleştir →
+                    Şablon Stüdyosunda Özelleştir →
                   </button>
                 </div>
 
@@ -966,7 +1004,7 @@ export default function PrizmaCommandStudio({
                 {(
                   [
                     { id: "ig-post", label: "IG Post" },
-                    { id: "ig-carousel", label: "4'lü Carousel" },
+                    { id: "ig-carousel", label: carouselMode === "8-viral" ? "8'li Carousel" : "4'lü Carousel" },
                     { id: "reels", label: "Reels" },
                     { id: "ig-story", label: "Story" },
                     { id: "facebook", label: "Facebook" },

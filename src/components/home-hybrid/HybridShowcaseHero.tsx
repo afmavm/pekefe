@@ -612,21 +612,35 @@ export function HybridShowcaseHero({
         </div>
       )}
 
-      {/* SPRIG-Inspired Layered Liquid Wave Pool Along Lower Stage (studio cutout scenes) */}
+      {/* SPRIG & Plume-Inspired Living Liquid Amber Wave Pool Along Lower Stage */}
       {!current.heroVideoSrc && (
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[24%] pointer-events-none z-10 overflow-hidden">
-          <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="w-full h-full">
+          <motion.svg
+            viewBox="0 0 1440 320"
+            preserveAspectRatio="none"
+            className="w-[116%] -ml-[8%] h-full will-change-transform"
+            animate={{ x: [0, 38, 0, -28, 0], y: [0, -5, 2, -4, 0] }}
+            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+          >
             <path
               d="M0,128 C240,64 480,192 720,128 C960,64 1200,176 1440,112 L1440,320 L0,320 Z"
               fill={current.waveHex}
               fillOpacity={current.isDark ? "0.14" : "0.15"}
             />
+          </motion.svg>
+          <motion.svg
+            viewBox="0 0 1440 320"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-[118%] -ml-[9%] h-full will-change-transform"
+            animate={{ x: [0, -42, 0, 32, 0], y: [0, 4, -3, 5, 0] }}
+            transition={{ duration: 19, repeat: Infinity, ease: "easeInOut" }}
+          >
             <path
               d="M0,176 C320,240 620,112 960,176 C1180,216 1320,152 1440,168 L1440,320 L0,320 Z"
               fill={current.waveHex}
               fillOpacity={current.isDark ? "0.18" : "0.20"}
             />
-          </svg>
+          </motion.svg>
         </div>
       )}
 
@@ -692,19 +706,30 @@ export function HybridShowcaseHero({
               )}
             </div>
 
-            <h1
-              className="font-display font-bold tracking-[-0.015em] leading-[1.06]"
-              style={{ fontSize: "clamp(1.32rem, 2.3vw, 2.15rem)", color: current.inkHex }}
-            >
-              {current.titleTop} {current.titleBottom}
-            </h1>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`headline-${current.key}`}
+                initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-1.5 sm:space-y-2.5"
+              >
+                <h1
+                  className="font-display font-bold tracking-[-0.015em] leading-[1.06]"
+                  style={{ fontSize: "clamp(1.32rem, 2.3vw, 2.15rem)", color: current.inkHex }}
+                >
+                  {current.titleTop} {current.titleBottom}
+                </h1>
 
-            <p
-              className="font-display italic text-[12px] sm:text-[14.5px] font-medium leading-snug border-l-2 pl-2 sm:pl-2.5 line-clamp-2 sm:line-clamp-none"
-              style={{ color: current.inkHex, borderColor: current.isDark ? "#C58B32" : current.floodHex }}
-            >
-              “{current.italicTagline}”
-            </p>
+                <p
+                  className="font-display italic text-[12px] sm:text-[14.5px] font-medium leading-snug border-l-2 pl-2 sm:pl-2.5 line-clamp-2 sm:line-clamp-none"
+                  style={{ color: current.inkHex, borderColor: current.isDark ? "#C58B32" : current.floodHex }}
+                >
+                  “{current.italicTagline}”
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Full editorial paragraph on Tablet/Desktop (condensed cleanly above-the-fold on Mobile) */}
             <p
@@ -900,9 +925,9 @@ export function HybridShowcaseHero({
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`wordmark-${current.key}`}
-                    initial={{ opacity: 0, y: 16, scale: 0.92 }}
-                    animate={{ opacity: 0.96, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -12, scale: 1.04 }}
+                    initial={{ opacity: 0, y: 18, scale: 0.92, filter: "blur(8px)" }}
+                    animate={{ opacity: 0.96, y: 0, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -12, scale: 1.04, filter: "blur(6px)" }}
                     transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
                     aria-hidden="true"
                     className="select-none font-sans font-black uppercase tracking-[-0.045em] leading-[0.88] text-center whitespace-nowrap"

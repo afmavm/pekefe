@@ -6,6 +6,7 @@
 export type VisualTemplateId =
   | 'premium-product-post'
   | 'product-carousel'
+  | 'editorial-8-carousel'
   | 'checklist-reel-card'
   | 'brand-story'
   | 'ispir-heritage'
@@ -33,7 +34,14 @@ export interface VisualTemplateSpec {
   defaultEyebrow: string;
   defaultCta: string;
   maxHeadlineWords?: number;
-  layoutKind: 'portrait-card' | 'checklist-card' | 'story-vertical' | 'landscape-split' | 'youtube-thumb' | 'pinterest-vertical';
+  layoutKind:
+    | 'portrait-card'
+    | 'editorial-carousel-8'
+    | 'checklist-card'
+    | 'story-vertical'
+    | 'landscape-split'
+    | 'youtube-thumb'
+    | 'pinterest-vertical';
   description: string;
 }
 
@@ -63,6 +71,19 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     defaultCta: 'Detaylar için kaydır →',
     layoutKind: 'portrait-card',
     description: 'Çok slaytlı ürün hikâyesi ve fark anlatımı için düzenli karusel şablonu.',
+  },
+  {
+    id: 'editorial-8-carousel',
+    name: '8-Slide Editorial Carousel',
+    turkishName: '8 Slaytlı Viral Rehber',
+    platform: 'Instagram 8-Slayt Carousel',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'İSPİR REÇETE REHBERİ · 01/08',
+    defaultCta: 'Kaydet & Yoruma Anahtar Kelimeyi Yaz →',
+    layoutKind: 'editorial-carousel-8',
+    description: 'Kapak kancası, 5 kanıt kartı (01/05–05/05), 4 adımlı özet ve yorum DM kapanışından oluşan 8 slaytlık Instagram serisi.',
   },
   {
     id: 'checklist-reel-card',
@@ -272,6 +293,17 @@ export function getVisualTemplateSpec(id?: string | null): VisualTemplateSpec | 
  * PEKEFE Visual Brand Book Resmi 5 Tema Varyantı
  * Kestane Kahvesi #493326 · Güneş Kehribarı #C58B32 · Keten Kremi #F2EBDD · Koyu Antrasit #292A28 · Toprak #B69A76
  */
+export const PEKEFE_CAROUSEL_8_SLIDE_LABELS = [
+  '01 · Kapak Kancası',
+  '02 · 01/05 Köken',
+  '03 · 02/05 Yöntem',
+  '04 · 03/05 Saflık',
+  '05 · 04/05 Sunum',
+  '06 · 05/05 Saklama',
+  '07 · 4 Adım Özeti',
+  '08 · Yorum CTA',
+] as const;
+
 export const PEKEFE_BRAND_THEMES = [
   { label: 'Kestane Editoryal', dot: 'bg-[#493326]' },
   { label: 'Keten Kremi', dot: 'bg-[#F2EBDD] border border-[#B69A76]' },

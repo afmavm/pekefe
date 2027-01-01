@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Download, ExternalLink, Image as ImageIcon, LayoutTemplate, RefreshCw } from "lucide-react";
-import { PEKEFE_BRAND_THEMES, PEKEFE_VISUAL_TEMPLATES, type VisualTemplateId } from "@/lib/visual-templates";
+import {
+  PEKEFE_BRAND_THEMES,
+  PEKEFE_CAROUSEL_8_SLIDE_LABELS,
+  PEKEFE_VISUAL_TEMPLATES,
+  type VisualTemplateId,
+} from "@/lib/visual-templates";
 
 interface SocialVisualTemplatesStudioProps {
   pack: any;
@@ -18,6 +23,7 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   const [imageUrl, setImageUrl] = useState("");
   const [showLogo, setShowLogo] = useState(true);
   const [activeDot, setActiveDot] = useState(1);
+  const [activeSlide8, setActiveSlide8] = useState(1);
   const [checkItem1, setCheckItem1] = useState("");
   const [checkItem2, setCheckItem2] = useState("");
   const [checkItem3, setCheckItem3] = useState("");
@@ -39,7 +45,7 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   if (!pack) {
     return (
       <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
-        16 profesyonel şablonu önizlemek için önce Content Studio&apos;dan bir ürün paketi seçin veya üretin.
+        {PEKEFE_VISUAL_TEMPLATES.length} profesyonel şablonu önizlemek için önce Content Studio&apos;dan bir ürün paketi seçin veya üretin.
       </div>
     );
   }
@@ -53,7 +59,11 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   });
   if (headline.trim()) qs.set("headline", headline.trim());
   const isChecklist = templateId === "checklist-reel-card";
+  const isEditorial8 = templateId === "editorial-8-carousel";
   const checklistParts = [checkItem1.trim(), checkItem2.trim(), checkItem3.trim()].filter(Boolean);
+  if (isEditorial8) {
+    qs.set("slide", String(activeSlide8));
+  }
   if (isChecklist) {
     qs.set("dot", String(activeDot));
     if (checklistParts.length > 0) {
@@ -152,6 +162,41 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
               className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
             />
           </div>
+          {templateId === "editorial-8-carousel" && (
+            <div className="space-y-2.5 bg-white/90 border border-[#B69A76]/45 rounded-xl p-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block font-bold text-[#493326]">
+                  8 Slaytlı Karusel Seçici (Slayt {activeSlide8} / 8)
+                </label>
+                <span className="text-[10px] font-mono text-[#C58B32] font-bold">
+                  {PEKEFE_CAROUSEL_8_SLIDE_LABELS[activeSlide8 - 1]}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {PEKEFE_CAROUSEL_8_SLIDE_LABELS.map((label, sIdx) => {
+                  const sNo = sIdx + 1;
+                  const act = activeSlide8 === sNo;
+                  return (
+                    <button
+                      key={sNo}
+                      type="button"
+                      onClick={() => setActiveSlide8(sNo)}
+                      className={`px-2 py-1.5 rounded-lg text-[10px] font-bold text-left transition cursor-pointer ${
+                        act
+                          ? "bg-[#493326] text-[#F2EBDD] ring-2 ring-[#C58B32]/50"
+                          : "bg-slate-100 text-slate-700 hover:bg-[#F2EBDD]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-slate-500">
+                Kapak (01), 5 Kanıt Kartı (02–06), 4 Adım Özeti (07) ve Yorum CTA Kapanışı (08) otomatik üretilir.
+              </p>
+            </div>
+          )}
           {templateId === "checklist-reel-card" ? (
             <div className="space-y-2.5 bg-white/80 border border-[#B69A76]/40 rounded-xl p-3">
               <div>
@@ -282,6 +327,30 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
             alt={selectedSpec.name}
             className="max-h-[520px] w-auto rounded-xl shadow-lg border border-black/10 object-contain"
           />
+          {isEditorial8 && (
+            <div className="mt-3 grid grid-cols-4 sm:grid-cols-8 gap-1.5 w-full max-w-[540px]">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((sNo) => {
+                const thumbQs = new URLSearchParams(qs.toString());
+                thumbQs.set("slide", String(sNo));
+                const thumbUrl = `/api/social-media/visual?${thumbQs.toString()}`;
+                return (
+                  <button
+                    key={sNo}
+                    type="button"
+                    onClick={() => setActiveSlide8(sNo)}
+                    className={`rounded-lg overflow-hidden border transition cursor-pointer ${
+                      activeSlide8 === sNo
+                        ? "border-[#493326] ring-2 ring-[#C58B32]"
+                        : "border-slate-300 opacity-75 hover:opacity-100"
+                    }`}
+                    title={PEKEFE_CAROUSEL_8_SLIDE_LABELS[sNo - 1]}
+                  >
+                    <img src={thumbUrl} alt={`Slayt ${sNo}`} className="w-full aspect-4/5 object-cover" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <p className="text-[11px] text-slate-500 mt-3">
             Tema: <strong>{PEKEFE_BRAND_THEMES[themeIndex]?.label}</strong> · Şablon: <strong>{selectedSpec.turkishName}</strong>
           </p>

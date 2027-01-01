@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import { CraftStepsIcon, SeasonCalendarIcon, MicroclimateIcon } from "@/components/ui/PekefeArtisanIcons";
 
@@ -229,7 +230,7 @@ export function HeritageFunnelShowcase() {
             </h2>
           </div>
 
-          {/* 3 Clean Editorial Tabs */}
+          {/* 3 Clean Editorial Tabs with Morphing Spring Pill */}
           <div className="flex flex-wrap items-center justify-center gap-3">
             {[
               { key: "uretim" as const, label: "5 Adımda Üretim", sub: "Hasattan Kavanoza" },
@@ -244,14 +245,21 @@ export function HeritageFunnelShowcase() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`inline-flex items-center gap-2.5 pl-2.5 pr-5 py-2 rounded-full border transition-all cursor-pointer ${
+                  className={`relative inline-flex items-center gap-2.5 pl-2.5 pr-5 py-2 rounded-full border transition-colors cursor-pointer ${
                     isAct
-                      ? "bg-[#1D1A16] text-[#FAF7F0] border-[#1D1A16] shadow-sm"
+                      ? "text-[#FAF7F0] border-[#1D1A16]"
                       : "bg-[#FAF7F0] text-[#1D1A16] border-[#1D1A16]/15 hover:border-[#9F3524]/45"
                   }`}
                 >
+                  {isAct && (
+                    <motion.span
+                      layoutId="heritage-tab-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#1D1A16] shadow-sm"
+                    />
+                  )}
                   <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center ${
                       isAct ? "bg-white/15" : "bg-[#EAE3D2]"
                     }`}
                   >
@@ -259,7 +267,7 @@ export function HeritageFunnelShowcase() {
                     {tab.key === "hasat" && <SeasonCalendarIcon stroke={stroke} accent={accent} className="w-4 h-4" />}
                     {tab.key === "mikroklima" && <MicroclimateIcon stroke={stroke} accent={accent} className="w-4 h-4" />}
                   </span>
-                  <span className="text-left">
+                  <span className="relative z-10 text-left">
                     <span className="block text-xs font-bold leading-tight">{tab.label}</span>
                     <span className={`block text-[10px] font-mono ${isAct ? "text-[#C58B32]" : "text-[#9F3524]"}`}>
                       {tab.sub}
@@ -270,8 +278,16 @@ export function HeritageFunnelShowcase() {
             })}
           </div>
 
+          <AnimatePresence mode="wait">
           {activeTab === "uretim" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <motion.div
+              key="tab-uretim"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+            >
               <div className="lg:col-span-4 space-y-2.5">
                 {STEPS.map((st, idx) => {
                   const act = activeStep === idx;
@@ -283,14 +299,14 @@ export function HeritageFunnelShowcase() {
                         setActiveStep(idx);
                         setStepImageOverride(null);
                       }}
-                      className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
+                      className={`w-full text-left p-3.5 rounded-2xl border transition-[background-color,border-color,transform] duration-200 cursor-pointer flex items-center gap-3 active:scale-[0.99] ${
                         act
                           ? "bg-[#FAF7F0] border-[#9F3524] text-[#1D1A16] shadow-xs"
                           : "bg-[#FAF7F0]/60 border-[#1D1A16]/10 text-[#1D1A16]/75 hover:bg-[#FAF7F0]"
                       }`}
                     >
                       <span
-                        className={`w-7 h-7 rounded-full font-mono font-bold text-xs shrink-0 flex items-center justify-center ${
+                        className={`w-7 h-7 rounded-full font-mono font-bold text-xs shrink-0 flex items-center justify-center transition-colors ${
                           act ? "bg-[#9F3524] text-white" : "bg-[#EAE3D2] text-[#493326]"
                         }`}
                       >
@@ -303,14 +319,25 @@ export function HeritageFunnelShowcase() {
               </div>
 
               <div className="lg:col-span-8 bg-[#FAF7F0] rounded-3xl overflow-hidden border border-[#1D1A16]/12 grid grid-cols-1 md:grid-cols-2">
-                <div className="relative min-h-[290px] h-72 md:h-full">
-                  <Image
-                    src={stepImageOverride || STEPS[activeStep].image}
-                    alt={STEPS[activeStep].title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 40vw"
-                    className="object-cover"
-                  />
+                <div className="relative min-h-[290px] h-72 md:h-full overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={stepImageOverride || STEPS[activeStep].image}
+                      initial={{ opacity: 0, scale: 1.03 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={stepImageOverride || STEPS[activeStep].image}
+                        alt={STEPS[activeStep].title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 40vw"
+                        className="object-cover"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
                 <div className="p-7 md:p-9 flex flex-col justify-center space-y-4">
                   <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#9F3524] font-semibold">
@@ -348,11 +375,18 @@ export function HeritageFunnelShowcase() {
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {activeTab === "hasat" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <motion.div
+              key="tab-hasat"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+            >
               <div className="lg:col-span-5 grid grid-cols-2 gap-3">
                 {Object.keys(SEASONS).map((k) => {
                   const s = SEASONS[k];
@@ -362,7 +396,7 @@ export function HeritageFunnelShowcase() {
                       key={k}
                       type="button"
                       onClick={() => setActiveSeason(k)}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                      className={`p-4 rounded-2xl border text-left transition-[background-color,color,border-color] duration-200 cursor-pointer ${
                         act
                           ? "bg-[#1D1A16] border-[#1D1A16] text-[#FAF7F0]"
                           : "bg-[#FAF7F0] border-[#1D1A16]/15 text-[#1D1A16] hover:border-[#9F3524]/45"
@@ -394,11 +428,18 @@ export function HeritageFunnelShowcase() {
                   <Image src={currentSeason.image} alt={currentSeason.name} fill sizes="320px" className="object-cover" />
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {activeTab === "mikroklima" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#FAF7F0] rounded-3xl border border-[#1D1A16]/12 p-6 md:p-8">
+            <motion.div
+              key="tab-mikroklima"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#FAF7F0] rounded-3xl border border-[#1D1A16]/12 p-6 md:p-8"
+            >
               <div className="lg:col-span-7 relative aspect-[16/9] rounded-2xl overflow-hidden">
                 <Image
                   src="/uploads/ispir-yedi-goller-kackar-manzara.webp"
@@ -419,8 +460,9 @@ export function HeritageFunnelShowcase() {
                   Erzurum&apos;un kuzeyinde yer alan İspir, Çoruh vadisinin korunaklı konumu sayesinde sıra dışı bir mikroklimaya sahiptir. Yüksek rakımdaki yoğun güneş ışığı ve geceleri esen serin dağ esintileri, bölgedeki dut, ceviz ve coğrafi işaretli şeker fasulyesinin karakteristik aromasını oluşturur.
                 </p>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
       </section>
 

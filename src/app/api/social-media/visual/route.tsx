@@ -897,6 +897,277 @@ async function renderChecklistCardPng(
     .toBuffer();
 }
 
+async function renderEditorial8CarouselSlidePng(
+  pack: GeneratedSocialPack,
+  _template: VisualTemplateSpec,
+  variantIndex: number,
+  overrides: VisualOverrides,
+  slideNo = 1
+): Promise<Buffer> {
+  const width = 1080;
+  const height = 1350;
+  const slide = Math.max(1, Math.min(8, Math.floor(slideNo)));
+  const theme = THEMES[variantIndex % THEMES.length];
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(slide === 1 || slide === 8 ? 54 : 46) : null;
+  const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+
+  const dotsSvg = [1, 2, 3, 4, 5, 6, 7, 8]
+    .map((i) => {
+      const x = 426 + (i - 1) * 32;
+      const isAct = i === slide;
+      return isAct
+        ? `<rect x="${x - 10}" y="1282" width="24" height="10" rx="5" fill="${theme.accentBg}"/>`
+        : `<circle cx="${x}" cy="1287" r="5" fill="${theme.hairline}"/>`;
+    })
+    .join('');
+
+  const composites: SharpOverlayItem[] = [];
+  let svgOverlay = '';
+  let imgBox: { x: number; y: number; w: number; h: number; r: number } | null = null;
+
+  const hookHeadline = stripPricesFromText(
+    overrides.headline || pack.contentIntelligence?.hook || pack.instagram?.post?.hook || pack.productName
+  );
+
+  if (slide === 1) {
+    const eyebrowRaw = escapeXml(overrides.eyebrow || 'İSPİR REÇETE REHBERİ · 01/08').toUpperCase();
+    const headLines = wrapLines(hookHeadline, 20, 3);
+    const ctaRaw = stripPricesFromText(overrides.cta || 'Kaydet & Kaydır →');
+    imgBox = { x: 150, y: 492, w: 780, h: 616, r: 30 };
+
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 72 - logoInfo.width, top: 58 });
+    }
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+          <radialGradient id="aura" cx="50%" cy="56%" r="48%">
+            <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.26"/>
+            <stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect width="${width}" height="${height}" fill="url(#aura)"/>
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="30" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+
+        <text x="72" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.footerText}" letter-spacing="1.4">@pekefeispir</text>
+        <rect x="72" y="114" width="320" height="32" rx="16" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+        <text x="232" y="135" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.6">${eyebrowRaw.slice(0, 34)}</text>
+
+        <text x="540" y="220" font-family="Georgia, DejaVu Serif, serif" font-size="34" font-style="italic" font-weight="700" fill="${theme.accentBg}" text-anchor="middle">Gerçek İspir Farkı</text>
+        ${renderMultilineSvgText(headLines, 540, 290, 62, 48, theme.titleColor, 700, 'middle', true)}
+
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+
+        <text x="954" y="810" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="900" fill="${theme.accentBg}" opacity="0.88">›››</text>
+
+        <rect x="290" y="1150" width="500" height="82" rx="41" fill="${theme.ctaBg}"/>
+        <text x="540" y="1199" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${escapeXml(ctaRaw.slice(0, 34))}</text>
+        ${dotsSvg}
+      </svg>`;
+  } else if (slide >= 2 && slide <= 6) {
+    const featureIndex = slide - 1; // 1..5
+    const badgeLabel = `0${featureIndex} / 05`;
+    const ci = pack.contentIntelligence;
+    const stepConfigs: Record<number, { kicker: string; title: string; boxTitle: string; body: string }> = {
+      2: {
+        kicker: 'köken',
+        title: 'İspir & Çoruh',
+        boxTitle: 'MENŞEİ & HASAT GERÇEĞİ',
+        body: `${pack.productName} — Erzurum İspir 2000m–2200m yayla havzasında sezonunda özenle toplanan seçkin mahsullerden hazırlanır.`,
+      },
+      3: {
+        kicker: 'yöntem',
+        title: 'Geleneksel Zanaat',
+        boxTitle: 'ÜRETİM SÜRECİ NOTU',
+        body:
+          stripPricesFromText(ci?.story || '') ||
+          'Yüksek ateşte yakılmadan, geleneksel ustalıkla doğal aroma ve rengi korunarak üretilir.',
+      },
+      4: {
+        kicker: 'saflık',
+        title: 'Katkısız Reçete',
+        boxTitle: 'TEMİZ İÇERİK KARTI',
+        body:
+          stripPricesFromText(ci?.proof || '') ||
+          'İlave rafine şeker, glikoz şurubu, kıvam artırıcı veya yapay renklendirici içermez.',
+      },
+      5: {
+        kicker: 'sofra',
+        title: 'Sunum Ritüeli',
+        boxTitle: 'SOFRADA KULLANIM REHBERİ',
+        body:
+          stripPricesFromText(ci?.value || '') ||
+          'Kahvaltı sofralarında tahta veya seramik kaşıkla, sade ya da doğal eşlikçilerle sunulur.',
+      },
+      6: {
+        kicker: 'muhafaza',
+        title: 'Doğal Tazelik',
+        boxTitle: 'SAKLAMA & GÜVENCE NOTU',
+        body:
+          'Doğrudan güneş ışığı almayan, serin ve kuru bir mutfak ortamında kapağı kapalı şekilde saklayınız. İşletme Kayıt: TR-25-K-006126.',
+      },
+    };
+
+    const cfg = stepConfigs[slide];
+    const displayTitle = stripPricesFromText(overrides.headline || cfg.title);
+    const displayBody = stripPricesFromText(
+      slide === 2 && overrides.subtitle ? overrides.subtitle : cfg.body
+    );
+    const bodyLines = wrapLines(displayBody, 50, 4);
+    imgBox = { x: 88, y: 210, w: 904, h: 586, r: 28 };
+
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: 72, top: 64 });
+    }
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="30" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+
+        <text x="${logoInfo ? 72 + logoInfo.width + 18 : 72}" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="800" fill="${theme.footerText}">@pekefeispir</text>
+        <text x="540" y="96" font-family="Georgia, DejaVu Serif, serif" font-size="30" font-style="italic" fill="${theme.accentBg}" text-anchor="middle">${escapeXml(cfg.kicker)}</text>
+        <text x="540" y="142" font-family="Georgia, DejaVu Serif, serif" font-size="40" font-weight="700" fill="${theme.titleColor}" text-anchor="middle">${escapeXml(displayTitle.slice(0, 28))}</text>
+
+        <rect x="876" y="64" width="132" height="50" rx="25" fill="${theme.accentBg}"/>
+        <text x="942" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="900" fill="${theme.accentText}" text-anchor="middle">${badgeLabel}</text>
+
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+
+        <!-- Bottom Verified Proof Snippet Card (Prompt-Box Architecture) -->
+        <rect x="88" y="838" width="904" height="398" rx="26" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+        <rect x="122" y="870" width="214" height="34" rx="17" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+        <text x="229" y="892" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="1.4">${cfg.boxTitle}</text>
+        <text x="954" y="893" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="${theme.footerText}" text-anchor="end">TR-25-K-006126 · PEKEFE</text>
+        <line x1="122" y1="924" x2="958" y2="924" stroke="${theme.hairline}" stroke-width="1"/>
+
+        ${renderMultilineSvgText(bodyLines, 122, 982, 42, 26, theme.titleColor, 600, 'start')}
+
+        <line x1="122" y1="1152" x2="958" y2="1152" stroke="${theme.hairline}" stroke-width="1"/>
+        <text x="122" y="1196" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${theme.footerText}">pekefe.com · %100 Katkısız Yöresel Üretim</text>
+        <rect x="756" y="1168" width="202" height="44" rx="22" fill="${theme.ctaBg}"/>
+        <text x="857" y="1196" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">Kaydet &amp; İlerle →</text>
+        ${dotsSvg}
+      </svg>`;
+  } else if (slide === 7) {
+    const steps = [
+      { n: '01', title: 'Hasavan Bezine Seçkin Hasat', desc: 'Dutlar ve meyveler toprağa değmeden dokuma keten bezle toplanır.' },
+      { n: '02', title: 'Ateşte Yakılmadan Doğal İşlem', desc: 'Geleneksel İspir yöntemiyle renk, koku ve meyve özü korunur.' },
+      { n: '03', title: 'Sıfır Glikoz & İlave Şekersiz', desc: 'Rafine şeker, glikoz şurubu veya kimyasal koruyucu eklenmez.' },
+      { n: '04', title: 'Çoruh’tan Sofranıza Korumalı Paket', desc: 'TR-25-K-006126 kayıtlı tesisten özenle kargolanır · pekefe.com' },
+    ];
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 72 - logoInfo.width, top: 58 });
+    }
+    const stepCardsSvg = steps
+      .map((st, idx) => {
+        const cy = 326 + idx * 224;
+        return `
+          <rect x="84" y="${cy}" width="912" height="194" rx="26" fill="${theme.cardBg}" stroke="${theme.cardStroke}" stroke-width="1.5"/>
+          <rect x="118" y="${cy + 36}" width="72" height="72" rx="20" fill="${theme.accentBg}"/>
+          <text x="154" y="${cy + 83}" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="900" fill="${theme.accentText}" text-anchor="middle">${st.n}</text>
+          <text x="220" y="${cy + 72}" font-family="Georgia, DejaVu Serif, serif" font-size="31" font-weight="700" fill="${theme.titleColor}">${escapeXml(st.title)}</text>
+          ${renderMultilineSvgText(wrapLines(st.desc, 48, 2), 220, cy + 120, 34, 23, theme.subColor, 500, 'start')}
+        `;
+      })
+      .join('');
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="30" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+        <text x="84" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.footerText}">@pekefeispir</text>
+        <text x="540" y="168" font-family="Georgia, DejaVu Serif, serif" font-size="34" font-style="italic" fill="${theme.accentBg}" text-anchor="middle">4 Adımda</text>
+        <text x="540" y="236" font-family="Georgia, DejaVu Serif, serif" font-size="56" font-weight="700" fill="${theme.titleColor}" text-anchor="middle">GERÇEK İSPİR SOFRASI</text>
+        <line x1="220" y1="274" x2="860" y2="274" stroke="${theme.hairline}" stroke-width="1"/>
+        ${stepCardsSvg}
+        ${dotsSvg}
+      </svg>`;
+  } else {
+    // Slide 8: High-conversion Keyword Comment & DM CTA ("YORUMA ... YAZ")
+    const ctaPill = stripPricesFromText(
+      overrides.cta || 'Rehber ve ürün bilgisini DM’den gönderelim'
+    );
+    imgBox = { x: 350, y: 866, w: 380, h: 270, r: 24 };
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: width - 72 - logoInfo.width, top: 58 });
+    }
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.bgStart}"/>
+            <stop offset="52%" stop-color="${theme.bgMid}"/>
+            <stop offset="100%" stop-color="${theme.bgEnd}"/>
+          </linearGradient>
+          <radialGradient id="aura" cx="50%" cy="42%" r="48%">
+            <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#bg)"/>
+        <rect width="${width}" height="${height}" fill="url(#aura)"/>
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" rx="30" fill="none" stroke="${theme.hairline}" stroke-width="1.5"/>
+
+        <text x="84" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="${theme.footerText}">@pekefeispir</text>
+        <rect x="356" y="246" width="368" height="44" rx="22" fill="${theme.pillBg}" stroke="${theme.cardStroke}" stroke-width="1"/>
+        <text x="540" y="274" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${theme.pillText}" text-anchor="middle" letter-spacing="2">BÖLÜM 08/08 · HIZLI REHBER</text>
+
+        <text x="540" y="388" font-family="Georgia, DejaVu Serif, serif" font-size="60" font-weight="700" fill="${theme.titleColor}" text-anchor="middle">YORUMA</text>
+        <text x="540" y="510" font-family="Georgia, DejaVu Serif, serif" font-size="96" font-weight="700" fill="${theme.accentBg}" text-anchor="middle">“${escapeXml(commentFunnel.keyword)}”</text>
+        <text x="540" y="608" font-family="Georgia, DejaVu Serif, serif" font-size="56" font-weight="700" fill="${theme.titleColor}" text-anchor="middle">YAZIN</text>
+
+        <rect x="130" y="676" width="820" height="96" rx="48" fill="${theme.ctaBg}"/>
+        <text x="540" y="734" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="800" fill="${theme.ctaText}" text-anchor="middle">${escapeXml(ctaPill.slice(0, 46))}</text>
+
+        <rect x="${imgBox.x - 4}" y="${imgBox.y - 4}" width="${imgBox.w + 8}" height="${imgBox.h + 8}" rx="${imgBox.r + 4}" fill="none" stroke="${theme.imgBorder}" stroke-width="2"/>
+        <text x="540" y="1212" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="${theme.footerText}" text-anchor="middle">Beğen &amp; Sonrası İçin Kaydet · www.pekefe.com</text>
+        ${dotsSvg}
+      </svg>`;
+  }
+
+  if (rawImgBuf && imgBox) {
+    try {
+      const framedImg = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        theme.pedestalBg
+      );
+      composites.unshift({ input: framedImg, left: imgBox.x, top: imgBox.y });
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 async function renderTemplateSpecialPng(
   pack: GeneratedSocialPack,
   template: VisualTemplateSpec,
@@ -1131,7 +1402,12 @@ export async function GET(request: NextRequest) {
     let pngBuffer: Buffer;
     let fileTag = formatParam;
 
-    if (templateSpec && templateSpec.layoutKind === 'checklist-card') {
+    if (templateSpec && templateSpec.layoutKind === 'editorial-carousel-8') {
+      const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
+      const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;
+      pngBuffer = await renderEditorial8CarouselSlidePng(effectivePack, templateSpec, variantIndex, overrides, slideNo);
+      fileTag = `${templateSpec.id}-s${Math.max(1, Math.min(8, Math.floor(slideNo)))}` as any;
+    } else if (templateSpec && templateSpec.layoutKind === 'checklist-card') {
       const dotRaw = Number(searchParams.get('dot') || 1);
       const activeDot = Number.isFinite(dotRaw) ? dotRaw : 1;
       pngBuffer = await renderChecklistCardPng(effectivePack, templateSpec, variantIndex, overrides, activeDot);

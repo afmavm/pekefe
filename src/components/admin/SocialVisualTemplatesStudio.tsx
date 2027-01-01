@@ -5,6 +5,7 @@ import { Download, ExternalLink, Image as ImageIcon, LayoutTemplate, RefreshCw }
 import {
   PEKEFE_BRAND_THEMES,
   PEKEFE_CAROUSEL_8_SLIDE_LABELS,
+  PEKEFE_CREAM_GRID_7_LABELS,
   PEKEFE_GRID_7_SLIDE_LABELS,
   PEKEFE_ILLUSTRATED_3_STAGE_LABELS,
   PEKEFE_VISUAL_TEMPLATES,
@@ -27,6 +28,7 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   const [activeDot, setActiveDot] = useState(1);
   const [activeSlide8, setActiveSlide8] = useState(1);
   const [activeSlide7, setActiveSlide7] = useState(1);
+  const [activeSlideCream7, setActiveSlideCream7] = useState(1);
   const [activeSlide3, setActiveSlide3] = useState(1);
   const [checkItem1, setCheckItem1] = useState("");
   const [checkItem2, setCheckItem2] = useState("");
@@ -65,12 +67,15 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
   const isChecklist = templateId === "checklist-reel-card";
   const isEditorial8 = templateId === "editorial-8-carousel";
   const isGrid7 = templateId === "grid-carousel-7";
+  const isCreamGrid7 = templateId === "cream-grid-7";
   const isIllustrated3 = templateId === "illustrated-3-stages";
   const checklistParts = [checkItem1.trim(), checkItem2.trim(), checkItem3.trim()].filter(Boolean);
   if (isEditorial8) {
     qs.set("slide", String(activeSlide8));
   } else if (isGrid7) {
     qs.set("slide", String(activeSlide7));
+  } else if (isCreamGrid7) {
+    qs.set("slide", String(activeSlideCream7));
   } else if (isIllustrated3) {
     qs.set("slide", String(activeSlide3));
   }
@@ -172,6 +177,38 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
               className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
             />
           </div>
+          {isCreamGrid7 && (
+            <div className="space-y-2.5 bg-white/90 border border-[#B69A76]/45 rounded-xl p-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block font-bold text-[#493326]">
+                  5 Fark · 7 Slayt Krem Izgara (Slayt {activeSlideCream7} / 7)
+                </label>
+                <span className="text-[10px] font-mono text-[#D96B27] font-bold">
+                  {PEKEFE_CREAM_GRID_7_LABELS[activeSlideCream7 - 1]}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {PEKEFE_CREAM_GRID_7_LABELS.map((label, sIdx) => {
+                  const sNo = sIdx + 1;
+                  const act = activeSlideCream7 === sNo;
+                  return (
+                    <button
+                      key={sNo}
+                      type="button"
+                      onClick={() => setActiveSlideCream7(sNo)}
+                      className={`px-2 py-1.5 rounded-lg text-[10px] font-bold text-left transition cursor-pointer ${
+                        act
+                          ? "bg-[#18181B] text-[#FAF8F3] ring-2 ring-[#D96B27]/60"
+                          : "bg-slate-100 text-slate-700 hover:bg-[#F2EBDD]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {isIllustrated3 && (
             <div className="space-y-2.5 bg-white/90 border border-[#B69A76]/45 rounded-xl p-3">
               <div className="flex items-center justify-between gap-2">
@@ -404,6 +441,30 @@ export default function SocialVisualTemplatesStudio({ pack }: SocialVisualTempla
             alt={selectedSpec.name}
             className="max-h-[520px] w-auto rounded-xl shadow-lg border border-black/10 object-contain"
           />
+          {isCreamGrid7 && (
+            <div className="mt-3 grid grid-cols-4 sm:grid-cols-7 gap-1.5 w-full max-w-[540px]">
+              {[1, 2, 3, 4, 5, 6, 7].map((sNo) => {
+                const thumbQs = new URLSearchParams(qs.toString());
+                thumbQs.set("slide", String(sNo));
+                const thumbUrl = `/api/social-media/visual?${thumbQs.toString()}`;
+                return (
+                  <button
+                    key={sNo}
+                    type="button"
+                    onClick={() => setActiveSlideCream7(sNo)}
+                    className={`rounded-lg overflow-hidden border transition cursor-pointer ${
+                      activeSlideCream7 === sNo
+                        ? "border-[#18181B] ring-2 ring-[#D96B27]"
+                        : "border-slate-300 opacity-75 hover:opacity-100"
+                    }`}
+                    title={PEKEFE_CREAM_GRID_7_LABELS[sNo - 1]}
+                  >
+                    <img src={thumbUrl} alt={`Krem Izgara Slayt ${sNo}`} className="w-full aspect-4/5 object-cover" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {isIllustrated3 && (
             <div className="mt-3 grid grid-cols-3 gap-2 w-full max-w-[420px]">
               {[1, 2, 3].map((sNo) => {

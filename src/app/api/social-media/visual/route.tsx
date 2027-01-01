@@ -1683,6 +1683,264 @@ async function renderIllustrated3StagesSlidePng(
     .toBuffer();
 }
 
+async function renderCreamGrid7SlidePng(
+  pack: GeneratedSocialPack,
+  template: VisualTemplateSpec,
+  _variantIndex: number,
+  overrides: VisualOverrides,
+  slideNo = 1
+): Promise<Buffer> {
+  const { width, height } = template; // 1080 x 1350
+  const slide = Math.max(1, Math.min(7, Math.floor(slideNo)));
+  const bgCream = '#FAF8F3';
+  const inkBlack = '#18181B';
+  const mutedText = '#524B44';
+  const burntAmber = '#D96B27';
+  const cardWhite = '#FFFFFF';
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(42) : null;
+  const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+  const ci = pack.contentIntelligence;
+
+  const gridDef = `
+    <pattern id="creamSquareGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(73,51,38,0.06)" stroke-width="1"/>
+    </pattern>
+  `;
+
+  // 7-dash bottom progress indicator (01 / 07 .. 07 / 07)
+  const dashesSvg = [1, 2, 3, 4, 5, 6, 7]
+    .map((i) => {
+      const dx = 374 + (i - 1) * 44;
+      const fill = i <= slide ? burntAmber : 'rgba(24, 24, 27, 0.14)';
+      return `<rect x="${dx}" y="1270" width="32" height="7" rx="3.5" fill="${fill}"/>`;
+    })
+    .join('');
+
+  const composites: SharpOverlayItem[] = [];
+  let svgOverlay = '';
+  let imgBox: { x: number; y: number; w: number; h: number; r: number } | null = null;
+
+  if (logoInfo) {
+    composites.push({ input: logoInfo.buffer, left: 78, top: 1244 });
+  }
+
+  if (slide === 1) {
+    const hookRaw = stripPricesFromText(
+      overrides.headline || ci?.hook || pack.instagram?.post?.hook || pack.productName
+    );
+    const subLines = wrapLines(hookRaw, 42, 2);
+    imgBox = { x: 132, y: 656, w: 816, h: 420, r: 18 };
+    const toolTags = ['Köken', 'İşlem', 'Saflık', 'Saklama', 'Güvence'];
+    const tagRowSvg = toolTags
+      .map((lbl, idx) => {
+        const px = 132 + idx * 166;
+        return `
+          <rect x="${px}" y="582" width="152" height="44" rx="12" fill="${bgCream}" stroke="rgba(24,24,27,0.16)" stroke-width="1.2"/>
+          <circle cx="${px + 24}" cy="604" r="9" fill="${burntAmber}"/>
+          <text x="${px + 24}" y="609" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" text-anchor="middle">✓</text>
+          <text x="${px + 42}" y="610" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${inkBlack}">${lbl}</text>
+        `;
+      })
+      .join('');
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>${gridDef}</defs>
+        <rect width="${width}" height="${height}" fill="${bgCream}"/>
+        <rect width="${width}" height="${height}" fill="url(#creamSquareGrid)"/>
+
+        <rect x="78" y="64" width="12" height="12" rx="2" fill="${burntAmber}"/>
+        <text x="102" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${inkBlack}" letter-spacing="1.6">PEKEFE + ÜRETİM</text>
+        <text x="1002" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${mutedText}" text-anchor="end">@pekefeispir</text>
+
+        <text x="78" y="196" font-family="DejaVu Sans, Arial, sans-serif" font-size="66" font-weight="900" fill="${inkBlack}" letter-spacing="-1">Sofranıza yakışan</text>
+        <text x="78" y="280" font-family="Georgia, DejaVu Serif, serif" font-size="72" font-style="italic" font-weight="700" fill="${burntAmber}">5 İspir gerçeği.</text>
+        <line x1="78" y1="296" x2="540" y2="296" stroke="${burntAmber}" stroke-width="5" stroke-linecap="round"/>
+
+        ${renderMultilineSvgText(subLines, 78, 356, 36, 25, mutedText, 600, 'start')}
+
+        <!-- Hard Offset Shadow Neo-Brutalist Card -->
+        <rect x="88" y="476" width="912" height="670" rx="26" fill="${inkBlack}"/>
+        <rect x="78" y="466" width="912" height="670" rx="26" fill="${cardWhite}" stroke="${inkBlack}" stroke-width="2.5"/>
+
+        <text x="132" y="528" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="900" fill="${inkBlack}" letter-spacing="1.5">DOĞRULANMIŞ KOLEKSİYON · 5/5</text>
+        <rect x="758" y="502" width="190" height="36" rx="18" fill="${inkBlack}"/>
+        <text x="853" y="526" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="#FAF8F3" text-anchor="middle">${escapeXml(pack.productName.slice(0, 18))}</text>
+        ${tagRowSvg}
+
+        <rect x="${imgBox.x - 2}" y="${imgBox.y - 2}" width="${imgBox.w + 4}" height="${imgBox.h + 4}" rx="${imgBox.r}" fill="none" stroke="rgba(24,24,27,0.16)" stroke-width="1.5"/>
+        <text x="132" y="1114" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${mutedText}">TR-25-K-006126 · 2014&apos;ten Beri İspir</text>
+
+        <circle cx="964" cy="1272" r="24" fill="${burntAmber}"/>
+        <text x="964" y="1280" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="900" fill="#FFFFFF" text-anchor="middle">→</text>
+        ${dashesSvg}
+        <text x="720" y="1280" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${mutedText}">01 / 07</text>
+      </svg>`;
+  } else if (slide >= 2 && slide <= 6) {
+    const idxNum = slide - 1; // 1..5
+    const pillars: Record<
+      number,
+      {
+        title: string;
+        cmd: string;
+        desc: string;
+        bullets: string[];
+      }
+    > = {
+      2: {
+        title: 'İspir Rakımı & Köken',
+        cmd: `$ mensei --ilce "Erzurum / İspir" --rakim 2200m`,
+        desc: `${pack.productName}, Erzurum İspir’in Çoruh Vadisi yaylalarında kendi sezonunda toplanır.`,
+        bullets: ['2000-2200m yayla', 'Keten hasavan hasadı', 'Yerli ham madde', 'Bölge üreticisi', 'Coğrafi miras'],
+      },
+      3: {
+        title: 'Ateşsiz Yavaş İşlem',
+        cmd: `$ uretim --yontem "gunes-yogunlastirma"`,
+        desc: stripPricesFromText(ci?.story || '') || 'Yüksek alevde kaynatılmadan güneşin doğal sıcaklığıyla sabırla hazırlanır.',
+        bullets: ['Meyve şekeri yanmaz', 'Doğal kehribar renk', 'Besin değeri korunur', 'Ağır ağır demleme', 'Yanık koku sıfır'],
+      },
+      4: {
+        title: '%0 İlave Şeker & Saflık',
+        cmd: `$ analiz --glikoz 0 --koruyucu yok`,
+        desc: stripPricesFromText(ci?.proof || '') || 'İlave rafine şeker, glikoz şurubu, kıvam artırıcı veya yapay renklendirici içermez.',
+        bullets: ['%100 saf içerik', 'Sıfır glikoz şurubu', 'Koruyucu madde yok', 'Renklendirici içermez', 'Katkısız formül'],
+      },
+      5: {
+        title: 'Doğru Saklama & Sunum',
+        cmd: `$ saklama --ortam "serin-ve-kuru"`,
+        desc: stripPricesFromText(ci?.value || '') || 'Serin ve güneş görmeyen ortamda kapağı kapalı muhafaza edilerek sofralarda keyifle sunulur.',
+        bullets: ['Serin & kuru ortam', 'Doğrudan güneşten uzak', 'Kahvaltı & ikramlık', 'Tahta/seramik kaşık', 'Doğal lezzet dengesi'],
+      },
+      6: {
+        title: 'TR-25-K-006126 Güvencesi',
+        cmd: `$ tesis --kayit "TR-25-K-006126"`,
+        desc: 'T.C. Tarım ve Orman Bakanlığı kayıtlı tesisimizde nem ve sızma korumalı ambalajla hazırlanır.',
+        bullets: ['Bakanlık kayıtlı tesis', 'Hafta içi 15:00 kargo', 'Korumalı paketleme', 'Doğrudan üreticiden', '2014’ten beri PEKEFE'],
+      },
+    };
+    const p = pillars[slide];
+    const descLines = wrapLines(p.desc, 48, 2);
+    imgBox = { x: 132, y: 500, w: 816, h: 430, r: 18 };
+
+    // 5 checkmark pills in 2-2-1 layout
+    const b1 = p.bullets;
+    const pillSpecs = [
+      { x: 78, y: 1034, w: 452, text: b1[0] },
+      { x: 548, y: 1034, w: 452, text: b1[1] },
+      { x: 78, y: 1104, w: 452, text: b1[2] },
+      { x: 548, y: 1104, w: 452, text: b1[3] },
+      { x: 78, y: 1174, w: 452, text: b1[4] },
+    ];
+    const bulletsSvg = pillSpecs
+      .map(
+        (ps) => `
+          <rect x="${ps.x}" y="${ps.y}" width="${ps.w}" height="52" rx="16" fill="${cardWhite}" stroke="rgba(24,24,27,0.16)" stroke-width="1.5"/>
+          <circle cx="${ps.x + 28}" cy="${ps.y + 26}" r="11" fill="${burntAmber}"/>
+          <text x="${ps.x + 28}" y="${ps.y + 31}" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="900" fill="#FFFFFF" text-anchor="middle">✓</text>
+          <text x="${ps.x + 52}" y="${ps.y + 33}" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="800" fill="${inkBlack}">${escapeXml(ps.text)}</text>
+        `
+      )
+      .join('');
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>${gridDef}</defs>
+        <rect width="${width}" height="${height}" fill="${bgCream}"/>
+        <rect width="${width}" height="${height}" fill="url(#creamSquareGrid)"/>
+
+        <!-- Giant Subtle Cream Watermark Index -->
+        <text x="1006" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="210" font-weight="900" fill="rgba(24,24,27,0.055)" text-anchor="end">0${idxNum}</text>
+
+        <rect x="78" y="64" width="12" height="12" rx="2" fill="${burntAmber}"/>
+        <text x="102" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${burntAmber}" letter-spacing="1.6">GERÇEK 0${idxNum} / 05</text>
+
+        <text x="78" y="176" font-family="Georgia, DejaVu Serif, serif" font-size="56" font-weight="700" fill="${inkBlack}">${escapeXml(p.title)}</text>
+
+        <!-- Dark CLI Command Badge -->
+        <rect x="78" y="210" width="924" height="50" rx="14" fill="${inkBlack}"/>
+        <text x="104" y="242" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#F5D89B">${escapeXml(p.cmd)}</text>
+
+        <!-- Neo-Brutalist Hard Shadow Main Showcase Card -->
+        <rect x="88" y="302" width="914" height="690" rx="26" fill="${inkBlack}"/>
+        <rect x="78" y="292" width="914" height="690" rx="26" fill="${cardWhite}" stroke="${inkBlack}" stroke-width="2.5"/>
+        ${renderMultilineSvgText(descLines, 132, 356, 36, 24, inkBlack, 700, 'start')}
+        <line x1="132" y1="444" x2="948" y2="444" stroke="rgba(24,24,27,0.12)" stroke-width="1.5"/>
+
+        <rect x="${imgBox.x - 2}" y="${imgBox.y - 2}" width="${imgBox.w + 4}" height="${imgBox.h + 4}" rx="${imgBox.r}" fill="none" stroke="rgba(24,24,27,0.16)" stroke-width="1.5"/>
+
+        ${bulletsSvg}
+        ${dashesSvg}
+        <text x="720" y="1280" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${mutedText}">0${slide} / 07</text>
+      </svg>`;
+  } else {
+    // Slide 7: Guide Card & Keyword Comment DM Closing Card
+    imgBox = { x: 132, y: 420, w: 300, h: 300, r: 22 };
+    const rows = ['01 · İspir Rakım & Köken', '02 · Ateşsiz Yavaş İşlem', '03 · %0 İlave Şeker & Saflık', '04 · Saklama & Sunum', '05 · TR-25-K-006126 Güvencesi'];
+    const rowSvg = rows
+      .map(
+        (r, i) => `
+          <circle cx="484" cy="${468 + i * 52}" r="10" fill="${burntAmber}"/>
+          <text x="484" y="${473 + i * 52}" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="900" fill="#FFFFFF" text-anchor="middle">✓</text>
+          <text x="508" y="${475 + i * 52}" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="${inkBlack}">${r}</text>
+        `
+      )
+      .join('');
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>${gridDef}</defs>
+        <rect width="${width}" height="${height}" fill="${bgCream}"/>
+        <rect width="${width}" height="${height}" fill="url(#creamSquareGrid)"/>
+
+        <rect x="78" y="64" width="12" height="12" rx="2" fill="${burntAmber}"/>
+        <text x="102" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${inkBlack}" letter-spacing="1.6">REHBERİ AL</text>
+        <text x="1002" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="${mutedText}" text-anchor="end">@pekefeispir</text>
+
+        <text x="78" y="196" font-family="DejaVu Sans, Arial, sans-serif" font-size="64" font-weight="900" fill="${inkBlack}">Ürünü yerinde</text>
+        <text x="78" y="280" font-family="Georgia, DejaVu Serif, serif" font-size="70" font-style="italic" font-weight="700" fill="${burntAmber}">detaylı inceleyin.</text>
+        <line x1="78" y1="296" x2="620" y2="296" stroke="${burntAmber}" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Guide Summary Card with Hard Offset Shadow -->
+        <rect x="88" y="366" width="914" height="440" rx="26" fill="${inkBlack}"/>
+        <rect x="78" y="356" width="914" height="440" rx="26" fill="${cardWhite}" stroke="${inkBlack}" stroke-width="2.5"/>
+        <text x="474" y="408" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="900" fill="${mutedText}">PEKEFE-URETIM-REHBERI.md</text>
+        ${rowSvg}
+        <rect x="${imgBox.x - 2}" y="${imgBox.y - 2}" width="${imgBox.w + 4}" height="${imgBox.h + 4}" rx="${imgBox.r}" fill="none" stroke="rgba(24,24,27,0.16)" stroke-width="1.5"/>
+        <text x="282" y="756" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${mutedText}" text-anchor="middle">www.pekefe.com</text>
+
+        <!-- High-Conversion Orange Pill CTA -->
+        <rect x="78" y="868" width="924" height="106" rx="53" fill="${burntAmber}"/>
+        <text x="540" y="934" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="900" fill="#FFFFFF" text-anchor="middle">YORUMA “${escapeXml(commentFunnel.keyword)}” YAZ →</text>
+
+        <text x="540" y="1032" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="800" fill="${inkBlack}" text-anchor="middle">Ürün bağlantısını ve üretim notlarını DM’den gönderelim.</text>
+        <text x="540" y="1078" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" fill="${mutedText}" text-anchor="middle">Kaydedin · Gerçek İspir lezzeti arayan sevdiklerinizle paylaşın.</text>
+
+        ${dashesSvg}
+        <text x="720" y="1280" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="${mutedText}">07 / 07</text>
+      </svg>`;
+  }
+
+  if (rawImgBuf && imgBox) {
+    try {
+      const framed = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        '#FFFFFF'
+      );
+      composites.unshift({ input: framed, left: imgBox.x, top: imgBox.y });
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 async function renderTemplateSpecialPng(
   pack: GeneratedSocialPack,
   template: VisualTemplateSpec,
@@ -1925,6 +2183,11 @@ export async function GET(request: NextRequest) {
       const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;
       pngBuffer = await renderIllustrated3StagesSlidePng(effectivePack, templateSpec, variantIndex, overrides, slideNo);
       fileTag = `${templateSpec.id}-s${Math.max(1, Math.min(3, Math.floor(slideNo)))}` as any;
+    } else if (templateSpec && templateSpec.layoutKind === 'cream-grid-7') {
+      const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
+      const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;
+      pngBuffer = await renderCreamGrid7SlidePng(effectivePack, templateSpec, variantIndex, overrides, slideNo);
+      fileTag = `${templateSpec.id}-s${Math.max(1, Math.min(7, Math.floor(slideNo)))}` as any;
     } else if (templateSpec && templateSpec.layoutKind === 'grid-carousel-7') {
       const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
       const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;

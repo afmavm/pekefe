@@ -6,7 +6,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { 
   Search, X, ShoppingBag, ArrowRight, Tag, 
-  Layers, Package, Check, ChevronRight, Zap, Flame, Clock
+  Layers, Package, Check, ChevronRight, Zap, Flame, Clock,
+  Droplets, Wheat, Award, Sparkles
 } from "lucide-react";
 import { getProducts, fetchLiveProducts } from "@/utils/productsStorage";
 import { addToCart } from "@/utils/cartStorage";
@@ -27,11 +28,24 @@ const POPULAR_TAGS = [
 ];
 
 const CATEGORY_LINKS = [
-  { name: "Geleneksel Pekmezler", slug: "pekmez", icon: "🍯" },
-  { name: "Pestil Çeşitleri", slug: "pestil", icon: "🌾" },
-  { name: "Cevizli Kömeler", slug: "kome", icon: "🌰" },
-  { name: "Yöresel Tatlılar", slug: "tatli", icon: "🥮" },
-];
+  { name: "Geleneksel Pekmezler", slug: "pekmez" },
+  { name: "Pestil Çeşitleri", slug: "pestil" },
+  { name: "Cevizli Kömeler", slug: "kome" },
+  { name: "Yöresel Tatlılar", slug: "tatli" },
+] as const;
+
+function renderCategoryIcon(slug: string, className = "w-5 h-5") {
+  switch (slug) {
+    case "pekmez":
+      return <Droplets className={className} aria-hidden="true" />;
+    case "pestil":
+      return <Wheat className={className} aria-hidden="true" />;
+    case "kome":
+      return <Award className={className} aria-hidden="true" />;
+    default:
+      return <Sparkles className={className} aria-hidden="true" />;
+  }
+}
 
 function normalizeSearchText(text: unknown): string {
   return String(text ?? "")
@@ -166,10 +180,38 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
     router.push(path);
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    setSelectedIndex(0);
+  }, [query, isOpen]);
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (searchResults.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((prev) => Math.min(searchResults.length - 1, prev + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex((prev) => Math.max(0, prev - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const target = searchResults[selectedIndex] || searchResults[0];
+      if (target) {
+        handleNavigate(`/urun/${target.slug || target.id}`);
+      }
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-md flex items-start justify-center pt-16 md:pt-24 px-4 animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site İçi Ürün Arama"
+      onClick={onClose}
+      className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-md flex items-start justify-center pt-16 md:pt-24 px-4 animate-in fade-in duration-200"
+    >
       <div 
         className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
@@ -177,12 +219,13 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
         
         {/* Search Input Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-900/50">
-          <Search className="w-5 h-5 text-orange-500 shrink-0" />
+          <Search className="w-5 h-5 text-orange-500 shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder="Ürün adı, gramaj, kategori veya içerik arayın..."
             className="w-full bg-transparent text-slate-900 dark:text-white placeholder-slate-400 font-semibold text-base outline-none"
           />
@@ -221,10 +264,11 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
                 {searchResults.length > 0 ? (
                   <div className="space-y-2">
                     {searchResults.map((p, idx) => (
-                      <div
+                      <button
                         key={p.id || idx}
-                        onClick={() => handleNavigate(`/urun/${p.id}`)}
-                        className={`group flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
+                        type="button"
+                        onClick={() => handleNavigate(`/urun/${p.slug || p.id}`)}
+                        className={`w-full text-left group flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
                           idx === selectedIndex
                             ? "bg-orange-50/60 dark:bg-orange-950/30 border-orange-300 dark:border-orange-800/50 shadow-sm"
                             : "bg-white dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -260,16 +304,22 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
                           <span className="text-sm font-black text-slate-900 dark:text-white">
                             ₺{p.price}
                           </span>
-                          <button
-                            type="button"
+                          <span
+                            role="button"
+                            tabIndex={0}
                             onClick={(e) => handleAddToCart(e, p)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                handleAddToCart(e as any, p);
+                              }
+                            }}
                             className="p-2 bg-slate-900 hover:bg-orange-500 text-white rounded-xl transition cursor-pointer shadow-sm"
                             title="Sepete Ekle"
                           >
                             <ShoppingBag className="w-4 h-4" />
-                          </button>
+                          </span>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 ) : (
@@ -293,16 +343,18 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {categoryResults.map((cat) => (
-                      <div
+                      <button
                         key={cat.slug}
+                        type="button"
                         onClick={() => handleNavigate(`/kategoriler?cat=${cat.slug}`)}
-                        className="p-3 bg-slate-50 dark:bg-slate-800/60 hover:bg-orange-50 border border-slate-200/60 dark:border-slate-800 rounded-xl cursor-pointer flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+                        className="p-3 bg-slate-50 dark:bg-slate-800/60 hover:bg-orange-50 border border-slate-200/60 dark:border-slate-800 rounded-xl cursor-pointer flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 transition text-left"
                       >
                         <span className="flex items-center gap-2">
-                          <span>{cat.icon}</span> {cat.name}
+                          {renderCategoryIcon(cat.slug, "w-4 h-4 text-orange-500 shrink-0")}
+                          <span>{cat.name}</span>
                         </span>
                         <ChevronRight className="w-4 h-4 text-slate-400" />
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -341,14 +393,15 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
                   {CATEGORY_LINKS.map((c) => (
-                    <div
+                    <button
                       key={c.slug}
+                      type="button"
                       onClick={() => handleNavigate(`/kategoriler?cat=${c.slug}`)}
-                      className="p-3 sm:p-3.5 bg-slate-50 dark:bg-slate-800/50 hover:bg-orange-500 hover:text-white border border-slate-200/60 dark:border-slate-800 rounded-2xl cursor-pointer transition text-center group flex flex-col items-center justify-center"
+                      className="p-3 sm:p-3.5 bg-slate-50 dark:bg-slate-800/50 hover:bg-orange-500 hover:text-white border border-slate-200/60 dark:border-slate-800 rounded-2xl cursor-pointer transition text-center group flex flex-col items-center justify-center gap-1.5"
                     >
-                      <span className="text-xl block mb-1">{c.icon}</span>
+                      {renderCategoryIcon(c.slug, "w-5 h-5 text-orange-500 group-hover:text-white transition-colors")}
                       <span className="text-[11px] sm:text-xs font-bold block leading-snug line-clamp-2">{c.name}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

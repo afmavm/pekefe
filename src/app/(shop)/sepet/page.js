@@ -574,7 +574,7 @@ export default function Sepet() {
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="font-black text-sm text-amber-900 dark:text-amber-200">
-                      📦 Ücret Alıcı Ödemeli Kargo
+                      Ücret Alıcı Ödemeli Kargo
                     </span>
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500 text-white shadow-2xs">
                       Kapıda Ödeme

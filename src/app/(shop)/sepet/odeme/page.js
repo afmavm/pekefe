@@ -1405,7 +1405,7 @@ export default function Odeme() {
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-black text-sm text-amber-900 dark:text-amber-200">
-                          📦 Ücret Alıcı Ödemeli Teslimat ({selectedCarrier})
+                          Ücret Alıcı Ödemeli Teslimat ({selectedCarrier})
                         </h4>
                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500 text-white shadow-2xs">
                           Kapıda Ödeme
@@ -1423,7 +1423,7 @@ export default function Odeme() {
                     </div>
                     <div>
                       <h4 className="font-black text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
-                        🎉 Tebrikler! Ücretsiz Kargo Ayrıcalığından Yararlanıyorsunuz
+                        Tebrikler! Ücretsiz Kargo Ayrıcalığından Yararlanıyorsunuz
                       </h4>
                       <p className="text-xs text-emerald-800/90 dark:text-emerald-300 font-medium mt-0.5">
                         Siparişiniz <strong>{selectedCarrier}</strong> ile adresinize tamamen ücretsiz olarak ulaştırılacaktır.
@@ -1437,7 +1437,7 @@ export default function Odeme() {
                     </div>
                     <div>
                       <h4 className="font-bold text-xs sm:text-sm text-slate-900">
-                        🚚 Standart Güvenli Teslimat ({selectedCarrier})
+                        Standart Güvenli Teslimat ({selectedCarrier})
                       </h4>
                       <p className="text-xs text-slate-500 font-medium mt-0.5">
                         Kargo ücreti sipariş toplamına dâhil edilmiştir. Teslimat sırasında kapıda herhangi bir ek ücret ödemezsiniz.
@@ -1566,10 +1566,10 @@ export default function Odeme() {
                       </div>
 
                       <div className="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                        <span className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs">💳 Troy</span>
-                        <span className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs">💳 Visa</span>
-                        <span className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs">💳 Mastercard</span>
-                        <span className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs">🔒 3D Secure</span>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs"><CreditCard className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" /> Troy</span>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs"><CreditCard className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" /> Visa</span>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs"><CreditCard className="w-3.5 h-3.5 text-[#C58B32]" aria-hidden="true" /> Mastercard</span>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 shadow-xs"><Lock className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" /> 3D Secure</span>
                       </div>
                     </div>
                   </div>

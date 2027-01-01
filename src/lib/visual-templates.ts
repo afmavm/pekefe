@@ -8,6 +8,7 @@ export type VisualTemplateId =
   | 'product-carousel'
   | 'editorial-8-carousel'
   | 'grid-carousel-7'
+  | 'cream-grid-7'
   | 'illustrated-3-stages'
   | 'desktop-mobile-showcase'
   | 'checklist-reel-card'
@@ -41,6 +42,7 @@ export interface VisualTemplateSpec {
     | 'portrait-card'
     | 'editorial-carousel-8'
     | 'grid-carousel-7'
+    | 'cream-grid-7'
     | 'illustrated-3-stages'
     | 'desktop-mobile-split'
     | 'checklist-card'
@@ -129,6 +131,19 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
     layoutKind: 'illustrated-3-stages',
     description: 'El çizimi mürekkep & suluboya oda perspektifi, 1/3–3/3 sayaç rozeti ve beyaz hap altyazı diliyle 3 aşamalı İspir serisi.',
+  },
+  {
+    id: 'cream-grid-7',
+    name: '7-Slide Cream Grid 5-Pillars Carousel',
+    turkishName: '5 Fark · 7 Slayt (Krem Izgara)',
+    platform: 'Instagram 7-Slayt Carousel',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'İSPİR ÜRETİM REHBERİ',
+    defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
+    layoutKind: 'cream-grid-7',
+    description: 'Krem kare ızgara, büyük filigran sayaç (01–05), sert gölgeli vitrin kartı ve 5 tikli rozetle 7 slaytlık rehber.',
   },
   {
     id: 'checklist-reel-card',
@@ -363,6 +378,16 @@ export const PEKEFE_ILLUSTRATED_3_STAGE_LABELS = [
   '01 · 1/3 Hasavan Kileri',
   '02 · 2/3 Güneş Atölyesi',
   '03 · 3/3 Sofraya Galeri',
+] as const;
+
+export const PEKEFE_CREAM_GRID_7_LABELS = [
+  '01 · Kapak (5 Fark)',
+  '02 · 01/05 Köken',
+  '03 · 02/05 İşlem',
+  '04 · 03/05 Saflık',
+  '05 · 04/05 Saklama',
+  '06 · 05/05 Güvence',
+  '07 · Rehber & DM CTA',
 ] as const;
 
 export const PEKEFE_BRAND_THEMES = [

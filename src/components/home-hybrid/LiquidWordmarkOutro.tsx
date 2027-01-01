@@ -1,10 +1,109 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import { MulberryHarvestSprigIcon } from "@/components/ui/PekefeArtisanIcons";
+
+/**
+ * Interactive cursor-reactive warm amber metaball curtain (Abyssal Ink / Banq inspired)
+ * strictly respecting IntersectionObserver off-screen pause & prefers-reduced-motion.
+ */
+function LiquidAmberRevealField() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let rafId = 0;
+    let isVisible = true;
+    const points: Array<{ x: number; y: number; r: number; born: number }> = [];
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.floor(parent.clientWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(parent.clientHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      points.push({ x, y, r: 44, born: performance.now() });
+      if (points.length > 26) points.shift();
+    };
+
+    window.addEventListener("resize", resize);
+    const parentEl = canvas.parentElement;
+    parentEl?.addEventListener("pointermove", onMove);
+
+    const render = (now: number) => {
+      rafId = requestAnimationFrame(render);
+      if (!isVisible) return;
+
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // Clean expired droplets cleanly (> 1.4s FIFO)
+      while (points.length > 0 && now - points[0].born > 1400) {
+        points.shift();
+      }
+      if (points.length === 0) return;
+
+      for (let i = 0; i < points.length; i++) {
+        const pt = points[i];
+        const age = (now - pt.born) / 1400;
+        const alpha = Math.max(0, (1 - age) * 0.24);
+        const radius = pt.r * (0.65 + (1 - age) * 0.55);
+        const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius);
+        g.addColorStop(0, `rgba(245, 218, 157, ${alpha})`);
+        g.addColorStop(0.55, `rgba(197, 139, 50, ${alpha * 0.65})`);
+        g.addColorStop(1, "rgba(197, 139, 50, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    rafId = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      parentEl?.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 w-full h-full z-10 mix-blend-screen"
+    />
+  );
+}
 
 interface LiquidWordmarkOutroProps {
   onNotify?: (msg: string) => void;
@@ -185,9 +284,29 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
           </div>
         </div>
 
-        {/* Monumental Editorial Wordmark Finale (Playfair Serif + Metallic Amber Fill) */}
-        <div className="relative pt-10 md:pt-12 pb-2 flex flex-col items-center select-none">
-          <div className="flex items-center gap-4 w-full max-w-xl mb-5">
+        {/* Monumental Editorial Wordmark Finale (Playfair Serif + Metallic Amber Fill + Interactive Liquid Curtain) */}
+        <div className="relative pt-10 md:pt-12 pb-2 flex flex-col items-center select-none overflow-hidden rounded-3xl">
+          <LiquidAmberRevealField />
+
+          {/* Banq-inspired Harmonic Harvest Bars */}
+          <div aria-hidden="true" className="relative z-20 flex items-end justify-center gap-1.5 h-6 mb-4 opacity-70">
+            {[0.45, 0.7, 0.95, 0.6, 0.85, 1, 0.75, 0.55, 0.9, 0.65, 0.8, 0.5, 0.72, 0.92, 0.6, 0.48].map((hRatio, idx) => (
+              <motion.span
+                key={idx}
+                className="w-1 rounded-full bg-gradient-to-t from-[#A67121] to-[#F5DA9D] origin-bottom"
+                style={{ height: `${Math.round(hRatio * 20)}px` }}
+                animate={{ scaleY: [0.65, 1.15, 0.65] }}
+                transition={{
+                  duration: 2.8,
+                  delay: idx * 0.12,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="relative z-20 flex items-center gap-4 w-full max-w-xl mb-5">
             <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#E5BA6D]/35 to-[#E5BA6D]/50" />
             <span className="text-[10px] font-sans font-bold uppercase tracking-[0.28em] text-[#E5BA6D]/85 whitespace-nowrap">
               İLHAN EFE ZANAATI &middot; EST. 2014 &middot; İSPİR
@@ -195,7 +314,7 @@ export function LiquidWordmarkOutro({ onNotify }: LiquidWordmarkOutroProps) {
             <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E5BA6D]/35 to-[#E5BA6D]/50" />
           </div>
 
-          <div className="relative w-full text-center py-2 sm:py-3">
+          <div className="relative z-20 w-full text-center py-2 sm:py-3">
             {/* Subtle Engraved Ghost Serif Outline */}
             <div
               aria-hidden="true"

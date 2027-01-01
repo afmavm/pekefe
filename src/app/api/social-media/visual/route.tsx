@@ -1308,6 +1308,208 @@ async function renderDesktopMobileShowcasePng(
     .toBuffer();
 }
 
+async function renderGridCarousel7SlidePng(
+  pack: GeneratedSocialPack,
+  template: VisualTemplateSpec,
+  _variantIndex: number,
+  overrides: VisualOverrides,
+  slideNo = 1
+): Promise<Buffer> {
+  const { width, height } = template; // 1080 x 1350
+  const slide = Math.max(1, Math.min(7, Math.floor(slideNo)));
+  const isDarkGrid = slide === 1 || slide === 2 || slide === 4 || slide === 6;
+
+  const bgMain = isDarkGrid ? '#1D1B19' : '#F4EEE2';
+  const gridLine = isDarkGrid ? 'rgba(242, 235, 221, 0.06)' : 'rgba(73, 51, 38, 0.07)';
+  const cardSurface = isDarkGrid ? '#272320' : '#FDFAF5';
+  const cardBorder = isDarkGrid ? 'rgba(197, 139, 50, 0.35)' : 'rgba(73, 51, 38, 0.16)';
+  const inkPrimary = isDarkGrid ? '#F2EBDD' : '#292A28';
+  const inkMuted = isDarkGrid ? '#C7BCB0' : '#5B4A3F';
+  const accentAmber = '#C58B32';
+  const pillBg = isDarkGrid ? 'rgba(197, 139, 50, 0.16)' : '#EAE0CE';
+  const pillInk = isDarkGrid ? '#F5D89B' : '#493326';
+  const pedestalBg = isDarkGrid ? '#2F2A26' : '#FFFFFF';
+
+  const rawImgBuf = await loadProductImageBuffer(overrides.imageUrl || pack.productImage);
+  const showLogo = overrides.showLogo !== false;
+  const logoInfo = showLogo ? await loadBrandLogoBuffer(slide === 7 ? 74 : 44) : null;
+  const commentFunnel = getCommentKeywordFunnelForProduct(pack.productName, pack.productCategory);
+  const slugDisplay = escapeXml((pack.productSlug || 'ispir-lezzetleri').slice(0, 30));
+
+  const gridPatternDef = `
+    <pattern id="archGrid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="${gridLine}" stroke-width="1"/>
+    </pattern>
+  `;
+
+  const dotsSvg = [1, 2, 3, 4, 5, 6, 7]
+    .map((i) => {
+      const cx = 444 + (i - 1) * 32;
+      const act = i === slide;
+      return act
+        ? `<rect x="${cx - 10}" y="1282" width="24" height="10" rx="5" fill="${accentAmber}"/>`
+        : `<circle cx="${cx}" cy="1287" r="5" fill="${isDarkGrid ? 'rgba(242,235,221,0.22)' : 'rgba(73,51,38,0.20)'}"/>`;
+    })
+    .join('');
+
+  const composites: SharpOverlayItem[] = [];
+  let svgOverlay = '';
+  let imgBox: { x: number; y: number; w: number; h: number; r: number } | null = null;
+
+  if (slide === 1) {
+    const hookRaw = stripPricesFromText(
+      overrides.headline || pack.contentIntelligence?.hook || pack.instagram?.post?.hook || pack.productName
+    );
+    const headLines = wrapLines(hookRaw, 18, 2);
+    imgBox = { x: 130, y: 550, w: 820, h: 550, r: 22 };
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: Math.round((width - logoInfo.width) / 2), top: 54 });
+    }
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          ${gridPatternDef}
+          <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F5D89B"/>
+            <stop offset="100%" stop-color="#C58B32"/>
+          </linearGradient>
+        </defs>
+        <rect width="${width}" height="${height}" fill="${bgMain}"/>
+        <rect width="${width}" height="${height}" fill="url(#archGrid)"/>
+
+        <rect x="345" y="132" width="390" height="40" rx="20" fill="${pillBg}" stroke="${cardBorder}" stroke-width="1"/>
+        <text x="540" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="${pillInk}" text-anchor="middle" letter-spacing="1.8">GERÇEK İSPİR SERİSİ · 01/07</text>
+
+        <text x="540" y="256" font-family="Georgia, DejaVu Serif, serif" font-size="58" font-weight="700" fill="url(#amberGrad)" text-anchor="middle">${escapeXml(pack.productName.toUpperCase().slice(0, 22))}</text>
+        ${renderMultilineSvgText(headLines, 540, 336, 56, 44, inkPrimary, 700, 'middle', true)}
+
+        <!-- Dark MacBook / Browser Window Preview -->
+        <rect x="92" y="458" width="896" height="680" rx="28" fill="${cardSurface}" stroke="${cardBorder}" stroke-width="2"/>
+        <circle cx="136" cy="496" r="7" fill="#C58B32"/>
+        <circle cx="160" cy="496" r="7" fill="rgba(242,235,221,0.24)"/>
+        <circle cx="184" cy="496" r="7" fill="rgba(242,235,221,0.24)"/>
+        <rect x="310" y="480" width="460" height="32" rx="16" fill="#181614" stroke="${cardBorder}" stroke-width="1"/>
+        <text x="540" y="501" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="${inkMuted}" text-anchor="middle">www.pekefe.com</text>
+        <rect x="${imgBox.x - 2}" y="${imgBox.y - 2}" width="${imgBox.w + 4}" height="${imgBox.h + 4}" rx="${imgBox.r}" fill="none" stroke="${cardBorder}" stroke-width="1.2"/>
+
+        <text x="540" y="1212" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="800" fill="${inkMuted}" text-anchor="middle">@pekefeispir · Kaydet &amp; Kaydır ›</text>
+        ${dotsSvg}
+      </svg>`;
+  } else if (slide >= 2 && slide <= 6) {
+    const idxNum = slide - 1; // 1..5
+    const ci = pack.contentIntelligence;
+    const topics: Record<number, { title: string; copy: string; domain: string }> = {
+      2: {
+        title: '01 · Doğrudan İspir Yaylası',
+        copy: `${pack.productName}, Erzurum İspir’in 2000–2200m yaylalarında sezonunda hasat edilir.`,
+        domain: `pekefe.com/urun/${slugDisplay}`,
+      },
+      3: {
+        title: '02 · Geleneksel Yavaş Üretim',
+        copy: stripPricesFromText(ci?.story || '') || 'Yüksek alevde yakılmadan geleneksel ustalıkla hazırlanır.',
+        domain: 'pekefe.com/hikayemiz',
+      },
+      4: {
+        title: '03 · Katkısız & Sıfır Glikoz',
+        copy: stripPricesFromText(ci?.proof || '') || 'İlave rafine şeker, glikoz şurubu ve yapay renklendirici içermez.',
+        domain: 'pekefe.com/mensei-dogrulama',
+      },
+      5: {
+        title: '04 · Sofradaki Özgün Sunum',
+        copy: stripPricesFromText(ci?.value || '') || 'Kahvaltı ve ikram sofralarında doğal eşlikçilerle tüketilir.',
+        domain: 'pekefe.com/tadim-odasi',
+      },
+      6: {
+        title: '05 · TR-25-K-006126 Güvencesi',
+        copy: 'Tarım ve Orman Bakanlığı kayıtlı tesisimizde nem bariyerli hijyenik paketleme ile hazırlanır.',
+        domain: 'pekefe.com/tesisimiz',
+      },
+    };
+    const t = topics[slide];
+    const copyLines = wrapLines(t.copy, 44, 2);
+    imgBox = { x: 130, y: 526, w: 820, h: 610, r: 22 };
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: 72, top: 52 });
+    }
+
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>${gridPatternDef}</defs>
+        <rect width="${width}" height="${height}" fill="${bgMain}"/>
+        <rect width="${width}" height="${height}" fill="url(#archGrid)"/>
+
+        <rect x="850" y="54" width="158" height="44" rx="22" fill="${accentAmber}"/>
+        <text x="929" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="900" fill="#1D1B19" text-anchor="middle">0${idxNum} / 05</text>
+
+        <text x="540" y="198" font-family="Georgia, DejaVu Serif, serif" font-size="48" font-weight="700" fill="${inkPrimary}" text-anchor="middle">${escapeXml(t.title)}</text>
+        ${renderMultilineSvgText(copyLines, 540, 266, 38, 25, inkMuted, 500, 'middle')}
+
+        <rect x="330" y="348" width="420" height="42" rx="21" fill="${pillBg}" stroke="${cardBorder}" stroke-width="1"/>
+        <text x="540" y="375" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="800" fill="${pillInk}" text-anchor="middle">${t.domain}</text>
+
+        <!-- Clean macOS Browser Window -->
+        <rect x="92" y="432" width="896" height="740" rx="28" fill="${cardSurface}" stroke="${cardBorder}" stroke-width="2"/>
+        <circle cx="136" cy="474" r="7" fill="${accentAmber}"/>
+        <circle cx="160" cy="474" r="7" fill="${gridLine}"/>
+        <circle cx="184" cy="474" r="7" fill="${gridLine}"/>
+        <line x1="92" y1="504" x2="988" y2="504" stroke="${cardBorder}" stroke-width="1"/>
+        <rect x="${imgBox.x - 2}" y="${imgBox.y - 2}" width="${imgBox.w + 4}" height="${imgBox.h + 4}" rx="${imgBox.r}" fill="none" stroke="${cardBorder}" stroke-width="1"/>
+
+        <text x="540" y="1228" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="${inkMuted}" text-anchor="middle">@pekefeispir</text>
+        ${dotsSvg}
+      </svg>`;
+  } else {
+    // Slide 7: Light Grid Profile & Keyword DM Closing Card
+    imgBox = { x: 430, y: 186, w: 220, h: 220, r: 110 };
+    if (logoInfo) {
+      composites.push({ input: logoInfo.buffer, left: Math.round((width - logoInfo.width) / 2), top: 82 });
+    }
+    svgOverlay = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>${gridPatternDef}</defs>
+        <rect width="${width}" height="${height}" fill="${bgMain}"/>
+        <rect width="${width}" height="${height}" fill="url(#archGrid)"/>
+
+        <circle cx="540" cy="296" r="122" fill="none" stroke="${accentAmber}" stroke-width="4"/>
+
+        <text x="540" y="482" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="${inkMuted}" text-anchor="middle">Bizi Takip Edin</text>
+        <rect x="292" y="512" width="320" height="58" rx="29" fill="${cardSurface}" stroke="${cardBorder}" stroke-width="1.5"/>
+        <text x="452" y="549" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="800" fill="${inkPrimary}" text-anchor="middle">@pekefeispir</text>
+        <rect x="630" y="512" width="158" height="58" rx="29" fill="#493326"/>
+        <text x="709" y="549" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="800" fill="#F2EBDD" text-anchor="middle">Takip Et</text>
+
+        <rect x="92" y="624" width="896" height="436" rx="34" fill="${cardSurface}" stroke="${cardBorder}" stroke-width="2"/>
+        <text x="540" y="728" font-family="Georgia, DejaVu Serif, serif" font-size="48" font-weight="700" fill="${inkPrimary}" text-anchor="middle">Yoruma</text>
+        <rect x="256" y="764" width="568" height="104" rx="28" fill="${accentAmber}"/>
+        <text x="540" y="834" font-family="Georgia, DejaVu Serif, serif" font-size="56" font-weight="700" fill="#1D1B19" text-anchor="middle">“${escapeXml(commentFunnel.keyword)}”</text>
+        <text x="540" y="944" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="${inkPrimary}" text-anchor="middle">yazın, ürün ve reçete</text>
+        <text x="540" y="988" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="${inkMuted}" text-anchor="middle">rehberini DM’den gönderelim.</text>
+
+        <rect x="190" y="1116" width="700" height="62" rx="31" fill="${pillBg}" stroke="${cardBorder}" stroke-width="1"/>
+        <text x="540" y="1154" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="${pillInk}" text-anchor="middle">Pekmez · Pestil · Köme · İspir Fasulyesi · Horis</text>
+        ${dotsSvg}
+      </svg>`;
+  }
+
+  if (rawImgBuf && imgBox) {
+    try {
+      const framed = await makeEditorialImageFrame(
+        rawImgBuf,
+        imgBox.w,
+        imgBox.h,
+        imgBox.r,
+        pedestalBg
+      );
+      composites.unshift({ input: framed, left: imgBox.x, top: imgBox.y });
+    } catch {}
+  }
+
+  return sharp(Buffer.from(svgOverlay))
+    .composite(composites)
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+}
+
 async function renderTemplateSpecialPng(
   pack: GeneratedSocialPack,
   template: VisualTemplateSpec,
@@ -1545,6 +1747,11 @@ export async function GET(request: NextRequest) {
     if (templateSpec && templateSpec.layoutKind === 'desktop-mobile-split') {
       pngBuffer = await renderDesktopMobileShowcasePng(effectivePack, templateSpec, variantIndex, overrides);
       fileTag = templateSpec.id as any;
+    } else if (templateSpec && templateSpec.layoutKind === 'grid-carousel-7') {
+      const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
+      const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;
+      pngBuffer = await renderGridCarousel7SlidePng(effectivePack, templateSpec, variantIndex, overrides, slideNo);
+      fileTag = `${templateSpec.id}-s${Math.max(1, Math.min(7, Math.floor(slideNo)))}` as any;
     } else if (templateSpec && templateSpec.layoutKind === 'editorial-carousel-8') {
       const slideRaw = Number(searchParams.get('slide') || searchParams.get('dot') || 1);
       const slideNo = Number.isFinite(slideRaw) ? slideRaw : 1;

@@ -7,6 +7,7 @@ export type VisualTemplateId =
   | 'premium-product-post'
   | 'product-carousel'
   | 'editorial-8-carousel'
+  | 'grid-carousel-7'
   | 'desktop-mobile-showcase'
   | 'checklist-reel-card'
   | 'brand-story'
@@ -38,6 +39,7 @@ export interface VisualTemplateSpec {
   layoutKind:
     | 'portrait-card'
     | 'editorial-carousel-8'
+    | 'grid-carousel-7'
     | 'desktop-mobile-split'
     | 'checklist-card'
     | 'story-vertical'
@@ -99,6 +101,19 @@ export const PEKEFE_VISUAL_TEMPLATES: VisualTemplateSpec[] = [
     defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
     layoutKind: 'desktop-mobile-split',
     description: 'Masaüstü tarayıcı ve mobil telefon çerçevesini eşzamanlı sunan, bilet/künye özetli ve çıkartma rozetli vitrin şablonu.',
+  },
+  {
+    id: 'grid-carousel-7',
+    name: '7-Slide Dark/Light Grid Carousel',
+    turkishName: '7 Slaytlı Dark/Light Grid',
+    platform: 'Instagram 7-Slayt Carousel',
+    width: 1080,
+    height: 1350,
+    aspect: '4:5',
+    defaultEyebrow: 'PEKEFE · İSPİR 2014',
+    defaultCta: 'Yoruma Anahtar Kelimeyi Yaz →',
+    layoutKind: 'grid-carousel-7',
+    description: 'Koyu ve açık ızgara zeminde macOS tarayıcı maketleriyle ürün kanıtlarını sunan, 7. slaytta takip & DM CTA ile biten seri.',
   },
   {
     id: 'checklist-reel-card',
@@ -317,6 +332,16 @@ export const PEKEFE_CAROUSEL_8_SLIDE_LABELS = [
   '06 · 05/05 Saklama',
   '07 · 4 Adım Özeti',
   '08 · Yorum CTA',
+] as const;
+
+export const PEKEFE_GRID_7_SLIDE_LABELS = [
+  '01 · Kapak (Koyu Grid)',
+  '02 · 01/05 Köken (Koyu)',
+  '03 · 02/05 Üretim (Açık)',
+  '04 · 03/05 Saflık (Koyu)',
+  '05 · 04/05 Sunum (Açık)',
+  '06 · 05/05 Güvence (Koyu)',
+  '07 · Takip & DM CTA (Açık)',
 ] as const;
 
 export const PEKEFE_BRAND_THEMES = [

@@ -572,6 +572,16 @@ export function HybridShowcaseHero({
       className="relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-4.75rem)] xl:min-h-[calc(100svh-5rem)] w-full overflow-hidden flex flex-col justify-between transition-colors duration-700"
       style={{ background: current.canvasBg, color: current.inkHex }}
     >
+      {/* Archival Handmade Paper Tactile Grain (Abyssal-inspired subtle surface texture) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 opacity-[0.032] mix-blend-multiply"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        }}
+      />
+
       {/* Liquid Glossy Flood Wipe on Flavor Switch (SHIZUKU) */}
       <AnimatePresence mode="sync">
         <motion.div
@@ -716,10 +726,20 @@ export function HybridShowcaseHero({
                 className="space-y-1.5 sm:space-y-2.5"
               >
                 <h1
-                  className="font-display font-bold tracking-[-0.015em] leading-[1.06]"
+                  className="font-display font-bold tracking-[-0.015em] leading-[1.06] flex flex-wrap gap-x-2"
                   style={{ fontSize: "clamp(1.32rem, 2.3vw, 2.15rem)", color: current.inkHex }}
                 >
-                  {current.titleTop} {current.titleBottom}
+                  {`${current.titleTop} ${current.titleBottom}`.split(/\s+/).filter(Boolean).map((word, wIdx) => (
+                    <motion.span
+                      key={`${current.key}-w-${wIdx}`}
+                      initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{ duration: 0.34, delay: wIdx * 0.045, ease: [0.22, 1, 0.36, 1] }}
+                      className="inline-block"
+                    >
+                      {word}
+                    </motion.span>
+                  ))}
                 </h1>
 
                 <p

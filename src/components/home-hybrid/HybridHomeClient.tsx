@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { MotionConfig } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useCMS } from "@/context/CMSContext";
 import { Toast } from "@/components/ui/Toast";
 import { getProducts, fetchProductsFromApi, parseNumericPrice } from "@/utils/productsStorage";
 import { addToCart } from "@/utils/cartStorage";
-import { IspirBundlesSection } from "@/components/home/IspirBundlesSection";
 import { CategoryMedallionStrip } from "@/components/home/CategoryMedallionStrip";
 import {
   CategoryMiniIcon,
@@ -17,10 +17,20 @@ import {
 } from "@/components/ui/PekefeArtisanIcons";
 import { HybridShowcaseHero } from "./HybridShowcaseHero";
 import { EditorialProductCard } from "./EditorialProductCard";
-import { TastingBoxBuilder } from "./TastingBoxBuilder";
-import { FormaCraftShowcase } from "./FormaCraftShowcase";
-import { HeritageFunnelShowcase } from "./HeritageFunnelShowcase";
-import { LiquidWordmarkOutro } from "./LiquidWordmarkOutro";
+
+const TastingBoxBuilder = dynamic(() => import("./TastingBoxBuilder").then((m) => m.TastingBoxBuilder));
+const IspirBundlesSection = dynamic(() =>
+  import("@/components/home/IspirBundlesSection").then((m) => m.IspirBundlesSection)
+);
+const FormaCraftShowcase = dynamic(() =>
+  import("./FormaCraftShowcase").then((m) => m.FormaCraftShowcase)
+);
+const HeritageFunnelShowcase = dynamic(() =>
+  import("./HeritageFunnelShowcase").then((m) => m.HeritageFunnelShowcase)
+);
+const LiquidWordmarkOutro = dynamic(() =>
+  import("./LiquidWordmarkOutro").then((m) => m.LiquidWordmarkOutro)
+);
 
 const CATEGORY_ORDER = [
   "Pekmez Çeşitleri",

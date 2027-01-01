@@ -1,15 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { CMSProvider } from "@/context/CMSContext";
 import MaintenanceGuard from "@/components/MaintenanceGuard";
 import TopAnnouncementBar from "@/components/TopAnnouncementBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SupportWidget from "@/components/SupportWidget";
-import HomePopup from "@/components/HomePopup";
-import CookieConsentBanner from "@/components/CookieConsentBanner";
 import MobileGlassBottomNav from "@/components/layout/MobileGlassBottomNav";
 import GoogleStoreBadge from "@/components/seo/GoogleStoreBadge";
+
+const SupportWidget = dynamic(() => import("@/components/SupportWidget"), { ssr: false });
+const HomePopup = dynamic(() => import("@/components/HomePopup"), { ssr: false });
+const CookieConsentBanner = dynamic(() => import("@/components/CookieConsentBanner"), { ssr: false });
 
 export default function ShopClientLayout({ children }) {
   return (

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { prisma, withTimeout } from '@/lib/prisma';
 import { readLocalCategories } from '@/lib/jsonCategoryDb';
 import { readLocalProducts } from '@/lib/jsonProductDb';
@@ -64,7 +65,7 @@ export async function ensureCategoryColumnsExist(): Promise<void> {
  * Tüm kategorileri Prisma (timeout korumalı) + JSON fallback ile çeker.
  * Eksik slug / metadata alanlarını PEKEFE_DEFAULT_CATEGORIES ile zenginleştirir.
  */
-export async function getAllCategoriesServer(options?: { activeOnly?: boolean }): Promise<CategoryRecord[]> {
+const _cachedAllCategoriesServer = cache(async (activeOnly: boolean): Promise<CategoryRecord[]> => {
   let rawCategories: any[] | null = null;
 
   try {
@@ -109,8 +110,12 @@ export async function getAllCategoriesServer(options?: { activeOnly?: boolean })
     return rec;
   });
 
-  const filtered = options?.activeOnly ? normalized.filter((c) => c.isActive !== false) : normalized;
+  const filtered = activeOnly ? normalized.filter((c) => c.isActive !== false) : normalized;
   return filtered.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'tr'));
+});
+
+export async function getAllCategoriesServer(options?: { activeOnly?: boolean }): Promise<CategoryRecord[]> {
+  return _cachedAllCategoriesServer(Boolean(options?.activeOnly));
 }
 
 export async function getCategoryBySlugServer(
@@ -137,7 +142,7 @@ export async function getSubCategoryBySlugServer(
 /**
  * Yayında olan (satışa açık, silinmemiş, hammadde olmayan) ürünleri çeker ve serileştirir.
  */
-export async function getPublishedProductsServer(): Promise<any[]> {
+export const getPublishedProductsServer = cache(async (): Promise<any[]> => {
   let rawProducts: any[] = [];
 
   try {
@@ -237,7 +242,7 @@ export async function getPublishedProductsServer(): Promise<any[]> {
           : [],
       };
     });
-}
+});
 
 export async function getProductsForCategoryServer(
   targetCategory: CategoryRecord,

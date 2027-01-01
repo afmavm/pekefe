@@ -81,8 +81,11 @@ export async function generateMetadata({
 }
 
 export default async function MainCategoryPage({ params }: PageProps) {
-  const { categorySlug } = await params;
-  const allCategories = await getAllCategoriesServer({ activeOnly: true });
+  const [{ categorySlug }, allCategories, allProducts] = await Promise.all([
+    params,
+    getAllCategoriesServer({ activeOnly: true }),
+    getPublishedProductsServer(),
+  ]);
   const mainCategory = allCategories.find((c) => !c.parentId && c.slug === categorySlug);
 
   if (!mainCategory) {
@@ -98,7 +101,6 @@ export default async function MainCategoryPage({ params }: PageProps) {
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .slice(0, 4);
 
-  const allProducts = await getPublishedProductsServer();
   const products = allProducts.filter((p) =>
     productMatchesCategory(p, mainCategory, allCategories)
   );

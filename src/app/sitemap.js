@@ -31,7 +31,7 @@ const BASE_URL = 'https://www.pekefe.com';
 const FALLBACK_PRODUCT_SLUGS = [
   'pekefe-ispir-dut-pekmezi-gun-pekmezi-katkisiz-ilave-sekersiz',
   'pekefe-ispir-cift-cekim-dut-komesi-cevizli-ilave-sekersiz-katkisiz',
-  'pekefe-sade-dut-pestili',
+  'pekefe-ispir-sade-dut-pestili-ilave-sekersiz-katkisiz',
 ];
 
 const FALLBACK_BLOG_SLUGS = [

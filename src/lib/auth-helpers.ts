@@ -3,6 +3,20 @@ import { authOptions } from "@/lib/authOptions";
 import { NextRequest, NextResponse } from "next/server";
 import type { Session } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import crypto from "crypto";
+
+/**
+ * Constant-time string secret comparison via SHA-256 digests so lengths never leak
+ * and empty/missing tokens always fail closed.
+ */
+export function safeEqualSecret(provided?: string | null, expected?: string | null): boolean {
+  const a = String(provided || "").trim();
+  const b = String(expected || "").trim();
+  if (!a || !b) return false;
+  const hashA = crypto.createHash("sha256").update(a, "utf8").digest();
+  const hashB = crypto.createHash("sha256").update(b, "utf8").digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
 
 export interface AuthSession extends Omit<Session, "user"> {
   user: {

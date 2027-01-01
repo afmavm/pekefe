@@ -14,8 +14,24 @@ interface ResetRecord {
   createdAt: number;
 }
 
+let ephemeralResetSecret: string | null = null;
+let warnedMissingSecret = false;
+
+function getResetHmacSecret(): string {
+  const envSecret = process.env.NEXTAUTH_SECRET?.trim();
+  if (envSecret) return envSecret;
+  if (!warnedMissingSecret) {
+    warnedMissingSecret = true;
+    console.warn("[PASSWORD_RESET_STORE] NEXTAUTH_SECRET is unset; using ephemeral runtime HMAC secret.");
+  }
+  if (!ephemeralResetSecret) {
+    ephemeralResetSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return ephemeralResetSecret;
+}
+
 function hashCode(email: string, code: string): string {
-  const secret = process.env.NEXTAUTH_SECRET || "pekefe-reset-secret";
+  const secret = getResetHmacSecret();
   return crypto
     .createHmac("sha256", secret)
     .update(`${email.toLowerCase().trim()}:${code.trim()}`)

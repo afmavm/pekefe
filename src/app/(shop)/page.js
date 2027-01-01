@@ -5,6 +5,12 @@ import HybridHomeClient from "@/components/home-hybrid/HybridHomeClient";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  alternates: {
+    canonical: "https://www.pekefe.com",
+  },
+};
+
 export default async function HomePage() {
   const [initialProducts, initialScenes] = await Promise.all([
     getPublishedProductsServer(),

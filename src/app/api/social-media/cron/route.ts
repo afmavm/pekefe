@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRetentionConfig } from '@/lib/retention-service';
-import { requireAdmin } from '@/lib/auth-helpers';
+import { requireAdmin, safeEqualSecret } from '@/lib/auth-helpers';
 import { runSocialAutopilotCron } from '@/lib/social-media-engine';
 
 export const dynamic = 'force-dynamic';
@@ -21,8 +21,8 @@ async function handleSocialCron(request: Request) {
   const envSecret = process.env.SOCIAL_CRON_SECRET || process.env.CRON_SECRET || '';
   const retentionCfg = await getRetentionConfig().catch(() => null);
   const validSecret =
-    (envSecret && key === envSecret) ||
-    (retentionCfg?.cronSecret && key === retentionCfg.cronSecret);
+    safeEqualSecret(key, envSecret) ||
+    safeEqualSecret(key, retentionCfg?.cronSecret);
 
   if (!validSecret) {
     const auth = await requireAdmin();

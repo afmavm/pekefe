@@ -26,7 +26,6 @@ export const metadata = {
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
   },
-  alternates: { canonical: 'https://www.pekefe.com' },
 };
 
 export default function ShopLayout({ children }) {

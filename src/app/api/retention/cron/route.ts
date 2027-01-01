@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRetentionConfig, runRetentionCycle } from '@/lib/retention-service';
-import { requireAdmin } from '@/lib/auth-helpers';
+import { requireAdmin, safeEqualSecret } from '@/lib/auth-helpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +9,7 @@ async function handleCron(request: Request) {
   const key = url.searchParams.get('key') || request.headers.get('x-retention-key') || '';
   const config = await getRetentionConfig();
 
-  const keyValid = Boolean(key && config.cronSecret && key === config.cronSecret);
+  const keyValid = safeEqualSecret(key, config.cronSecret);
   if (!keyValid) {
     const auth = await requireAdmin();
     if (!auth.authorized) {

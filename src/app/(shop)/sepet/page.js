@@ -6,7 +6,7 @@ import Image from "next/image";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Toast } from "@/components/ui/Toast";
 import { getCart, updateCartQty, removeFromCart, addToCart, clearAppliedCoupon, buildRecommendedCartItem } from "@/utils/cartStorage";
-import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS } from "@/utils/settingsStorage";
+import { getSettings, fetchLiveSettings, DEFAULT_SETTINGS, formatWhatsAppUrl } from "@/utils/settingsStorage";
 import { getProducts, fetchLiveProducts, parseNumericPrice } from "@/utils/productsStorage";
 import { parseActiveShippingCarriers, calculateShippingSummary } from "@/lib/shipping-calculator";
 
@@ -657,6 +657,9 @@ export default function Sepet() {
                   <span className="material-symbols-outlined text-xs text-[#234232] dark:text-emerald-400">lock</span>
                   <span>256-Bit SSL Güvenli Ödeme</span>
                 </div>
+                <div className="flex items-center justify-center gap-2 text-[10px] font-semibold text-[#493326]/70 dark:text-[#E9DECA]/70">
+                  <span>Kırılmaya Karşı Korumalı Paket · TR-25-K-006126</span>
+                </div>
               </div>
 
               {/* Coupon Code Section */}
@@ -711,15 +714,26 @@ export default function Sepet() {
             </div>
 
             {/* Quick Help Box */}
-            <div className="mt-4 p-4 rounded-2xl bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 text-center shadow-xs space-y-1">
-              <p className="text-xs font-medium text-[#292A28]/75 dark:text-[#E9DECA]/80">Siparişinizle ilgili yardıma mı ihtiyacınız var?</p>
-              <a
-                className="text-[#493326] dark:text-[#C58B32] font-bold text-sm hover:underline flex items-center justify-center gap-1.5 font-mono"
-                href={`tel:${(settings?.phone || DEFAULT_SETTINGS.phone).replace(/[^0-9+]/g, "")}`}
-              >
-                <span className="material-symbols-outlined text-base text-[#C58B32]">phone_in_talk</span>
-                <span>{settings?.phone || DEFAULT_SETTINGS.phone}</span>
-              </a>
+            <div className="mt-4 p-4 rounded-2xl bg-[#FDFAF5] dark:bg-[#241B15] border border-[#B69A76]/35 text-center shadow-xs space-y-2.5">
+              <p className="text-xs font-medium text-[#292A28]/75 dark:text-[#E9DECA]/80">Siparişinizle ilgili sorunuz mu var?</p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <a
+                  className="text-[#493326] dark:text-[#C58B32] font-bold text-xs px-3 py-1.5 rounded-lg border border-[#B69A76]/40 hover:bg-[#F2EBDD] transition-colors flex items-center gap-1.5 font-mono"
+                  href={`tel:${(settings?.phone || DEFAULT_SETTINGS.phone).replace(/[^0-9+]/g, "")}`}
+                >
+                  <span className="material-symbols-outlined text-sm text-[#C58B32]">phone_in_talk</span>
+                  <span>{settings?.phone || DEFAULT_SETTINGS.phone}</span>
+                </a>
+                <a
+                  className="bg-[#234232] hover:bg-[#1a3326] text-[#F2EBDD] font-bold text-xs px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+                  href={formatWhatsAppUrl(settings?.whatsapp, "905374408570")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="material-symbols-outlined text-sm">chat</span>
+                  <span>WhatsApp Destek</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBackupConfig, backupDatabase, saveBackupConfig } from '@/lib/backup-utility';
+import { safeEqualSecret } from '@/lib/auth-helpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
 
     const config = getBackupConfig();
 
-    if (token !== config.cronToken) {
+    if (!safeEqualSecret(token, config.cronToken)) {
       return NextResponse.json({ error: 'Invalid token.' }, { status: 403 });
     }
 

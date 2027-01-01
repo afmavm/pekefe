@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS = {
   phone: "0537 440 85 70",
   address: "Çamlıca Mahallesi, İspir / Erzurum",
   companyTitle: "Pekefe Geleneksel Gıda Ürünleri Ltd. Şti.",
-  shippingNote: "Pazartesi-Perşembe günleri saat 14:00'e kadar verilen siparişler aynı gün, diğer günlerdeki siparişler ise ürünlerin tazeliğini korumak amacıyla takip eden ilk iş günü kargoya teslim edilir.",
+  shippingNote: "Hafta içi saat 15:00'e kadar verilen siparişler aynı iş günü, diğer günlerdeki siparişler ise ürünlerin tazeliğini korumak amacıyla takip eden ilk iş günü kargoya teslim edilir. 5.000 TL üzeri siparişlerde ücretsiz korumalı kargo uygulanır.",
   mapsLink: "https://maps.google.com/?q=Çamlıca+Mahallesi+İspir+Erzurum",
   instagram: "https://www.instagram.com/pekefe.ispir",
   whatsapp: "https://wa.me/905374408570",
